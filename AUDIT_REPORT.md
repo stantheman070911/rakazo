@@ -1,7 +1,7 @@
 # Rakazo Codebase Audit: Load-Bearing Core & First-Principles Strip-Down Plan
 
 > [!IMPORTANT]
-> **No source or configuration files have been modified yet.** This report records **Phase 1** (core architecture mapping and baseline verification) and **Phase 2** (three-tier audit findings) ahead of **Phase 3** incremental removals.
+> **Status:** Phase 1 (core map and baseline) and Phase 2 (three-tier audit) are complete, and the owner has approved the **Lean Core** decisions recorded at the bottom of this report. **Phase 3 (incremental removals) has not started yet.**
 
 ## Executive Summary
 
@@ -296,15 +296,55 @@ Rakazo's provider-neutral adapter architecture makes cutting unused vendor adapt
 
 ---
 
-## Decisions Needed Before Phase 3
+## Approved Owner Decisions (Lean Core Preset)
 
-Your original prompt had two placeholders (`[keep / remove]` upstream clutter and `[Preserve public API / Feel free to break upstream public API]`). Before I touch any files, please confirm:
+All four owner decisions below have been **approved** for Phase 3 execution. Everything removed remains recoverable in git history, and `@rakazo/adapter-kit` preserves provider-neutral boundaries if any adapter needs to be restored later.
 
-1. **Tiers to execute:** Do you want **Tier 1 only**, **Tier 1 + Tier 2**, or **Tier 1 + Tier 2 + selected Tier 3 cuts**?
-2. **Upstream public API & DB compatibility:** Are we **free to break upstream public/legacy RPC APIs & drop dead DB tables** (e.g., `meetings.ask`, `agentSecrets.*`, `botSecrets.*`, `models.backups`, `SpaceModelPreference`), or must we preserve upstream client compatibility?
-3. **Target client surfaces (Tier 3.1):** Which apps do you want to **keep**?
-   - Core server + web (`apps/api`, `apps/worker`, `apps/web`) — assumed **KEEP**
-   - `apps/exact` (alpha), `apps/www` (marketing site), `apps/cli`, `apps/desktop` (Electron), `apps/mobile` (Expo) — **keep or remove each?**
-4. **Optional provider families & subsystems (Tier 3.2–3.3):**
-   - Which **computer sandbox providers** to keep? (e.g., local `docker` + `none` + `fake` only, or also a specific cloud provider like `e2b`/`daytona`/`boat`?)
-   - Keep or cut: **SaaS Billing/Stripe**, **External Memory providers**, **Messaging channels** (or keep specific ones?), **Voice/Calls**, **Composio/Pipedream**, **Meetings/Recall**, **Cloud Agents**, **Testkit evals/screenshots/perf**, **Upstream CI workflows & localized docs**?
+### Decision 1 — Tiers & Execution Order
+
+- **Approved:** Execute **Tier 1 + Selected Tier 3 + Tier 2**, in **`Tier 1 → Tier 3 → Tier 2`** order.
+- **Rationale:** Performing Tier 3 structural cuts before Tier 2 avoids refactoring or deduplicating code and tests that belong to removed apps or providers (for example, cutting `apps/mobile` automatically eliminates web-vs-mobile `call-session.ts` duplication and 377 mobile test files).
+
+### Decision 2 — Upstream Public API & Legacy Compatibility
+
+- **Approved:** **Break upstream legacy compatibility** and strip dead/deprecated shims, unused RPCs, and unused DB tables.
+- **Scope:** Remove `meetings.ask`, pre-vault `agentSecrets.*` / `botSecrets.*` shims (`apps/api/src/bots/agent-secrets.ts`), pre-roles `models.backups` / `setBackups` / `setDefault` / `probeCatalog`, other zero-client legacy RPCs (`billing.claimReferral`, `memory.exportMarkdown`, `integrationSetup.*`, `computer.releaseInterrupted`, `threads.declineCall`, and vestigial zero-client RPCs in T3-19), `@deprecated connectedProviders`, v0.15.0 `compat-shim` branches, and unused Prisma models (`SpaceModelPreference`, `AgentSecret`).
+
+### Decision 3 — Upstream Clutter
+
+- **Approved:** Remove upstream operational, community, release-bot, and non-unit testkit clutter while retaining core CI, local dev, self-hosting, and repo guardrails.
+- **Remove:**
+  - 30 of 32 GitHub Actions workflows (keep trimmed `ci.yml` + optionally `security.yml`), `.github/scripts/`, `.github/prompts/`, `.github/actions/`, `.github/ISSUE_TEMPLATE/`, `.github/pull_request_template.md`.
+  - Upstream review-bot & build configs: `.coderabbit.yaml`, `.pr_agent.toml`, `greptile.json`, `.depot/`, `t3.json`.
+  - Upstream scripts: `scripts/exploratory-qa/`, `scripts/publish-playwright-*.sh`, `scripts/publish-mobile-screenshot-gallery.sh`, `scripts/extract-playwright-artifacts.py`, `scripts/release/`, `scripts/prompt-version-outcomes.sql`.
+  - Unused hosting templates & upstream auto-updater: `infra/{preview,railway,render,cloud-init,systemd,updater}`, `railway.json`, `render.yaml`.
+  - Localized upstream docs & catalogs: `README.{ja,zh-CN,th-TH}.md`, `docs/{zh-CN,th-TH}/`, `docs/screenshots/`, `SETUP_PROMPT.md`, and trim `packages/i18n/locales/` to `en` only (keeping Lingui macro wiring intact). _(Keep or adjust `compat-shims.test.mjs` if removing `CHANGELOG.md`.)_
+  - Non-unit `packages/testkit` harnesses: `evals/`, `screenshots/`, `performance/`, `flows/`, `page-browser-bench/` and their root `package.json` scripts.
+- **Keep:** `infra/compose/`, `infra/sandboxes/`, `packages/testkit/src/product/` + `pin-test-env.ts`, English `docs/`, and `scripts/checks/` (pruned to match surviving apps/packages).
+
+### Decision 4 — Client Surfaces & Vendor Adapter Matrix
+
+| Category                        | Keep (Load-Bearing Core)                                                                                | Cut                                                                                                                                                                                                                                                  |
+| :------------------------------ | :------------------------------------------------------------------------------------------------------ | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Apps**                        | `apps/api`, `apps/worker`, `apps/web`, `apps/cli` (406 LOC)                                             | `apps/exact`, `apps/www`, `apps/mobile`, `apps/desktop` (plus Electron/Expo deps & mobile patches)                                                                                                                                                   |
+| **Computer Sandboxes**          | `docker`, `none`, `fake`                                                                                | `boat`, `boxd`, `createos`, `daytona`, `desktop`, `e2b`, `incus`, `instabox`, `kubernetes`, `local-vm`, `novita`, `railway`, `wuying` (incl. `apps/web/vite.config.ts` Wuying leak & `scripts/wuying-web-sdk.mjs`)                                   |
+| **Memory**                      | Built-in Postgres `MarkdownMemoryStore` (collapsed into `packages/adapters/src/memory/`)                | `hindsight`, `honcho`, `mnemoverse`, `serenity`, `supermemory`                                                                                                                                                                                       |
+| **Integrations / Tools**        | Direct HTTPS/stdio **MCP servers** & **OpenAPI** tool sources                                           | `composio`, `pipedream`                                                                                                                                                                                                                              |
+| **Monetization / Billing**      | Self-hosted BYOK mode                                                                                   | `billing/stripe`, `partner-program/dub`, `paid-service/treg`, `payment-wallet/link` _(strip vendor adapters first; full billing/paywall UI & route cleanup as follow-up batch)_                                                                      |
+| **Messaging Bridges**           | In-app web chat & group chats                                                                           | `lark`, `photon`, `sendblue`, `slack`, `teams`, `telegram`, `whatsapp`                                                                                                                                                                               |
+| **Voice & Media**               | `voice/openai`, `voice/openai-compatible`, `voice/scripted` (tests), `media/openai`, `media/openrouter` | `cartesia`, `elevenlabs`, `fish-audio`, `macos`, `openrouter` (voice), `xai`                                                                                                                                                                         |
+| **Email & Web**                 | `email/smtp`, `email/resend`, `web/keyless-http`, `web/fake` (tests)                                    | `web/keenable`, `web/parallel`                                                                                                                                                                                                                       |
+| **Niche & Enterprise Adapters** | Local AES encryption, local disk home/artifact storage, direct reverse proxy                            | `meeting/recall` + `meeting-link/*`, `cloud-agent/{cursor,t3code}`, `cli-model/claude-code`, `agent-cli/{antigravity,opencode}`, `decision/typesafe`, `secret-store/infisical`, `key/aws-kms`, `object-storage/{s3,azure-blob}`, `ingress/tailscale` |
+
+### Planned Phase 3 Execution Batches (Next Session)
+
+Each batch will be executed incrementally followed by `pnpm checks`, `biome check .`, `turbo check`, `turbo build`, and targeted Vitest suites:
+
+1. **Batch 1 (Tier 1):** Dead source files, zero-caller & test-only dead exports, unused deps, 1-line pass-through wrappers, and upstream review-bot dotfiles.
+2. **Batch 2 (Tier 3.1a — Low-coupling apps):** Remove `apps/exact` and `apps/www` (+ checks/feature-map/Astro toolchain cleanup).
+3. **Batch 3 (Tier 3.1b — Heavy native/desktop apps):** Remove `apps/mobile` and `apps/desktop` (+ Expo/RN/Electron deps, 5 `patches/`, `chat-ui` native-only code, `feature-map` updates).
+4. **Batch 4 (Tier 3.3 — Upstream clutter & testkit harnesses):** Prune `.github/`, `scripts/`, unused `infra/*`, localized docs/locales (`en`-only), and non-unit `packages/testkit` harnesses.
+5. **Batch 5 (Tier 3.2 — Optional vendor adapters):** Strip the cut provider families in `packages/adapters/src/providers/` (+ factory registrations, SDK deps, `wuying` Vite plugin removal, and conformance test updates).
+6. **Batch 6 (Tier 2 — Simplifications & test pruning):** Collapse `packages/memory` into `packages/adapters/src/memory/`, remove legacy RPC/compat shims & unused Prisma tables (`SpaceModelPreference`, `AgentSecret`), inline micro-adapters, narrow over-exported internals, and prune redundant/mock-coupled test suites.
+
+**Target Outcome:** Reduce repository footprint from **~1.30M LOC (25 packages, 67 vendors, 32 workflows)** to **~450k–550k LOC (~17–18 packages, ~10 core adapters, 1–2 workflows)** while preserving 100% of core Rakazo (web chat, groups, subagents, routines, Postgres memory, Docker computers, pages, MCP/OpenAPI tools, and approvals).
