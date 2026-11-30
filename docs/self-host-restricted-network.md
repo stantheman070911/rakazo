@@ -156,7 +156,7 @@ docker compose --env-file .env -f docker-compose.images.yml up -d --pull never
 This sequence fails before startup if pulling or inspection fails, or either image lacks the expected
 digest. Save the same `POSTGRES_IMAGE` and `BUSYBOX_IMAGE` references in the installation's `.env`
 for later restarts; the exports above apply only to this startup. Do not replace them with mutable
-mirror tags. After startup, follow the health checks in [the setup prompt](../SETUP_PROMPT.md).
+mirror tags.
 
 Once downloads work, continue with [published-image setup](./self-host.md#published-images-no-checkout).
 For hosts without external provider access, use local Docker computers and an operator-controlled

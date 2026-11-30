@@ -134,7 +134,6 @@ docker compose --env-file .env -f docker-compose.images.yml up -d --pull never
 
 拉取、检查失败或摘要不匹配时会在启动前退出。上面的导出变量只对本次会话生效；
 后续重启也要使用同样的固定摘要，因此应保存在安装目录的 `.env` 中，不要换回可移动标签。
-启动后按[安装提示](../../SETUP_PROMPT.md)检查健康状态。
 
 下载恢复后，继续[自托管安装](./self-host.md#已发布镜像无需检出源码)。
 完全无法连接外部提供商时，使用本地 Docker 计算机和自己运行的[模型端点](./self-host-models.md)。

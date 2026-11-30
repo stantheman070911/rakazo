@@ -1,28 +1,15 @@
 ---
-# Normative token names and roles. Values live in code; this file never copies them.
+# Token names and roles. Values live in code; this file never copies them.
 sources:
-  colors: packages/ui-tokens/src/index.ts # webDarkTokens / webLightTokens (web, Electron); darkTokens / lightTokens (mobile)
+  colors: packages/ui-tokens/src/index.ts # webDarkTokens / webLightTokens
   colors-css: packages/ui-tokens/src/tokens.css # generated, do not edit
-  tailwind-theme: packages/ui-web/src/styles.css # @theme: type scale, radius, color utilities
-  sizes: packages/ui-tokens/src/layout.ts # control and row heights, corner radii (web reads control heights through packages/ui-web/src/lib/control-size.ts)
-  icons: packages/ui-tokens/src/icons.ts # icon roles: the web's Lucide name, mobile's SF Symbol, Exact's symbol
+  tailwind-theme: packages/ui-web/src/styles.css # type scale, radius, color utilities
+  sizes: packages/ui-tokens/src/layout.ts # control heights, read through packages/ui-web/src/lib/control-size.ts
+  icons: packages/ui-tokens/src/icons.ts
   components: packages/ui-web/src/components/ui
 default-theme: dark
-surfaces: # bottom to top in dark mode; see "Surfaces" for light
-  - background # page
-  - sidebar # app navigation (same fill as background in dark)
-  - dialog # modal panels
-  - card # raised blocks, also muted and popover
-fills:
-  muted: tracks, wells, quiet containers
-  accent: hover and pressed fill (ink at low opacity)
-  secondary: quiet button fill
-  input: control borders and dark-mode selected fills
-ink:
-  foreground: primary text
-  muted-foreground: secondary text
-  faint-foreground: tertiary text
-  primary: the one strong action (ink, not a hue)
+surfaces: [background, sidebar, dialog, card] # bottom to top in dark mode
+ink: [foreground, muted-foreground, faint-foreground]
 status: [destructive, success, warning]
 identity: botColors # the only hues in app chrome
 type-scale: [caption, label, body-sm, body, body-lg, heading3, heading2, heading1, display]
@@ -32,95 +19,53 @@ radius: [sm, md, lg, xl, 2xl] # all derived from --radius
 
 # Rakazo design
 
-How Rakazo looks and why. Read this before writing or changing UI on any surface. The rules
-here sit alongside the engineering rules in [AGENTS.md](AGENTS.md) and the review pass in
-[ux-declutter](.agents/skills/ux-declutter/SKILL.md). If this file and code disagree, the code
-is the source of truth for values and this file should be fixed.
+Read this before changing UI. Code is the source of truth for values; fix this file when they disagree.
 
 ## Principles
 
-1. **Calm.** Fewest elements that do the job. Progressive disclosure over persistent
-   explanation. Read first, edit second.
-2. **Monochrome.** Primary is ink. Colour means status (destructive, success, warning) or
-   identity (a bot). Nothing else gets a hue.
-3. **One product, three surfaces.** Web and Electron share `packages/ui-web`. Mobile is
-   native-first and may diverge when the native pattern is better.
-4. **Tokens, not values.** Every colour is a semantic token. No hex values, no `[var(--…)]`
-   arbitrary classes, no height classes on controls.
+1. **Calm.** Fewest elements that do the job. Progressive disclosure over persistent explanation.
+2. **Monochrome.** Primary is ink. Colour means status (destructive, success, warning) or a bot's identity, nothing else.
+3. **Tokens, not values.** Every colour is a semantic token. No hex values, no `[var(--…)]` classes, no height classes on controls.
 
 ## Colour and surfaces
 
-### Where colours come from
+`packages/ui-tokens/src/index.ts` defines every palette; `pnpm --filter @rakazo/ui-tokens generate` renders `tokens.css`, and `styles.css` exposes each token as a Tailwind colour (`bg-card`, `text-muted-foreground`). Opacity modifiers (`bg-input/50`) are fine. `pageKitPalette` is for bot-built pages only, never app chrome.
 
-One TypeScript file, `packages/ui-tokens/src/index.ts`, defines every palette:
+Dark is the default (`:root`); light applies under `[data-theme="light"]`, and `dark:` matches `[data-theme="dark"]`.
 
-| Palette                                 | Used by                                                                      |
-| --------------------------------------- | ---------------------------------------------------------------------------- |
-| `darkTokens`, `lightTokens`             | Mobile (iOS system values)                                                   |
-| `webDarkOverrides`, `webLightOverrides` | Merged over the mobile palettes to make `webDarkTokens` and `webLightTokens` |
-| `botColors`, `botEyeColor`              | Bot identity, every surface                                                  |
-| `pageKitPalette`                        | Bot-built pages only, never app chrome                                       |
+Surfaces are opaque; text, borders, hover and selection are ink at an opacity.
 
-`pnpm --filter @rakazo/ui-tokens generate` renders `tokens.css`. `packages/ui-web/src/styles.css`
-exposes each token as a Tailwind colour (`bg-card`, `text-muted-foreground`, `border-input`).
-Use those utilities. Opacity modifiers on a token (`bg-input/50`) are fine.
+| Token                        | Role                                       |
+| ---------------------------- | ------------------------------------------ |
+| `background`                 | The page                                   |
+| `sidebar`                    | App navigation                             |
+| `dialog`                     | Modal panels                               |
+| `card`                       | Raised blocks                              |
+| `popover`                    | Menus, popovers, command palette           |
+| `muted`                      | Tracks, wells, tab lists, quiet containers |
+| `glass-fill`, `glass-stroke` | Floating controls over scrolling content   |
 
-Dark is the default theme (`:root`). Light applies under `[data-theme="light"]`. The `dark:`
-variant matches `[data-theme="dark"]`.
-
-### Surfaces
-
-Surfaces are opaque. Text, borders, hover and selection are ink at an opacity, so they read
-the same on any surface.
-
-| Token                        | Role                                                                  |
-| ---------------------------- | --------------------------------------------------------------------- |
-| `background`                 | The page                                                              |
-| `sidebar`                    | App navigation                                                        |
-| `dialog`                     | Modal panels (`DialogContent`)                                        |
-| `card`                       | Raised blocks inside a page or dialog                                 |
-| `popover`                    | Menus, popovers, command palette                                      |
-| `muted`                      | Tracks and wells: segmented control track, tab list, quiet containers |
-| `glass-fill`, `glass-stroke` | Floating controls over scrolling content (`.glass`)                   |
-
-**The lightness order flips between themes.** Check both before you pick a fill.
+**The lightness order flips between themes**, so check both before picking a fill:
 
 |       | Darkest → lightest                                                 |
 | ----- | ------------------------------------------------------------------ |
 | Dark  | `background` = `sidebar` → `dialog` → `card` = `muted` = `popover` |
 | Light | `card` = `muted` → `sidebar` → `background` = `dialog` = `popover` |
 
-So `bg-background` on a `bg-muted` track looks raised in light mode and sunken in dark mode.
-A selected item inside a track needs a dark-mode override:
+A selected item in a muted track therefore needs a dark override: `aria-pressed:bg-background aria-pressed:shadow-sm dark:aria-pressed:bg-input/50`.
 
-```tsx
-// Selected item in a muted track
-"aria-pressed:bg-background aria-pressed:shadow-sm dark:aria-pressed:bg-input/50";
-```
+| State                               | Token                                                      |
+| ----------------------------------- | ---------------------------------------------------------- |
+| Hover, menu highlight, open trigger | `accent`                                                   |
+| Focus                               | `focus-visible:ring-3 focus-visible:ring-ring/50`          |
+| Disabled                            | `opacity-50`, or `primary-disabled` for the primary button |
+| Invalid                             | `destructive` border and ring                              |
 
-Shared Tabs does the same with `dark:data-active:bg-input/30` and a border.
-
-### Interaction fills
-
-| State                               | Token                                                                  |
-| ----------------------------------- | ---------------------------------------------------------------------- |
-| Hover, menu highlight, open trigger | `accent`                                                               |
-| Selected in a track                 | `background` (light), `input/50` (dark)                                |
-| Focus                               | `ring` at 50%, 3px (`focus-visible:ring-3 focus-visible:ring-ring/50`) |
-| Disabled                            | `opacity-50`, or `primary-disabled` for the primary button             |
-| Invalid                             | `destructive` border and ring                                          |
-
-### Ink
-
-`foreground` → `muted-foreground` → `faint-foreground`, strongest to quietest. Links use `link`.
-Unread and working states use `unread` and `status-working`.
+Ink runs `foreground` → `muted-foreground` → `faint-foreground`. Links use `link`; unread and working states use `unread` and `status-working`.
 
 ## Typography
 
-System font (`font-sans`). Regular weight is 420 on macOS, where 400 reads thin. Use
-`font-medium` (500) for emphasis and titles and `font-semibold` (600) sparingly.
-
-Tailwind's default text sizes are removed. Use the scale:
+System font. Use `font-medium` for emphasis and titles, `font-semibold` sparingly. Tailwind's default sizes are removed; use the scale:
 
 | Utility         | Size / line | Use                                         |
 | --------------- | ----------- | ------------------------------------------- |
@@ -131,258 +76,69 @@ Tailwind's default text sizes are removed. Use the scale:
 | `text-body-lg`  | 15 / 22     | Section titles, `xl` buttons                |
 | `text-heading3` | 17 / 24     | Settings section headings                   |
 | `text-heading2` | 22 / 28     | Dialog and page titles                      |
-| `text-heading1` | 26 / 32     | Rare, top-level headings                    |
+| `text-heading1` | 26 / 32     | Rare top-level headings                     |
 | `text-display`  | 32 / 40     | Onboarding and empty-state heroes           |
 
-Use `SectionHeading` (`heading`, `title`, `label` variants) for section names instead of
-styling an `h3` by hand. Mobile uses `typeScale` in iOS points (body 17/22) and caps dynamic
-type at `MAX_FONT_SCALE`.
+Name sections with `SectionHeading`, never a hand-styled `h3`.
 
-## Spacing and layout
+## Layout
 
-Tailwind's default 4px scale, with no custom spacing tokens. Common rhythm:
+Tailwind's 4px scale, no custom spacing. Controls `gap-1.5 px-2.5`; settings rows `px-4 py-3`, groups `space-y-8`; dialogs `p-6`. Settings content uses `SETTINGS_CONTENT_WIDTH` (`max-w-2xl`). Forms use `FieldGroup`, `Field` and `FieldLabel`, never hand-spaced labels.
 
-- Inside a control: `gap-1.5`, `px-2.5`.
-- Settings rows: `px-4 py-3`. Groups: `space-y-8`.
-- Dialog and panel padding: `p-6`, and `sm:px-8` for wide panels.
-- Settings content column: `SETTINGS_CONTENT_WIDTH` (`max-w-2xl`, 672px). The settings
-  overlay is sized to fit sidebar (200px), padding (64px) and that column.
+**One text edge.** Text on a page starts on one vertical line and trailing controls end on one line: rows inside a bordered group or muted card set the edge with their padding, headings above a group are inset to it (`SettingsGroup` does this), and `Input`, `Textarea` and select triggers share one text inset.
 
-Forms lay out with `FieldGroup`, `Field` and `FieldLabel` so every form has the same rhythm.
-Never hand-space labels.
+## Radius, elevation, motion
 
-### One text edge
+Radii derive from `--radius`: `rounded-lg` for controls and menu items, `rounded-xl` for cards, settings groups and default dialogs, `rounded-2xl` for large dialogs, `rounded-full` for avatars, floating buttons and chips, never action buttons.
 
-Text on a page starts on one vertical line, and trailing controls end on one line.
+Separate with surface order and `border-border` first, shadow second: `shadow-sm` lifts a selected track item, `ring-1 ring-foreground/10` outlines dialogs, `overlay` dims behind modals.
 
-- Inside a bordered group or muted card, rows are padded (`px-4`, or `px-3.5` in the Vault
-  list) and their text sets the edge.
-- Headings above a group are inset to that edge: `SettingsGroup` titles do this, and a hand-built
-  header row uses the same inset (`mx-px px-4` over a bordered group, `px-4` or `px-3.5` over a
-  borderless card).
-- A `FieldLabel` above its control starts where the control's text does (border plus padding,
-  13px). The component does this; don't add padding by hand.
-- `Input`, `Textarea` and select triggers share one text inset, so stacked controls line up.
-- A header's action button ends on the same line as the controls in the rows below.
+Motion is short and functional: `duration-100` for dialogs, `duration-150` for hover and colour, `duration-200` for panels and disclosures, easing out on enter. AI moments (loading, shimmer, success) reuse `apps/web/src/components/ai/`.
 
-## Radius
+## Icons
 
-All radii derive from `--radius` (0.75rem): `rounded-sm` −4px, `rounded-md` −2px, `rounded-lg`
-= radius, `rounded-xl` +4px, `rounded-2xl` +8px.
-
-| Radius         | Use                                                           |
-| -------------- | ------------------------------------------------------------- |
-| `rounded-lg`   | Controls, segmented tracks and items, menu items              |
-| `rounded-xl`   | Cards, settings groups, default dialogs                       |
-| `rounded-2xl`  | Large dialogs and overlays                                    |
-| `rounded-full` | Avatars, floating buttons, filter chips. Never action buttons |
-
-## Elevation
-
-No elevation tokens. Separation comes from surface order and borders first, shadow second.
-
-- `border-border` (ink at low opacity) separates rows and groups.
-- `ring-1 ring-foreground/10` outlines dialogs.
-- `shadow-sm` lifts a selected item in a track. Larger shadows belong to popovers and menus,
-  which the shadcn components already set.
-- `overlay` dims behind modals.
-
-## Motion
-
-No motion tokens. Keep it short and functional.
-
-| Duration       | Use                                        |
-| -------------- | ------------------------------------------ |
-| `duration-100` | Dialog open and close                      |
-| `duration-150` | Hover and colour transitions (most common) |
-| `duration-200` | Panel and disclosure movement              |
-
-Ease out on enter. Open and close use `tw-animate-css` (`animate-in fade-in-0 zoom-in-95`).
-AI moments (loading, shimmer, success) reuse `apps/web/src/components/ai/`.
-
-## Iconography
-
-Lucide (`lucide-react`). Default size `size-4`, `strokeWidth={1.75}` in navigation. Mirror
-directional icons in RTL (`rtl:rotate-180`). An icon-only control needs an accessible name and
-usually an `IconTooltip`.
-
-- An icon-only button in a row or card uses `size="icon"` (32px, the height of an input), not
-  `icon-sm` or `icon-xs`, so its hit area matches the controls beside it.
-- A button carries at most one icon, at the start (`data-icon="inline-start"`). A button that
-  opens a menu doesn't add a chevron when it already has an icon.
+Lucide, `size-4`, `strokeWidth={1.75}` in navigation, mirrored for RTL with `rtl:rotate-180`. Icon-only controls need an accessible name and usually an `IconTooltip`, and use `size="icon"` in rows so their hit area matches neighbouring controls. A button has at most one icon, at the start.
 
 ## Components
 
-Web and Electron use shadcn/ui (style `base-nova`) on Base UI, vendored into
-`packages/ui-web/src/components/ui` from the official registry only:
+Use shadcn/ui (`base-nova`) on Base UI in `packages/ui-web/src/components/ui`, added only from the official registry with `pnpm exec shadcn add <component>`. Reuse them before building anything by hand.
 
-```bash
-pnpm exec shadcn add <component>
-```
+`Button`, `Input`, `InputGroup`, `SelectTrigger` and `OptionSelect` take height only from `size`: `xs` 24, `sm` 28, `default` 32, `lg` 36, `xl` 48 (squares `icon-xs` to `icon-lg`).
 
-Reuse these before writing anything by hand. `pnpm checks` rejects some hand-rolled copies.
+| Button variant          | Use                                                           |
+| ----------------------- | ------------------------------------------------------------- |
+| `default`               | The one primary action in a view                              |
+| `secondary`             | Row and header actions; the usual choice                      |
+| `outline`               | Rare: a secondary action that needs an edge on a busy surface |
+| `ghost`                 | Toolbars and icon-only actions                                |
+| `text`, `link`          | Inline action that reads as text; navigation inside copy      |
+| `destructive-secondary` | Remove, delete, leave, disconnect: neutral, red on hover      |
+| `destructive`           | The confirming button of a destructive confirmation           |
+| `floating`              | Glass pill over scrolling content                             |
 
-### Control sizes
+Destructive actions stay neutral until reached for: a labelled one uses `destructive-secondary` with an icon that says what happens (`Trash2`, `LogOut`, `Unplug`), an icon-only one is `ghost` with a red hover, and red at rest is only for the confirmation step. Put them in menus or at the bottom of an edit form, not on every row.
 
-`Button`, `Input`, `InputGroup`, `SelectTrigger` and `OptionSelect` take height from the `size`
-prop only (`control-size.ts`), so controls side by side line up:
+| Need                                      | Use                               | Not                |
+| ----------------------------------------- | --------------------------------- | ------------------ |
+| One of a fixed list                       | `OptionSelect`                    | Native `<select>`  |
+| One of 2–4 short options, all visible     | Segmented `ToggleGroup`           | Radio group        |
+| Views of the same content                 | `Tabs`                            | Segmented control  |
+| On or off, applies at once                | `Switch`                          | Checkbox           |
+| Agree or select in a form                 | `Checkbox`                        | Switch             |
+| Confirm a destructive action              | `AlertDialog` (`ConfirmDialog`)   | `Dialog`           |
+| Transient result                          | `toast` (sonner)                  | Inline banner      |
+| Status that stays until something changes | `Notice`, beside what it is about | Bare coloured text |
+| Nothing here yet                          | `Empty`                           | Custom text block  |
 
-| Size      | Height | Square    |
-| --------- | ------ | --------- |
-| `xs`      | 24     | `icon-xs` |
-| `sm`      | 28     | `icon-sm` |
-| `default` | 32     | `icon`    |
-| `lg`      | 36     | `icon-lg` |
-| `xl`      | 48     |           |
+- **Segmented control:** `ToggleGroup variant="segmented"`; add only layout classes. Use `size="sm"` beside small controls.
+- **Dialog:** sizes `default` (`max-w-sm`), `md` 600px, `lg`, `xl`, `2xl`. Every dialog has a `DialogTitle`; add a `DialogDescription` only when the title doesn't say what happens.
+- **Settings:** `SettingsGroup` and `SettingsRow` from `apps/web/src/components/settings/SettingsRows.tsx`. Prefer label-left, control-right rows; selects in rows are `w-56`; a list with an add action gets a `SectionHeading` with a `secondary` `Plus` button, inset to the text edge.
+- **Bot identity:** bots carry the only hue, from `botColors`, through the avatar components in `packages/ui-web/src`. Never tint other UI with a bot colour.
 
-### Button
+## Copy
 
-| Variant                 | Use                                                                                      |
-| ----------------------- | ---------------------------------------------------------------------------------------- |
-| `default`               | The one primary action on a screen (ink fill)                                            |
-| `secondary`             | Row actions, header actions, Edit, Rename, Change password. The usual choice             |
-| `outline`               | Rare: a secondary action that needs an edge on a busy surface                            |
-| `ghost`                 | Toolbars and icon-only actions                                                           |
-| `text`                  | Inline action that reads as text                                                         |
-| `link`                  | Navigation inside copy                                                                   |
-| `destructive-secondary` | Remove, delete, leave or disconnect on an ordinary page: neutral, red on hover and press |
-| `destructive`           | The confirming button in a destructive confirmation (tinted red)                         |
-| `floating`              | Pill over scrolling content (glass)                                                      |
-
-One `default` button per view. Destructive actions go in menus or the bottom of an edit form,
-not repeated per row.
-
-**Destructive actions stay neutral until you reach for them.** A page lined with red text reads
-as an alarm. On ordinary pages:
-
-- A labelled button uses `destructive-secondary` with an icon that says what happens: `Trash2`
-  for remove and delete, `LogOut` for leave, `Unplug` for disconnect. Don't use a trash can for
-  actions that delete nothing.
-- An icon-only button (a trash can at the end of a row) is `ghost` with `text-muted-foreground`
-  and a red hover and press tint.
-- Red at rest is for the confirmation step: the `destructive` button in an `AlertDialog`, or a
-  danger container that holds the final form (deleting an account).
-
-### Choosing between similar controls
-
-| Need                                                   | Use                             | Not                                  |
-| ------------------------------------------------------ | ------------------------------- | ------------------------------------ |
-| Pick one of a fixed list                               | `OptionSelect`                  | Native `<select>` (check rejects it) |
-| Pick one of 2–4 short options, all visible             | Segmented control               | Radio group                          |
-| Switch views of the same content                       | `Tabs`                          | Segmented control                    |
-| On or off, applies at once                             | `Switch`                        | Checkbox                             |
-| Agree or select in a form                              | `Checkbox`                      | Switch                               |
-| Confirm a destructive action                           | `AlertDialog` (`ConfirmDialog`) | `Dialog`                             |
-| Transient result                                       | `toast` (sonner)                | Inline banner                        |
-| A status or failure that stays until something changes | `Notice`                        | Bare coloured text                   |
-| Nothing here yet                                       | `Empty`                         | Custom text block                    |
-
-### Segmented control
-
-`ToggleGroup` with `variant="segmented"` draws the muted track, and its items take the selected
-style, including the lighter dark-mode fill. Use `size="sm"` (28px) beside other small controls.
-Layout classes (`grid grid-cols-N`, `w-full`) are the only ones you add.
-
-```tsx
-<ToggleGroup variant="segmented" spacing={1} className="grid grid-cols-3" value={[value]}>
-  <ToggleGroupItem value="a">A</ToggleGroupItem>
-```
-
-A standalone `Toggle` in a hand-built track takes `variant="segmented"` too.
-
-### Dialog
-
-`DialogContent` sizes: `default` (`max-w-sm`, confirmations and short forms), `md` 600px,
-`lg` 760×680, `xl` 920×680, `2xl` 1080×760. Large sizes use `bg-dialog`, `rounded-2xl` and their
-own scroll panes. Every dialog has a `DialogTitle`. Add a `DialogDescription` only when the
-title alone doesn't say what happens.
-
-### Notice
-
-`Notice` (`apps/web/src/components/Notice.tsx`) is a tinted message box with `error`, `warning`
-and `success` tones. The tone's icon carries the colour, the text stays `foreground`, and errors
-render with `role="alert"` and the others with `role="status"`. Put it next to what it is about
-(a provider error inside the provider section), not at the top of the page.
-
-```tsx
-{
-  error ? <Notice tone="error">{error}</Notice> : null;
-}
-```
-
-### Settings
-
-Settings screens use `SettingsGroup` (titled, bordered list) and `SettingsRow` (label then
-control, wrapping when narrow) from `apps/web/src/components/settings/SettingsRows.tsx`, inside
-`SETTINGS_CONTENT_WIDTH`.
-
-- Prefer rows (label left, control right) to a stacked form. A setting's longer setup (an API
-  key, server fields, sign-in) goes inside its row's children, under the label.
-- Selects in a row get a fixed width (`w-56`) so rows line up. Switches sit at the end of the row.
-- A list with an add action gets a section header: `SectionHeading` (`heading` variant) on the
-  left, a `secondary` button with a `Plus` icon on the right, inset to the text edge. The list
-  sits below, in a `SettingsGroup` or a muted card (`rounded-xl bg-muted/50`). Approvals (Rules),
-  Vault (Items) and Memory (Memory provider) follow this. When a heading would only repeat the
-  page title, pass the button as the group's `action` with no `title`, as Spaces does.
-- A record opened from a muted-card list shows its fields in the same card, so it looks the same
-  open as in the list.
-
-### Card and Empty
-
-`Card` is a `bg-card` block with `rounded-xl`. `Empty` is the shared empty state. Its `icon`
-media variant sits on `bg-muted`.
-
-### Bot identity
-
-Bots carry the only hue in app chrome, from `botColors`. Use the avatar components in
-`packages/ui-web/src` (`bot-avatar`, `group-avatar`, `logo-avatar`, `notification-avatar`).
-Never tint other UI with a bot colour.
-
-## Voice and copy
-
-Every visible word is UI.
-
-- Start by asking what can be removed. No explainer text that repeats the interface.
-- No em dashes in copy. Use a period, comma or colon (`no-em-dash-copy` check).
-- A picker carries a label or sits beside the thing it chooses for. No raw ids on screen.
-- A PR that adds user-facing copy quotes it and says why it can't be removed or disclosed later.
-- UI strings go through Lingui. Feature PRs never edit `messages.po`.
-
-Proposed, not yet agreed with maintainers (observed in existing copy, not written down):
-
-- Sentence case, short and plain.
-- Empty states say what goes here and offer the one action that adds it.
-- Errors say what happened and what to do, without blame.
-
-## Mobile
-
-Native-first: Expo Router, Expo UI (SwiftUI, Liquid Glass), native sheets, menus, alerts,
-pickers and switches. Custom surfaces (thread, composer, avatars, cards) use `StyleSheet` with
-tokens from `apps/mobile/lib/appearance/appearance.ts`. System chrome uses `PlatformColor` via
-`lib/native/native.ts`.
+Every visible word is UI. Start by asking what can be removed; no text that repeats the interface. Use sentence case, plain words, and no em dashes (`no-em-dash-copy`). A picker carries a label or sits beside what it chooses for, and no raw id reaches the screen. Empty states say what goes there and offer the one action that adds it; errors say what happened and what to do. Strings go through Lingui.
 
 ## Checking a UI change
 
-1. Look at it in **both themes**, especially fills on fills.
-2. Run the [ux-declutter](.agents/skills/ux-declutter/SKILL.md) pass on a real screenshot.
-3. `pnpm lint` and `pnpm checks`.
-4. For a PR, embed the CI E2E screenshot (see AGENTS.md).
-
-## Known gaps
-
-These need a decision from maintainers rather than a code change:
-
-- No elevation or motion tokens. The conventions above describe current usage; tokens would only
-  be worth adding once a second value is needed for the same role.
-- Light-theme `card` and `muted` are darker than `background`, the opposite of dark, where they
-  are lighter. Worth a deliberate decision rather than a per-component fix.
-
-Tinted boxes that stay hand-built on purpose, because `Notice` (a message in a box) doesn't fit:
-
-- The account deletion container holds the final form, not just a message.
-- The MCP servers error wraps `ErrorNotice`, which adds a troubleshooting link.
-- The computer screen's send error is an edge-to-edge strip across the pane.
-- The composer error is an animated strip above the message box, with its own actions.
-
-`destructive` buttons and menu items were all checked: each one confirms an action, sits in a
-menu, or ends or declines a call, so none needs the neutral treatment.
+Look at it in both themes, run [ux-declutter](.agents/skills/ux-declutter/SKILL.md) on a real screenshot, then `pnpm lint` and `pnpm checks`.
