@@ -1,3 +1,0 @@
-// What a server offers on its sign-in form.
-shape SignInOptions
-  demo: bool

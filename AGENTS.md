@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Rakazo here is the Lean Core fork: `apps/api`, `apps/worker`, `apps/web` (plus `apps/cli`) on Postgres, with shared packages and Docker computers. `apps/mobile`, `apps/desktop`, `apps/exact` and `apps/www` are slated for removal (`AUDIT_REPORT.md`), so do not extend them. The first question for any change is whether it should exist at all. Removing code beats adding it.
+Rakazo here is the Lean Core fork: `apps/api`, `apps/worker`, `apps/web` (plus `apps/cli`) on Postgres, with shared packages and Docker computers. `apps/mobile` and `apps/desktop` are slated for removal (`AUDIT_REPORT.md`), so do not extend them. The first question for any change is whether it should exist at all. Removing code beats adding it.
 
 ## Safety
 
@@ -37,7 +37,6 @@ Rakazo here is the Lean Core fork: `apps/api`, `apps/worker`, `apps/web` (plus `
 
 - Read `DESIGN.md` first. Use `@rakazo/ui-tokens` colors (never hex or `[var(--…)]`), the shadcn/Base UI components in `packages/ui-web` (`SectionHeading`, `OptionSelect`, `FieldGroup` / `Field` / `FieldLabel`), and the `size` prop for control heights.
 - Keep copy minimal and reveal advanced options only when relevant, but every control must say what it acts on. No raw ids on screen, and no em dashes joining clauses. Review UI changes with `.agents/skills/ux-declutter/SKILL.md`.
-- Update `scripts/feature-map/feature-map.mjs` when a web route, settings section or panel is added or removed.
 
 ## Tests and checks
 
