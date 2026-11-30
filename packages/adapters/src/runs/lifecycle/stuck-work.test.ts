@@ -2,8 +2,6 @@ import type { JobPublisher, NotificationProvider } from "@rakazo/adapter-kit";
 import { STUCK_WORK_NOTICE, stuckWorkStatusMessage } from "@rakazo/core";
 import type { PrismaClient, ThreadEvents } from "@rakazo/db";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ExpoPushProvider } from "../../notifications/expo-push.js";
-import { MemoryPushTokenStore } from "../../notifications/push-token-store.test-support.js";
 import { createJobReconciler } from "../wakeups/job-reconciler.js";
 import {
   expireWaitHoldingSecrets,
@@ -32,7 +30,7 @@ function candidate(status: "queued" | "waiting_takeover", hours: number) {
     botId: "bot-1",
     userId: "user-1",
     taskId: "task-1",
-    bot: { name: "Ada", color: "blue", avatarSet: "organic", notifyOnFinish: true },
+    bot: { name: "Ada", notifyOnFinish: true },
     thread: { groupId: null as string | null },
   };
 }
@@ -118,7 +116,6 @@ describe("reconcileStuckWork", () => {
         body: "It has been waiting to start.",
         botId: "bot-1",
         threadId: "thread-1",
-        sender: expect.objectContaining({ botId: "bot-1", name: "Ada" }),
       },
       expect.objectContaining({ spaceId: "space-1", userId: "user-1" }),
     );
@@ -173,94 +170,6 @@ describe("reconcileStuckWork", () => {
 
     expect(send).toHaveBeenCalledTimes(1);
     expect(stamps).toHaveLength(1);
-  });
-
-  it("does not stamp a reminder until Expo has a token to deliver it", async () => {
-    const tokens = new MemoryPushTokenStore();
-    const run = candidate("queued", 5);
-    const stamps: Array<{ runId: string | null; payload: unknown }> = [];
-    const prisma = noticePrisma(run, stamps);
-    const { jobs } = publisher();
-    const push = new ExpoPushProvider(tokens);
-
-    await reconcileStuckWork({ prisma, jobs, notifications: push, now, batchSize: 100 });
-
-    expect(stamps).toHaveLength(0);
-
-    await tokens.save(run.userId, "ExponentPushToken[test]");
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(async () => Response.json({ data: { status: "ok", id: "ticket" } })),
-    );
-    await reconcileStuckWork({ prisma, jobs, notifications: push, now, batchSize: 100 });
-
-    expect(stamps).toEqual([
-      expect.objectContaining({
-        runId: run.id,
-        payload: {
-          notice: STUCK_WORK_NOTICE,
-          updatedAt: run.updatedAt.toISOString(),
-          state: "delivered",
-        },
-      }),
-    ]);
-  });
-
-  it("drops the claim when the token is removed before Expo accepts the push", async () => {
-    const tokens = new MemoryPushTokenStore();
-    const run = candidate("queued", 5);
-    const stamps: Array<{ id?: string; runId: string | null; payload: unknown }> = [];
-    const prisma = noticePrisma(run, stamps);
-    const { jobs } = publisher();
-    const push = new ExpoPushProvider(tokens);
-    await tokens.save(run.userId, "ExponentPushToken[test]");
-    const fetchMock = vi.fn(async () => Response.json({ data: { status: "ok", id: "ticket" } }));
-    vi.stubGlobal("fetch", fetchMock);
-    const hasPushRecipient = push.hasPushRecipient.bind(push);
-    push.hasPushRecipient = async (userId) => {
-      const registered = await hasPushRecipient(userId);
-      if (registered) await tokens.remove(userId);
-      return registered;
-    };
-
-    await reconcileStuckWork({ prisma, jobs, notifications: push, now, batchSize: 100 });
-
-    expect(fetchMock).not.toHaveBeenCalled();
-    expect(stamps).toHaveLength(0);
-
-    await tokens.save(run.userId, "ExponentPushToken[later]");
-    push.hasPushRecipient = hasPushRecipient;
-    await reconcileStuckWork({ prisma, jobs, notifications: push, now, batchSize: 100 });
-
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(stamps).toEqual([
-      expect.objectContaining({
-        payload: expect.objectContaining({ state: "delivered" }),
-      }),
-    ]);
-  });
-
-  it("stops reminding once Expo reports the device unregistered", async () => {
-    const tokens = new MemoryPushTokenStore();
-    const run = candidate("queued", 5);
-    const stamps: Array<{ runId: string | null; payload: unknown }> = [];
-    const prisma = noticePrisma(run, stamps);
-    const { jobs } = publisher();
-    const push = new ExpoPushProvider(tokens);
-    await tokens.save(run.userId, "ExponentPushToken[gone]");
-    const fetchMock = vi.fn(async () =>
-      Response.json({
-        data: { status: "error", message: "gone", details: { error: "DeviceNotRegistered" } },
-      }),
-    );
-    vi.stubGlobal("fetch", fetchMock);
-
-    await reconcileStuckWork({ prisma, jobs, notifications: push, now, batchSize: 100 });
-    await reconcileStuckWork({ prisma, jobs, notifications: push, now, batchSize: 100 });
-
-    expect(fetchMock).toHaveBeenCalledOnce();
-    expect(stamps).toHaveLength(0);
-    await expect(push.hasPushRecipient(run.userId)).resolves.toBe(false);
   });
 
   it("retries a pending reminder left behind when the worker stops", async () => {

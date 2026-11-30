@@ -1,6 +1,5 @@
 import type {
   JobPublisher,
-  NotificationProvider,
   ProductAnalytics,
   RealtimeFanout,
   SecretStore,
@@ -12,16 +11,12 @@ import {
   describeRowSecurity,
   installAuditEventStore,
   installSecurityEventStore,
-  observeThreadChanges,
-  pushSessionExpiresAt,
   rowSecurityWarning,
   timeZoneWarning,
   verifyContentKeys,
 } from "@rakazo/db";
 import { bestEffort, getLogger } from "@rakazo/logging";
 import { createProductAnalytics } from "../analytics/product-analytics.js";
-import type { ApnsVoipConfig } from "../calls/apns-voip.js";
-import { createApnsActivityProvider, createApnsVoipProvider } from "../calls/apns-voip-config.js";
 import { meetingCalendarScope } from "../meetings/calendar/calendar-notifications.js";
 import { MeetingCalendarService } from "../meetings/calendar/calendar-service.js";
 import { configuredMeetingMedia } from "../meetings/meeting-media-grant.js";
@@ -37,9 +32,6 @@ import {
   isMessagingSurfaceEnabled,
   messagingPlatformsFromEnv,
 } from "../messaging/messaging-platforms.js";
-import { ExpoPushProvider } from "../notifications/expo-push.js";
-import { PrismaPushTokenStore } from "../notifications/push-token-store.js";
-import { WorkActivities } from "../runs/lifecycle/work-activity.js";
 import { createRunSecretWriter } from "../secrets/run-secret.js";
 import { withSecretWriteAhead } from "../secrets/secret-cleanup.js";
 import { withSecretPersistence } from "../secrets/secret-persistence.js";
@@ -92,8 +84,6 @@ export type ServerFoundation = {
   events: ThreadEvents;
   /** The queue built from this client; a secret written or dropped before then gets no backup. */
   useJobs: (jobs: JobPublisher) => void;
-  /** Push delivery built later; thread changes before then update no live status cards. */
-  useWorkActivities: (workActivities: WorkActivities | undefined) => void;
 };
 
 /**
@@ -111,11 +101,7 @@ export async function startServerFoundation(input: {
   if (rowSecurity) logger.warn(rowSecurity);
   const timeZone = await bestEffort("database time zone check", timeZoneWarning(prisma));
   if (timeZone) logger.warn(timeZone);
-  let workActivities: WorkActivities | undefined;
-  // Every thread change this process commits also updates its users' live status cards.
-  const realtime = observeThreadChanges(input.realtime, (threadId) =>
-    workActivities?.threadChanged(threadId),
-  );
+  const { realtime } = input;
   let secretCleanupJobs: JobPublisher | undefined;
   const secrets = withSecretWriteAhead(
     await startSecretStore(input.encryptionKey, process.env, realtime),
@@ -145,44 +131,7 @@ export async function startServerFoundation(input: {
     useJobs: (jobs) => {
       secretCleanupJobs = jobs;
     },
-    useWorkActivities: (next) => {
-      workActivities = next;
-    },
   };
-}
-
-/** Phone push, VoIP calls and live status cards, built alike in the API and the worker. */
-export async function createPushDelivery(input: {
-  prisma: PrismaClient;
-  jobs: JobPublisher;
-  encryptionKey: string;
-  expoAccessToken: string | undefined;
-  apnsVoip: ApnsVoipConfig | undefined;
-  /** Test-only stand-in; no push provider is built beside it. */
-  notifications?: NotificationProvider;
-}) {
-  const { prisma, encryptionKey, apnsVoip } = input;
-  const pushTokens = new PrismaPushTokenStore(prisma, encryptionKey);
-  const notifications =
-    input.notifications ??
-    new ExpoPushProvider(pushTokens, {
-      sessionExpiresAt: (sessionId) => pushSessionExpiresAt(prisma, sessionId),
-      notificationSounds: async (userId) =>
-        (
-          await prisma.user.findUnique({
-            where: { id: userId },
-            select: { notificationSounds: true },
-          })
-        )?.notificationSounds === true,
-      jobs: input.jobs,
-      accessToken: input.expoAccessToken,
-      voip: await createApnsVoipProvider(apnsVoip),
-    });
-  const activityPush = await createApnsActivityProvider(apnsVoip);
-  const workActivities = activityPush
-    ? new WorkActivities(prisma, encryptionKey, activityPush)
-    : undefined;
-  return { pushTokens, notifications, workActivities };
 }
 
 /**

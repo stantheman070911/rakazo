@@ -58,17 +58,11 @@ export const SESSIONLESS_ROUTES: Readonly<Record<string, string>> = {
   "POST /api/v1/plugin-submissions": "public: anyone may submit a plugin, limited per address",
   "GET /api/v1/assets/mermaid.js": "public: a script that is the same for every caller",
   "GET /api/v1/assets/page-runtime.js": "public: a script that is the same for every caller",
-  "GET /.well-known/apple-app-site-association":
-    "public: the apps this domain's passkeys work in, from configuration",
-  "GET /.well-known/assetlinks.json":
-    "public: the apps this domain's passkeys work in, from configuration",
   "GET /.well-known/oauth-authorization-server": "public: MCP sign-in server metadata",
   "GET /.well-known/oauth-protected-resource": "public: MCP resource metadata",
   "GET /.well-known/oauth-protected-resource/api/mcp": "public: MCP resource metadata",
   "GET /api/monitoring/config": "public: where clients send error reports, from configuration",
   "POST /api/monitoring/tunnel": "public: forwards an error report to the configured project only",
-  "POST /api/monitoring/native/:surface/api/0/envelope/":
-    "public: forwards an error report to the configured project only",
   "POST /api/csp-report": "public: logs a browser's policy violation report, limited per address",
   "GET /api/devices/connect":
     "none: only says to upgrade; the socket is upgraded before the app, by the device's token",

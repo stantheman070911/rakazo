@@ -1,14 +1,6 @@
 import { ORPCError } from "@orpc/server";
 import { createAdapterContext, runJobKey } from "@rakazo/adapter-kit";
-import {
-  claimNativeCalendar,
-  finishNativeCalendar,
-  getActiveTeachingSession,
-  nativeCalendarDeviceDigest,
-  pendingNativeCalendar,
-  settleCallRequest,
-  wakeRun,
-} from "@rakazo/adapters";
+import { getActiveTeachingSession, settleCallRequest, wakeRun } from "@rakazo/adapters";
 import type { Actor } from "@rakazo/contracts";
 import {
   CALL_CLIENT_NONCE_PREFIX,
@@ -80,20 +72,6 @@ export function callMarkerClientNonce(callId: string): string {
 /** A send with routines that already has runs saved under its nonce. */
 class SavedSubmission extends Error {}
 
-function calendarDevice(
-  { actor, nativeSessionId }: { actor: Actor; nativeSessionId?: string },
-  key: string,
-) {
-  return nativeSessionId
-    ? {
-        spaceId: actor.spaceId,
-        userId: actor.userId,
-        sessionId: nativeSessionId,
-        deviceDigest: nativeCalendarDeviceDigest(key),
-      }
-    : undefined;
-}
-
 export function threadsRoutes(ctx: RouterContext) {
   const { deps, authed, callsEnabled, codexCatalog, repos, agentSkills } = ctx;
   /** The bot a reaction can wake: the thread's bot, or in a group the bot that wrote the message. */
@@ -110,8 +88,7 @@ export function threadsRoutes(ctx: RouterContext) {
     actor: Actor,
     input: UserSendInput,
     startRoutines?: Parameters<typeof sendAsUser>[3],
-    nativeSessionId?: string,
-  ) => sendAsUser({ ...deps, codexCatalog }, actor, input, startRoutines, nativeSessionId);
+  ) => sendAsUser({ ...deps, codexCatalog }, actor, input, startRoutines);
   return {
     threads: {
       head: authed.threads.head.handler(async ({ context, input }) => {
@@ -175,27 +152,7 @@ export function threadsRoutes(ctx: RouterContext) {
           yield event;
         }
       }),
-      send: authed.threads.send.handler(({ context, input }) =>
-        send(context.actor, input, undefined, context.nativeSessionId),
-      ),
-      nativeCalendarPending: authed.threads.nativeCalendarPending.handler(({ context, input }) => {
-        const device = calendarDevice(context, input.deviceKey);
-        return device ? pendingNativeCalendar(deps.prisma, device, input.botId) : [];
-      }),
-      nativeCalendarClaim: authed.threads.nativeCalendarClaim.handler(({ context, input }) => {
-        const device = calendarDevice(context, input.deviceKey);
-        return device ? claimNativeCalendar(deps.prisma, device, input) : null;
-      }),
-      nativeCalendarResult: authed.threads.nativeCalendarResult.handler(
-        async ({ context, input }) => {
-          const device = calendarDevice(context, input.deviceKey);
-          return {
-            accepted: device
-              ? await finishNativeCalendar(deps, device, input, input.response)
-              : false,
-          };
-        },
-      ),
+      send: authed.threads.send.handler(({ context, input }) => send(context.actor, input)),
       sendWithRoutines: authed.threads.sendWithRoutines.handler(async ({ context, input }) => {
         const { actor } = context;
         // The same checks as routines/testRun, all before anything is written.
@@ -236,7 +193,7 @@ export function threadsRoutes(ctx: RouterContext) {
         try {
           if (input.text?.trim() || input.artifactIds?.length) {
             // A saved message for this nonce is replayed before any of this runs.
-            sent = await send(actor, input, startRoutines, context.nativeSessionId);
+            sent = await send(actor, input, startRoutines);
           } else {
             // Only the routines: they all commit or none does.
             const started = await withTransactionRetry(() =>

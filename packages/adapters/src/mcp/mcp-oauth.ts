@@ -20,11 +20,9 @@ import type {
 } from "@modelcontextprotocol/sdk/shared/auth.js";
 import type { SecretStore } from "@rakazo/adapter-kit";
 import { SecretStoreUnavailableError } from "@rakazo/adapter-kit";
-import type { McpOAuthClientKind } from "@rakazo/contracts";
 import {
   isLocalhostOrLoopbackIp,
   MCP_OAUTH_CLIENT_REQUIRED,
-  MOBILE_MCP_OAUTH_STATE_PREFIX,
   mcpOAuthEnvReferences,
   parseMcpOAuthAuthorizationParams,
 } from "@rakazo/contracts";
@@ -1341,7 +1339,6 @@ export class McpOAuthBroker {
     spaceId: string;
     userId: string;
     redirectUri: string;
-    client?: McpOAuthClientKind;
     botId?: string;
     /** The client can take the code from a loopback redirect, so a server that registers
      * only loopback redirects (RFC 8252) is tried again on one when it refuses ours. */
@@ -1379,7 +1376,7 @@ export class McpOAuthBroker {
     if (activeCount >= MAX_PENDING_SESSIONS) {
       throw new McpOAuthRefusedError(TOO_MANY_PENDING);
     }
-    const sessionId = `${input.client === "mobile" ? MOBILE_MCP_OAUTH_STATE_PREFIX : ""}${randomUUID()}`;
+    const sessionId = randomUUID();
     let authorizationUrl: URL | undefined;
     const provider = this.createProvider(server, context, loaded, {
       redirectUri: input.redirectUri,

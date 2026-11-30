@@ -1,16 +1,14 @@
 import { randomBytes } from "node:crypto";
-import { mkdir, mkdtemp, readdir, readFile, rm, symlink, writeFile } from "node:fs/promises";
+import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import type { AdapterContext } from "@rakazo/adapter-kit";
 import type { PrismaClient } from "@rakazo/db";
 import { afterEach, expect, it, vi } from "vitest";
-import { PushSessionEndedError } from "../notifications/push-token-store.js";
-import { MemoryPushTokenStore } from "../notifications/push-token-store.test-support.js";
 import { ObjectArtifactStore } from "./artifact-store-factory.js";
 import { LocalArtifactStore } from "./artifacts.js";
 import { MemoryObjectStorage } from "./object-storage.test-support.js";
-import { migrateLocalArtifacts, migrateLocalPushTokens } from "./storage-migration.js";
+import { migrateLocalArtifacts } from "./storage-migration.js";
 
 const roots: string[] = [];
 async function root() {
@@ -122,71 +120,6 @@ it("leaves a verified upload intact when a database response could conceal a com
   );
   expect(f.storage.objects.size).toBe(1);
   expect(await f.local.get(f.originalKey, context)).toEqual(new Uint8Array(f.bytes));
-});
-
-it("imports only session-bound registrations and never resurrects archived files", async () => {
-  const dir = await root();
-  const tokensDir = path.join(dir, "push-tokens");
-  await mkdir(tokensDir);
-  await writeFile(path.join(tokensDir, "a.txt"), "ExponentPushToken[a]\nsession-a");
-  await writeFile(path.join(tokensDir, "b.txt"), "ExponentPushToken[b]\n");
-  await writeFile(path.join(tokensDir, "c.txt"), "ExponentPushToken[c]\nexpired");
-  await writeFile(path.join(tokensDir, "d.txt"), "ExponentPushToken[stale]\nsession-old");
-  const outside = path.join(dir, "outside");
-  await writeFile(outside, "untouched");
-  await symlink(outside, path.join(tokensDir, "link.txt"));
-  const tokens = new MemoryPushTokenStore();
-  await tokens.save("d", "ExponentPushToken[current]", "session-current");
-  const save = tokens.save.bind(tokens);
-  vi.spyOn(tokens, "save").mockImplementation(async (userId, token, sessionId) => {
-    if (sessionId === "expired") throw new PushSessionEndedError();
-    await save(userId, token, sessionId);
-  });
-  expect(await migrateLocalPushTokens(dir, tokens, true)).toEqual({
-    migrated: 0,
-    skipped: 0,
-    pending: 4,
-  });
-  expect(await tokens.list("a")).toEqual([]);
-  expect(await migrateLocalPushTokens(dir, tokens)).toEqual({
-    migrated: 1,
-    skipped: 3,
-    pending: 0,
-  });
-  expect((await tokens.list("a"))[0]?.sessionId).toBe("session-a");
-  expect((await tokens.list("d"))[0]?.token).toBe("ExponentPushToken[current]");
-  expect(await readFile(outside, "utf8")).toBe("untouched");
-  expect((await readdir(tokensDir)).filter((name) => name.endsWith(".migrated"))).toHaveLength(4);
-  await tokens.remove("a");
-  expect(await migrateLocalPushTokens(dir, tokens)).toEqual({
-    migrated: 0,
-    skipped: 0,
-    pending: 0,
-  });
-  expect(await tokens.list("a")).toEqual([]);
-});
-
-it("does not let legacy files reclaim a device already owned by another account", async () => {
-  const dir = await root();
-  await mkdir(path.join(dir, "push-tokens"));
-  await writeFile(
-    path.join(dir, "push-tokens", "old-account.txt"),
-    "ExponentPushToken[device]\nsession-old",
-  );
-  const tokens = new MemoryPushTokenStore();
-  await tokens.save("current-account", "ExponentPushToken[device]", "session-current");
-  expect(await migrateLocalPushTokens(dir, tokens)).toEqual({
-    migrated: 0,
-    skipped: 1,
-    pending: 0,
-  });
-  expect(await tokens.list("old-account")).toEqual([]);
-  expect(await tokens.list("current-account")).toEqual([
-    {
-      token: "ExponentPushToken[device]",
-      sessionId: "session-current",
-    },
-  ]);
 });
 
 it("continues past files on another original volume and reports unfinished rows", async () => {

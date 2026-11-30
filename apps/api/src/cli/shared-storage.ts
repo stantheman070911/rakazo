@@ -4,12 +4,9 @@ import {
   createArtifactStore,
   LocalArtifactStore,
   migrateLocalArtifacts,
-  migrateLocalPushTokens,
-  PrismaPushTokenStore,
   unwrapEnvFromKeyManager,
 } from "@rakazo/adapters";
 import { loadRootEnv } from "@rakazo/core/node/load-root-env";
-import { resolveEncryptionKey } from "@rakazo/core/node/secrets-guard";
 import { createDb } from "@rakazo/db";
 
 loadRootEnv();
@@ -18,9 +15,9 @@ const { values, positionals } = parseArgs({
   allowPositionals: true,
   options: { "dry-run": { type: "boolean" } },
 });
-if (positionals.length !== 1 || !["artifacts", "push-tokens"].includes(positionals[0]!))
+if (positionals.length !== 1 || positionals[0] !== "artifacts")
   throw new Error(
-    "Usage: shared-storage <artifacts|push-tokens> [--dry-run] (see docs/self-host-storage.md#shared-storage-migration)",
+    "Usage: shared-storage artifacts [--dry-run] (see docs/self-host-storage.md#shared-storage-migration)",
   );
 if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is required");
 const { prisma, pool, contentKeys } = createDb(process.env.DATABASE_URL, {
@@ -29,19 +26,12 @@ const { prisma, pool, contentKeys } = createDb(process.env.DATABASE_URL, {
 });
 const dataDir = process.env.DATA_DIR ?? "./data";
 try {
-  const counts =
-    positionals[0] === "artifacts"
-      ? await migrateLocalArtifacts(
-          prisma,
-          new LocalArtifactStore(dataDir, contentKeys),
-          createArtifactStore(dataDir, prisma),
-          { dryRun: values["dry-run"] },
-        )
-      : await migrateLocalPushTokens(
-          dataDir,
-          new PrismaPushTokenStore(prisma, resolveEncryptionKey(process.env)),
-          values["dry-run"],
-        );
+  const counts = await migrateLocalArtifacts(
+    prisma,
+    new LocalArtifactStore(dataDir, contentKeys),
+    createArtifactStore(dataDir, prisma),
+    { dryRun: values["dry-run"] },
+  );
   // Counts only: never print registrations, object paths, or account identifiers.
   process.stdout.write(`${JSON.stringify(counts)}\n`);
 } finally {

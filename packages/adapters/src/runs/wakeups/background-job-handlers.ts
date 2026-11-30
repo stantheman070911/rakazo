@@ -56,7 +56,6 @@ import type { MemoryProviderResolver } from "../../memory/memory-provider-factor
 import { settleInboundMessage } from "../../messaging/intake/settle-inbound.js";
 import type { MessagingDelivery } from "../../messaging/messaging-delivery.js";
 import type { TeamChat } from "../../messaging/team-chat/team-chat.js";
-import type { ExpoPushProvider } from "../../notifications/expo-push.js";
 import { pollPurchase } from "../../payments/purchase-poll.js";
 import { compactHistory } from "../../runtime/context/history-compaction.js";
 import { expireRunSecrets } from "../../secrets/run-secrets-expiry.js";
@@ -118,7 +117,6 @@ export function createBackgroundJobHandlers(deps: {
   cloudAgent?: CloudAgentConnection | null;
   userCloudAgents?: UserCloudAgents;
   paymentWallet?: PaymentWalletProvider | null;
-  notifications?: ExpoPushProvider;
   mediaGeneration?: MediaGenerationProvider;
   maxUploadSizeBytes?: number;
   /** Sends a lifecycle mail; absent where account mail is not configured, and the job is dropped. */
@@ -351,10 +349,6 @@ export function createBackgroundJobHandlers(deps: {
     "media.poll": asOwner(mediaJob, async (payload) => {
       await pollMediaVideo(deps, payload);
     }),
-    // A receipt belongs to a device's push token, not to a Space.
-    "push.receipt": async (payload) => {
-      await runAsSystem("check a push receipt", () => deps.notifications?.checkReceipt(payload));
-    },
     // The mail belongs to an account, not to a Space.
     "email.lifecycle": async (payload) => {
       await runAsSystem("send a lifecycle email", async () => deps.lifecycleEmail?.(payload));

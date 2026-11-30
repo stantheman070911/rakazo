@@ -19,7 +19,7 @@ survive a restart, so each API and worker replica can use its own scratch direct
 | `homes/`, `home-revisions/`, `home-downloads/` | A cache of bot homes, downloaded again when missing or older than the bucket.                                                               |
 | `staging/`                                     | Scratch for saves, removed at startup. It needs free space for the largest home you want saved.                                             |
 | `mcp-packages/`                                | Packages each process installs on first use; set `MCP_PACKAGES_DIR` to put them elsewhere.                                                  |
-| `artifacts/`, `push-tokens/`                   | Nothing new. Only an install that started without object storage has files here; see [shared storage migration](#shared-storage-migration). |
+| `artifacts/`                                   | Nothing new. Only an install that started without object storage has files here; see [shared storage migration](#shared-storage-migration). |
 | `pi-sessions/`                                 | Only with `PI_SESSION_RECORDING=true`. Each process keeps its own files, so leave it off or share the directory.                            |
 
 Docker computers mount their cached home straight from the Docker host's `DATA_DIR/homes`, so the
@@ -222,10 +222,6 @@ start them again and check a few bots' files, then delete the moved directories.
 
 ## Shared storage migration
 
-Push notification registrations now live in Postgres, encrypted with `ENCRYPTION_KEY`.
-The same key must be configured on every API and worker replica. Registrations remain
-bound to their authenticated session; deleting an account also deletes its registration.
-
 With `OBJECT_STORAGE_BUCKET` configured, new artifact contents use the existing
 object storage connection alongside computer homes. Artifact contents are always encrypted
 before upload using the space's content key and authenticated segments bound to the
@@ -245,12 +241,9 @@ while running the following commands from a maintenance container with the origi
 # Published image (run from /app/apps/api):
 node dist/cli/shared-storage.js artifacts --dry-run
 node dist/cli/shared-storage.js artifacts
-node dist/cli/shared-storage.js push-tokens --dry-run
-node dist/cli/shared-storage.js push-tokens
 
 # Source checkout equivalents:
 pnpm --filter @rakazo/api shared-storage artifacts
-pnpm --filter @rakazo/api shared-storage push-tokens
 ```
 
 The artifact migration uploads and decrypts each file to verify it before conditionally

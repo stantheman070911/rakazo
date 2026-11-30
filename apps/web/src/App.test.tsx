@@ -135,8 +135,8 @@ it("loads the board chunk only after bootstrap enables the route", async () => {
 });
 
 it.each([
-  ["hands a mobile sign-in back to the app", "mobile-session-1", "MCP callback"],
   ["sends a signed-out browser sign-in to sign in first", "session-1", "Auth in"],
+  ["treats the old mobile state like any browser sign-in", "mobile-session-1", "Auth in"],
 ])("on the MCP OAuth callback, %s", async (_name, state, text) => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   const container = document.createElement("div");

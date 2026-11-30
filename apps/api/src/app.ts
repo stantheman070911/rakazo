@@ -39,7 +39,6 @@ import {
   createMediaGenerationProvider,
   createMeetingServices,
   createPaymentWalletProvider,
-  createPushDelivery,
   createRunReconciler,
   createRunRuntime,
   createRunSandbox,
@@ -114,7 +113,7 @@ import { scimDirectory } from "./auth/directory-route.js";
 import { requestSessions } from "./auth/request-session.js";
 import { createAuthResponseAudit } from "./auth/security-audit.js";
 import { accountLifecycleHooks } from "./auth/session-hooks.js";
-import { isTrustedOrigin, mobileAuthOrigins } from "./auth/trusted-origins.js";
+import { isTrustedOrigin } from "./auth/trusted-origins.js";
 import { mountUserDeviceRoutes } from "./auth/user-devices.js";
 import { createBillingService } from "./billing/billing.js";
 import { mountBillingRoutes } from "./billing/billing-webhook.js";
@@ -134,7 +133,6 @@ import { marketingEmailRoutes, sendWelcomeEmail } from "./email/marketing-email.
 import { sendReferralEmails } from "./email/referral-email.js";
 import type { AppEnv } from "./env.js";
 import { loadEnv, withEnvOverrides } from "./env.js";
-import { mountAppAssociation } from "./http/app-association.js";
 import type { AppLifecycle } from "./http/app-lifecycle.js";
 import {
   clientIpMiddleware,
@@ -180,7 +178,7 @@ export interface AppHandles extends AppLifecycle {
   connectors: ConnectorRegistry;
   messaging?: MessagingSurface;
   email?: TransactionalEmailProvider;
-  notifications: NotificationProvider;
+  notifications?: NotificationProvider;
   executor: ReturnType<typeof createRunExecutor>;
   runtime: AgentRuntime;
 }
@@ -420,15 +418,7 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
       : new PiAgentRuntime({
           sessionRoot: env.piSessionRecording ? piSessionsRoot(env.dataDir) : undefined,
         }));
-  const { pushTokens, notifications, workActivities } = await createPushDelivery({
-    prisma,
-    jobs,
-    encryptionKey: env.encryptionKey,
-    expoAccessToken: env.expoAccessToken,
-    apnsVoip: env.apnsVoip,
-    notifications: notificationsOverride,
-  });
-  foundation.useWorkActivities(workActivities);
+  const notifications = notificationsOverride;
   const {
     provider: meetingProvider,
     media: meetingMediaConfig,
@@ -496,14 +486,11 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
               headers,
             )
         : undefined,
-    extraOrigins: [...mobileAuthOrigins(env.nodeEnv), ...env.extraAuthOrigins],
-    androidAppCertFingerprints: env.passkeyAndroidCertFingerprints,
+    extraOrigins: env.extraAuthOrigins,
     ...accountLifecycleHooks({
       spaceDeletion: spaceDeletionDeps,
       events,
       billing,
-      pushTokens,
-      workActivities,
       deviceSessions,
     }),
   });
@@ -701,8 +688,6 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
     codexCatalog,
     prisma,
     notifications,
-    pushTokens,
-    workActivities,
     events,
     ticketChanges,
     boardEvents,
@@ -774,7 +759,6 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
     });
   }
   mountAuthCapabilities(app, { env, auth, email, billing });
-  mountAppAssociation(app, env);
   if (localEmailEmulator && env.nodeEnv === "development") {
     app.get(
       "/api/dev/emails",
@@ -816,7 +800,6 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
   }
   directory?.mount(app, {
     prisma,
-    pushTokens,
     devices: deviceSessions,
     events,
     meetingCalendar,

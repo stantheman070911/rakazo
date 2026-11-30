@@ -3,14 +3,8 @@ import { describe, expect, it, vi } from "vitest";
 import type { ExecutorDeps } from "../executor/executor-deps.js";
 import { notifyMemberMessage, notifyRun } from "./run-notifications.js";
 
-vi.mock("../../notifications/notification-identity.js", () => ({
-  notificationIdentity: async () => undefined,
-}));
-// Each person's own unread count: Ada has 2 unread chats, Bea 5.
 const snoozing = vi.hoisted(() => new Set<string>());
 vi.mock("@rakazo/db", () => ({
-  countUnreadInboxChats: async (_: unknown, { userId }: { userId: string }) =>
-    userId === "user-1" ? 2 : 5,
   membersSnoozing: async (_: unknown, _threadId: string, userIds: string[]) =>
     new Set(userIds.filter((userId) => snoozing.has(userId))),
 }));
@@ -47,7 +41,7 @@ function deps({
       },
       thread: {
         findFirst: async () => ({
-          bot: { id: "bot-1", name: "Scout", color: "#000000", avatarSet: "", notifyOnFinish },
+          bot: { id: "bot-1", name: "Scout", notifyOnFinish },
           group: null,
           groupId,
         }),
@@ -56,7 +50,7 @@ function deps({
       routine: { findUnique: async () => null },
       run: {
         findFirst: async () => ({
-          bot: { id: "bot-1", name: "Scout", color: "#000000", avatarSet: "", notifyOnFinish },
+          bot: { id: "bot-1", name: "Scout", notifyOnFinish },
           thread: { groupId },
         }),
       },
@@ -127,18 +121,10 @@ describe("notifications in a shared Space", () => {
       .map((call) => (call as unknown[])[1] as { userId: string })
       .map((c) => c.userId);
 
-  it("tells everyone about a reply, each with their own unread count", async () => {
+  it("tells everyone about a reply", async () => {
     const { value, publish, send } = deps({ members: shared });
     await notifyRun(value, run, message);
     expect(recipients(send).sort()).toEqual(["user-1", "user-2"]);
-    expect(send).toHaveBeenCalledWith(
-      expect.objectContaining({ badge: 2 }),
-      expect.objectContaining({ userId: "user-1" }),
-    );
-    expect(send).toHaveBeenCalledWith(
-      expect.objectContaining({ badge: 5 }),
-      expect.objectContaining({ userId: "user-2" }),
-    );
     expect(publish.mock.calls.map((call) => (call as unknown[])[0]).sort()).toEqual([
       "user-1",
       "user-2",
@@ -199,7 +185,6 @@ describe("notifications in a shared Space", () => {
         body: "Ada: Can you plan dinner for Saturday?",
         botId: "bot-1",
         threadId: "thread-1",
-        badge: 5,
       },
       expect.objectContaining({ userId: "user-2", spaceId: "space-1" }),
     );

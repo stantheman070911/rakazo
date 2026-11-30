@@ -10,7 +10,6 @@ import {
   routineWakeupJob,
   SecretStoreUnavailableError,
 } from "@rakazo/adapter-kit";
-import * as adapters from "@rakazo/adapters";
 import { LocalAgentHomeStore, serializeModelSecret } from "@rakazo/adapters";
 import type { Actor } from "@rakazo/contracts";
 import type { PrismaClient } from "@rakazo/db";
@@ -564,109 +563,6 @@ describe("account preferences", () => {
       });
     },
   );
-
-  it.each([false, true])("checks work-card support before a token exists (%s)", async (enabled) => {
-    const { deps, actor } = preferencesDeps("robot");
-    const register = vi.fn().mockResolvedValue(false);
-    deps.workActivities = enabled ? { register, registerStarts: vi.fn() } : undefined;
-    const phone = createRouterClient(createRouter(deps), {
-      context: { actor, sessionId: "session-phone" } as never,
-    });
-
-    await expect(phone.notifications.followWorkActivity({})).resolves.toEqual({
-      following: enabled,
-    });
-    expect(register).not.toHaveBeenCalled();
-
-    // Token registration still reports whether there is work to follow.
-    const token = "ab".repeat(32);
-    await expect(phone.notifications.followWorkActivity({ token })).resolves.toEqual({
-      following: false,
-    });
-    if (enabled) expect(register).toHaveBeenCalledWith(actor.userId, "session-phone", token);
-    else expect(register).not.toHaveBeenCalled();
-  });
-
-  describe("registering a device from a session that was signed out meanwhile", () => {
-    const registrations = [
-      ["notifications/registerPush", { token: "ExponentPushToken[fake-token]" }],
-      [
-        "notifications/registerCallPush",
-        {
-          deviceId: "11111111-1111-4111-8111-111111111111",
-          platform: "android",
-          expoToken: "ExponentPushToken[fake-token]",
-        },
-      ],
-    ] as const;
-    const register = (deps: RouterDeps, actor: Actor, path: string, body: unknown) =>
-      handle(
-        appHandler(deps),
-        new Request(`http://127.0.0.1/rpc/${path}`, {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ json: body }),
-        }),
-        { prefix: "/rpc", context: { actor, sessionId: "session-phone" } as never },
-      );
-    const failingStore = (error: Error) => ({
-      list: vi.fn(async () => []),
-      save: vi.fn().mockRejectedValue(error),
-      saveDevice: vi.fn().mockRejectedValue(error),
-      importLegacy: vi.fn(async () => false),
-      endSession: vi.fn(async () => undefined),
-      remove: vi.fn(async () => undefined),
-    });
-
-    it.each(registrations)("answers %s as unauthorized", async (path, body) => {
-      const { deps, actor } = preferencesDeps("robot");
-      deps.pushTokens = failingStore(new adapters.PushSessionEndedError());
-
-      const response = await register(deps, actor, path, body);
-
-      expect(response.status).toBe(401);
-      expect(await response.json()).toEqual({
-        json: { defined: false, code: "UNAUTHORIZED", status: 401, message: "Unauthorized" },
-      });
-    });
-
-    it.each(registrations)("reports any other %s failure as a server fault", async (path, body) => {
-      const { deps, actor } = preferencesDeps("robot");
-      deps.pushTokens = failingStore(new Error("token table is locked"));
-
-      const response = await register(deps, actor, path, body);
-
-      expect(response.status).toBe(500);
-      expect(JSON.stringify(await response.json())).not.toContain("token table");
-    });
-  });
-
-  it("ends only the calling session's push registration, keeping another session's", async () => {
-    const { deps, actor } = preferencesDeps("robot");
-    const calls: string[] = [];
-    deps.pushTokens = {
-      list: vi.fn(async () => []),
-      save: vi.fn(async () => undefined),
-      importLegacy: vi.fn(async () => false),
-      endSession: vi.fn(async (userId: string, sessionId: string) => {
-        calls.push(`endSession ${userId} ${sessionId}`);
-      }),
-      remove: vi.fn(async (userId: string) => {
-        calls.push(`remove ${userId}`);
-      }),
-    };
-    // A tablet of the same account holds the registration; the phone's session signs out.
-    const phone = createRouterClient(createRouter(deps), {
-      context: { actor, sessionId: "session-phone" } as never,
-    });
-    await expect(phone.notifications.unregisterPush()).resolves.toEqual({ ok: true });
-    expect(calls).toEqual([`endSession ${actor.userId} session-phone`]);
-
-    // Without a session to end, the account-wide registration is still removed.
-    const sessionless = createRouterClient(createRouter(deps), { context: { actor } as never });
-    await expect(sessionless.notifications.unregisterPush()).resolves.toEqual({ ok: true });
-    expect(calls).toEqual([`endSession ${actor.userId} session-phone`, `remove ${actor.userId}`]);
-  });
 });
 
 describe("billing", () => {

@@ -6,8 +6,6 @@ import {
   isAutoReviewCheckerConfigured,
   loadUserIncomingCalls,
   meetingCalendarScope,
-  nativeCalendarScope,
-  PushSessionEndedError,
   settleCallRequest,
   validateCreditOfferingChoice,
 } from "@rakazo/adapters";
@@ -455,21 +453,13 @@ export function accountRoutes(ctx: RouterContext) {
         };
         const spaceChanges = async function* (
           signal: AbortSignal,
-          special?:
-            | "meetingCalendar"
-            | "nativeCalendar"
-            | "pages"
-            | "deploymentModel"
-            | "preferences",
+          special?: "meetingCalendar" | "pages" | "deploymentModel" | "preferences",
         ): AsyncGenerator<{ spaceChange: SpaceChangeKind }> {
           if (!followSpaceChanges) return;
           let scope = spaceId;
           if (special === "meetingCalendar") {
             if (!deps.meetingCalendar) return;
             scope = meetingCalendarScope(spaceId, userId);
-          } else if (special === "nativeCalendar") {
-            if (!context.nativeSessionId) return;
-            scope = nativeCalendarScope({ spaceId, userId, sessionId: context.nativeSessionId });
           } else if (special === "pages") {
             scope = pageChangesScope(userId);
           } else if (special === "deploymentModel") {
@@ -486,7 +476,6 @@ export function accountRoutes(ctx: RouterContext) {
                 special
                   ? spaceChange === special
                   : spaceChange !== "meetingCalendar" &&
-                    spaceChange !== "nativeCalendar" &&
                     spaceChange !== "pages" &&
                     spaceChange !== "deploymentModel" &&
                     spaceChange !== "preferences"
@@ -516,7 +505,6 @@ export function accountRoutes(ctx: RouterContext) {
             rosterChanges(signal),
             spaceChanges(signal),
             spaceChanges(signal, "meetingCalendar"),
-            spaceChanges(signal, "nativeCalendar"),
             spaceChanges(signal, "pages"),
             spaceChanges(signal, "deploymentModel"),
             spaceChanges(signal, "preferences"),
@@ -574,71 +562,6 @@ export function accountRoutes(ctx: RouterContext) {
             },
           );
           if (settled?.status !== "declined") throw new ORPCError("CONFLICT");
-          return { ok: true as const };
-        },
-      ),
-      registerCallPush: authed.notifications.registerCallPush.handler(
-        async ({ context, input }) => {
-          if (!context.sessionId) throw new ORPCError("UNAUTHORIZED");
-          try {
-            await deps.pushTokens.saveDevice?.(context.actor.userId, input, context.sessionId);
-          } catch (error) {
-            if (error instanceof PushSessionEndedError)
-              throw new ClientError("UNAUTHORIZED", "Unauthorized");
-            throw error;
-          }
-          return { ok: true as const };
-        },
-      ),
-      registerPush: authed.notifications.registerPush.handler(async ({ context, input }) => {
-        const sessionId = context.sessionId;
-        if (!sessionId) throw new ORPCError("UNAUTHORIZED");
-        try {
-          await deps.pushTokens.save(
-            context.actor.userId,
-            input.token,
-            sessionId,
-            input.presentation,
-          );
-        } catch (error) {
-          if (error instanceof PushSessionEndedError)
-            throw new ClientError("UNAUTHORIZED", "Unauthorized");
-          throw error;
-        }
-        return { ok: true as const };
-      }),
-      unregisterPush: authed.notifications.unregisterPush.handler(async ({ context }) => {
-        if (context.sessionId) {
-          // Only the calling session's registration: another device of this account,
-          // which registered from its own session, keeps its notifications.
-          await deps.pushTokens.endSession(context.actor.userId, context.sessionId);
-          return { ok: true as const };
-        }
-        await deps.pushTokens.remove(context.actor.userId);
-        return { ok: true as const };
-      }),
-      followWorkActivity: authed.notifications.followWorkActivity.handler(
-        async ({ context, input }) => {
-          // The card ends with the session that registered it.
-          if (!context.sessionId) throw new ORPCError("UNAUTHORIZED");
-          if (!input.token) return { following: Boolean(deps.workActivities) };
-          const following = await deps.workActivities?.register(
-            context.actor.userId,
-            context.sessionId,
-            input.token,
-          );
-          return { following: following ?? false };
-        },
-      ),
-      registerWorkActivityStarts: authed.notifications.registerWorkActivityStarts.handler(
-        async ({ context, input }) => {
-          // The phone stops getting cards with the session that registered it.
-          if (!context.sessionId) throw new ORPCError("UNAUTHORIZED");
-          await deps.workActivities?.registerStarts(
-            context.actor.userId,
-            context.sessionId,
-            input.token,
-          );
           return { ok: true as const };
         },
       ),

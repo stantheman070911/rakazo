@@ -7,11 +7,6 @@ import {
   TOOL_QUESTION_FIELDS_MAX,
   ToolQuestionValueSchema,
 } from "../integrations/tool-question.js";
-import {
-  CalendarResponse,
-  NativeCalendarDeviceKey,
-  NativeCalendarRequest,
-} from "../personal-calendar/personal-calendar.js";
 import { botId } from "../rpc/inputs.js";
 import { SpaceChangeKind } from "../spaces/space.js";
 import { ProductEventSchema } from "./events.js";
@@ -65,24 +60,6 @@ export const threadsRpc = {
     sendWithRoutines: oc
       .input(threadSendWithRoutinesInput)
       .output(z.object({ routineRunIds: z.array(Id), send: threadSendOutput.optional() })),
-    nativeCalendarPending: oc
-      .input(botId.extend({ deviceKey: NativeCalendarDeviceKey }))
-      .output(z.array(NativeCalendarRequest)),
-    nativeCalendarClaim: oc
-      .input(
-        NativeCalendarRequest.pick({ id: true, runId: true, threadId: true }).extend({
-          deviceKey: NativeCalendarDeviceKey,
-        }),
-      )
-      .output(NativeCalendarRequest.nullable()),
-    nativeCalendarResult: oc
-      .input(
-        NativeCalendarRequest.pick({ id: true, runId: true, threadId: true }).extend({
-          deviceKey: NativeCalendarDeviceKey,
-          response: CalendarResponse,
-        }),
-      )
-      .output(z.object({ accepted: z.boolean() })),
     react: oc
       .input(
         threadTarget.safeExtend({
@@ -248,55 +225,6 @@ export const threadsRpc = {
     ),
     declineIncomingCall: oc
       .input(z.object({ callId: z.string().uuid() }))
-      .output(z.object({ ok: z.literal(true) })),
-    registerCallPush: oc
-      .input(
-        z
-          .object({
-            deviceId: z.string().uuid(),
-            platform: z.enum(["ios", "android"]),
-            expoToken: z.string().min(8).max(512).regex(/^\S+$/).optional(),
-            voipToken: z
-              .string()
-              .regex(/^[a-fA-F0-9]{64,200}$/)
-              .optional(),
-          })
-          .refine((value) =>
-            Boolean(value.expoToken || (value.platform === "ios" && value.voipToken)),
-          ),
-      )
-      .output(z.object({ ok: z.literal(true) })),
-    registerPush: oc
-      // No whitespace: the token store keeps the registering session on the next line.
-      .input(
-        z.object({
-          token: z.string().min(8).max(512).regex(/^\S+$/),
-          presentation: z.literal("android_sender").optional(),
-        }),
-      )
-      .output(z.object({ ok: z.literal(true) })),
-    unregisterPush: oc.output(z.object({ ok: z.literal(true) })),
-    /**
-     * Keeps this phone's live status card of the user's bots at work up to date. `following` is
-     * false when the server cannot update the card or no bot is at work, so the app ends it.
-     * Omit `token` to check server support before creating a card; this does not follow work.
-     */
-    followWorkActivity: oc
-      .input(
-        z.object({
-          token: z
-            .string()
-            .regex(/^[a-fA-F0-9]{64,512}$/)
-            .optional(),
-        }),
-      )
-      .output(z.object({ following: z.boolean() })),
-    /**
-     * Lets the server start this phone's live status card when the user's bots get to work from
-     * another device. `token` is the phone's token for starting cards, again whenever it changes.
-     */
-    registerWorkActivityStarts: oc
-      .input(z.object({ token: z.string().regex(/^[a-fA-F0-9]{64,512}$/) }))
       .output(z.object({ ok: z.literal(true) })),
   },
   search: {

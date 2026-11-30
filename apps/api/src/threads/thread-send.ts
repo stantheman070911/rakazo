@@ -1,6 +1,5 @@
 import { ORPCError } from "@orpc/server";
 import type { CodexLiveCatalog } from "@rakazo/adapters";
-import { nativeCalendarDeviceDigest } from "@rakazo/adapters";
 import type { Actor } from "@rakazo/contracts";
 import { AttachmentValidationError, ClientError, MODEL_REQUIRED_SEND_ERROR } from "@rakazo/core";
 import type { PrismaClient } from "@rakazo/db";
@@ -19,7 +18,6 @@ import {
 export type UserSendInput = Parameters<typeof sendThreadMessage>[3] & {
   botId?: string;
   groupId?: string;
-  nativeCalendarDeviceKey?: string;
 };
 
 /**
@@ -31,7 +29,6 @@ export async function sendAsUser(
   actor: Actor,
   input: UserSendInput,
   startRoutines?: Parameters<typeof sendThreadMessage>[5],
-  nativeSessionId?: string,
 ) {
   const setup = await modelSetup(deps, actor);
   const target = await resolveThreadTarget(deps.prisma, actor, input);
@@ -52,7 +49,6 @@ export async function sendAsUser(
   const deployment = setup.hasDeployment
     ? { provider: deps.env.defaultProvider, model: deps.env.defaultModel }
     : null;
-  const deviceKey = nativeSessionId && target.kind === "bot" && input.nativeCalendarDeviceKey;
   return sendThreadMessage(
     {
       ...deps,
@@ -68,12 +64,7 @@ export async function sendAsUser(
     },
     actor,
     target,
-    {
-      ...input,
-      noModel,
-      nativeCalendarSessionId: deviceKey ? nativeSessionId : undefined,
-      nativeCalendarDeviceDigest: deviceKey ? nativeCalendarDeviceDigest(deviceKey) : undefined,
-    },
+    { ...input, noModel },
     takeoverReleaser(deps, actor, target),
     startRoutines,
   ).catch((error: unknown) => {

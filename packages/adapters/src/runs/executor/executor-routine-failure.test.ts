@@ -6,8 +6,6 @@ import {
   SandboxRateLimitError,
   TransientModelError,
 } from "@rakazo/adapter-kit";
-import type * as DbModule from "@rakazo/db";
-import { countUnreadInboxChats } from "@rakazo/db";
 import { createLogger, createTestSink, installLogger } from "@rakazo/logging";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type * as ComputerLifecycleModule from "../../computers/computer-lifecycle.js";
@@ -19,11 +17,6 @@ vi.mock("../../computers/computer-lifecycle.js", async (importOriginal) => ({
   waitForRunComputerLease: async () => null,
   acquireDedicatedScreenLeaseFence: async () => null,
   provisionComputer: async () => ({ id: "computer-1", kind: "desktop" }),
-}));
-
-vi.mock("@rakazo/db", async (importOriginal) => ({
-  ...(await importOriginal<typeof DbModule>()),
-  countUnreadInboxChats: vi.fn(),
 }));
 
 const NOW = new Date("2026-03-02T09:00:00.000Z");
@@ -39,8 +32,6 @@ interface Scenario {
   toolCalls?: number;
   botMessages?: number;
   retryEnqueueFails?: boolean;
-  unreadChats?: number;
-  badgeFails?: boolean;
   switchToBackup?: { provider: string; modelId: string };
   personalKey?: boolean;
   pinnedTo?: { provider: string; modelId: string };
@@ -57,10 +48,6 @@ interface Scenario {
 }
 
 async function failRun(scenario: Scenario) {
-  vi.mocked(countUnreadInboxChats).mockImplementation(async () => {
-    if (scenario.badgeFails) throw new Error("count unavailable");
-    return scenario.unreadChats ?? 0;
-  });
   const trigger = scenario.trigger ?? "routine";
   const run = {
     id: "run-1",
@@ -324,7 +311,6 @@ const overloaded = () =>
   new TransientModelError("Our servers are currently overloaded. Please try again later.");
 
 beforeEach(() => {
-  vi.mocked(countUnreadInboxChats).mockReset().mockResolvedValue(0);
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(NOW);
 });
@@ -370,24 +356,6 @@ describe("routine failure notifications", () => {
     expect(request.tools.map((tool) => tool.name)).toEqual(["ask_user"]);
     expect(request.instructions).toContain("exactly NO_RESPONSE");
     expect(request.instructions).not.toContain("message_user");
-  });
-
-  it("puts the unread chats across the user's Spaces on the app icon", async () => {
-    const { send, prisma } = await failRun({ error: new Error("Invalid API key"), unreadChats: 3 });
-    expect(send).toHaveBeenCalledWith(
-      expect.objectContaining({ kind: "failure", badge: 3 }),
-      expect.anything(),
-    );
-    expect(countUnreadInboxChats).toHaveBeenCalledWith(prisma, {
-      spaceId: "space-1",
-      userId: "user-1",
-    });
-  });
-
-  it("still sends without a badge when counting fails", async () => {
-    const { send } = await failRun({ error: new Error("Invalid API key"), badgeFails: true });
-    expect(send).toHaveBeenCalled();
-    expect(send.mock.calls[0]?.[0]).not.toHaveProperty("badge");
   });
 
   it("stays quiet about a failed routine that turned notifications off", async () => {
@@ -696,7 +664,6 @@ interface RetryScenario {
 }
 
 function retryHarness(scenario: RetryScenario = {}) {
-  vi.mocked(countUnreadInboxChats).mockResolvedValue(1);
   const failedAt = new Date(NOW.getTime() - 12 * MINUTE);
   const failed = {
     id: "run-1",
@@ -847,10 +814,8 @@ describe("running a routine retry", () => {
           kind: "failure",
           title: "Assistant failed",
           body: overloaded().message,
-          badge: 1,
           botId: "bot-1",
           threadId: "thread-1",
-          sender: expect.objectContaining({ botId: "bot-1", name: "Assistant" }),
         },
         expect.objectContaining({ userId: "user-1" }),
       );

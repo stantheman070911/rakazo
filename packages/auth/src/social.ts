@@ -117,19 +117,6 @@ export function publicSignInProviders(
   return providers;
 }
 
-const AUTHORIZE: Record<string, { origin: string; pathname: string }> = {
-  google: { origin: "https://accounts.google.com", pathname: "/o/oauth2/v2/auth" },
-  apple: { origin: "https://appleid.apple.com", pathname: "/auth/authorize" },
-};
-
-/** The mobile authorization proxy may open only these endpoints, and only for enabled providers. */
-export function isBuiltinAuthorizationURL(providerId: string, value: string): boolean {
-  const expected = AUTHORIZE[providerId];
-  if (!expected) return false;
-  const url = URL.parse(value);
-  return url?.origin === expected.origin && url.pathname === expected.pathname;
-}
-
 /** Only Apple's form POST callback needs the provider origin. OAuth state checks still apply. */
 export function socialTrustedOrigins(
   social: SocialAuthConfig | undefined,

@@ -11,7 +11,6 @@ const connection: ConnectedConnector = {
   providerRef: "account-b-ref",
 };
 const calendar = {
-  source: "connected",
   calendarId: "my calendar",
   accountId: connection.id,
 } as const;
@@ -37,7 +36,7 @@ describe("connected calendar contract", () => {
     const proxyExecute = vi.fn();
     const provider = connectedCalendarProvider(async () => ({ proxyExecute }));
     const context = createAdapterContext({ spaceId: "space", userId: "user" }, "bot", "operation");
-    const read = { action: "list_calendars", input: { source: "connected" } } as const;
+    const read = { action: "list_calendars", input: {} } as const;
     const programmingError = new TypeError("Unexpected proxy failure");
     proxyExecute.mockRejectedValueOnce(programmingError);
     await expect(provider.calendar(connection, read, "read", context)).rejects.toBe(

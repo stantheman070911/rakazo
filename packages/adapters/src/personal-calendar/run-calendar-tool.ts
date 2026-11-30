@@ -1,12 +1,11 @@
 import type { ConnectedCalendarOperation } from "@rakazo/adapter-kit";
 import type { CalendarResponse } from "@rakazo/contracts";
-import { CalendarOperation, CalendarResults, calendarOperationSource } from "@rakazo/contracts";
+import { CalendarOperation, CalendarResults } from "@rakazo/contracts";
 import { connectionIn } from "@rakazo/db";
 import { connectedContext } from "../integrations/connection-context.js";
 import type { RunContext } from "../runs/assembly/run-context.js";
 import type { ToolHandler } from "../runs/tools/run-tool-gate.js";
 import { calendarWriteKey } from "./calendar-write-key.js";
-import { requestNativeCalendar } from "./native-calendar.js";
 
 async function connectedCalendar(
   ctx: RunContext,
@@ -84,17 +83,12 @@ async function connectedCalendar(
   };
 }
 
-const unavailable: CalendarResponse = { status: "unavailable" };
-
 function outcome(result: CalendarResponse) {
   if (result.status === "ok") return result;
   const message = {
     denied: "Calendar access was denied.",
-    cancelled: "The owner cancelled this calendar operation.",
-    unavailable: "That calendar or reminder list is unavailable in this run.",
+    unavailable: "That calendar is unavailable in this run.",
     unsupported: "The selected calendar cannot preserve the requested operation.",
-    expired:
-      "The phone did not respond before the calendar request expired. Ask the owner to open this chat on their phone and send a new message to try again.",
     uncertain:
       "The write may have been saved. Check the same calendar or list before requesting another write.",
   };
@@ -105,26 +99,5 @@ export const calendarTool: ToolHandler = async (ctx, call) => {
   const parsed = CalendarOperation.safeParse({ action: call.name, input: call.args });
   if (!parsed.success)
     return call.finish({ error: parsed.error.issues[0]?.message ?? "Invalid calendar request." });
-  const operation = parsed.data;
-  if (calendarOperationSource(operation) === "device") {
-    if (await ctx.trust.receivedOutsideMessage()) return call.finish(outcome(unavailable));
-    return call.finish(
-      outcome(
-        await requestNativeCalendar(
-          ctx.deps,
-          ctx.run,
-          { owner: ctx.workerId, fence: ctx.fence },
-          operation,
-          ctx.context.signal,
-        ),
-      ),
-    );
-  }
-  if (
-    operation.action === "list_calendars" ||
-    operation.action === "list_calendar_events" ||
-    operation.action === "create_calendar_event"
-  )
-    return call.finish(outcome(await connectedCalendar(ctx, operation)));
-  return call.finish(outcome(unavailable));
+  return call.finish(outcome(await connectedCalendar(ctx, parsed.data)));
 };

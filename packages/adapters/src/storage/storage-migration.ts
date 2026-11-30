@@ -1,12 +1,7 @@
-import { constants } from "node:fs";
-import { open, readdir, rename } from "node:fs/promises";
-import path from "node:path";
 import type { AdapterContext, ArtifactStore } from "@rakazo/adapter-kit";
 import type { PrismaClient } from "@rakazo/db";
 import { runAsSystem } from "@rakazo/db";
 import { MEETING_TRANSCRIPT_STORAGE_PREFIX } from "../meetings/meeting-transcript.js";
-import type { PushTokenStore } from "../notifications/push-token-store.js";
-import { PushSessionEndedError } from "../notifications/push-token-store.js";
 import type { LocalArtifactStore } from "./artifacts.js";
 
 type StoredFile = {
@@ -132,52 +127,4 @@ export async function migrateLocalArtifacts(
     }
     return counts;
   });
-}
-
-/** Maintenance-only import. Old processes must be stopped before importing their final files. */
-export async function migrateLocalPushTokens(
-  dataDir: string,
-  tokens: PushTokenStore,
-  dryRun = false,
-) {
-  const dir = path.join(dataDir, "push-tokens");
-  const files = await readdir(dir, { withFileTypes: true }).catch(
-    (error: NodeJS.ErrnoException) => {
-      if (error.code === "ENOENT") return [];
-      throw error;
-    },
-  );
-  const counts = { migrated: 0, skipped: 0, pending: 0 };
-  for (const file of files) {
-    if (!file.isFile() || !file.name.endsWith(".txt") || file.name.startsWith(".")) continue;
-    if (dryRun) {
-      counts.pending++;
-      continue;
-    }
-    const userId = file.name.slice(0, -4);
-    const location = path.join(dir, file.name);
-    const handle = await open(location, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0));
-    let record: string;
-    try {
-      if ((await handle.stat()).size > 16_384)
-        throw new Error("Legacy push registration is too large");
-      record = await handle.readFile("utf8");
-    } finally {
-      await handle.close();
-    }
-    const [token, sessionId] = record.trim().split("\n");
-    if (!token || !sessionId) counts.skipped++;
-    else {
-      try {
-        if (await tokens.importLegacy(userId, token, sessionId)) counts.migrated++;
-        else counts.skipped++;
-      } catch (error) {
-        if (!(error instanceof PushSessionEndedError)) throw error;
-        counts.skipped++;
-      }
-    }
-    // No runtime fallback: archived files cannot resurrect a revoked registration.
-    await rename(location, `${location}.migrated`);
-  }
-  return counts;
 }

@@ -1,4 +1,4 @@
-import type { MeetingCalendarService, PushTokenStore } from "@rakazo/adapters";
+import type { MeetingCalendarService } from "@rakazo/adapters";
 import type { DirectoryAccountChange } from "@rakazo/auth";
 import type { PrismaClient, SpaceDeparture, ThreadEvents } from "@rakazo/db";
 import {
@@ -12,7 +12,6 @@ import { revokeUserDevices } from "../auth/user-devices.js";
 
 export interface AccountStatusDeps {
   prisma: PrismaClient;
-  pushTokens: Pick<PushTokenStore, "remove">;
   devices: DeviceStore;
   events: Pick<ThreadEvents, "notify">;
   meetingCalendar?: Pick<MeetingCalendarService, "disconnectUser">;
@@ -108,8 +107,8 @@ function revokeUserPageApps(prisma: AccountStatusDeps["prisma"], userId: string)
 }
 
 /**
- * Ends what a deactivated account had going: sign-ins, paired computers, notification
- * registrations, views of its bots' screens, runs, and membership of other people's Spaces. Its
+ * Ends what a deactivated account had going: sign-ins, paired computers, views of its bots'
+ * screens, runs, and membership of other people's Spaces. Its
  * own bots, chats, memory, files and connections stay. Sign-in and new runs are refused separately for as long as the account
  * stays deactivated. Every step is tried even when an earlier one fails, and running it again
  * is safe; the operator's `account-status.js deactivate` does.
@@ -119,9 +118,7 @@ export async function endDeactivatedAccess(deps: AccountStatusDeps, userId: stri
   const steps: Array<() => Promise<unknown>> = [
     () => prisma.session.deleteMany({ where: { userId } }),
     () => revokeUserDevices(deps.devices, userId),
-    () => deps.pushTokens.remove(userId),
     async () => deps.meetingCalendar?.disconnectUser(userId),
-    () => prisma.callPushDevice.deleteMany({ where: { userId } }),
     // A pending code would otherwise link a chat app to the account after this.
     () => prisma.messagingLinkCode.deleteMany({ where: { userId } }),
     // Installed page apps hold their own tokens, which a reactivation must not bring back.

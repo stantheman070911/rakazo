@@ -34,13 +34,11 @@ import type {
   PluginTextReader,
   ProtectedBrowserLauncher,
   ProviderCatalogCache,
-  PushTokenStore,
   RemoteConnectorDependencies,
   TicketChangeNotifier,
   UserCloudAgents,
   UserDeviceGateway,
   verifyModelServesAgents,
-  WorkActivities,
 } from "@rakazo/adapters";
 import { computerProviderRegistry, computerSignInClient } from "@rakazo/adapters";
 import type { Auth } from "@rakazo/auth";
@@ -87,10 +85,7 @@ export interface RouterDeps {
   meetings?: MeetingService;
   meetingCalendar?: MeetingCalendarService;
   meetingAnswers?: ReturnType<typeof createMeetingAnswers>;
-  pushTokens: PushTokenStore;
-  /** Absent when the deployment cannot update a phone's live status card. */
-  workActivities?: Pick<WorkActivities, "register" | "registerStarts">;
-  /** Stops a call's ring on the owner's other devices once it is settled. */
+  /** Hands a member's message to the notification provider, when the deployment has one. */
   notifications?: NotificationProvider;
   analytics?: ProductAnalytics;
   cloudAgent?: CloudAgentConnection | null;

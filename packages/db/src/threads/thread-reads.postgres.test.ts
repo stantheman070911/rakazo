@@ -13,7 +13,6 @@ import {
   setThreadSnoozeFor,
   setThreadUnreadFor,
 } from "./thread-reads.js";
-import { countUnreadInboxChats } from "./unread-inbox-chats.js";
 
 const databaseUrl = process.env.DATABASE_URL;
 const describePostgres = process.env.VERIFY_DATABASE && databaseUrl ? describe : describe.skip;
@@ -155,11 +154,6 @@ describePostgres("each member's own read state (PostgreSQL)", () => {
     expect(await unread(bea)).toBe(true);
     expect(await unread(ada)).toBe(false);
     await expect(asSystem(prisma).threadRead.count({ where: { userId: otto } })).resolves.toBe(0);
-    await expect(countUnreadInboxChats(prisma, { spaceId: space, userId: bea })).resolves.toBe(1);
-    await expect(countUnreadInboxChats(prisma, { spaceId: space, userId: ada })).resolves.toBe(0);
-    await expect(countUnreadInboxChats(prisma, { spaceId: ottoSpace, userId: otto })).resolves.toBe(
-      0,
-    );
   });
 
   it("marks a reply unread for both, and one reading it leaves the other unread", async () => {

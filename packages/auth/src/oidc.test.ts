@@ -380,28 +380,6 @@ describe("oidcEmailVerified", () => {
 });
 
 describe("OIDC callbacks", () => {
-  it.each(["ios", "android"])(
-    "keeps the originating %s platform through the browser callback",
-    async (surface) => {
-      setup();
-      const callback = await start(
-        undefined,
-        false,
-        "rakazo://sign-in",
-        false,
-        {
-          serverContext: { signupAttribution: { surface: "desktop" } },
-        },
-        { "x-rakazo-signup-surface": surface },
-      );
-      // The callback's browser has an unrelated web attribution cookie and no native header.
-      cookies += `; rakazo_signup_attribution=${encodeURIComponent(JSON.stringify({ surface: "web", utmSource: "unrelated" }))}`;
-      const returned = await request(callback);
-      expect(new URL(returned.headers.get("location")!).protocol).toBe("rakazo:");
-      expect(rows("user")[0]).toMatchObject({ signupSurface: surface });
-      expect(rows("user")[0]?.signupUtmSource).toBeUndefined();
-    },
-  );
   it.each([
     [{ email_verified: "true" }, undefined],
     [{ domain_verified: true }, "domain_verified"],
@@ -678,63 +656,6 @@ describe("OIDC callbacks", () => {
     expect(response.headers.get("location")).toContain("error=unable_to_link_account");
     expect(rows("account")).toHaveLength(1);
   });
-  it("refuses a link to an unverified account finished in another browser", async () => {
-    setup();
-    await request("/sign-up/email", {
-      email: "sso@example.test",
-      password: "test-password-123",
-      name: "Squatter",
-    });
-    const callback = await start(undefined, true);
-    const authorize = `${issuer}/authorize?state=${new URL(`${origin}${callback}`).searchParams.get("state")}`;
-    cookies = "";
-    await request(
-      `/expo-authorization-proxy?${new URLSearchParams({ authorizationURL: authorize })}`,
-    );
-    const response = await request(callback);
-    expect(response.headers.get("location")).toContain("error=unable_to_link_account");
-    expect(rows("account").filter((account) => account.providerId === "oidc")).toHaveLength(0);
-  });
-  it("links an unverified account from its own browser when nothing can verify it", async () => {
-    setup({ email: undefined });
-    await request("/sign-up/email", {
-      email: "sso@example.test",
-      password: "test-password-123",
-      name: "Local",
-    });
-    const session = cookies;
-    const planted = await start(undefined, true);
-    const authorize = `${issuer}/authorize?state=${new URL(`${origin}${planted}`).searchParams.get("state")}`;
-    cookies = "";
-    await request(
-      `/expo-authorization-proxy?${new URLSearchParams({ authorizationURL: authorize })}`,
-    );
-    expect((await request(planted)).headers.get("location")).toContain(
-      "error=unable_to_link_account",
-    );
-    cookies = session;
-    expect((await request(await start(undefined, true))).headers.get("location")).toBe(
-      `${origin}/app`,
-    );
-    expect(rows("account").filter((account) => account.providerId === "oidc")).toHaveLength(1);
-  });
-  it("links a verified account from the native browser", async () => {
-    setup();
-    await request("/sign-up/email", {
-      email: "sso@example.test",
-      password: "test-password-123",
-      name: "Local",
-    });
-    rows("user")[0]!.emailVerified = true;
-    const callback = await start(undefined, true, "rakazo://account");
-    const authorize = `${issuer}/authorize?state=${new URL(`${origin}${callback}`).searchParams.get("state")}`;
-    cookies = "";
-    await request(
-      `/expo-authorization-proxy?${new URLSearchParams({ authorizationURL: authorize })}`,
-    );
-    expect(new URL((await request(callback)).headers.get("location")!).protocol).toBe("rakazo:");
-    expect(rows("account").filter((account) => account.providerId === "oidc")).toHaveLength(1);
-  });
   it("drops an unverified account's SSO links when its mailbox owner resets the password", async () => {
     setup();
     const squatter = { sub: "subject-1", email: "sso@example.test", email_verified: false };
@@ -764,65 +685,6 @@ describe("OIDC callbacks", () => {
       name: "Owner",
     });
     expect(owner.status).toBe(200);
-  });
-  it("hands the native browser callback to Expo with a valid bearer session", async () => {
-    setup();
-    const context = await auth.$context;
-    const createVerificationValue = context.internalAdapter.createVerificationValue;
-    vi.spyOn(context.internalAdapter, "createVerificationValue").mockImplementation(
-      async (input) => {
-        if (typeof input.value !== "string" || input.value.length === 0) {
-          throw new Error("verification values must be non-empty strings");
-        }
-        return createVerificationValue.call(context.internalAdapter, input);
-      },
-    );
-    const callback = await start(undefined, false, "rakazo://sign-in");
-    const authorize = `${issuer}/authorize?state=${new URL(`${origin}${callback}`).searchParams.get("state")}`;
-    const callbackMarkers = rows("verification").filter((row) =>
-      String(row.identifier).startsWith("oidc-callback-"),
-    ).length;
-    const proxy = await request(
-      `/expo-authorization-proxy?${new URLSearchParams({ authorizationURL: authorize })}`,
-    );
-    expect(proxy.headers.get("location")).toBe(authorize);
-    expect(
-      rows("verification").filter((row) => String(row.identifier).startsWith("oidc-callback-")),
-    ).toHaveLength(callbackMarkers);
-    const returned = await request(callback);
-    const destination = new URL(returned.headers.get("location")!);
-    expect(destination.protocol).toBe("rakazo:");
-    const signed = destination.searchParams
-      .get("cookie")!
-      .match(/(?:__Secure-)?better-auth\.session_token=([^;]+)/)![1]!;
-    cookies = "";
-    const session = await request("/get-session", undefined, decodeURIComponent(signed));
-    expect(session.status).toBe(200);
-    expect(await session.json()).toMatchObject({ user: { email: "sso@example.test" } });
-  });
-  it.each([
-    "https://attacker.example.test/authorize",
-    `${issuer}/elsewhere`,
-    "https://identity.example.test.attacker.example.test/authorize",
-  ])(
-    "only lets the native proxy redirect to the SSO authorization endpoint (%s)",
-    async (target) => {
-      setup();
-      const response = await request(
-        `/expo-authorization-proxy?${new URLSearchParams({ authorizationURL: `${target}?state=planted` })}`,
-      );
-      expect(response.status).toBe(400);
-      expect(response.headers.get("location")).toBeNull();
-      expect(cookies).not.toContain("state=");
-    },
-  );
-  it("closes the native proxy without SSO", async () => {
-    setup({ oidc: undefined });
-    const response = await request(
-      `/expo-authorization-proxy?${new URLSearchParams({ authorizationURL: "https://attacker.example.test/x?state=planted" })}`,
-    );
-    expect(response.status).toBe(400);
-    expect(response.headers.get("location")).toBeNull();
   });
   it("enforces the allowlist before inserting a user", async () => {
     setup({ signupAllowlist: "allowed@example.test" });
@@ -1321,54 +1183,6 @@ describe("SSO-only account deletion", () => {
     ).toBe(403);
     expect(rows("user")).toHaveLength(1);
     expect((await request("/delete-user", { token: code })).status).toBe(200);
-  });
-
-  it("supports reauthentication started by native bearer without a browser session cookie", async () => {
-    setup();
-    await signIn();
-    const token = String(rows("session")[0]!.token);
-    cookies = "";
-    const response = await request(
-      "/sign-in/social",
-      {
-        provider: "oidc",
-        callbackURL: "rakazo://sign-in",
-        additionalData: { reauthenticate: true },
-      },
-      token,
-      { origin: null },
-    );
-    expect(response.status).toBe(200);
-    const url = new URL(((await response.json()) as { url: string }).url);
-    const nonce = url.searchParams.get("nonce")!;
-    codes.set("native-reauth", {
-      nonce,
-      challenge: url.searchParams.get("code_challenge")!,
-      claims: {
-        sub: "subject-1",
-        email: "sso@example.test",
-        email_verified: true,
-        auth_time: Math.floor(Date.now() / 1000),
-      },
-    });
-    const authorize = `${issuer}/authorize?state=${url.searchParams.get("state")}`;
-    await request(
-      `/expo-authorization-proxy?${new URLSearchParams({ authorizationURL: authorize })}`,
-    );
-    const returned = await request(
-      `/callback/oidc?state=${url.searchParams.get("state")}&code=native-reauth`,
-    );
-    const destination = new URL(returned.headers.get("location")!);
-    expect(destination.protocol).toBe("rakazo:");
-    const signed = destination.searchParams
-      .get("cookie")!
-      .match(/(?:__Secure-)?better-auth\.session_token=([^;]+)/)![1]!;
-    cookies = "";
-    const bearer = decodeURIComponent(signed);
-    expect(
-      await (await request("/account-security", undefined, bearer, { origin: null })).json(),
-    ).toMatchObject({ freshOidcAuth: true });
-    expect((await request("/delete-user", {}, bearer, { origin: null })).status).toBe(200);
   });
 
   it("requires an authenticated session before starting reauthentication", async () => {

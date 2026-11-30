@@ -151,10 +151,7 @@ export async function executeConnectedCalendar(
   writeKey: string,
 ): Promise<CalendarResponse> {
   const target = "calendar" in operation.input ? operation.input.calendar : undefined;
-  if (
-    !supportsConnectedCalendar(connection) ||
-    (target && (target.source !== "connected" || target.accountId !== connection.id))
-  )
+  if (!supportsConnectedCalendar(connection) || (target && target.accountId !== connection.id))
     return { status: "unavailable" };
   const handler = connection.externalId.toLowerCase() === "googlecalendar" ? google : outlook;
   return handler(proxy, connection, operation, createHash("sha256").update(writeKey).digest("hex"));
@@ -167,7 +164,6 @@ async function google(
   eventId: string,
 ): Promise<CalendarResponse> {
   const ref = (calendarId: string): CalendarRef => ({
-    source: "connected",
     accountId: connection.id,
     calendarId,
   });
@@ -366,7 +362,6 @@ async function outlook(
     const page = graphPage(graphCalendar).parse(response.data);
     return okayResult(operation.action, {
       calendars: page.value.map((item) => ({
-        source: "connected",
         accountId: connection.id,
         calendarId: item.id,
         name: item.name,

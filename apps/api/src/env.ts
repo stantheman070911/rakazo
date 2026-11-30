@@ -1,13 +1,8 @@
 import { readFileSync } from "node:fs";
 import type { WorkspaceExportLimits } from "@rakazo/adapter-kit";
-import type {
-  ApnsVoipConfig,
-  MessagingEnvironmentValues,
-  SandboxProviderOptions,
-} from "@rakazo/adapters";
+import type { MessagingEnvironmentValues, SandboxProviderOptions } from "@rakazo/adapters";
 import {
   absoluteHttpOrigin,
-  apnsVoipConfig,
   autoReviewMinConfidence,
   deploymentLabsFromEnv,
   inboundOrigin,
@@ -73,10 +68,6 @@ export interface AppEnv extends MessagingEnvironmentValues {
   webOrigin: string;
   /** Extra browser origins trusted for sign-in and CORS, from `RAKAZO_EXTRA_AUTH_ORIGINS`. */
   extraAuthOrigins: string[];
-  /** `<TEAM_ID>.<bundle id>` of iOS apps that may use this domain's passkeys. */
-  passkeyAppleAppIds: string[];
-  /** SHA-256 signing certificate fingerprints of Android apps that may use this domain's passkeys. */
-  passkeyAndroidCertFingerprints: string[];
   privacyPolicyUrl?: string;
   apiUrl: string;
   /** The public origin outside services post webhooks to, when an ingress provider publishes one. */
@@ -139,8 +130,6 @@ export interface AppEnv extends MessagingEnvironmentValues {
   pipedreamClientSecret: string | undefined;
   pipedreamProjectId: string | undefined;
   pipedreamEnvironment: "development" | "production";
-  expoAccessToken: string | undefined;
-  apnsVoip?: ApnsVoipConfig;
   smtpUrl: string | undefined;
   botEmailSmtpUrl?: string;
   emailProvider?: string;
@@ -292,8 +281,6 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
     authUrl: absoluteHttpOrigin(source.BETTER_AUTH_URL, webOrigin, "BETTER_AUTH_URL"),
     webOrigin,
     extraAuthOrigins: parseExtraAuthOrigins(source.RAKAZO_EXTRA_AUTH_ORIGINS),
-    passkeyAppleAppIds: list(source.PASSKEY_APPLE_APP_IDS),
-    passkeyAndroidCertFingerprints: androidCertFingerprints(source.PASSKEY_ANDROID_CERT_SHA256),
     privacyPolicyUrl: optional(source.PRIVACY_POLICY_URL),
     ...messagingEnvFromProcess(source),
     apiUrl: source.API_URL ?? "http://127.0.0.1:3100",
@@ -352,8 +339,6 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
     pipedreamProjectId: optional(source.PIPEDREAM_PROJECT_ID),
     pipedreamEnvironment:
       source.PIPEDREAM_ENVIRONMENT === "production" ? "production" : "development",
-    expoAccessToken: optional(source.EXPO_ACCESS_TOKEN),
-    apnsVoip: apnsVoipConfig(source),
     smtpUrl: optional(source.SMTP_URL),
     botEmailSmtpUrl: optional(source.BOT_EMAIL_SMTP_URL),
     emailProvider: optional(source.EMAIL_PROVIDER),
@@ -483,17 +468,6 @@ function optional(value: string | undefined): string | undefined {
 
 function list(value: string | undefined): string[] {
   return (value ?? "").split(/[\s,]+/).filter(Boolean);
-}
-
-/** SHA-256 signing certificate fingerprints, normalized to the `AA:BB:…` form Digital Asset Links uses. */
-function androidCertFingerprints(value: string | undefined): string[] {
-  return list(value).map((fingerprint) => {
-    const hex = fingerprint.replace(/:/g, "");
-    if (!/^[0-9a-f]{64}$/i.test(hex)) {
-      throw new Error("PASSKEY_ANDROID_CERT_SHA256 must list SHA-256 fingerprints");
-    }
-    return hex.toUpperCase().match(/../g)!.join(":");
-  });
 }
 
 function demoAccountFromEnv(source: NodeJS.ProcessEnv) {

@@ -4,7 +4,6 @@ import type { MonitoringConfig } from "@rakazo/logging/monitoring";
 import { Hono } from "hono";
 import type { AppEnv } from "../env.js";
 import { requestBodyLimit } from "../http/request-body-limit.js";
-import { sanitizeNativeEnvelope } from "./native-monitoring.js";
 
 /**
  * Browser error reporting. The web image is shared by every deployment, so the browser learns its
@@ -74,28 +73,6 @@ export function monitoringRoutes(
     if (!addressedTo(envelope, target)) return c.json({ error: "Unknown DSN." }, 403);
     return forwardEnvelope(target, envelope, fetchImpl);
   });
-
-  app.post(
-    "/api/monitoring/native/:surface/api/0/envelope/",
-    requestBodyLimit(MAX_MONITORING_ENVELOPE_BYTES),
-    async (c) => {
-      const surface = c.req.param("surface");
-      if (!target || !config || (surface !== "mobile" && surface !== "desktop"))
-        return c.notFound();
-      let envelope: Uint8Array;
-      try {
-        envelope = await sanitizeNativeEnvelope(
-          new Uint8Array(await c.req.arrayBuffer()),
-          c.req.header("content-encoding"),
-          surface,
-          config,
-        );
-      } catch {
-        return c.body(null, 400);
-      }
-      return forwardEnvelope(target, envelope, fetchImpl);
-    },
-  );
 
   return app;
 }

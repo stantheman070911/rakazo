@@ -166,11 +166,6 @@ const payloadSchemas = {
   }),
   "purchase.poll": z.object({ purchaseId: z.string().min(1) }),
   "media.poll": z.object({ jobId: z.string().min(1) }),
-  "push.receipt": z.object({
-    userId: z.string().min(1),
-    ticketId: z.string().min(1),
-    tokenDigest: z.string().min(1),
-  }),
   "email.lifecycle": z.object({
     kind: LifecycleEmailKind,
     organizationId: z.string().min(1),
@@ -567,14 +562,6 @@ export function memoryRetainTurnJob(
     ...(options.availableAt ? { availableAt: options.availableAt } : {}),
     maxAttempts: 4,
   };
-}
-
-/** A few tries ride out an Expo outage well inside the day it keeps receipts. */
-export function pushReceiptJob(
-  payload: BackgroundJobPayloads["push.receipt"],
-  availableAt: Date,
-): BackgroundJob {
-  return { name: "push.receipt", payload, availableAt, maxAttempts: 8 };
 }
 
 export function cloudAgentPollJobKey(agentId: string): string {

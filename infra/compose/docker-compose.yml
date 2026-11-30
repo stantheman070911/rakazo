@@ -60,12 +60,6 @@ x-app-environment: &app-environment # Runtime
   EMAIL_REPLY_TO:
   EMAIL_COPY_DIR: ${EMAIL_COPY_DIR:-/app/email-copy}
   RAKAZO_SECRETS_ALLOW_PRIVATE_HTTP:
-  EXPO_ACCESS_TOKEN:
-  APNS_VOIP_KEY_ID:
-  APNS_VOIP_TEAM_ID:
-  APNS_VOIP_PRIVATE_KEY:
-  APNS_VOIP_ENVIRONMENT:
-  APNS_VOIP_BUNDLE_ID:
   # Secret storage
   SECRET_STORE: ${SECRET_STORE:-encrypted}
   INFISICAL_URL: ${INFISICAL_URL:-}
@@ -498,8 +492,6 @@ services:
       RAKAZO_EXTRA_AUTH_ORIGINS:
       AUTH_PASSWORD_ENABLED: ${AUTH_PASSWORD_ENABLED:-true}
       AUTH_BREACHED_PASSWORD_CHECK_ENABLED: ${AUTH_BREACHED_PASSWORD_CHECK_ENABLED:-false}
-      PASSKEY_APPLE_APP_IDS:
-      PASSKEY_ANDROID_CERT_SHA256:
       COMPUTER_SETTINGS_ENABLED:
       # Proxies whose X-Forwarded-For is believed. Unset trusts this stack's own networks: the web
       # proxy and a reverse proxy on the host. See docs/self-host-production.md#client-addresses.

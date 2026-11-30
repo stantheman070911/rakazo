@@ -1,43 +1,26 @@
 # Apps and clients
 
-Connect the mobile and desktop apps to your server and control push, client updates and what the
-web app may load.
+Reach your server from other devices, and control client updates and what the web app may load.
 
-## Connect mobile clients
-
-The iOS and Android app can also point at a self-hosted origin at runtime. On the sign-in screen, tap **Use a custom server** and enter the same HTTPS origin as `WEB_ORIGIN` (for example `https://app.example.com`). Store builds still default to `EXPO_PUBLIC_API_URL`; the in-app setting is an override for people running their own API. Changing the server signs the device out of any previous session.
-
-The app accepts plain `http://` only for a private IP, `localhost`, or a `.local` name, but Docker Compose publishes the web port on loopback by default. For LAN access, follow [Connecting a phone on the same network](#connecting-a-phone-on-the-same-network). A hostname reached over a VPN such as WireGuard or Tailscale needs HTTPS with a certificate the phone trusts: see [Connecting a phone over Tailscale](#connecting-a-phone-over-tailscale), or use a real domain with a Let's Encrypt certificate issued through a DNS challenge.
-
-The desktop app's **This computer** server can't be reached from a phone. See
-[Desktop "This computer" servers](#desktop-this-computer-servers).
-
-If a domain login gate redirects the server probe to a browser sign-in page, use the
-app's **Server → Headers** with a dedicated access-proxy credential. See
-[connecting through a login gate](./self-host-kubernetes.md#connect-the-mobile-app-through-the-same-gate)
-for the configuration and checks; an entry key does not replace the Rakazo account login.
-
-Native apps need a setting on the server before they can use its [passkeys](./self-host-accounts.md#passkeys).
-
-## Connecting a phone on the same network
+## Reaching the server on your network
 
 In the Compose stack's `.env`, set `RAKAZO_WEB_BIND=0.0.0.0` (or the host's LAN IP),
 and set `WEB_ORIGIN`, `BETTER_AUTH_URL` and `API_URL` to `http://<LAN-IP>:5173`.
 Replace `<LAN-IP>` with the server's LAN IP. This publishes only the web port; the API
 and other ports stay on loopback. For published images, if you changed `RAKAZO_WEB_PORT`,
-use that port instead of `5173` in the origins, firewall rule and app address below.
+use that port instead of `5173` in the origins, firewall rule and address below.
 The source-build stack uses port `5173`.
 
 Recreate the services with `docker compose up -d`, using the same Compose file and env-file
 options as your install. Allow TCP port 5173 only from your LAN subnet in the host firewall,
-then enter `http://<LAN-IP>:5173` in the app's **Use a custom server** field.
+then open `http://<LAN-IP>:5173` in a browser on that network.
 
 This exposes plain-HTTP sign-in to everyone on the local network. Tailscale or an HTTPS
 reverse proxy is the safer option.
 
-## Connecting a phone over Tailscale
+## Reaching the server over Tailscale
 
-Tailscale can put the published-images or Compose stack behind HTTPS with a certificate phones
+Tailscale can put the published-images or Compose stack behind HTTPS with a certificate browsers
 trust, without opening any port. Only devices on your tailnet can reach it. Turn on MagicDNS and
 HTTPS certificates for your tailnet in the Tailscale admin console, create an auth key, and add
 to `.env` (or the Docker panel's environment variables):
@@ -60,107 +43,28 @@ Compose file and env-file options as your install. The `tailscale` service joins
 its own device and serves the web app there; leave `RAKAZO_WEB_BIND` at `127.0.0.1`. The first
 HTTPS request can take a few seconds while the certificate is issued.
 
-On the phone, turn on Tailscale, tap **Use a custom server** and enter your `WEB_ORIGIN`, with no
-port or path.
+On another device, turn on Tailscale and open your `WEB_ORIGIN`.
 
 If Tailscale already runs on the host, `tailscale serve --bg 5173` does the same without the
 profile; use the host's name (`<machine>.<tailnet>.ts.net`) in the settings above, and your
 `RAKAZO_WEB_PORT` instead of `5173` if you changed it.
 
 To terminate TLS in your own reverse proxy instead, `tailscale cert <machine>.<tailnet>.ts.net`
-writes a certificate and key for that name. If browsers or the desktop app also use another
+writes a certificate and key for that name. If browsers also use another
 address for the same install, list it in
 [`RAKAZO_EXTRA_AUTH_ORIGINS`](./self-host-configuration.md#reaching-rakazo-from-a-second-address).
-
-## Desktop "This computer" servers
-
-The server the desktop app runs under **This computer** is for that computer only. It listens on
-loopback (`http://127.0.0.1:45173` by default, or another loopback port if that one is taken), and
-the app sets its origins to that address each time it starts. It also accepts a single account and
-relaxes some network settings because nothing else can reach it. Exposing it to other devices is
-not supported, so a phone can't connect to it over the LAN or Tailscale.
-
-To use the mobile app, run Rakazo with the [published images](./self-host.md#published-images-no-checkout)
-on a server, or on the same computer, and connect the phone as described above. Point the desktop
-app at that server with **Existing instance**.
-
-## Mobile push notifications
-
-The API and worker send iOS and Android notifications through Expo's push service. If the Expo
-project has [enhanced security for push notifications](https://docs.expo.dev/push-notifications/sending-notifications/#additional-security)
-enabled, every send needs an access token; without one Expo rejects all pushes. Create an access
-token in the Expo account that owns the project and set it for both services:
-
-```env
-EXPO_ACCESS_TOKEN=replace-with-your-expo-access-token
-```
-
-Leave it unset when enhanced security is off. A missing or revoked token fails the push with an
-error that names `EXPO_ACCESS_TOKEN`; the token itself is never logged.
-
-### Mobile incoming calls
-
-Incoming calls ring in the mobile app while it is open. Registered devices also receive an
-expiring high-priority push: a native call notification on Android, and a time-sensitive
-notification on iOS. Android uses the existing Expo push setup (including the Firebase
-configuration in the native build). Android 14 and later may deny full-screen notification
-access; the call then uses a heads-up notification. Notification permissions and channel
-settings still apply.
-
-For iOS to ring while locked or backgrounded, optionally configure APNs VoIP delivery on
-both the API and worker. In Apple Developer, open **Certificates, Identifiers & Profiles →
-Keys**, create a key with **Apple Push Notifications service (APNs)** enabled for the app,
-and download its `.p8` file. Configure these server secrets through your deployment's
-normal environment/secret manager:
-
-| Setting                 | Value                                                                              |
-| ----------------------- | ---------------------------------------------------------------------------------- |
-| `APNS_VOIP_KEY_ID`      | `<APNS_KEY_ID>`                                                                    |
-| `APNS_VOIP_TEAM_ID`     | `<APPLE_TEAM_ID>`                                                                  |
-| `APNS_VOIP_PRIVATE_KEY` | Contents of the `.p8` file; literal `\n` escapes are accepted                      |
-| `APNS_VOIP_ENVIRONMENT` | `sandbox` for development signing, `production` for TestFlight/App Store (default) |
-| `APNS_VOIP_BUNDLE_ID`   | Your iOS bundle identifier; defaults to `com.rakazo.app`                           |
-
-Live Activities use the same APNs credentials for work-card updates. Self-hosters using the
-App Store build do not get Live Activities: sending updates requires APNs credentials authorized
-for the store bundle identifier, which self-hosters do not have. To enable them, build and sign
-your own iOS app and configure the secrets above for its bundle identifier. Without server
-support, the app skips starting the work card.
-
-The adapter uses the `<bundle identifier>.voip` topic. Keep keys on the server; never put
-them in the app or repository. Enable Push Notifications and Background Modes (Voice over
-IP, Audio, and Remote notifications) for the iOS App ID and provisioning profile. The Expo
-app config declares those modes and the time-sensitive notification capability. Development
-profiles must use the matching APNs entitlement/environment. Ship a new native build;
-an over-the-air JavaScript update cannot add these capabilities. PushKit registration is
-independent of permission for ordinary notifications.
-
-Without APNs configuration, or if APNs delivery fails, iOS falls back to the Expo notification.
-That fallback cannot provide CallKit ringing when iOS has suspended the app. Every VoIP
-push is reported immediately to CallKit in native code; an expired push is reported and
-immediately ended. When the call is answered or declined elsewhere, Android devices get a
-second push that stops the ring. iOS stops ringing through the open app; a VoIP push would ring
-again, so a backgrounded iPhone rings until the call expires. Declining from the lock screen uses the authenticated decline endpoint.
-Its session is kept in the device keychain with access after first unlock, on that device
-only, so a locked phone can reject the call; sign-out clears it and revokes delivery.
-Payloads contain only the call ID, bot ID/name, and expiry, never message content or credentials.
-
-Verify locked-screen delivery, answering, declining, token rotation, and multiple-device
-races on physical iOS and Android devices with the matching push credentials. Simulators
-and offline unit tests cannot validate APNs delivery or operating-system push throttling.
 
 ## Client updates
 
 Every web build is named by the UTC time it was built (`YYYYMMDDHHMMSS`). The web app sends its
-build on each `/rpc` request in `x-rakazo-client-build` (`web/20261022093015`; the mobile app sends
-`mobile/` and the time its JavaScript bundle was built), and the API answers with the web build in
-its own image in `x-rakazo-build`. An open tab that sees a newer build reloads at a safe moment:
-while hidden, on its next navigation, or after a few idle minutes with nothing typed.
+build on each `/rpc` request in `x-rakazo-client-build` (`web/20261022093015`), and the API answers
+with the web build in its own image in `x-rakazo-build`. An open tab that sees a newer build reloads
+at a safe moment: while hidden, on its next navigation, or after a few idle minutes with nothing
+typed.
 
 To retire old clients immediately, set `RAKAZO_MIN_CLIENT_BUILD` on the API, for example
-`web=20261022093015` or `web=20261022093015,mobile=20261001000000`, and restart it. Older clients
-get HTTP 426 `CLIENT_UPDATE_REQUIRED`: the web app reloads, and the mobile app offers its update.
-Read the current build from the `x-rakazo-build` header of any `/rpc` response. Requests that name
+`web=20261022093015`, and restart it. Older clients get HTTP 426 `CLIENT_UPDATE_REQUIRED`, and the
+web app reloads. Read the current build from the `x-rakazo-build` header of any `/rpc` response. Requests that name
 no build, such as webhooks and API tools, are never refused. A malformed value stops the API from
 starting rather than being ignored.
 
@@ -189,10 +93,8 @@ for it to find the origins to add.
 
 ## Colors and fonts
 
-`RAKAZO_THEME` points the web service at a JSON file that overrides the web app's colors and fonts,
-including in desktop apps connected to the instance as an **Existing instance**. Leave it unset to
-keep the default look. The mobile apps, and the desktop app's **This computer** server, keep the
-default look either way.
+`RAKAZO_THEME` points the web service at a JSON file that overrides the web app's colors and fonts.
+Leave it unset to keep the default look.
 
 ```json
 {
@@ -253,4 +155,4 @@ Pages open sandboxed with an opaque origin, so they cannot read Rakazo's pages o
 signed-in user's session; that also blocks their own cookies and storage. Add `"trusted": true` to a
 link only for a service you control: a trusted page runs with the signed-in user's access, like a
 script allowed by `RAKAZO_CSP_SCRIPT_SRC`. The page must allow framing by the app
-(`frame-ancestors 'self'`). Links appear in the web app only; the desktop and mobile apps hide them.
+(`frame-ancestors 'self'`).

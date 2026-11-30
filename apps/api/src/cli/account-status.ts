@@ -7,7 +7,6 @@ import {
   MeetingCalendarService,
   meetingCalendarScope,
   PostgresRealtimeFanout,
-  PrismaPushTokenStore,
   UserDevices,
   unwrapEnvFromKeyManager,
   userDeviceForwardSecret,
@@ -80,7 +79,6 @@ try {
     const outcome = await setAccountActive(
       {
         prisma,
-        pushTokens: new PrismaPushTokenStore(prisma, env.encryptionKey),
         devices: {
           prisma,
           devices: new UserDevices({

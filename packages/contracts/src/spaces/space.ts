@@ -148,7 +148,6 @@ export const SpaceChangeKind = z.enum([
   "artifacts",
   "meetingCalendar",
   "pages",
-  "nativeCalendar",
   "preferences",
   "integrations",
 ]);

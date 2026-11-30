@@ -299,19 +299,3 @@ function correlationUUID(): string {
     return (char === "x" ? value : (value & 3) | 8).toString(16);
   });
 }
-
-/** Native SDKs cannot run the JavaScript filter on native crashes; the API is their collector. */
-export function nativeMonitoringDsn(
-  base: string,
-  dsn: string,
-  surface: "mobile" | "desktop",
-): string {
-  const collector = new URL(dsn);
-  const target = new URL(base);
-  target.username = collector.username;
-  target.password = "";
-  target.search = "";
-  target.hash = "";
-  target.pathname = `${target.pathname.replace(/\/$/, "")}/api/monitoring/native/${surface}/0`;
-  return target.href;
-}

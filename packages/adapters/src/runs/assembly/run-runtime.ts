@@ -24,7 +24,6 @@ import type { PrismaClient, ThreadEvents } from "@rakazo/db";
 import {
   chatHistoryRetentionDays,
   createChatHistoryPruner,
-  createRetentionPruner,
   createSecurityEventPruner,
   securityEventRetentionDays,
 } from "@rakazo/db";
@@ -50,10 +49,8 @@ import {
   deploymentModelUsageLookup,
   resolveDeploymentModel,
 } from "../../models/deployment-model.js";
-import { ExpoPushProvider } from "../../notifications/expo-push.js";
 import { createPageRevisions } from "../../pages/page-revision.js";
 import { reconcilePurchases } from "../../payments/purchase-poll.js";
-import { pruneExpiredNativeCalendarRequests } from "../../personal-calendar/native-calendar.js";
 import { T3CodeConnections } from "../../providers/cloud-agent/t3code/t3code-connections.js";
 import type { ComposioProvider } from "../../providers/integration/composio/composio-connector.js";
 import {
@@ -384,7 +381,6 @@ export function createRunRuntime(
     // Every container runs node as the same pid, and deploys run old and new side by side.
     workerId: `${hostname()}:${process.pid}`,
     runtime,
-    notifications: deps.notifications instanceof ExpoPushProvider ? deps.notifications : undefined,
     secretStore: deps.secretStore,
     memoryProviders: deps.memoryProviders,
     deploymentModelKey: env.deploymentModelKey,
@@ -467,11 +463,6 @@ export function createRunReconciler(
     reconcileAuditLog: createAuditLogReconciler(prisma, auditLogConfig()),
     reconcileChatHistoryRetention:
       chatHistoryDays === null ? undefined : createChatHistoryPruner(prisma, chatHistoryDays),
-    reconcileNativeCalendarRetention: createRetentionPruner(
-      "native_calendar_requests",
-      (now) => pruneExpiredNativeCalendarRequests(prisma, now),
-      { intervalMs: 60_000 },
-    ),
     reconcileIdleComputers: createIdleComputerSweeper({ prisma, jobs }),
     reconcileEndedRoutines: () => deleteStrandedEndedRoutines({ prisma, events: deps.events }),
   });

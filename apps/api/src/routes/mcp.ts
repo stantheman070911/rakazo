@@ -6,7 +6,7 @@ import {
   recordMcpServerHealth,
   wakeRun,
 } from "@rakazo/adapters";
-import type { Actor, McpOAuthClientKind } from "@rakazo/contracts";
+import type { Actor } from "@rakazo/contracts";
 import { MCP_OAUTH_REDIRECT_MISMATCH, McpServerConfigInput } from "@rakazo/contracts";
 import { ClientError, customMcpServerInput } from "@rakazo/core";
 import type { Prisma } from "@rakazo/db";
@@ -450,7 +450,6 @@ export function mcpRoutes(ctx: RouterContext) {
     input: {
       serverId: string;
       redirectUri?: string;
-      client?: McpOAuthClientKind;
       botId?: string;
       capturesLoopback?: boolean;
     },
@@ -587,7 +586,6 @@ export function mcpRoutes(ctx: RouterContext) {
           const signIn = await beginMcpOAuth(actor, {
             serverId,
             redirectUri: input.redirectUri,
-            client: input.client,
             botId: input.botId,
             capturesLoopback: input.capturesLoopback,
           });

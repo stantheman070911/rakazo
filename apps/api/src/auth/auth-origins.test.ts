@@ -1,6 +1,6 @@
 import { createAuth } from "@rakazo/auth";
 import { describe, expect, it } from "vitest";
-import { isTrustedOrigin, mobileAuthOrigins, trustedRequestOrigins } from "./trusted-origins.js";
+import { isTrustedOrigin, trustedRequestOrigins } from "./trusted-origins.js";
 
 // Better Auth skips its origin middleware under NODE_ENV=test, so check the
 // matcher that production uses for callback URLs and request origins.
@@ -11,7 +11,6 @@ async function trusted(url: string) {
     webOrigin: "https://app.example.test",
     signupsEnabled: undefined,
     signupAllowlist: undefined,
-    extraOrigins: mobileAuthOrigins(undefined),
   });
   return (await auth.$context).isTrustedOrigin(url);
 }
@@ -23,15 +22,12 @@ const env = {
 };
 
 describe("CORS origins", () => {
-  it("allows the configured site, its loopback twin, and the mobile dev servers", () => {
+  it("allows the configured site and its loopback twins", () => {
     for (const origin of [
       "http://127.0.0.1:5173",
       "http://localhost:5173",
       "http://127.0.0.1:3100",
-      "http://localhost:8081",
-      "http://127.0.0.1:19006",
-      "http://[::1]:8081",
-      "rakazo://sign-in",
+      "http://[::1]:3100",
       "",
     ]) {
       expect(isTrustedOrigin(origin, env), origin).toBe(true);
@@ -48,8 +44,11 @@ describe("CORS origins", () => {
     expect(isTrustedOrigin("http://localhost:5173", envWithSlash)).toBe(true);
   });
 
-  it("rejects any other loopback port and any public origin", () => {
+  it("rejects any other loopback port, any public origin and the old app scheme", () => {
     for (const origin of [
+      "http://localhost:8081",
+      "http://127.0.0.1:19006",
+      "rakazo://sign-in",
       "http://127.0.0.1:9",
       "http://localhost:45173",
       "http://[::1]:9",
@@ -59,32 +58,16 @@ describe("CORS origins", () => {
       expect(isTrustedOrigin(origin, env), origin).toBe(false);
     }
   });
-
-  it("drops the mobile dev servers in production", () => {
-    const production = {
-      webOrigin: "https://app.example.test",
-      apiUrl: "https://api.example.test",
-      authUrl: "https://app.example.test",
-      nodeEnv: "production",
-    };
-    expect(isTrustedOrigin("http://localhost:8081", production)).toBe(false);
-    expect(isTrustedOrigin("http://127.0.0.1:19006", production)).toBe(false);
-    expect(isTrustedOrigin("rakazo://sign-in", production)).toBe(true);
-  });
 });
 
 describe("request origin list", () => {
   // The CORS list before the API and Better Auth shared one builder.
   function previousRequestOrigins(env: { webOrigin: string; apiUrl: string; authUrl: string }) {
-    return new Set(
-      [env.webOrigin, env.apiUrl, env.authUrl, ...mobileAuthOrigins(undefined)].flatMap(
-        previousVariants,
-      ),
-    );
+    return new Set([env.webOrigin, env.apiUrl, env.authUrl].flatMap(previousVariants));
   }
 
   function previousVariants(origin: string): string[] {
-    if (!origin || origin === "rakazo://") return [];
+    if (!origin) return [];
     const variants = [origin, ...previousLoopbackTwins(origin)];
     try {
       const url = new URL(origin);
@@ -144,24 +127,16 @@ describe("request origin list", () => {
   });
 });
 
-describe("mobile auth origins", () => {
-  it("does not trust an arbitrary Expo host as a callback", async () => {
-    for (const url of [
-      "exp://attacker.example.test:19000/--/verification-lure",
-      "exp://192.168.1.20:8081",
-      "exp://",
-    ]) {
-      expect(await trusted(url), url).toBe(false);
-    }
-  });
-
-  it("keeps the app scheme, Expo web dev server and web origin", async () => {
+describe("auth callback origins", () => {
+  it("trusts the web origin and neither the app scheme nor an Expo host", async () => {
+    expect(await trusted("https://app.example.test/sign-in")).toBe(true);
     for (const url of [
       "rakazo://sign-in",
       "http://localhost:8081/sign-in",
-      "https://app.example.test/sign-in",
+      "exp://attacker.example.test:19000/--/verification-lure",
+      "exp://192.168.1.20:8081",
     ]) {
-      expect(await trusted(url), url).toBe(true);
+      expect(await trusted(url), url).toBe(false);
     }
   });
 });

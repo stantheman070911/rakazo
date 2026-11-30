@@ -90,7 +90,6 @@ export function oidcDiscovery(config: OidcConfig) {
   let timer: ReturnType<typeof setTimeout> | undefined;
   let disposed = false;
   let availability: "checking" | "available" | "unavailable" = "checking";
-  let resolveProvider: (() => Promise<Provider>) | undefined;
   const unavailable = () =>
     new APIError("SERVICE_UNAVAILABLE", {
       code: "SSO_UNAVAILABLE",
@@ -153,7 +152,6 @@ export function oidcDiscovery(config: OidcConfig) {
       };
       schedule(0);
       const getProvider = () => (provider ? Promise.resolve(provider) : discover());
-      resolveProvider = getProvider;
       const lazy: Provider = {
         id: "oidc",
         name: config.name,
@@ -258,17 +256,6 @@ export function oidcDiscovery(config: OidcConfig) {
   return {
     plugin,
     availability: () => availability,
-    /** The Expo proxy must only send a browser to the provider's real authorization endpoint. */
-    isAuthorizationURL: async (value: string) => {
-      if (!resolveProvider) return false;
-      const endpoint = await (await resolveProvider()).createAuthorizationURL({
-        state: "probe",
-        codeVerifier: "probe",
-        redirectURI: config.issuer,
-      });
-      const url = URL.parse(value);
-      return url?.origin === endpoint.origin && url.pathname === endpoint.pathname;
-    },
     dispose: () => {
       disposed = true;
       clearTimeout(timer);

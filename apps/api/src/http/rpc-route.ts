@@ -51,11 +51,6 @@ export function mountRpcRoute(
         actor,
         sessionId: session?.sessionId,
         browserSessionCookie: c.req.header("authorization") ? undefined : c.req.header("cookie"),
-        nativeSessionId:
-          c.req.header("origin") === "rakazo://" &&
-          c.req.header("authorization")?.startsWith("Bearer ")
-            ? session?.sessionId
-            : undefined,
         signal: c.req.raw.signal,
         // Same user in the same space, so leaving the space also ends a stream.
         // A database failure rejects this check; only a missing membership is unauthorized.

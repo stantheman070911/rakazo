@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { JobPublisher, NotificationProvider } from "@rakazo/adapter-kit";
+import type { JobPublisher } from "@rakazo/adapter-kit";
 import { callExpireJob } from "@rakazo/adapter-kit";
 import type { IncomingBotCall, MessageBlock } from "@rakazo/contracts";
 import { resolveBotAvatarSet } from "@rakazo/contracts";
@@ -24,7 +24,6 @@ import {
   storedMessageBlocks,
   THREAD_LOCK_TRANSACTION_OPTIONS,
 } from "@rakazo/db";
-import { getLogger } from "@rakazo/logging";
 import { advisoryLock } from "../locks/advisory-lock.js";
 import { publishMessage, runLeaseFor } from "../runs/assembly/run-messages.js";
 import type { ExecutorDeps } from "../runs/executor/executor-deps.js";
@@ -107,7 +106,6 @@ export async function settleCallRequest(
   deps: {
     prisma: PrismaClient;
     events: Pick<ThreadEvents, "notify" | "notifyIncomingCalls">;
-    notifications?: NotificationProvider;
   },
   input: {
     threadId: string;
@@ -131,7 +129,7 @@ export async function settleCallRequest(
         id: true,
         blocks: true,
         botId: true,
-        thread: { select: { spaceId: true, userId: true, bot: { select: { name: true } } } },
+        thread: { select: { spaceId: true, userId: true } },
       },
     });
     if (!message?.botId) return null;
@@ -166,26 +164,12 @@ export async function settleCallRequest(
       next,
       eventSeq: event.seq,
       userId: message.thread.userId,
-      // Rung out phones end on their own deadline; anything else must stop their ring.
-      stopRinging: block.status === "ringing" && !expired,
-      botId: message.botId,
-      botName: message.thread.bot?.name ?? "",
     };
   }, THREAD_LOCK_TRANSACTION_OPTIONS);
   if (!result) return null;
   await deps.events.notify(input.threadId, result.eventSeq);
   if (result.userId) {
     await deps.events.notifyIncomingCalls?.(result.userId).catch(() => undefined);
-    if (result.stopRinging)
-      void deps.notifications
-        ?.incomingCall?.(result.userId, {
-          callId: input.callId,
-          botId: result.botId,
-          botName: result.botName,
-          expiresAt: result.next.expiresAt,
-          ended: true,
-        })
-        .catch((error: unknown) => getLogger().warn("call.push_failed", { error }));
   }
   return result.next;
 }
@@ -200,7 +184,6 @@ export async function requestUserCall(
     phoneCallCooldownMinutes?: number;
     phoneCallRingSeconds?: number;
     runLease?: ExecutorDeps["runLease"];
-    notifications?: NotificationProvider;
   },
   run: { id: string; spaceId: string; userId: string; threadId: string; botId: string },
   input: { reason: string; opening: string },
@@ -259,7 +242,6 @@ export async function requestUserCall(
       return {
         eventSeq: event.seq,
         firstResponseRunId: event.firstResponse ? run.id : undefined,
-        botName: target.bot.name,
       };
     }, THREAD_LOCK_TRANSACTION_OPTIONS),
   );
@@ -280,16 +262,6 @@ export async function requestUserCall(
     return { error: "Could not ring the user. Send a message instead." };
   }
   await deps.events.notifyIncomingCalls?.(run.userId).catch(() => undefined);
-  // Delivery to every device (and its APNs timeout) must not hold the bot's turn.
-  if (request.expiresAt.getTime() > Date.now())
-    void deps.notifications
-      ?.incomingCall?.(run.userId, {
-        callId: request.callId,
-        botId: run.botId,
-        botName: result.botName,
-        expiresAt: request.expiresAt.toISOString(),
-      })
-      .catch((error: unknown) => getLogger().warn("call.push_failed", { error }));
   return { ok: true, status: "ringing" };
 }
 

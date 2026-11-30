@@ -9,12 +9,7 @@ import type {
   JobPublisher,
   SandboxProvider,
 } from "@rakazo/adapter-kit";
-import {
-  BillingEmulator,
-  ObjectAgentHomeStore,
-  PrismaAgentHomeRecords,
-  PrismaPushTokenStore,
-} from "@rakazo/adapters";
+import { BillingEmulator, ObjectAgentHomeStore, PrismaAgentHomeRecords } from "@rakazo/adapters";
 import type { Actor } from "@rakazo/contracts";
 import { deferred } from "@rakazo/core/test-async";
 import type { PrismaClient, SpaceKeyRecord, SpaceKeyStore } from "@rakazo/db";
@@ -1352,8 +1347,6 @@ describePostgres("organizations (PostgreSQL)", () => {
       spaceDeletion: deps() as Parameters<typeof accountDeletionHooks>[0]["spaceDeletion"],
       events: createThreadEvents(system),
       billing,
-      pushTokens: new PrismaPushTokenStore(system, "fixture-encryption-key-for-push-token-store"),
-      workActivities: undefined,
     });
     await runAsSystem("delete a co-owner account", async () => {
       await hooks.beforeDeleteUser(ada.userId);

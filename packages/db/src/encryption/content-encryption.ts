@@ -71,15 +71,6 @@ export const ENCRYPTED_MODELS: Record<string, ModelSpec> = {
     space: { column: "spaceId" },
     ownerRelation: "thread",
   },
-  NativeCalendarRequest: {
-    table: "native_calendar_requests",
-    fields: {
-      operation: { plainKeys: NO_PLAINTEXT_KEYS },
-      result: { plainKeys: NO_PLAINTEXT_KEYS },
-    },
-    space: { column: "spaceId" },
-    ownerRelation: "user",
-  },
   MeetingSession: {
     table: "meeting_sessions",
     fields: { meetingUrl: { hidden: true }, transcript: { hidden: true } },

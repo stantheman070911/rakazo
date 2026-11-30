@@ -10,9 +10,8 @@ import {
   truncatePlainText,
 } from "@rakazo/core";
 import type { PrismaClient, ThreadEvents } from "@rakazo/db";
-import { countUnreadInboxChats, membersSnoozing } from "@rakazo/db";
+import { membersSnoozing } from "@rakazo/db";
 import { getLogger } from "@rakazo/logging";
-import { notificationIdentity } from "../../notifications/notification-identity.js";
 import { messageBlocksText } from "../assembly/run-replies.prompt.js";
 import type { ExecutorDeps } from "../executor/executor-deps.js";
 
@@ -30,11 +29,7 @@ async function runNotice(
   prisma: PrismaClient,
   run: { spaceId: string; userId: string; botId: string; threadId: string },
   routineId?: string | null,
-): Promise<{
-  enabled: boolean;
-  groupId: string | null;
-  bot?: { id: string; name: string; color: string; avatarSet: string };
-}> {
+): Promise<{ enabled: boolean; groupId: string | null }> {
   // A routine carries its own notify setting, which decides on its failures.
   const routine = routineId
     ? await prisma.routine.findUnique({ where: { id: routineId }, select: { notify: true } })
@@ -47,7 +42,7 @@ async function runNotice(
       userId: run.userId,
     },
     select: {
-      bot: { select: { id: true, name: true, color: true, avatarSet: true, notifyOnFinish: true } },
+      bot: { select: { notifyOnFinish: true } },
       thread: { select: { groupId: true } },
     },
   });
@@ -55,7 +50,6 @@ async function runNotice(
   return {
     enabled: routine ? routine.notify : Boolean(source.thread.groupId || source.bot.notifyOnFinish),
     groupId: source.thread.groupId,
-    bot: source.bot,
   };
 }
 
@@ -109,7 +103,6 @@ export async function notifyRun(
     recipients,
     message,
     groupId: notice.groupId,
-    bot: notice.bot,
     retryOnFailure: options.retryOnFailure,
   });
 }
@@ -131,9 +124,7 @@ export async function notifyMemberMessage(
     deps.prisma.thread.findFirst({
       where: { id: input.threadId, spaceId: input.spaceId, externalConversationId: null },
       select: {
-        bot: {
-          select: { id: true, name: true, color: true, avatarSet: true, notifyOnFinish: true },
-        },
+        bot: { select: { id: true, name: true, notifyOnFinish: true } },
         group: {
           select: {
             name: true,
@@ -165,7 +156,6 @@ export async function notifyMemberMessage(
       threadId: input.threadId,
     },
     groupId: thread.groupId,
-    bot: thread.groupId ? undefined : (thread.bot ?? undefined),
   });
 }
 
@@ -178,7 +168,7 @@ async function spaceMemberIds(prisma: PrismaClient, spaceId: string): Promise<st
   return members.map((member) => member.userId);
 }
 
-/** Alerts open apps and pushes to each recipient's devices, with their own unread count. */
+/** Alerts open apps, and hands each recipient's notice to the notification provider if one is set. */
 async function deliverChatNotice(
   deps: Pick<ExecutorDeps, "prisma" | "events" | "notifications">,
   input: {
@@ -186,11 +176,10 @@ async function deliverChatNotice(
     recipients: string[];
     message: NotificationMessage;
     groupId: string | null;
-    bot?: { id: string; name: string; color: string; avatarSet: string };
     retryOnFailure?: boolean;
   },
 ) {
-  const { spaceId, message, groupId, bot } = input;
+  const { spaceId, message, groupId } = input;
   // News in a chat waits for whoever snoozed it. Questions, takeovers and failures still reach
   // the person whose run it is: the chat is hidden, so this is how they would hear of it.
   const snoozing =
@@ -208,22 +197,10 @@ async function deliverChatNotice(
   }
   const notifications = deps.notifications;
   if (!notifications || !recipients.length) return;
-  const sender = bot && (await notificationIdentity(bot));
-  const deliver = async (userId: string) => {
-    // The icon shows what the inbox shows: unread chats across the user's Spaces. Without a
-    // count the push leaves the badge as it is.
-    const badge = await countUnreadInboxChats(deps.prisma, { spaceId, userId }).catch((error) => {
-      getLogger().error("unread chat count", error);
-      return undefined;
-    });
-    return notifications
+  const deliver = async (userId: string) =>
+    notifications
       .send(
-        {
-          ...message,
-          ...(sender ? { sender } : {}),
-          ...(groupId ? { groupId } : {}),
-          ...(badge === undefined ? {} : { badge }),
-        },
+        { ...message, ...(groupId ? { groupId } : {}) },
         {
           operationId: "notify",
           traceId: message.botId,
@@ -240,7 +217,6 @@ async function deliverChatNotice(
           return { error };
         },
       );
-  };
   // A few members at a time, so a large Space does not take the whole connection pool at once.
   const failures: Array<{ error: unknown } | undefined> = [];
   for (let start = 0; start < recipients.length; start += NOTIFY_RECIPIENTS_AT_ONCE) {

@@ -27,7 +27,6 @@ model User {
   oauthAccessTokens OauthAccessToken[]
   oauthConsents OauthConsent[]
   meetingSessions MeetingSession[]
-  nativeCalendarRequests NativeCalendarRequest[]
   aiDataConsents AiDataConsent[]
   pages          Page[]
   pageGrants PageGrant[]
@@ -113,10 +112,6 @@ model User {
   agentSecrets               AgentSecret[]
   createdTickets              Ticket[]                     @relation("TicketCreatorUser")
   ticketComments              TicketComment[]              @relation("TicketCommentAuthorUser")
-  pushRegistrations           PushRegistration[]
-  callPushDevices             CallPushDevice[]
-  workActivityTokens          WorkActivityToken[]
-  workActivityStartTokens     WorkActivityStartToken[]
   trustedLinkSites            TrustedLinkSite[]
   feedbackReports             FeedbackReport[]
   emailSends                  EmailSend[]
@@ -161,70 +156,6 @@ model Session {
   @@unique([token])
   @@index([userId])
   @@map("session")
-}
-
-/// One row per signed-in device; a device token belongs to one account at a time.
-/// No session FK: password changes delete a session before the replacement is created.
-model PushRegistration {
-  userId String
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-  tokenDigest String @unique
-  sessionId String
-  ciphertext String
-  /// "android_sender" when the installed Android build renders data-only sender pushes.
-  presentation String?
-  updatedAt DateTime @updatedAt
-
-  @@id([userId, tokenDigest])
-  @@index([sessionId])
-  @@map("push_registrations")
-}
-
-model CallPushDevice {
-  id String @id
-  expoTokenDigest String? @unique
-  voipTokenDigest String? @unique
-  userId String
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-  sessionId String
-  ciphertext String
-  updatedAt DateTime @updatedAt
-
-  @@index([userId, sessionId])
-  @@map("call_push_devices")
-}
-
-model WorkActivityToken {
-  tokenDigest String @id
-  userId String
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-  /// The session that registered the card; the card ends with it. No FK, as for push tokens.
-  sessionId String
-  ciphertext String
-  /// A keyed digest of the last state sent, so unchanged work sends nothing.
-  lastState String?
-  lastWaiting Int @default(0)
-  createdAt DateTime @default(now())
-
-  @@index([userId])
-  @@index([sessionId])
-  @@map("work_activity_tokens")
-}
-
-model WorkActivityStartToken {
-  tokenDigest String @id
-  userId String
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-  /// The session that registered the phone; it starts no cards once that session ends. No FK, as for push tokens.
-  sessionId String
-  ciphertext String
-  /// The last card started on this phone, so each stretch of work starts at most one.
-  startedAt DateTime?
-  createdAt DateTime @default(now())
-
-  @@index([userId])
-  @@index([sessionId])
-  @@map("work_activity_start_tokens")
 }
 
 model EmailSend {
@@ -1480,8 +1411,6 @@ model Message {
   replies          Message[] @relation("MessageReplies")
   runId            String?
   clientNonce      String?
-  nativeCalendarSessionId String?
-  nativeCalendarDeviceDigest String?
   searchTokens     Int[]
   /// A bot reply's tool calls as sent and returned (JSON, see ToolHistorySchema), encrypted like
   /// the blocks. Only the bot's runs read it: message reads leave it out unless they select it.
@@ -1626,7 +1555,6 @@ model Run {
   updatedAt            DateTime          @updatedAt
   attempts             Attempt[]
   effects              ExternalEffect[]
-  nativeCalendarRequests NativeCalendarRequest[]
   steeringMessages     SteeringMessage[]
   externalMessage      ExternalMessage?
 
@@ -1806,26 +1734,6 @@ model Purchase {
   @@index([nextPollAt])
   @@index([spaceId, userId, createdAt])
   @@map("purchases")
-}
-
-model NativeCalendarRequest {
-  id        String   @id
-  runId     String
-  run       Run      @relation(fields: [runId], references: [id], onDelete: Cascade)
-  spaceId   String
-  userId    String
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  sessionId String
-  deviceDigest String
-  status    String
-  operation Json?
-  result    Json?
-  expiresAt DateTime
-  @@index([sessionId, status, expiresAt])
-  @@index([expiresAt])
-  @@index([runId])
-  @@index([userId])
-  @@map("native_calendar_requests")
 }
 
 model ExternalEffect {

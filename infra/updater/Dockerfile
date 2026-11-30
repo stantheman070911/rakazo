@@ -17,7 +17,7 @@ RUN /tmp/apt-security.sh \
   && rm -rf /var/lib/apt/lists/*
 RUN npm install --global --ignore-scripts npm@11.21.2 && npm cache clean --force
 WORKDIR /app
-COPY pnpm-workspace.yaml pnpm-lock.yaml package.json .pnpmfile.cjs ./
+COPY pnpm-workspace.yaml pnpm-lock.yaml package.json ./
 COPY patches patches
 COPY packages/contracts packages/contracts
 COPY packages/core packages/core

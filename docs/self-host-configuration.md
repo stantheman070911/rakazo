@@ -241,7 +241,7 @@ unless a container or a trusted reverse proxy must reach it; the Compose files s
 The published-images stack publishes the web app on `127.0.0.1:5173` and the API on
 `127.0.0.1:3100`; set `RAKAZO_WEB_PORT` or `RAKAZO_API_PORT` to use other host ports.
 For LAN access, set `RAKAZO_WEB_BIND` as described in
-[Connecting a phone on the same network](./self-host-clients.md#connecting-a-phone-on-the-same-network).
+[Reaching the server on your network](./self-host-clients.md#reaching-the-server-on-your-network).
 
 ## Outbound proxy
 

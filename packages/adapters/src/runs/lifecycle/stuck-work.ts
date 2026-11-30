@@ -20,8 +20,6 @@ import {
   withTransactionRetry,
 } from "@rakazo/db";
 import { getLogger } from "@rakazo/logging";
-import { ExpoPushProvider } from "../../notifications/expo-push.js";
-import { notificationIdentity } from "../../notifications/notification-identity.js";
 import { wakeRun } from "../wakeups/wake-run.js";
 import { publishChatAlert } from "./run-notifications.js";
 
@@ -36,7 +34,7 @@ const STUCK_CANDIDATE_SELECT = {
   botId: true,
   userId: true,
   taskId: true,
-  bot: { select: { name: true, color: true, avatarSet: true, notifyOnFinish: true } },
+  bot: { select: { name: true, notifyOnFinish: true } },
   thread: { select: { groupId: true } },
 } as const;
 
@@ -49,22 +47,22 @@ type StuckCandidate<Status extends ExpirableWaitStatus = StuckWorkStatus> = {
   botId: string;
   userId: string;
   taskId: string;
-  bot: { name: string; color: string; avatarSet: string; notifyOnFinish: boolean };
+  bot: { name: string; notifyOnFinish: boolean };
   thread: { groupId: string | null };
 };
 
 /**
- * How long a pending reminder claim counts as in flight. Longer than the Expo
- * push timeout so a live send is not treated as abandoned, and short enough
- * that a worker which stops before Expo accepts the push is retried.
+ * How long a pending reminder claim counts as in flight. Longer than a provider's send
+ * timeout so a live send is not treated as abandoned, and short enough that a worker
+ * which stops before the provider accepts the notice is retried.
  */
 export const STUCK_NOTICE_CLAIM_TTL_MS = 2 * 60 * 1000;
 
 /**
  * Remind, then cancel, queued runs and human waits that have been sitting still. The notice
  * stamp is keyed to this episode's updatedAt, so answering or reclaiming the run can remind
- * again later. A pending claim becomes delivered only after the push is accepted and is removed
- * when the push fails, so a crash or a dropped token can still remind.
+ * again later. A pending claim becomes delivered only after the notice is accepted and is
+ * removed when sending fails, so a crash can still remind.
  */
 export async function reconcileStuckWork(deps: {
   prisma: PrismaClient;
@@ -178,7 +176,7 @@ function stuckNoticePayload(payload: unknown): StuckNoticePayload | null {
   return record;
 }
 
-/** A stamp counts as delivered once the push was accepted. Pending claims do not. */
+/** A stamp counts as delivered once the notice was accepted. Pending claims do not. */
 function noticeIsDelivered(payload: unknown, updatedAt: Date): boolean {
   const record = stuckNoticePayload(payload);
   if (!record || record.updatedAt !== updatedAt.toISOString()) return false;
@@ -213,10 +211,9 @@ async function remindStuckRun(
   },
   run: StuckCandidate,
 ) {
-  // A skipped push (notices off, no provider, or no push token yet) stays unmarked
+  // A skipped notice (notices off or no provider) stays unmarked
   // so a later sweep can still remind during this same wait.
   if (!deps.notifications || !noticesEnabled(run)) return;
-  if (!(await pushCanDeliver(deps.notifications, run.userId))) return;
   const claimId = await withTransactionRetry(() =>
     deps.prisma.$transaction(
       (tx) => claimStuckReminder(tx, run, deps.now),
@@ -234,7 +231,7 @@ async function remindStuckRun(
   };
   const delivery = await sendStuckNotice(deps.notifications, run, message);
   if (delivery === "delivered") {
-    // After the push, so a failed push that is retried does not alert open apps twice.
+    // After the notice, so a failed send that is retried does not alert open apps twice.
     publishChatAlert(deps.events, run, message, run.thread.groupId);
     await withTransactionRetry(() =>
       deps.prisma.$transaction(
@@ -245,14 +242,6 @@ async function remindStuckRun(
     return;
   }
   await withTransactionRetry(() => deps.prisma.$transaction((tx) => clearStuckNotice(tx, claimId)));
-}
-
-async function pushCanDeliver(
-  notifications: NotificationProvider,
-  userId: string,
-): Promise<boolean> {
-  if (!(notifications instanceof ExpoPushProvider)) return true;
-  return notifications.hasPushRecipient(userId);
 }
 
 async function claimStuckReminder(
@@ -394,7 +383,7 @@ async function expireOne(
   if (deps.notifications) await sendStuckNotice(deps.notifications, run, message);
 }
 
-type StuckNoticeDelivery = "delivered" | "undeliverable" | "failed";
+type StuckNoticeDelivery = "delivered" | "failed";
 
 async function sendStuckNotice(
   notifications: NotificationProvider,
@@ -410,14 +399,7 @@ async function sendStuckNotice(
     signal: new AbortController().signal,
   };
   try {
-    const notice = {
-      ...message,
-      sender: await notificationIdentity({ id: run.botId, ...run.bot }),
-      ...(run.thread.groupId ? { groupId: run.thread.groupId } : {}),
-    };
-    if (notifications instanceof ExpoPushProvider) {
-      return await notifications.deliver(notice, context);
-    }
+    const notice = { ...message, ...(run.thread.groupId ? { groupId: run.thread.groupId } : {}) };
     await notifications.send(notice, context);
     return "delivered";
   } catch (error) {

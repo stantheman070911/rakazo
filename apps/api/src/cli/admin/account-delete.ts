@@ -3,7 +3,6 @@ import {
   createAgentHomeStore,
   createArtifactStore,
   createMeetingServices,
-  createPushDelivery,
   createRunSandbox,
   GraphileJobPublisher,
   machineCleanupRecords,
@@ -99,19 +98,10 @@ async function deleteAccount({ env, pool, prisma, secrets }: AdminContext, userI
       events,
       webOrigin: env.webOrigin,
     });
-    const { pushTokens, workActivities } = await createPushDelivery({
-      prisma,
-      jobs,
-      encryptionKey: env.encryptionKey,
-      expoAccessToken: env.expoAccessToken,
-      apnsVoip: env.apnsVoip,
-    });
     const hooks = accountDeletionHooks({
       events,
       billing:
         provider && createBillingService({ prisma, provider, realtime, webOrigin: env.webOrigin }),
-      pushTokens,
-      workActivities,
       spaceDeletion: {
         prisma,
         sandbox,

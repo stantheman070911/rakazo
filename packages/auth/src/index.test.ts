@@ -182,8 +182,8 @@ describe("buildTrustedOrigins", () => {
     }
   }
 
-  const mobile = [
-    "rakazo://",
+  const extra = [
+    "https://other.example.test",
     "http://localhost:8081",
     "http://127.0.0.1:8081",
     "http://localhost:19006",
@@ -195,11 +195,11 @@ describe("buildTrustedOrigins", () => {
     {
       webOrigin: "https://app.example.test",
       baseURL: "https://auth.example.test/",
-      extraOrigins: mobile,
+      extraOrigins: extra,
     },
-    { webOrigin: "http://127.0.0.1:5173", baseURL: "http://127.0.0.1:5173", extraOrigins: mobile },
+    { webOrigin: "http://127.0.0.1:5173", baseURL: "http://127.0.0.1:5173", extraOrigins: extra },
     { webOrigin: "http://localhost:5173/", baseURL: "http://[::1]:3100", extraOrigins: [] },
-    { webOrigin: "http://localhost:5173", baseURL: "not a url", extraOrigins: mobile },
+    { webOrigin: "http://localhost:5173", baseURL: "not a url", extraOrigins: extra },
   ])("gives Better Auth the same list as before for $webOrigin and $baseURL", (env) => {
     expect(
       buildTrustedOrigins({

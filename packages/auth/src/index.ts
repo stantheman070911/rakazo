@@ -1,4 +1,3 @@
-import { expo } from "@better-auth/expo";
 import { passkey } from "@better-auth/passkey";
 import type {
   PartnerProgram,
@@ -64,7 +63,6 @@ import type { AppleProviderConfig, GoogleProviderConfig, SocialAuthConfig } from
 import {
   appleUserInfo,
   googleEmailVerified,
-  isBuiltinAuthorizationURL,
   requestProviderId,
   socialTrustedOrigins,
 } from "./social.js";
@@ -123,8 +121,6 @@ export interface AuthEnv {
   /** When set, only a request it accepts may create an account, whatever the signup policy. */
   admitsSignup?: (headers: Headers | undefined) => boolean;
   extraOrigins?: string[];
-  /** SHA-256 signing certificate fingerprints of Android apps allowed to use this server's passkeys. */
-  androidAppCertFingerprints?: string[];
   email?: TransactionalEmailProvider;
   logger?: BetterAuthOptions["logger"];
   onEmailError?: (error: unknown) => void;
@@ -272,10 +268,7 @@ export function createAuth(prisma: PrismaClient, env: AuthEnv) {
   // SSO-only deployments keep every email credential closed, codes included.
   const emailCodeSignIn = Boolean(env.email) && env.passwordAuth !== false;
   // SSO-only deployments keep the identity provider as the only way in.
-  const relyingParty =
-    env.passwordAuth === false
-      ? null
-      : passkeyRelyingParty(env.webOrigin, env.androidAppCertFingerprints);
+  const relyingParty = env.passwordAuth === false ? null : passkeyRelyingParty(env.webOrigin);
   const google = env.social?.providers.find(
     (provider): provider is GoogleProviderConfig => provider.id === "google",
   );
@@ -303,7 +296,6 @@ export function createAuth(prisma: PrismaClient, env: AuthEnv) {
         origins: [env.webOrigin, env.baseURL],
         extraOrigins: env.extraOrigins,
       }),
-      APP_SCHEME_ORIGIN,
       ...socialTrustedOrigins(env.social, request),
     ],
     account: {
@@ -513,7 +505,6 @@ export function createAuth(prisma: PrismaClient, env: AuthEnv) {
       ...(env.mcpOAuthPlugins ?? []),
       socialCallbackProtection(),
       signedBearer,
-      expo(),
       accountSecurity(
         env.email,
         emailLocaleOf,
@@ -604,16 +595,6 @@ export function createAuth(prisma: PrismaClient, env: AuthEnv) {
             reauthAccountIds: accountIds,
             reauthStartedAt: Math.floor(Date.now() / 1_000),
           });
-        }
-        if (ctx.path === "/expo-authorization-proxy") {
-          const authorizationURL = String(ctx.query?.authorizationURL ?? "");
-          const builtin =
-            env.social?.providers.some((provider) =>
-              isBuiltinAuthorizationURL(provider.id, authorizationURL),
-            ) ?? false;
-          if (!(builtin || (await discovery?.isAuthorizationURL(authorizationURL)))) {
-            throw new APIError("BAD_REQUEST", { message: "Invalid authorizationURL" });
-          }
         }
         for (const value of [ctx.body?.email, ctx.body?.newEmail]) {
           if (typeof value === "string" && isMessagingEmail(value)) {
@@ -1124,7 +1105,7 @@ export interface TrustedOriginsInput {
   extraOrigins?: string[];
   /**
    * For matching a request's Origin header: also trust each origin's normalized form and its
-   * [::1] twin, and leave out empty values and the app scheme, which that check accepts first.
+   * [::1] twin, and leave out empty values.
    */
   requestOrigins?: boolean;
 }
@@ -1135,14 +1116,10 @@ export function buildTrustedOrigins({
   extraOrigins = [],
   requestOrigins = false,
 }: TrustedOriginsInput): string[] {
-  const listed = requestOrigins
-    ? origins.filter((origin) => origin && origin !== APP_SCHEME_ORIGIN)
-    : origins;
+  const listed = requestOrigins ? origins.filter((origin) => origin) : origins;
   const variants = listed.flatMap(requestOrigins ? requestOriginVariants : loopbackTwinOrigins);
   return [...new Set([...listed, ...extraOrigins, ...variants])];
 }
-
-const APP_SCHEME_ORIGIN = "rakazo://";
 
 function requestOriginVariants(origin: string): string[] {
   const variants = loopbackTwinOrigins(origin);

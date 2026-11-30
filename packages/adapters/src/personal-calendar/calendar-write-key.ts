@@ -21,12 +21,5 @@ export function calendarWriteKey(runId: string, operation: CalendarOperation) {
       },
     });
   }
-  if (operation.action === "create_reminder" && operation.input.due) {
-    const { due } = operation.input;
-    return approvalEffectKey(runId, operation.action, {
-      ...operation.input,
-      due: { ...due, at: canonicalInstant(due.at) },
-    });
-  }
   return approvalEffectKey(runId, operation.action, operation.input);
 }

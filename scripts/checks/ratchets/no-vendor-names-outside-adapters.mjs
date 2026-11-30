@@ -18,7 +18,7 @@ export const exclude = [
   "packages/core/src/agent-import/**",
   // Composition roots wire vendors up and read their configuration, which AGENTS.md allows.
   "apps/api/src/{app,env,index}.ts",
-  "apps/api/src/telemetry/{monitoring,native-monitoring}.ts",
+  "apps/api/src/telemetry/monitoring.ts",
   "apps/api/src/cli/**",
   "apps/worker/src/index.ts",
   // Build configuration. Deployment and tooling under infra/ and scripts/ are not included at all.

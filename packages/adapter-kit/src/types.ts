@@ -1216,7 +1216,6 @@ export interface BackgroundJobPayloads {
   /** Check a submitted video and post it when ready; the ID is the bot-visible job ID. */
   "media.poll": { jobId: string };
   /** Read an Expo push receipt; the token is identified by its digest, never stored. */
-  "push.receipt": { userId: string; ticketId: string; tokenDigest: string };
   /**
    * One lifecycle mail to an organization's owner, re-checked when it fires. The API writes the
    * message when it schedules: only it holds the templates and the key that signs the
