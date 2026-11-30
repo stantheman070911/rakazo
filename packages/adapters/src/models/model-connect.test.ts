@@ -3,7 +3,6 @@ import {
   MODEL_KEY_FORMAT_ERROR,
   ModelConnectInputSchema,
 } from "@rakazo/contracts";
-import { canUseCompatibleModelAsDefault } from "@rakazo/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   CLOUDFLARE_AI_GATEWAY_CONFIG_MESSAGE,
@@ -483,12 +482,7 @@ describe("modelCredentialDto", () => {
     };
     const dto = modelCredentialDto(row, plaintext);
     expect(dto.enabledModelIds).toEqual(expected);
-    if (enabledModelIds === undefined) {
-      expect(dto).not.toHaveProperty("enabledModelIds");
-      expect(canUseCompatibleModelAsDefault(dto.enabledModelIds, "new-default")).toBe(true);
-    } else {
-      expect(canUseCompatibleModelAsDefault(dto.enabledModelIds, "new-default")).toBe(false);
-    }
+    if (enabledModelIds === undefined) expect(dto).not.toHaveProperty("enabledModelIds");
   });
 
   it("projects image support for the selected model only", () => {

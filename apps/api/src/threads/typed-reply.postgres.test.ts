@@ -8,7 +8,7 @@ import {
   createDb,
   createPendingSteeringRun,
   createThreadMessage,
-  loadRunTurnCheckpoint,
+  loadRunTurnState,
   provisionMessagingIdentity,
   RUN_TURN_CHECKPOINT_KIND,
   runAsSystem,
@@ -234,7 +234,7 @@ describe.skipIf(!enabled)("typed replies to waiting cards (PostgreSQL)", () => {
         },
       });
       expect((await send(privateTarget(), "Paris")).runId).toBe(run.id);
-      expect(await loadRunTurnCheckpoint(system, run)).toBe(
+      expect((await loadRunTurnState(system, run)).turnCheckpoint).toBe(
         trigger === "created" ? undefined : transcript,
       );
     },

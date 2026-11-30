@@ -29,5 +29,3 @@ export const iconRoles = {
   sparkles: { lucide: "sparkles", sf: "sparkles", exact: "sparkles" },
   stop: { lucide: "square", sf: "stop.fill", exact: "stop" },
 } as const satisfies Record<string, { lucide: string; sf?: string; exact?: string }>;
-
-export type IconRole = keyof typeof iconRoles;

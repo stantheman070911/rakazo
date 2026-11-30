@@ -1,5 +1,4 @@
 import type { AdapterContext } from "@rakazo/adapter-kit";
-import { canReleaseScreenLease, canTakeScreenLease } from "@rakazo/core/node/screen-lease";
 
 /** How the page browser helper's own failures begin, which the failure log reads. */
 export const PAGE_BROWSER_TIMED_OUT = "Page browser timed out";
@@ -42,46 +41,6 @@ export class BrowserStillRunningError extends Error {
 
 export function screenSessionKey(context: AdapterContext): string {
   return context.botId ?? "default";
-}
-
-export class SingleScreenClaimTracker {
-  private readonly owners = new Map<string, { screenKey: string; leaseId?: string }>();
-
-  claim(computerId: string, context: AdapterContext): void {
-    const key = screenSessionKey(context);
-    const owner = this.owners.get(computerId);
-    if (owner && owner.screenKey !== key) {
-      throw new ComputerScreenUnavailableError();
-    }
-    if (owner && !canTakeScreenLease(owner.leaseId, context.screenLeaseId)) {
-      if (context.screenLeaseId && owner.leaseId && context.screenLeaseId !== owner.leaseId) {
-        throw new ComputerScreenUnavailableError();
-      }
-    }
-    this.owners.set(computerId, {
-      screenKey: key,
-      leaseId: canTakeScreenLease(owner?.leaseId, context.screenLeaseId)
-        ? context.screenLeaseId
-        : (owner?.leaseId ?? context.screenLeaseId),
-    });
-  }
-
-  /** Returns true when this call cleared the in-memory claim. */
-  release(computerId: string, context?: AdapterContext): boolean {
-    if (!context) {
-      this.owners.delete(computerId);
-      return true;
-    }
-    const owner = this.owners.get(computerId);
-    if (
-      owner?.screenKey === screenSessionKey(context) &&
-      canReleaseScreenLease(owner.leaseId, context.screenLeaseId)
-    ) {
-      this.owners.delete(computerId);
-      return true;
-    }
-    return false;
-  }
 }
 
 export async function withComputerScreenAvailability<T>(

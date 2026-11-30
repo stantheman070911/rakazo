@@ -19,7 +19,7 @@ import {
   cancelRunsInTransaction,
   createDb,
   createThreadEvents,
-  loadRunTurnCheckpoint,
+  loadRunTurnState,
   runAsSystem,
   runAsTenant,
 } from "@rakazo/db";
@@ -498,7 +498,10 @@ describePostgres("a stopping process and the runs it is executing (PostgreSQL)",
       leaving.signalStop();
       first.finish.resolve();
       await leaving.stop();
-      const blob = await runAsSystem("run drain fixture", () => loadRunTurnCheckpoint(prisma, run));
+      const blob = await runAsSystem(
+        "run drain fixture",
+        async () => (await loadRunTurnState(prisma, run)).turnCheckpoint,
+      );
       const { reply, ...previousRelease } = JSON.parse(blob!);
       expect(reply).toBeDefined();
       // Stored unencrypted, which the loader also reads, as a release without the reply wrote it.

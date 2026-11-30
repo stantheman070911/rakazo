@@ -73,7 +73,6 @@ export const CreateTaskInputSchema = z.object({
     .max(2048)
     .optional(),
 });
-export type CreateTaskInput = z.infer<typeof CreateTaskInputSchema>;
 
 export const TaskMessageInputSchema = z.object({ input: TaskInputText });
 

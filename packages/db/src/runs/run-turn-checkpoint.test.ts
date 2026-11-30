@@ -4,7 +4,7 @@ import type { DataKey } from "../encryption/content-crypto.js";
 import { cancelRunsInTransaction } from "./cancel-runs.js";
 import {
   dropRunTurnCheckpoint,
-  loadRunTurnCheckpoint,
+  loadRunTurnState,
   saveRunTurnCheckpoint,
 } from "./run-turn-checkpoint.js";
 
@@ -60,17 +60,17 @@ describe("encrypted run turn checkpoint", () => {
     );
     expect(state.stored()).not.toContain("unique-checkpoint-payload");
     expect(state.stored()).toMatch(/^rkz1:/);
-    expect(await loadRunTurnCheckpoint(state.client, run)).toBe("unique-checkpoint-payload");
+    expect((await loadRunTurnState(state.client, run)).turnCheckpoint).toBe(
+      "unique-checkpoint-payload",
+    );
     await saveRunTurnCheckpoint(state.client, run, "fixture-worker", 1, "replacement");
-    expect(await loadRunTurnCheckpoint(state.client, run)).toBe("replacement");
+    expect((await loadRunTurnState(state.client, run)).turnCheckpoint).toBe("replacement");
     expect(state.upsert.mock.calls[0]![0].where).toEqual(state.upsert.mock.calls[1]![0].where);
   });
   it("rejects a checkpoint copied to another run", async () => {
     const state = fixture();
     await saveRunTurnCheckpoint(state.client, run, "fixture-worker", 1, "fixture");
-    await expect(
-      loadRunTurnCheckpoint(state.client, { ...run, id: "other-fixture" }),
-    ).rejects.toThrow();
+    await expect(loadRunTurnState(state.client, { ...run, id: "other-fixture" })).rejects.toThrow();
   });
   it("rejects stale writers before storing content", async () => {
     const state = fixture();
@@ -87,9 +87,9 @@ describe("encrypted run turn checkpoint", () => {
     await expect(dropRunTurnCheckpoint(state.client, run, "stale-worker", 1)).rejects.toThrow(
       "lease expired",
     );
-    expect(await loadRunTurnCheckpoint(state.client, run)).toBe("fixture");
+    expect((await loadRunTurnState(state.client, run)).turnCheckpoint).toBe("fixture");
     await dropRunTurnCheckpoint(state.client, run, "fixture-worker", 1);
-    expect(await loadRunTurnCheckpoint(state.client, run)).toBeUndefined();
+    expect((await loadRunTurnState(state.client, run)).turnCheckpoint).toBeUndefined();
   });
   it("clears content in the same transaction as cancellation", async () => {
     const state = fixture();
@@ -99,6 +99,6 @@ describe("encrypted run turn checkpoint", () => {
       [{ id: run.id, taskId: "fixture-task", userId: "fixture-user", spaceId: run.spaceId }],
       new Date(0),
     );
-    expect(await loadRunTurnCheckpoint(state.client, run)).toBeUndefined();
+    expect((await loadRunTurnState(state.client, run)).turnCheckpoint).toBeUndefined();
   });
 });

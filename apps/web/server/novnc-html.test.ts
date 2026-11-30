@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import {
   collectNovncHtml,
   injectNovncStorageShim,
-  isNovncExtensionError,
   isNovncPage,
   MAX_NOVNC_HTML_BYTES,
   NOVNC_EXTENSION_ERROR,
@@ -140,10 +139,10 @@ describe("noVNC storage shim gate", () => {
   });
 
   it("treats extension URLs as frame errors and leaves page errors alone", () => {
-    expect(isNovncExtensionError("chrome-extension://abc")).toBe(true);
-    expect(isNovncExtensionError("moz-extension://abc")).toBe(true);
-    expect(isNovncExtensionError("")).toBe(false);
-    expect(isNovncExtensionError("https://screens.example/vnc.html")).toBe(false);
+    expect(NOVNC_EXTENSION_ERROR.test("chrome-extension://abc")).toBe(true);
+    expect(NOVNC_EXTENSION_ERROR.test("moz-extension://abc")).toBe(true);
+    expect(NOVNC_EXTENSION_ERROR.test("")).toBe(false);
+    expect(NOVNC_EXTENSION_ERROR.test("https://screens.example/vnc.html")).toBe(false);
   });
 });
 

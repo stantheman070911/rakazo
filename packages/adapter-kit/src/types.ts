@@ -605,12 +605,6 @@ export interface SemanticMemoryReflectRequest {
   scope: DurableMemoryScope;
 }
 
-export type SemanticMemoryForgetResponse = SemanticMemoryResponse<{
-  id: string;
-  expired: boolean;
-  reason: string | null;
-}>;
-
 export interface AgentInputImage {
   name: string;
   mimeType: "image/jpeg" | "image/png" | "image/webp" | "image/gif";
@@ -1644,8 +1638,6 @@ export interface BrowserSnapshotResult {
   /** A JavaScript dialog the page has open on the screen, which page tools cannot answer. */
   dialog?: string;
 }
-
-export type BrowserActKind = "click" | "fill" | "type" | "upload";
 
 export const MAX_BROWSER_UPLOAD_FILES = 10;
 

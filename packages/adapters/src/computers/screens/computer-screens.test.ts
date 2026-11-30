@@ -3,7 +3,6 @@ import { fakeBoatProvider } from "../../providers/computer/boat/boat-sandbox.tes
 import { FakeSandboxProvider } from "../../providers/computer/fake/fake-sandbox.js";
 import {
   ComputerScreenUnavailableError,
-  SingleScreenClaimTracker,
   withComputerScreenAvailability,
 } from "./computer-screens.js";
 
@@ -58,57 +57,10 @@ describe("Team Computer parallel screens", () => {
     ).toBe("office");
   });
 
-  it("releases a single-screen claim only for the owning bot", () => {
-    const claims = new SingleScreenClaimTracker();
-    claims.claim("computer-1", writer);
-    claims.release("computer-1", researcher);
-    expect(() => claims.claim("computer-1", researcher)).toThrow(ComputerScreenUnavailableError);
-    claims.release("computer-1", writer);
-    expect(() => claims.claim("computer-1", researcher)).not.toThrow();
-  });
-
-  it("does not let stale cleanup release a replacement claim for the same bot", () => {
-    const claims = new SingleScreenClaimTracker();
-    const oldRun = { ...writer, screenLeaseId: "run-1:1" };
-    const newRun = { ...writer, screenLeaseId: "run-2:2" };
-    claims.claim("computer-1", oldRun);
-    claims.claim("computer-1", newRun);
-
-    expect(claims.release("computer-1", oldRun)).toBe(false);
-    expect(() => claims.claim("computer-1", researcher)).toThrow(ComputerScreenUnavailableError);
-
-    expect(claims.release("computer-1", newRun)).toBe(true);
-    expect(() => claims.claim("computer-1", researcher)).not.toThrow();
-  });
-
-  it("releases a claim retained across a same-run takeover resume", () => {
-    const claims = new SingleScreenClaimTracker();
-    const paused = { ...writer, screenLeaseId: "run-1:1" };
-    const resumed = { ...writer, screenLeaseId: "run-1:8" };
-    claims.claim("computer-1", paused);
-    claims.release("computer-1", resumed);
-    expect(() => claims.claim("computer-1", researcher)).not.toThrow();
-  });
-
-  it("rejects a delayed claim after a newer run reclaimed the screen", () => {
-    const claims = new SingleScreenClaimTracker();
-    claims.claim("computer-1", { ...writer, screenLeaseId: "run-2:2" });
-    expect(() => claims.claim("computer-1", { ...writer, screenLeaseId: "run-1:1" })).toThrow(
-      ComputerScreenUnavailableError,
-    );
-    claims.release("computer-1", { ...writer, screenLeaseId: "run-1:1" });
-    expect(() => claims.claim("computer-1", researcher)).toThrow(ComputerScreenUnavailableError);
-    claims.release("computer-1", { ...writer, screenLeaseId: "run-2:2" });
-    expect(() => claims.claim("computer-1", researcher)).not.toThrow();
-  });
-
   it("turns a graphical refusal into a tool error object", async () => {
-    const claims = new SingleScreenClaimTracker();
-    claims.claim("computer-1", writer);
     await expect(
       withComputerScreenAvailability(async () => {
-        claims.claim("computer-1", researcher);
-        return "ok";
+        throw new ComputerScreenUnavailableError();
       }),
     ).resolves.toEqual({ error: expect.stringMatching(/temporarily busy/) });
   });
@@ -149,14 +101,5 @@ describe("Team Computer parallel screens", () => {
     await expect(boat.observe(computer, researcher)).resolves.toMatchObject({
       mimeType: "image/png",
     });
-  });
-
-  it("refuses a second graphical session on single-screen providers", () => {
-    const claims = new SingleScreenClaimTracker();
-    claims.claim("computer-1", writer);
-    expect(() => claims.claim("computer-1", researcher)).toThrow(ComputerScreenUnavailableError);
-    claims.claim("computer-1", writer);
-    claims.release("computer-1");
-    expect(() => claims.claim("computer-1", researcher)).not.toThrow();
   });
 });

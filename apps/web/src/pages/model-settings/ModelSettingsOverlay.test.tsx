@@ -54,10 +54,6 @@ vi.mock("../../lib/query/rpc", () => {
     createSpaceRpc: () => rpc,
   };
 });
-vi.mock("../../lib/models/localized-provider-hint", () => ({
-  localizedProviderHint: () => "API key",
-  providerRowHint: () => null,
-}));
 vi.mock("@lingui/react/macro", () => {
   const t = (parts: TemplateStringsArray, ...values: unknown[]) =>
     parts.reduce(

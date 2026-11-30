@@ -37,13 +37,6 @@ const checkpointRequest = z.object({
     .optional(),
 });
 
-export async function loadRunTurnCheckpoint(
-  prisma: PrismaClient,
-  run: { id: string; spaceId: string },
-): Promise<string | undefined> {
-  return (await loadRunTurnState(prisma, run)).turnCheckpoint;
-}
-
 export async function loadRunTurnState(prisma: PrismaClient, run: { id: string; spaceId: string }) {
   const rows = await prisma.externalEffect.findMany({
     where: checkpointWhere(run),
