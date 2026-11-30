@@ -71,11 +71,13 @@ export function publicTaskView(task: TaskRow, runs: RunRow[], replies: ReplyRow[
     .some(openToolQuestion);
   const status = runStatus === "working" && toolQuestion ? "needs_input" : runStatus;
   // A new reply changes the task even when its run row does not.
-  const updatedAt = [
+  const times = [
     task.updatedAt,
     ...runs.map((run) => run.updatedAt),
     ...replies.flatMap((reply) => (reply.createdAt ? [reply.createdAt] : [])),
-  ].reduce((a, b) => (b > a ? b : a));
+  ];
+  // biome-ignore lint/complexity/useMathMinMax: these are Dates, and Math.max would return a number.
+  const updatedAt = times.reduce((a, b) => (b > a ? b : a));
   return {
     id: task.id,
     object: "task",

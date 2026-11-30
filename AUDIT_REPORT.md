@@ -25,7 +25,7 @@ Strip the upstream Rakazo monorepo (~1.30M LOC at the start: 565k source, 736k t
 
 `infra/sandboxes/protected-browser` (~470 LOC, workflow `protected-browser.yml`) was missing from the original inventory; it backs the protected sign-in browser and stays.
 
-**Current check baseline (after Batch 4):** `pnpm checks` 146/146; `biome check .` 0 errors, 36 warnings; `turbo check` 21/21; `turbo build` 6/6; bundle web-startup 779.5/860.0 kB; `pnpm install --frozen-lockfile` clean; full `vitest run` 26,165 passed, 1,725 skipped (failing only Lark, plus the compose installer smoke under load, which passes alone); Postgres suites (`pnpm test:integration`, 188 files) 1,589 passed, failing only `typed-reply` (fails on `upstream/main`) and `routine-coalescing` "drains a bounded recurring batch" under load (passes alone, 10/10); 15 affected Playwright e2e specs (56 tests) 56/56 passed; Docker image build 2.91 GB at 6 GiB. Node 24.22.3, pnpm 12.18.0.
+**Current check baseline (after Batch 4):** `pnpm checks` 146/146; `biome check .` 0 errors, 8 warnings (Playwright `innerText()` calls Biome reads as DOM `innerText`); `turbo check` 21/21; `turbo build` 6/6; bundle web-startup 779.5/860.0 kB; `pnpm install --frozen-lockfile` clean; full `vitest run` 26,165 passed, 1,725 skipped (failing only Lark, plus the compose installer smoke under load, which passes alone); Postgres suites (`pnpm test:integration`, 188 files) 1,589 passed, failing only `typed-reply` (fails on `upstream/main`) and `routine-coalescing` "drains a bounded recurring batch" under load (passes alone, 10/10); 15 affected Playwright e2e specs (56 tests) 56/56 passed; Docker image build 2.91 GB at 6 GiB. Node 24.22.3, pnpm 12.18.0.
 
 ## Approved Decisions (Lean Core)
 

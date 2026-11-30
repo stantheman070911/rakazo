@@ -99,6 +99,17 @@
   },
   "overrides": [
     {
+      // These tests assert literal Compose interpolations such as "${HTTP_PROXY:-}".
+      "includes": ["packages/testkit/src/infra/compose-*.test.ts"],
+      "linter": {
+        "rules": {
+          "suspicious": {
+            "noTemplateCurlyInString": "off"
+          }
+        }
+      }
+    },
+    {
       // Harness components are created once per test, not on each render.
       "includes": ["**/*.test.ts", "**/*.test.tsx"],
       "linter": {

@@ -24,6 +24,7 @@
     },
     "test": {
       "dependsOn": ["^generate"],
+      "passThroughEnv": ["COPY_TEST_DATABASE"],
       "outputs": ["coverage/**"]
     },
     "dev": {
