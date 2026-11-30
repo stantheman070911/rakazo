@@ -94,10 +94,6 @@ export const AUDITED_PROCEDURES: Record<string, AuditedProcedure> = {
   // Starting a sign-in replaces any wallet already connected.
   "paymentWallet.connect": { type: "credential.changed", kind: "payment_wallet" },
   "paymentWallet.disconnect": { type: "credential.deleted", kind: "payment_wallet" },
-  "deployment.update": {
-    type: "deployment.settings.changed",
-    fields: ["signupsEnabled", "computerHost"],
-  },
   "computerProvider.update": {
     type: "credential.changed",
     kind: "computer_provider",
@@ -187,12 +183,6 @@ export function procedureSecurityEvent(
       .reduce<unknown>((parent, key) => (isRecord(parent) ? parent[key] : undefined), fields);
     if (typeof value === "string" || typeof value === "boolean" || value === null)
       metadata[field.split(".").at(-1)!] = value;
-  }
-  if (procedure === "deployment.update") {
-    metadata.changed = Object.keys(fields)
-      .filter((key) => fields[key] !== undefined)
-      .sort()
-      .join(",");
   }
   if (procedure === "mcp.assignments.approve") metadata.decision = "allow";
   if (procedure === "mcp.assignments.dismiss") metadata.decision = "deny";

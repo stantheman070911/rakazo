@@ -13,7 +13,6 @@ import { useMemo, useState } from "react";
 import { useCopyText } from "../../lib/copy-text";
 import type { ModelCatalogEntry } from "../../lib/models/model-auth";
 import { useModelOAuthSignIn } from "../../lib/models/use-model-oauth-signin";
-import { analyticsSurface } from "../../lib/platform/desktop";
 import { rpc } from "../../lib/query/rpc";
 import { useModelConnectionForm } from "../model-settings/use-model-connection-form";
 
@@ -240,7 +239,7 @@ export function useOnboardingModel({
           modelId: modelId.trim(),
           apiKey: apiKey.trim() || undefined,
           label: selected?.providerName ?? provider,
-          surface: analyticsSurface(),
+          surface: "web",
         });
       } else if (apiKey) {
         await rpc.models.connect({
@@ -254,7 +253,7 @@ export function useOnboardingModel({
           }),
           modelId,
           label: selected?.providerName ?? provider,
-          surface: analyticsSurface(),
+          surface: "web",
         });
       }
       onConnected();
@@ -266,7 +265,7 @@ export function useOnboardingModel({
   async function fundWithCredits() {
     setError(null);
     try {
-      await rpc.billing.selectFunding({ funding: "credits", surface: analyticsSurface() });
+      await rpc.billing.selectFunding({ funding: "credits", surface: "web" });
       window.location.assign("/onboarding");
     } catch {
       setError(t`Could not open billing`);

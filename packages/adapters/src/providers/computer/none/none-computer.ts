@@ -7,7 +7,6 @@ export const noneComputer: ComputerProviderDefinition = {
     terminal: false,
     inPlaceUpdate: false,
     nativeShell: false,
-    runsOnUserMachine: false,
     screen: DEFAULT_COMPUTER_SCREEN,
     serverHomeMount: "never",
     serverOwnsStoredTeamHome: false,

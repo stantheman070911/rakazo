@@ -74,7 +74,7 @@ export function useOpenSpaceChat({
       // Another space is an auth boundary: its bootstrap is loaded first, under that
       // space's header, then the shell remounts so none of this space's state survives.
       // A call in progress, or a page outside the shell, still reloads.
-      const target = initialBootstrapTarget(path, false);
+      const target = initialBootstrapTarget(path);
       if (!target || getCallSnapshot()) {
         void reload();
         return;

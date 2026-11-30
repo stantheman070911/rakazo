@@ -19,7 +19,6 @@ import { displayName, phoneCallSettings, ringingCall } from "@rakazo/core";
 import type { ComputerMode } from "../computers/computers.js";
 import {
   ensureComputerRecord,
-  newComputerKind,
   parseComputerMode,
   resolveDefaultComputerMode,
   teamComputerUserId,
@@ -505,11 +504,7 @@ export function createRepos(
         }
       }
       const computerMode = input.computerMode ?? resolveDefaultComputerMode();
-      const settings = await prisma.deploymentSettings.findUnique({ where: { id: "default" } });
-      const kind = newComputerKind(
-        process.env.SANDBOX_PROVIDER ?? "docker",
-        settings?.computerHost,
-      );
+      const kind = process.env.SANDBOX_PROVIDER ?? "docker";
       const inTransaction = <T>(run: (tx: Prisma.TransactionClient) => Promise<T>) =>
         input.isolationLevel
           ? prisma.$transaction(run, { isolationLevel: input.isolationLevel })

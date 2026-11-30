@@ -31,9 +31,7 @@ import { ChevronLeft, MessageCircle } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { IconTooltip } from "../../components/IconTooltip";
-import { WindowChrome } from "../../components/WindowChrome";
 import { formatRelativeTime } from "../../lib/locale/relative-time";
-import { desktopBridge } from "../../lib/platform/desktop";
 import { streamOpenRetryMs } from "../../lib/query/follow-stream";
 import { useSave, useSpaceQueries } from "../../lib/query/query";
 import { rpc } from "../../lib/query/rpc";
@@ -134,8 +132,7 @@ export function BoardPage() {
 
   return (
     <div className="flex h-full min-w-0 flex-col overflow-hidden bg-background text-foreground">
-      <header className="app-drag flex flex-wrap items-center gap-2 border-b px-3 py-3 sm:gap-3 sm:px-4">
-        {desktopBridge() ? <WindowChrome className={rail ? "md:hidden" : undefined} /> : null}
+      <header className="select-none flex flex-wrap items-center gap-2 border-b px-3 py-3 sm:gap-3 sm:px-4">
         <div className="flex min-w-fit flex-1 items-center gap-1">
           <IconTooltip label={t`Back`}>
             <Link
@@ -144,7 +141,7 @@ export function BoardPage() {
               className={buttonVariants({
                 variant: "ghost",
                 size: "icon",
-                className: `app-no-drag text-muted-foreground ${rail ? "md:hidden" : ""}`,
+                className: `text-muted-foreground ${rail ? "md:hidden" : ""}`,
               })}
             >
               <ChevronLeft />
@@ -156,7 +153,7 @@ export function BoardPage() {
         </div>
         <OptionSelect
           aria-label={t`Board view`}
-          className="app-no-drag w-auto max-w-full"
+          className="w-auto max-w-full"
           value={view}
           onValueChange={(value) => {
             const next = new URLSearchParams(params);
@@ -170,7 +167,7 @@ export function BoardPage() {
           ]}
         />
         <Button
-          className="app-no-drag max-w-full whitespace-normal"
+          className="max-w-full whitespace-normal"
           onClick={() => setSelectedId("new")}
           disabled={bots.length === 0}
         >

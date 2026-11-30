@@ -2,13 +2,12 @@ import { useLingui } from "@lingui/react/macro";
 import type { Bot, BotSection, Group, Me, Space } from "@rakazo/contracts";
 import { chatSnoozed } from "@rakazo/core";
 import { useMemo, useState } from "react";
-import { useDesktopBadge } from "../../../lib/platform/use-desktop-badge";
 import {
   readBotsSidebarCollapsed,
   writeBotsSidebarCollapsed,
 } from "../../../lib/preferences/bots-sidebar-pref";
 import type { SnoozedChat } from "./snoozed-chats";
-import { countUnreadChats, sidebarGroupsForSpaces } from "./space-sidebar";
+import { sidebarGroupsForSpaces } from "./space-sidebar";
 
 /**
  * What the sidebar shows: whether it is collapsed, every space's chats grouped for the roster, the
@@ -82,12 +81,6 @@ export function useSidebarView({
       ),
     [sidebarSpaces, searchQuery, mini, t, now],
   );
-  // The Dock badge ignores the roster search box: a filter must not hide unread chats.
-  const unreadChatCount = useMemo(
-    () => countUnreadChats(sidebarGroupsForSpaces(sidebarSpaces, "", undefined, now)),
-    [sidebarSpaces, now],
-  );
-  useDesktopBadge(userId ? unreadChatCount : 0);
   const snoozed: SnoozedChat[] = sidebarSpaces.flatMap((space) => [
     ...space.bots
       .filter((chat) => chatSnoozed(chat, now))

@@ -40,8 +40,6 @@ export const MeSchema = z.object({
   hostCredentialProvider: z.string().nullable(),
   /** Kind of those credentials, e.g. "AWS IAM"; set with hostCredentialProvider. */
   hostCredentialSource: z.string().nullable(),
-  computerHost: z.enum(["docker", "this-mac"]).nullable(),
-  canChooseHostComputer: z.boolean(),
   sandboxProvider: z.string(),
   /** Whether Settings may choose where computers run. Absent from older servers. */
   computerSettingsEnabled: z.boolean().optional(),

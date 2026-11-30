@@ -17,17 +17,10 @@ it("resolves the held file after its original pathname is replaced", async () =>
     try {
       const canonical = await realpath(root);
       expect(await fileHandlePath(handle.fd)).toBe(path.join(canonical, "parent/file"));
-      // Windows prevents moving a directory with an open child, but permits
-      // moving the file itself. POSIX also exercises parent replacement here.
-      const moved = process.platform === "win32" ? "parent/moved" : "moved/file";
-      if (process.platform === "win32") {
-        await rename(path.join(parent, "file"), path.join(root, moved));
-        await symlink(path.join(outside, "file"), path.join(parent, "file"));
-      } else {
-        await rename(parent, path.join(root, "moved"));
-        await symlink(outside, parent, "junction");
-      }
-      const expected = path.join(canonical, moved);
+      // Replacing the parent directory must not change the resolved path.
+      await rename(parent, path.join(root, "moved"));
+      await symlink(outside, parent);
+      const expected = path.join(canonical, "moved/file");
       expect(await fileHandlePath(handle.fd)).toBe(expected);
       expect(await handle.readFile("utf8")).toBe("original");
     } finally {

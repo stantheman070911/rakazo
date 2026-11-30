@@ -166,7 +166,7 @@ async function runRoutine(
         computer: {
           id: "computer-1",
           scope: "dedicated",
-          kind: options.native ? "desktop" : "e2b",
+          kind: options.native ? "wuying" : "e2b",
           homeKey: "home-1",
         },
       })),
@@ -550,7 +550,7 @@ describe("run computer provisioning", () => {
       expect(finalizeRun).toHaveBeenCalledWith(expect.objectContaining({ outcome: "completed" }));
       expect(provisionComputer).not.toHaveBeenCalled();
       expect(sandbox.environment).toHaveBeenCalledWith(
-        expect.objectContaining({ kind: "desktop", botId: "home-1" }),
+        expect.objectContaining({ kind: "wuying", botId: "home-1" }),
         expect.anything(),
       );
     },

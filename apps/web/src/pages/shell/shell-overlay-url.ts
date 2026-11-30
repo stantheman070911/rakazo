@@ -16,7 +16,6 @@ const SETTINGS_SECTIONS = [
   "computer",
   "labs",
   "billing",
-  "updates",
 ] as const;
 
 export type SettingsSection = (typeof SETTINGS_SECTIONS)[number];

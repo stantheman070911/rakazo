@@ -29,8 +29,7 @@
         "**/packages/ui-web/src/**/*.tsx",
         "**/packages/chat-ui/**/*.tsx",
         "!**/*.test.tsx",
-        "!**/packages/ui-web/src/bot-avatar.tsx",
-        "!**/apps/web/src/components/WindowChrome.tsx"
+        "!**/packages/ui-web/src/bot-avatar.tsx"
       ]
     },
     {

@@ -78,7 +78,6 @@ function setup(options: Partial<AuthEnv> = {}, hasMembership = true) {
     messagingIdentity: { deleteMany: vi.fn(async () => ({})) },
     messagingLinkCode: { deleteMany: vi.fn(async () => ({})) },
     pageApp: { deleteMany: vi.fn(async () => ({})), updateMany: vi.fn(async () => ({})) },
-    userDevice: { updateMany: vi.fn(async () => ({})) },
     passkey: { deleteMany: vi.fn(async () => ({})) },
     account: {
       deleteMany: vi.fn(async ({ where }: { where: { userId: string } }) => {

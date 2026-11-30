@@ -1,5 +1,4 @@
 import { i18n } from "@lingui/core";
-import { desktopBridge } from "../platform/desktop";
 import { importChunk } from "../platform/preload-recovery";
 import { applyUiDirection } from "./apply-ui-direction";
 import type { UiLocale } from "./ui-locale";
@@ -55,10 +54,6 @@ function activateLoaded(locale: UiLocale, messages: CatalogMessages): UiLocale {
   i18n.activate(locale);
   activeLocale = locale;
   applyUiDirection(locale);
-  // The desktop app's own menus, dialogs and setup window follow the language chosen here.
-  void desktopBridge()
-    ?.locale?.set(locale)
-    .catch(() => undefined);
   return locale;
 }
 

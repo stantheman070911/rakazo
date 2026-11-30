@@ -315,15 +315,6 @@ export function accountRoutes(ctx: RouterContext) {
         },
       ),
     },
-    // Retain wire compatibility for older clients, but app accounts have no server authority.
-    deployment: {
-      get: authed.deployment.get.handler(() => {
-        throw new ORPCError("FORBIDDEN");
-      }),
-      update: authed.deployment.update.handler(() => {
-        throw new ORPCError("FORBIDDEN");
-      }),
-    },
     security: {
       events: authed.security.events.handler(() => {
         throw new ORPCError("FORBIDDEN");

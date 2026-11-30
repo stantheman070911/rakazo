@@ -37,7 +37,7 @@ import {
 import { getLogger } from "@rakazo/logging";
 import { scheduleComputerSleep } from "../computers/computer-idle.js";
 import { ComputerBusyError, provisionComputer } from "../computers/computer-lifecycle.js";
-import { nativeShellCommandArgv } from "../computers/host/native-shell.js";
+import { nativeShellCommandArgv } from "../computers/native-shell.js";
 import { sandboxKindCapabilities } from "../computers/sandbox/sandbox-kind-capabilities.js";
 import {
   resolveBotWorkspaceCwd,

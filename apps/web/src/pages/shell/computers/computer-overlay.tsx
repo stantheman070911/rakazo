@@ -13,15 +13,8 @@ import {
   TeachRecordingChrome,
   TeachStopButton,
 } from "../../../components/teach/TeachRecordingChrome";
-import { runsOnUserMachine } from "../../../lib/computers/computer-sandbox";
 import { screenFrames, screenIframeSandbox } from "../../../lib/computers/computer-screen";
-import {
-  DARWIN_WINDOW_CONTROLS_WIDTH_PX,
-  desktopBridge,
-  windowChromeKind,
-} from "../../../lib/platform/desktop";
 import { ComputerReleaseActions } from "./computer-release-actions";
-import { DesktopKindEmptyState } from "./computer-view";
 
 type ComputerOverlayProps = {
   bot: Bot;
@@ -76,8 +69,8 @@ export function ComputerOverlay({
   onClose,
 }: ComputerOverlayProps) {
   // The picture is taken on the server from the running computer, so it does not wait for the frame
-  // to connect; a user's own machine has no screen here to take.
-  const canSaveScreenshot = !runsOnUserMachine(computer) && computer?.state === "running";
+  // to connect.
+  const canSaveScreenshot = computer?.state === "running";
   return (
     <div className="fixed inset-0 z-30 bg-background">
       <div
@@ -90,12 +83,7 @@ export function ComputerOverlay({
       >
         <div
           data-testid="computer-chrome"
-          className="app-no-drag flex items-center justify-between gap-4 border-b border-sidebar-border px-[18px] py-3.5"
-          style={
-            windowChromeKind(desktopBridge()) === "darwin"
-              ? { paddingLeft: DARWIN_WINDOW_CONTROLS_WIDTH_PX + 18 }
-              : undefined
-          }
+          className="flex items-center justify-between gap-4 border-b border-sidebar-border px-[18px] py-3.5"
         >
           <div className="flex min-w-0 flex-1 items-center gap-3">
             <BotAvatar
@@ -163,7 +151,6 @@ export function ComputerOverlay({
               <TeachComputerOverlayControl
                 key={bot.id}
                 botId={bot.id}
-                computer={computer}
                 busy={teachBusy}
                 onRefresh={onRefreshTeaching}
               />
@@ -192,9 +179,7 @@ export function ComputerOverlay({
           </div>
         ) : null}
         <div className="relative min-h-0 flex-1 bg-background">
-          {runsOnUserMachine(computer) ? (
-            <DesktopKindEmptyState className="grid h-full place-items-center px-8 text-center text-body text-muted-foreground/80" />
-          ) : computer?.state === "running" && embeddedScreenUrl && !computerScreenError ? (
+          {computer?.state === "running" && embeddedScreenUrl && !computerScreenError ? (
             <>
               {screenFrames(screenFrameKey, embeddedScreenUrl, heldScreen).map((frame) => (
                 <iframe

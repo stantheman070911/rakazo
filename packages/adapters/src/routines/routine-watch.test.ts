@@ -7,8 +7,8 @@ import { installAuditEventStore } from "@rakazo/db";
 import * as Logging from "@rakazo/logging";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ComputerBusyError, provisionComputer } from "../computers/computer-lifecycle.js";
+import { protectedComputerLifecycleRefusal } from "../computers/shared-desktop-guard.js";
 import { McpEventRequestError } from "../mcp/events/event-protocol.js";
-import { protectedComputerLifecycleRefusal } from "../providers/computer/desktop/desktop-command-guard.js";
 import { accountVault, fakeAuditLog, fakeDatabase } from "../secrets/bot-secrets.test-support.js";
 import type { RoutineWatchTickDeps } from "./routine-watch.js";
 import {
@@ -1416,7 +1416,7 @@ describe("tickRoutineWatch on a computer", () => {
     expect(JSON.stringify(messages)).not.toContain("paused");
   });
 
-  it("runs a desktop command with the computer's shell", async () => {
+  it("runs a native-shell command with the computer's shell", async () => {
     const command = "gh api user";
     const shells = [
       {
@@ -1430,16 +1430,16 @@ describe("tickRoutineWatch on a computer", () => {
     ];
     for (const { shell, argv } of shells) {
       const computer = {
-        id: "desktop-computer-1",
+        id: "wuying-computer-1",
         botId: "computer-home",
-        kind: "desktop" as const,
-        providerRef: "/tmp/watch-fixture/desktop-computers/computer-home",
+        kind: "wuying" as const,
+        providerRef: "ecd-1",
       };
       vi.mocked(provisionComputer).mockResolvedValueOnce(computer);
       const { deps, routine, execute } = setupComputer(
         { kind: "command", command },
         { stdout: "ok\n" },
-        { id: "computer-1", scope: "team", kind: "desktop" },
+        { id: "computer-1", scope: "team", kind: "wuying" },
         { shell },
       );
       await checkRoutineWatch(deps, routine);
@@ -1455,7 +1455,7 @@ describe("tickRoutineWatch on a computer", () => {
     const computer = {
       id: "computer-1",
       botId: "bot-1",
-      kind: "desktop" as const,
+      kind: "wuying" as const,
       providerRef: "ecd-1",
     };
     vi.mocked(provisionComputer).mockResolvedValueOnce(computer);
@@ -1464,7 +1464,7 @@ describe("tickRoutineWatch on a computer", () => {
     const { deps, routine, execute } = setupComputer(
       { kind: "command", command },
       { stdout: "3\n" },
-      { id: "computer-1", scope: "team", kind: "desktop" },
+      { id: "computer-1", scope: "team", kind: "wuying" },
       { shell: { platform: "win32", shell: "powershell.exe", home: "C:\\Users\\rakazo" } },
     );
     deps.commandRefusal = protectedComputerLifecycleRefusal;

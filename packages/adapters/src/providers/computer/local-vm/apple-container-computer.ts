@@ -6,12 +6,10 @@ export const appleContainerComputer: ComputerProviderDefinition = {
     terminal: true,
     inPlaceUpdate: true,
     nativeShell: false,
-    runsOnUserMachine: false,
     screen: DEFAULT_COMPUTER_SCREEN,
     serverHomeMount: "never",
     serverOwnsStoredTeamHome: true,
     storedHomeIsBackup: false,
-    offersHostComputer: true,
   },
   env: {
     localVmCli: { name: "LOCAL_VM_CLI" },

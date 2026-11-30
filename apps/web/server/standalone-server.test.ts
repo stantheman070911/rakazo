@@ -4,7 +4,6 @@ import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { USER_DEVICE_CONNECT_PATH } from "@rakazo/contracts";
 import { afterEach, describe, expect, it } from "vitest";
 import { createWebServer, isEntrypoint } from "./standalone-server.js";
 
@@ -72,7 +71,7 @@ function get(port: number, pathname: string, headers: http.OutgoingHttpHeaders =
   );
 }
 
-function upgrade(port: number, host: string, pathname = USER_DEVICE_CONNECT_PATH) {
+function upgrade(port: number, host: string, pathname: string) {
   return new Promise<number | undefined>((resolve, reject) => {
     const request = http.request({
       host: "127.0.0.1",
@@ -202,13 +201,6 @@ describe("standalone web server", () => {
       });
     });
     await expect.poll(() => upstreamClosed).toBe(true);
-  });
-
-  it("forwards the device socket only for allowed hosts", async () => {
-    const port = await start();
-
-    await expect(upgrade(port, "app.example.test")).resolves.toBe(101);
-    await expect(upgrade(port, "evil.example")).resolves.toBe(404);
   });
 
   it("refuses a screen socket from a disallowed host before asking the API", async () => {

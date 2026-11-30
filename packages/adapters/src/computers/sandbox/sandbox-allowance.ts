@@ -10,12 +10,12 @@ import { sandboxKindCapabilities } from "./sandbox-kind-capabilities.js";
 
 type AllowanceDeps = { prisma: PrismaClient; sandbox: SandboxProvider };
 
-/** Host computers and ones on the owner's own provider account cost the deployment nothing. */
+/** Computers on the owner's own provider account cost the deployment nothing. */
 export function sandboxHourlyCostMicros(
   sandbox: SandboxProvider,
   computer: Pick<ComputerRef, "kind" | "ownConnection"> & { size?: string | null },
 ): number {
-  if (computer.ownConnection || sandboxKindCapabilities(computer.kind).runsOnUserMachine) return 0;
+  if (computer.ownConnection) return 0;
   if (!sandbox.billsWhileRunning?.(computer)) return 0;
   const size = ComputerSizeSchema.safeParse(computer.size).data;
   return size ? SANDBOX_SIZE_HOURLY_COST_MICROS[size] : SANDBOX_HOURLY_COST_MICROS;

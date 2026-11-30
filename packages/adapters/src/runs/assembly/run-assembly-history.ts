@@ -4,7 +4,6 @@ import {
   loadCurrentRunImageMessages,
   storedMessageBlocks,
 } from "@rakazo/db";
-import { getLogger } from "@rakazo/logging";
 import { loadAgentMemoryContext } from "../../memory/memory-context.js";
 import { latestEndedDate } from "../../memory/memory-expiry.js";
 import { reportRecallFailure } from "../../memory/memory-failures.js";
@@ -142,15 +141,13 @@ export async function loadTurnContext(
     messages,
     messagingChannelRun,
     nonOwnerChatRun,
-    ownerComputerRoutine,
     peerMessage,
     task,
     thread,
     ticketBoardEnabled,
   } = parts.records;
-  // Memory, the scratchpad and tickets hold text other runs and members wrote, which a routine
-  // with its owner's computer never reads.
-  const savedContextHidden = nonOwnerChatRun || ownerComputerRoutine;
+  // Memory, the scratchpad and tickets hold text other runs and members wrote.
+  const savedContextHidden = nonOwnerChatRun;
   const { context, discoveredPromise, memoryScope, semanticMemory } = parts.connected;
   const { compactedHistory, threadContext } = parts.thread;
   let history = compactedHistory.history.map(
@@ -225,7 +222,6 @@ export async function loadTurnContext(
   const compacted = thread.historyCompactedUpToSeq != null;
   const recallPromise =
     threadContext.includeSemanticRecall &&
-    !ownerComputerRoutine &&
     semanticMemory &&
     memoryScope &&
     capabilities?.recallOnRequestOnly !== true &&

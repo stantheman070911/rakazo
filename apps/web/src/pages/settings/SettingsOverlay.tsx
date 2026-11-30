@@ -9,7 +9,6 @@ import {
   DialogDescription,
   DialogTitle,
 } from "@rakazo/ui-web";
-import { useQuery } from "@tanstack/react-query";
 import { ChevronLeft, ChevronRight, XIcon } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { PlanUsage } from "../../components/billing/PlanUsage";
@@ -17,29 +16,18 @@ import {
   CloudComputerSizes,
   useCloudComputers,
 } from "../../components/computers/CloudComputerSizes";
-import {
-  ComputerDeviceSettings,
-  userDevicesQuery,
-  useThisComputer,
-} from "../../components/computers/ComputerDeviceSettings";
 import { computersAreUnavailable } from "../../components/computers/ComputersUnavailableHint";
 import { ApprovalRulesSettings } from "../../components/settings/ApprovalRulesSettings";
 import { SETTINGS_CONTENT_WIDTH } from "../../components/settings/SettingsRows";
 import { VaultSettings } from "../../components/vault/VaultSettings";
 import { canChooseOwnComputer } from "../../lib/computers/computer-sandbox";
-import { desktopBridge } from "../../lib/platform/desktop";
-import { useQueryUserId } from "../../lib/query/query";
 import type { RpcClient } from "../../lib/query/rpc";
 import { SpaceRpcProvider } from "../../lib/query/space-rpc";
 import { useEventListener } from "../../lib/use-event-listener";
 import { ModelSettingsOverlay } from "../model-settings/ModelSettingsOverlay";
 import type { SettingsSpace } from "../shell/create-delete-dialogs";
 import type { SettingsSection } from "../shell/shell-overlay-url";
-import {
-  ComputerSettingsPanel,
-  GeneralSettingsPanels,
-  UpdatesSettingsPanel,
-} from "./AccountSettingsOverlay";
+import { ComputerSettingsPanel, GeneralSettingsPanels } from "./AccountSettingsOverlay";
 import { BillingSettingsPanel } from "./BillingSettingsPanel";
 import { LabsSettingsPanel } from "./LabsSettingsPanel";
 import { MemorySettingsOverlay } from "./MemorySettingsOverlay";
@@ -147,24 +135,14 @@ export function SettingsOverlay({
       keepComputerRecovery ||
       computersAreUnavailable(sandboxProvider));
   const cloud = useCloudComputers();
-  const devices = useQuery(userDevicesQuery(useQueryUserId()));
-  const { thisComputer, plainHttp } = useThisComputer();
   const showComputer =
-    showComputerSetup ||
-    (cloud.data?.computers.length ?? 0) > 0 ||
-    cloud.isError ||
-    (devices.data?.length ?? 0) > 0 ||
-    devices.isError ||
-    thisComputer !== null ||
-    plainHttp;
-  const showUpdates = Boolean(desktopBridge()?.update);
+    showComputerSetup || (cloud.data?.computers.length ?? 0) > 0 || cloud.isError;
   // A section that isn't available yet (billing before its flag loads) shows General until it is.
   const section =
     (requestedSection === "computer" && !showComputer) ||
     (requestedSection === "billing" && !billingEnabled) ||
     (requestedSection === "messaging" && !messagingEnabled) ||
     (requestedSection === "wallet" && !paymentWalletProvider) ||
-    (requestedSection === "updates" && !showUpdates) ||
     (requestedSection === "labs" && labsAvailable.length === 0)
       ? "general"
       : requestedSection;
@@ -193,7 +171,6 @@ export function SettingsOverlay({
     wallet: Boolean(paymentWalletProvider),
     computer: showComputer,
     billing: billingEnabled,
-    updates: showUpdates,
     labs: labsAvailable.length > 0,
   });
 
@@ -229,7 +206,6 @@ export function SettingsOverlay({
     billingEnabled,
     messagingEnabled,
     paymentWalletProvider,
-    showUpdates,
     i18n.locale,
   ]);
 
@@ -480,7 +456,6 @@ export function SettingsOverlay({
                       <CloudComputerSizes
                         onUpgrade={billingEnabled ? () => onSectionChange("billing") : undefined}
                       />
-                      <ComputerDeviceSettings />
                     </div>
                   ) : null}
                   {section === "labs" ? (
@@ -493,7 +468,6 @@ export function SettingsOverlay({
                   {section === "billing" && billingEnabled ? (
                     <BillingSettingsPanel client={shellRpc} />
                   ) : null}
-                  {section === "updates" && showUpdates ? <UpdatesSettingsPanel /> : null}
                   {section === "models" ? (
                     <ModelSettingsOverlay embedded scope="account" onClose={requestClose} />
                   ) : null}

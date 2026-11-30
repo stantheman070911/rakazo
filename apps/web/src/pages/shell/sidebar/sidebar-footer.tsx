@@ -13,7 +13,6 @@ import {
   Building2,
   Check,
   ChevronRight,
-  Download,
   FolderOpen,
   Gauge,
   Link2,
@@ -27,8 +26,6 @@ import {
   UserRound,
 } from "lucide-react";
 import { useLayoutEffect, useRef, useState } from "react";
-import { useSidebarUpdate } from "../../../components/DesktopUpdates";
-import { IconTooltip } from "../../../components/IconTooltip";
 import type { Organization } from "../../../lib/spaces/organizations";
 
 type Props = {
@@ -95,7 +92,6 @@ export function SidebarFooter({
   onCreateOrganization,
 }: Props) {
   const { t } = useLingui();
-  const update = useSidebarUpdate();
   const [failedImage, setFailedImage] = useState<string | null>(null);
   const pillRef = useRef<HTMLButtonElement>(null);
   const labelRef = useRef<HTMLSpanElement>(null);
@@ -314,19 +310,6 @@ export function SidebarFooter({
             ringClassName="ring-secondary group-hover/button:ring-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)]"
           />
         </Button>
-      ) : null}
-      {update.available ? (
-        <IconTooltip label={t`Install update`}>
-          <Button
-            size="icon-lg"
-            className="rounded-full"
-            aria-label={t`Install update`}
-            disabled={update.busy}
-            onClick={update.install}
-          >
-            <Download aria-hidden="true" />
-          </Button>
-        </IconTooltip>
       ) : null}
     </div>
   );

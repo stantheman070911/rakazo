@@ -8,8 +8,6 @@ import type { ComputerProviderDescriptor, ComputerProviderField } from "@rakazo/
 import type { KubernetesSandboxOptions } from "../providers/computer/kubernetes/kubernetes-sandbox.js";
 
 export interface SandboxProviderOptions {
-  hostComputerUrl?: string;
-  hostComputerToken?: string;
   supervisorUrl?: string;
   supervisorToken?: string;
   e2bApiKey?: string;
@@ -76,8 +74,6 @@ export interface SandboxProviderOptions {
 
 /** Options the process wires up itself rather than reading from a provider's settings. */
 type WiredOption =
-  | "hostComputerUrl"
-  | "hostComputerToken"
   | "supervisorUrl"
   | "supervisorToken"
   | "onUnsafeStop"

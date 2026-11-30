@@ -5,7 +5,7 @@ import {
   desktopGuardApplies,
   desktopGuardRefusalMessage,
   protectedComputerLifecycleRefusal,
-} from "../../providers/computer/desktop/desktop-command-guard.js";
+} from "../../computers/shared-desktop-guard.js";
 import { findRoutinesTarget } from "../../routines/routine-target.js";
 import {
   addScratchpadItemFromTool,

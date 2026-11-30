@@ -1,22 +1,22 @@
-import type { DesktopMenuCommand } from "@rakazo/contracts";
-import { isDesktopMenuCommand } from "@rakazo/contracts";
-import { useEffect, useEffectEvent } from "react";
-import { desktopBridge } from "../../lib/platform/desktop";
 import { useEventListener } from "../../lib/use-event-listener";
 
-export type ShellShortcut =
-  | { type: DesktopMenuCommand }
-  | { type: "focus-composer" }
-  | { type: "quote-selection" }
-  | { type: "model-picker" }
-  | { type: "thinking-level" }
-  | { type: "bot"; index: number };
+export type ShellShortcut = {
+  type:
+    | "new"
+    | "command-menu"
+    | "toggle-sidebar"
+    | "next-bot"
+    | "previous-bot"
+    | "chat-panel"
+    | "shortcuts"
+    | "focus-composer"
+    | "quote-selection"
+    | "model-picker"
+    | "thinking-level";
+};
 
-/**
- * Browsers keep Cmd+F (their own find already covers the chat), Cmd+1–9 and their history chords, so those only reach the desktop app.
- * Apple keyboards use Cmd alone for the newer chords, since Ctrl+B and Ctrl+F move the caret there.
- */
-export type ShortcutHost = { desktop: boolean; apple: boolean };
+/** Apple keyboards use Cmd alone for the newer chords, since Ctrl+B and Ctrl+F move the caret there. */
+export type ShortcutHost = { apple: boolean };
 
 export function isApplePlatform() {
   if (typeof navigator === "undefined") return false;
@@ -40,13 +40,10 @@ export function primaryModifier(event: Pick<KeyboardEvent, "metaKey" | "ctrlKey"
 }
 
 /**
- * Browsers keep the plain chord for their address bar, so on the web the page answers Shift instead.
- * The desktop app has no address bar, so it answers the plain chord. Neither consumes the key on its
- * own: the shell only takes it while a transcript selection is armed.
+ * Browsers keep the plain chord for their address bar, so the page answers Shift instead. It does
+ * not consume the key on its own: the shell only takes it while a transcript selection is armed.
  */
-function quoteChord(host: ShortcutHost) {
-  return { key: "L", shift: !host.desktop };
-}
+const QUOTE_CHORD = { key: "L", shift: true };
 
 /** A Cmd/Ctrl chord's keys as the platform writes them. */
 export function chordKeys(host: Pick<ShortcutHost, "apple">, key: string, shift = false) {
@@ -59,14 +56,12 @@ export function chordLabel(host: Pick<ShortcutHost, "apple">, keys: readonly str
 }
 
 export function quoteShortcutKeys(host: ShortcutHost) {
-  const chord = quoteChord(host);
-  return chordKeys(host, chord.key, chord.shift);
+  return chordKeys(host, QUOTE_CHORD.key, QUOTE_CHORD.shift);
 }
 
 export function isQuoteShortcut(event: KeyboardEvent, host: ShortcutHost) {
   if (!primaryModifier(event, host.apple) || event.altKey || event.repeat) return false;
-  const chord = quoteChord(host);
-  return event.key.toUpperCase() === chord.key && event.shiftKey === chord.shift;
+  return event.key.toUpperCase() === QUOTE_CHORD.key && event.shiftKey === QUOTE_CHORD.shift;
 }
 
 /** The chord `isQuoteShortcut` answers, written the way the pill shows it. */
@@ -80,9 +75,9 @@ export function isComposingKey(event: KeyboardEvent) {
 }
 
 /**
- * The shell shortcut a key press asks for. Next and previous bot are Ctrl-Tab in the desktop app and
- * Cmd/Ctrl-Shift-ArrowDown/Up in a browser, which owns Ctrl-Tab; arrows rather than brackets because
- * Safari claims Cmd-Shift-] and Cmd-Shift-[ for its own tabs, and not while typing, where they select.
+ * The shell shortcut a key press asks for. Next and previous bot are Cmd/Ctrl-Shift-ArrowDown/Up,
+ * since the browser owns Ctrl-Tab; arrows rather than brackets because Safari claims Cmd-Shift-]
+ * and Cmd-Shift-[ for its own tabs, and not while typing, where they select.
  */
 export function shellShortcut(event: KeyboardEvent, host: ShortcutHost): ShellShortcut | null {
   if (event.repeat || !event.key || isComposingKey(event)) return null;
@@ -100,18 +95,8 @@ export function shellShortcut(event: KeyboardEvent, host: ShortcutHost): ShellSh
   if (primary && !event.altKey && !event.shiftKey) {
     if (key === "b") return { type: "toggle-sidebar" };
     if (key === "i") return { type: "focus-composer" };
-    if (host.desktop && key === "f") return { type: "find" };
-    if (host.desktop && /^[1-9]$/.test(key)) return { type: "bot", index: Number(key) - 1 };
-    if (host.desktop && host.apple && (key === "[" || key === "]")) {
-      return { type: key === "[" ? "back" : "forward" };
-    }
   }
   if (primary && event.shiftKey && !event.altKey) {
-    // Browsers open a private window on this chord before the page sees it.
-    if (host.desktop && key === "n") return { type: "new-group" };
-    if (host.desktop && key === "f") return { type: "search" };
-    // Chrome opens its tab search on this chord before the page sees it.
-    if (host.desktop && key === "a") return { type: "integrations" };
     if (key === "m") return { type: "model-picker" };
     if (key === "e") return { type: "thinking-level" };
     // The code, because Shift turns the comma into another character on most layouts.
@@ -129,31 +114,7 @@ export function shellShortcut(event: KeyboardEvent, host: ShortcutHost): ShellSh
   ) {
     return { type: event.key === "ArrowDown" ? "next-bot" : "previous-bot" };
   }
-  if (
-    host.desktop &&
-    !host.apple &&
-    event.altKey &&
-    !event.ctrlKey &&
-    !event.metaKey &&
-    !event.shiftKey &&
-    (event.key === "ArrowLeft" || event.key === "ArrowRight")
-  ) {
-    return { type: event.key === "ArrowLeft" ? "back" : "forward" };
-  }
   return null;
-}
-
-/**
- * What Find does about the side panel. A panel that floats over the chat would hide the bar, so a
- * details panel closes first; a panel holding a form keeps its unsaved input and Find waits.
- */
-export function findPanelAction(
-  overlaysChat: boolean,
-  panelOpen: boolean,
-  chatPanelOpen: boolean,
-): "open" | "close-panel" | "refuse" {
-  if (!overlaysChat || !panelOpen) return "open";
-  return chatPanelOpen ? "close-panel" : "refuse";
 }
 
 /** A printable key pressed outside any text field, which belongs in the composer. */
@@ -183,9 +144,8 @@ export function cycleBotId(
 }
 
 /**
- * Every shell-wide shortcut, from the keyboard and from the desktop app's menu. The page handles the
- * chords itself because the desktop app can show a server's own page, older or newer than its menu.
- * `run` answers whether the shortcut applied, so one that does not keeps the key's default.
+ * Every shell-wide shortcut from the keyboard. `run` answers whether the shortcut applied, so one
+ * that does not keeps the key's default.
  */
 export function useShellShortcuts({
   run,
@@ -194,10 +154,9 @@ export function useShellShortcuts({
   run: (shortcut: ShellShortcut) => boolean;
   onTyping: () => void;
 }) {
-  const runLatest = useEffectEvent(run);
   useEventListener(window, "keydown", (event) => {
     if (event.defaultPrevented) return;
-    const host: ShortcutHost = { desktop: Boolean(desktopBridge()), apple: isApplePlatform() };
+    const host: ShortcutHost = { apple: isApplePlatform() };
     const shortcut = shellShortcut(event, host);
     if (shortcut) {
       if (run(shortcut)) event.preventDefault();
@@ -205,11 +164,4 @@ export function useShellShortcuts({
       onTyping();
     }
   });
-  useEffect(
-    () =>
-      desktopBridge()?.menu?.onCommand((command) => {
-        if (isDesktopMenuCommand(command)) runLatest({ type: command });
-      }),
-    [],
-  );
 }

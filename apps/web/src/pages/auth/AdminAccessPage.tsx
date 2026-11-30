@@ -18,7 +18,6 @@ import type { FormEvent } from "react";
 import { useState } from "react";
 import { Link, Navigate } from "react-router-dom";
 import { PageLoading } from "../../components/PageLoading";
-import { WindowChrome } from "../../components/WindowChrome";
 import { useSave, useSpaceQueries } from "../../lib/query/query";
 import { errorText } from "../../lib/query/user-error";
 
@@ -29,7 +28,6 @@ export function AdminAccessPage() {
   if (!me.data?.isAdmin) return <Navigate to="/app" replace />;
   return (
     <div className="flex h-full min-w-0 flex-col overflow-hidden bg-background text-foreground">
-      <WindowChrome />
       <header className="flex items-center gap-3 border-b px-4 py-3">
         <Link
           to="/app"

@@ -5,7 +5,7 @@ Rakazo keeps the agent runtime and the computer runtime separate:
 ```text
 chat/API -> one Pi agent session -> Rakazo computer tools -> SandboxProvider -> E2B / Daytona / Boat
                                                    |-> Docker
-                                                   |-> desktop/fake
+                                                   |-> fake
 
 SandboxProvider workspace <-> AgentHomeStore <-> Rakazo-owned DATA_DIR
 ```

@@ -3,73 +3,36 @@ import {
   BOT_MCP_ISSUER_METADATA_PATH,
   BOT_MCP_RESOURCE_METADATA_PATH,
 } from "@rakazo/contracts/mcp-paths";
-import { USER_DEVICE_CONNECT_PATH } from "@rakazo/contracts/user-devices";
 import type { ProxyOptions } from "vite";
 import { appendForwardedFor } from "./forwarded-for.js";
 
-/** Vite treats a proxy key starting with `^` as a pattern for the request's path and query. */
-export const DEVICE_SOCKET = `^${USER_DEVICE_CONNECT_PATH}(?:\\?|$)`;
+/** The path prefixes the web server forwards to the API. None of them upgrades. */
+export const API_ROUTES: readonly string[] = [
+  "/api",
+  "/rpc",
+  BOT_MCP_ISSUER_METADATA_PATH,
+  BOT_MCP_RESOURCE_METADATA_PATH,
+];
 
-/**
- * What the web server forwards to the API, keyed the way Vite's proxy matches: a prefix, or a
- * pattern when the key starts with `^`. True marks the only route that forwards upgrades: a
- * user's own computer keeps its device socket open there, so it is anchored to the exact path.
- */
-export const API_ROUTES: Readonly<Record<string, boolean>> = {
-  "/api": false,
-  [DEVICE_SOCKET]: true,
-  "/rpc": false,
-  [BOT_MCP_ISSUER_METADATA_PATH]: false,
-  [BOT_MCP_RESOURCE_METADATA_PATH]: false,
-};
-
-/** Whether the API takes this request, or with `upgrade`, this upgrade; matched as Vite does. */
-export function forwardsToApi(url: string | undefined, upgrade = false): boolean {
-  if (url === undefined) return false;
-  return Object.entries(API_ROUTES).some(
-    ([key, upgrades]) =>
-      (!upgrade || upgrades) &&
-      (key.startsWith("^") ? new RegExp(key).test(url) : url.startsWith(key)),
-  );
+/** Whether the API takes this request. */
+export function forwardsToApi(url: string | undefined): boolean {
+  return url !== undefined && API_ROUTES.some((route) => url.startsWith(route));
 }
 
-/**
- * The API routes as Vite proxy options, for development and `vite preview` deployments.
- * `allowedHosts` reads the running server's own list: Vite checks it for plain requests but not
- * for the upgrades its proxy forwards.
- */
-export function apiProxy(
-  target: string,
-  allowedHosts: () => readonly string[] | true,
-): Record<string, ProxyOptions> {
-  const options = (upgrades: boolean): ProxyOptions => ({
+/** The API routes as Vite proxy options, for development and `vite preview` deployments. */
+export function apiProxy(target: string): Record<string, ProxyOptions> {
+  const options: ProxyOptions = {
     target,
     changeOrigin: true,
-    ws: upgrades,
-    ...(upgrades
-      ? {
-          bypass: (req) => {
-            const hosts = allowedHosts();
-            return hosts === true || hostAllowed(req.headers.host, hosts) ? undefined : false;
-          },
-        }
-      : {}),
     // Append the hop this proxy saw, so the API never mistakes a caller's own header for its
     // address. The API reads past this hop only when it is listed in TRUSTED_PROXIES.
     configure: (proxy) => {
       proxy.on("proxyReq", (proxyReq, req) => {
         proxyReq.setHeader("x-forwarded-for", appendForwardedFor(req));
       });
-      if (upgrades) {
-        proxy.on("proxyReqWs", (proxyReq, req) => {
-          proxyReq.setHeader("x-forwarded-for", appendForwardedFor(req));
-        });
-      }
     },
-  });
-  return Object.fromEntries(
-    Object.entries(API_ROUTES).map(([route, upgrades]) => [route, options(upgrades)]),
-  );
+  };
+  return Object.fromEntries(API_ROUTES.map((route) => [route, options]));
 }
 
 /** Vite's own Host check for plain requests (isHostAllowedInternal), which it doesn't export. */

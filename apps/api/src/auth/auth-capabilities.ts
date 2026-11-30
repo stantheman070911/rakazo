@@ -22,9 +22,6 @@ export function mountAuthCapabilities(
   },
 ) {
   app.get("/api/auth/capabilities", (c) => {
-    const registrationOpen = env.desktopStackToken
-      ? auth.registrationOpen(c.req.raw.headers)
-      : undefined;
     return c.json({
       sso: env.oidc
         ? { name: env.oidc.name, availability: auth.ssoAvailability() ?? "checking" }
@@ -35,7 +32,6 @@ export function mountAuthCapabilities(
       resetUrl:
         env.passwordAuth !== false && email ? new URL("/reset-password", env.webOrigin).href : null,
       emailCode: auth.emailCodeSignIn,
-      registrationOpen,
       billing: Boolean(billing),
       passkeyRpId: auth.passkeyRpId,
       crispWebsiteId: billing ? (env.crispWebsiteId ?? null) : null,

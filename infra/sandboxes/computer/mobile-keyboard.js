@@ -452,7 +452,6 @@ function keyNameFromEvent(event) {
 /**
  * Connect a text field to noVNC so touch keyboards can type into the remote
  * desktop, and expose Esc, Tab, Ctrl, and arrows.
- * The native app sets `window.__rakazoNativeKeys` and calls `rakazoComputerKeyboard.run`.
  */
 export function attachMobileKeyboard(
   rfb,
@@ -477,7 +476,6 @@ export function attachMobileKeyboard(
   let controlLatched = false;
   let keyboardTouchAt = 0;
   let keyTouchAt = 0;
-  const pageChrome = !windowTarget?.__rakazoNativeKeys;
   const visualViewport = windowTarget?.visualViewport;
   const viewportRoot = documentTarget.documentElement;
   const updateVisibleViewport = () => {
@@ -576,21 +574,6 @@ export function attachMobileKeyboard(
     if (!Number.isInteger(times) || times < 1) return;
     const capped = Math.min(times, 500);
     for (let index = 0; index < capped; index += 1) sendTap(backspaceKeysym, "Backspace");
-  };
-  const run = (command) => {
-    if (!command || typeof command !== "object") return;
-    if (command.type === "text" || command.type === "char") {
-      insertText(command.text, command.control === true);
-      return;
-    }
-    if (command.type === "backspace") {
-      repeatBackspace(command.count);
-      return;
-    }
-    if (command.type !== "key") return;
-    const key = namedKey(command.name);
-    if (!key) return;
-    sendTap(key[0], key[1], command.control === true);
   };
   let composing = false;
   const restoreCaret = () => {
@@ -725,13 +708,8 @@ export function attachMobileKeyboard(
   const keyboard = new Keyboard(input);
   keyboard.onkeyevent = sendKeyEvent;
   keyboard.grab();
-  if (pageChrome) {
-    button.hidden = false;
-    if (keyBar) keyBar.hidden = false;
-  } else {
-    input.setAttribute("aria-hidden", "true");
-  }
-  if (windowTarget) windowTarget.rakazoComputerKeyboard = { run };
+  button.hidden = false;
+  if (keyBar) keyBar.hidden = false;
   for (const type of keepOpenEvents) button.addEventListener(type, onButtonPressStart);
   button.addEventListener("touchend", onKeyboardTouchEnd, { passive: false });
   button.addEventListener("click", onKeyboardClick);
@@ -778,6 +756,5 @@ export function attachMobileKeyboard(
     for (const type of keepOpenEvents) {
       documentTarget.documentElement.removeEventListener(type, keepOpen, true);
     }
-    if (windowTarget) delete windowTarget.rakazoComputerKeyboard;
   };
 }

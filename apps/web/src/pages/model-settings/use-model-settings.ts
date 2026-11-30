@@ -25,7 +25,6 @@ import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useCopyText } from "../../lib/copy-text";
 import type { ModelCatalogEntry } from "../../lib/models/model-auth";
 import { useModelOAuthSignIn } from "../../lib/models/use-model-oauth-signin";
-import { analyticsSurface } from "../../lib/platform/desktop";
 import { useSpaceQueries } from "../../lib/query/query";
 import { useSpaceRpc } from "../../lib/query/space-rpc";
 import { errorText } from "../../lib/query/user-error";
@@ -395,7 +394,7 @@ export function useModelSettings(onClose: () => void, scope: SettingsScope) {
     const form = formRevisionRef.current;
     const stillSelected = () => form === formRevisionRef.current;
     try {
-      const saved = await rpc.models.connect({ ...input, surface: analyticsSurface() });
+      const saved = await rpc.models.connect({ ...input, surface: "web" });
       if (!stillSelected()) {
         await refresh({ keepForm: true });
         return;

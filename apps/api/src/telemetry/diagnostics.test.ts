@@ -52,7 +52,6 @@ function input(overrides: Partial<DiagnosticsInput> = {}): DiagnosticsInput {
       mcpStdioAllowedCommands: ["/usr/local/bin/acme-mcp", "npx"],
       mcpAllowPrivateEndpoint: false,
       deploymentLabs: [],
-      userDevicesEnabled: true,
       phoneCallsEnabled: false,
       secretStore: "encrypted",
     },

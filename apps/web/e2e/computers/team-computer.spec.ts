@@ -26,8 +26,6 @@ test("opening and releasing the computer keep a view-only stream; a failed relea
   const screen = page.getByTitle("Bot screen").last();
   const take = chrome.getByRole("button", { name: "Take control", exact: true });
   const release = chrome.getByRole("button", { name: "Hand back control", exact: true });
-  // The overlay covers the conversation header, which drags the desktop window.
-  await expect(chrome).toHaveCSS("-webkit-app-region", "no-drag");
   const checkViewOnly = async () => {
     await expect(take).toBeVisible();
     await expect(release).toHaveCount(0);

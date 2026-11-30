@@ -1,17 +1,13 @@
-import type { ReactNode, RefObject } from "react";
-import { useRef, useState } from "react";
+import type { ReactNode } from "react";
+import { useState } from "react";
 import { CallReturnBar } from "../../../components/call/CallCard";
 import { FileDropZoneContext } from "../composer/use-composer-file-drop";
-import { ChatFindBar } from "./chat-find-bar";
 import "./chat-top-fade.css";
 
-/** The open chat's column beside the sidebar: its floating header, find bar, body and composer. */
+/** The open chat's column beside the sidebar: its floating header, body and composer. */
 export function ChatColumn({
   drawerOpen,
   covered,
-  findOpen,
-  findInputRef,
-  onCloseFind,
   header,
   children,
   composer,
@@ -20,14 +16,10 @@ export function ChatColumn({
   drawerOpen: boolean;
   /** A side panel covers the chat. */
   covered: boolean;
-  findOpen: boolean;
-  findInputRef: RefObject<HTMLInputElement | null>;
-  onCloseFind: () => void;
   header: ReactNode;
   children: ReactNode;
   composer: ReactNode;
 }) {
-  const chatColumnRef = useRef<HTMLDivElement>(null);
   const [dropZone, setDropZone] = useState<HTMLElement | null>(null);
   return (
     // Keep the composer's z-index inside the chat so phone overlays like the side panel cover it.
@@ -48,24 +40,13 @@ export function ChatColumn({
       ) : null}
       <CallReturnBar />
       {/* The header floats so the transcript scrolls under its buttons. */}
-      <div
-        ref={chatColumnRef}
-        data-finding={findOpen || undefined}
-        className="relative flex min-h-0 flex-1 flex-col"
-      >
-        {/* Only the pills take input; the gaps pass clicks and scrolling to the transcript. */}
-        <div aria-hidden="true" className="app-drag absolute inset-x-0 top-0 z-10 h-3" />
+      <div className="relative flex min-h-0 flex-1 flex-col">
         {/* Fades the transcript where it scrolls under the header; its height is the transcript's top clearance. */}
         <div
           aria-hidden="true"
           data-testid="chat-top-fade"
           className="chat-top-fade pointer-events-none absolute inset-x-0 top-0 z-[5] print:hidden"
         />
-        {findOpen ? (
-          <div className="absolute end-3 top-14 z-20">
-            <ChatFindBar scope={chatColumnRef} inputRef={findInputRef} onClose={onCloseFind} />
-          </div>
-        ) : null}
         {header}
         {children}
       </div>

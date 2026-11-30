@@ -1,12 +1,10 @@
 import { readlink } from "node:fs/promises";
 import type { LibraryHandle } from "koffi";
 import koffi from "koffi";
-import { pathFromWindowsHandle } from "../providers/computer/desktop/desktop-sandbox-win32-path.js";
 
 type KoffiFunction = ReturnType<LibraryHandle["func"]>;
 
 let getPath: KoffiFunction | undefined;
-let getNodeHandle: KoffiFunction | undefined;
 
 /** Resolve the opened object, never the pathname that was used to open it. */
 export async function fileHandlePath(fd: number): Promise<string> {
@@ -14,12 +12,6 @@ export async function fileHandlePath(fd: number): Promise<string> {
     // readlink preserves the kernel's path even if an ancestor has since been
     // replaced. realpath would follow the replacement and lose that guarantee.
     return readlink(`/proc/self/fd/${fd}`);
-  }
-  if (process.platform === "win32") {
-    // Node descriptors belong to its own CRT. Looking them up in msvcrt.dll
-    // can return an invalid or unrelated handle from a different descriptor table.
-    getNodeHandle ??= koffi.load(null).func("intptr_t __cdecl uv_get_osfhandle(int fd)");
-    return pathFromWindowsHandle(getNodeHandle(fd) as number | bigint);
   }
   if (process.platform === "darwin") {
     getPath ??= koffi.load("/usr/lib/libSystem.B.dylib").func("int fcntl(int fd, int cmd, ...)");

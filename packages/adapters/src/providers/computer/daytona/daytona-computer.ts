@@ -7,7 +7,6 @@ export const daytonaComputer: ComputerProviderDefinition = {
     terminal: true,
     inPlaceUpdate: true,
     nativeShell: false,
-    runsOnUserMachine: false,
     screen: DEFAULT_COMPUTER_SCREEN,
     serverHomeMount: "never",
     serverOwnsStoredTeamHome: true,

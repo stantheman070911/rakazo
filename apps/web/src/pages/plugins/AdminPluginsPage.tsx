@@ -4,7 +4,6 @@ import { useQuery } from "@tanstack/react-query";
 import { ChevronLeft } from "lucide-react";
 import { Link, Navigate } from "react-router-dom";
 import { PageLoading } from "../../components/PageLoading";
-import { WindowChrome } from "../../components/WindowChrome";
 import { useSpaceQueries } from "../../lib/query/query";
 import { PluginSubmissionsPanel } from "./PluginSubmissionsPanel";
 
@@ -15,7 +14,6 @@ export function AdminPluginsPage() {
   if (!me.data?.isAdmin) return <Navigate to="/app" replace />;
   return (
     <div className="flex h-full min-w-0 flex-col overflow-hidden bg-background text-foreground">
-      <WindowChrome />
       <header className="flex items-center gap-3 border-b px-4 py-3">
         <Link
           to="/app"

@@ -24,14 +24,11 @@ const sourceDbPackageDir = fileURLToPath(new URL("../../../../packages/db/", imp
 await deployMigrations({
   migrationUrl: urls.migrationUrl,
   previousMigrations: process.env.RAKAZO_DEPLOYED_MIGRATIONS?.split(","),
-  // A packaged server has no pnpm, so it names the database package's folder itself.
-  dbPackageDir: process.env.RAKAZO_DB_PACKAGE_DIR
-    ? path.resolve(process.env.RAKAZO_DB_PACKAGE_DIR)
-    : existsSync(path.join(sourceDbPackageDir, "prisma", "migrations"))
-      ? sourceDbPackageDir
-      : execFileSync("pnpm", ["--filter", "@rakazo/db", "exec", "pwd"], {
-          encoding: "utf8",
-        }).trim(),
+  dbPackageDir: existsSync(path.join(sourceDbPackageDir, "prisma", "migrations"))
+    ? sourceDbPackageDir
+    : execFileSync("pnpm", ["--filter", "@rakazo/db", "exec", "pwd"], {
+        encoding: "utf8",
+      }).trim(),
 });
 await migrateJobQueue(urls.migrationUrl);
 

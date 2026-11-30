@@ -6,7 +6,6 @@ export const wuyingComputer: ComputerProviderDefinition = {
     terminal: false,
     inPlaceUpdate: false,
     nativeShell: true,
-    runsOnUserMachine: false,
     screen: DEFAULT_COMPUTER_SCREEN,
     serverHomeMount: "never",
     serverOwnsStoredTeamHome: false,

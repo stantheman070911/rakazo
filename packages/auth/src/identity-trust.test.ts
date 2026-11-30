@@ -52,16 +52,7 @@ function fixture({
   requestOrigin?: string;
   /** The provider accepts the message but never settles, like a hung SMTP connection. */
   stalledDelivery?: boolean;
-} & Pick<
-  AuthEnv,
-  | "admitsSignup"
-  | "afterDeleteSession"
-  | "afterReplaceSession"
-  | "beforeDeleteUser"
-  | "afterDeleteUser"
-  | "analytics"
-  | "partnerProgram"
-> = {}) {
+} & Pick<AuthEnv, "beforeDeleteUser" | "afterDeleteUser" | "analytics" | "partnerProgram"> = {}) {
   const data: Record<string, Record<string, unknown>[]> = {
     user: [],
     account: [],
@@ -144,7 +135,6 @@ function fixture({
       updateMany: vi.fn(async () => ({ count: 0 })),
     },
     account: { deleteMany: vi.fn(async () => ({ count: 0 })) },
-    userDevice: { updateMany: vi.fn(async () => ({ count: 0 })) },
     passkey: {
       deleteMany: vi.fn(async ({ where }: { where: { userId: string } }) => {
         const rows = data.passkey!;
@@ -1197,10 +1187,6 @@ describe("passkeys", () => {
     expect((await f.signInWithPasskey()).status).toBe(401);
     expect(f.prisma.messagingIdentity.deleteMany).toHaveBeenCalledWith({ where: { userId } });
     expect(f.prisma.messagingLinkCode.deleteMany).toHaveBeenCalledWith({ where: { userId } });
-    expect(f.prisma.userDevice.updateMany).toHaveBeenCalledWith({
-      where: { userId, revokedAt: null },
-      data: { revokedAt: expect.any(Date) },
-    });
     expect(f.prisma.$transaction).not.toHaveBeenCalledWith(expect.any(Array));
   });
 
@@ -1212,7 +1198,6 @@ describe("passkeys", () => {
     await f.sendCode();
     expect((await f.codeSignIn(f.lastCode())).status).toBe(200);
     expect(f.data.passkey).toHaveLength(1);
-    expect(f.prisma.userDevice.updateMany).not.toHaveBeenCalled();
     expect((await f.signInWithPasskey()).status).toBe(200);
   });
 
@@ -1359,125 +1344,3 @@ function cbor(value: unknown): Buffer {
   }
   throw new Error("unsupported CBOR value");
 }
-
-describe("deployments that admit signups only from some requests", () => {
-  const password = "offline-password12";
-
-  it("creates any number of accounts from accepted requests and none from others", async () => {
-    let accepted = true;
-    const admitsSignup = vi.fn(() => accepted);
-    const f = fixture({ admitsSignup });
-    expect((await f.signup("owner@example.test")).status).toBe(200);
-    expect((await f.signup("second@example.test")).status).toBe(200);
-    expect(admitsSignup).toHaveBeenCalledWith(expect.any(Headers));
-
-    accepted = false;
-    const stranger = await f.signup("stranger@example.test");
-    expect(stranger.status).toBe(400);
-    expect(await stranger.json()).toMatchObject({ code: "REGISTRATION_CLOSED" });
-    const sent = f.messages.length;
-    expect((await f.sendCode("stranger@example.test")).status).toBe(200);
-    expect(f.messages).toHaveLength(sent);
-    expect(f.data.user!.map((user) => user.email)).toEqual([
-      "owner@example.test",
-      "second@example.test",
-    ]);
-    expect((await f.signin("second@example.test")).status).toBe(200);
-  });
-
-  it("refuses a first session to an account made outside an accepted request", async () => {
-    const f = fixture({ delivery: false, admitsSignup: () => false });
-    const now = new Date();
-    f.data.user!.push({
-      id: "late-user",
-      name: "Late",
-      email: "late@example.test",
-      emailVerified: true,
-      createdAt: now,
-      updatedAt: now,
-    });
-    f.data.account!.push({
-      id: "account-late-user",
-      userId: "late-user",
-      providerId: "credential",
-      accountId: "late-user",
-      password: await (await f.auth.$context).password.hash(password),
-      createdAt: now,
-      updatedAt: now,
-    });
-    const response = await f.signin("late@example.test");
-    expect(response.status).toBe(403);
-    expect(await response.json()).toMatchObject({ code: "REGISTRATION_CLOSED" });
-    expect(f.members.has("late-user")).toBe(false);
-  });
-
-  it("keeps registration open on other deployments", async () => {
-    const f = fixture({ delivery: false });
-    expect((await f.signup("owner@example.test")).status).toBe(200);
-    expect((await f.signup("someone@example.test")).status).toBe(200);
-  });
-});
-
-describe("ending sessions", () => {
-  const sessionIds = (rows: Record<string, unknown>[]) => rows.map((row) => String(row.id));
-
-  async function signedInTwice() {
-    const afterDeleteSession = vi.fn(async (_session: { id: string; userId: string }) => {});
-    const afterReplaceSession = vi.fn(
-      async (
-        _previous: { id: string; userId: string },
-        _next: { id: string; userId: string },
-      ) => {},
-    );
-    const f = fixture({ afterDeleteSession, afterReplaceSession });
-    const { token: first } = (await (await f.signup()).json()) as { token: string };
-    const { token: second } = (await (await f.signin()).json()) as { token: string };
-    const ids = sessionIds(f.data.session!);
-    expect(ids).toHaveLength(2);
-    return { f, first, second, ids, afterDeleteSession, afterReplaceSession };
-  }
-  const ended = (hook: { mock: { calls: [{ id: string }, ...unknown[]][] } }) =>
-    hook.mock.calls.map(([session]) => session.id).sort();
-
-  it("reports every session a password reset ends", async () => {
-    const { f, ids, afterDeleteSession } = await signedInTwice();
-    await f.request("/request-password-reset", { email: "approved@example.test" });
-    const token = f.messages.at(-1)!.text.match(/reset-password\/([^?\s]+)/)![1]!;
-    const reset = await f.request("/reset-password", { token, newPassword: "offline-password34" });
-    expect(reset.status).toBe(200);
-    expect(f.data.session).toHaveLength(0);
-    expect(ended(afterDeleteSession)).toEqual([...ids].sort());
-  });
-
-  it("still reports an ended session when its page apps could not be removed", async () => {
-    const { f, first, ids, afterDeleteSession } = await signedInTwice();
-    vi.mocked(f.prisma.pageApp.deleteMany).mockRejectedValue(new Error("database unavailable"));
-    await f.request("/sign-out", {}, first);
-    expect(ended(afterDeleteSession)).toEqual([ids[0]]);
-  });
-
-  it("reports every session that signing out everywhere ends", async () => {
-    const { f, first, ids, afterDeleteSession } = await signedInTwice();
-    expect((await f.request("/revoke-sessions", {}, first)).status).toBe(200);
-    expect(ended(afterDeleteSession)).toEqual([...ids].sort());
-  });
-
-  it("reports the other sessions a password change ends and moves the caller's own", async () => {
-    const { f, second, ids, afterDeleteSession, afterReplaceSession } = await signedInTwice();
-    const changed = await f.request(
-      "/change-password",
-      {
-        currentPassword: "offline-password12",
-        newPassword: "offline-password34",
-        revokeOtherSessions: true,
-      },
-      second,
-    );
-    expect(changed.status).toBe(200);
-    expect(ended(afterDeleteSession)).toEqual([ids[0]]);
-    expect(afterReplaceSession).toHaveBeenCalledTimes(1);
-    const [previous, next] = afterReplaceSession.mock.calls[0]!;
-    expect(previous.id).toBe(ids[1]);
-    expect(sessionIds(f.data.session!)).toEqual([next.id]);
-  });
-});

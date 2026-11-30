@@ -36,15 +36,12 @@ export function ResizableSidePanel({
   panel,
   children,
   onCoversChat,
-  onOverlays,
   onEscape,
 }: {
   open: boolean;
   panel: string;
   /** Tells the shell when the open panel covers nearly all of the chat, so it can make the chat inert. */
   onCoversChat?: (covers: boolean) => void;
-  /** Tells the shell when the open panel floats over the chat instead of sitting beside it. */
-  onOverlays?: (overlays: boolean) => void;
   /** Closes the panel on Escape; left out for panels that may hold unsaved input. */
   onEscape?: () => void;
   children: ReactNode;
@@ -116,11 +113,6 @@ export function ResizableSidePanel({
     onCoversChat?.(covering);
     return () => onCoversChat?.(false);
   }, [covering, onCoversChat]);
-  const overlays = open && overlay;
-  useEffect(() => {
-    onOverlays?.(overlays);
-    return () => onOverlays?.(false);
-  }, [overlays, onOverlays]);
   useEventListener(window, "resize", () => setViewportWidth(window.innerWidth));
 
   function stopDrag(event: PointerEvent<HTMLHRElement>) {

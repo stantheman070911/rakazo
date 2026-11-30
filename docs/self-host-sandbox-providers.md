@@ -30,8 +30,8 @@ Set `COMPUTER_SETTINGS_ENABLED=true` on the API to turn this on. Admins can then
 The API supplies the provider's field descriptors and validates values server-side. Credentials are encrypted in the secret store and
 never returned; a blank secret field keeps its saved value for the same provider and destination.
 Changing a URL requires credentials again. **Default** uses `SANDBOX_PROVIDER`.
-Docker, Kubernetes, Incus, desktop, fake, and none remain environment-only. Settings overrides are disabled
-for desktop and fake deployments.
+Docker, Kubernetes, Incus, fake, and none remain environment-only. Settings overrides are disabled
+for fake deployments.
 
 The account form offers only providers that declare support for account-owned computers.
 Team Computers follow their owner's account choice; Private Computers use the deployment choice. See [Wuying setup](./wuying-computers.md) for that adapter's fields and requirements.
@@ -54,10 +54,6 @@ delete only sandboxes it created.
 
 ## Choosing a provider
 
-The Electron desktop app is a client of the same API. Docker remains the default. For an app-managed local instance, the local operator can choose **Use this Mac** (macOS) or **Use this computer** (Windows/Linux). After native confirmation, an authenticated bridge sends commands from the Docker backend to Electron, where they run under your OS account. **Computer Access…** in the app menu changes the choice; **Revoke Local Computer Access** immediately disconnects active operations and revokes the saved permission. Local execution requires the desktop app to remain running. Connecting to an existing remote instance does not grant it access to your computer. Browser and mobile clients use the deployment’s configured computer; they do not expose their own host. `SANDBOX_PROVIDER=desktop` is a separate, development-only configuration for backends running directly on the intended host.
-
-Native file reads and workspace exports are limited to 8 MiB per file. A larger workspace file fails the checkpoint and preserves the previous saved workspace; local files remain on the computer. Writes are bounded by the 12 MiB encoded request limit.
-
 - **Published images** (`docker-compose.images.yml`) default to `SANDBOX_PROVIDER=docker` with a
   local supervisor and published `ghcr.io/elie222/rakazo/computer` image. No E2B account required.
   Optional: set `e2b`, `novita`, `daytona`, `createos`, or `boat` plus the matching API key for remote computers.
@@ -78,20 +74,6 @@ Native file reads and workspace exports are limited to 8 MiB per file. A larger 
   workspace under `/home/user/rakazo-home`, and refreshes a two-hour TTL. Boat uses the shared Linux
   desktop runtime and protected port routes for concurrent bot desktops. Each bot has its own
   persistent Chrome profile; logins are not shared between bots.
-- **Local computer access** in the app-managed Electron instance runs commands on Windows, macOS,
-  or Linux through the native bridge. Bots can read/change local files and launch installed apps
-  through OS commands, subject to your account and OS permissions. Portable file tools and
-  checkpoints remain scoped to bot workspaces; use commands for other local folders. On macOS and
-  Windows, the owner's own chats also get the paired-computer screen tools through the same bridge,
-  with the same per-app approval; routines and other people's messages do not. Permission is
-  remembered locally and can be revoked from the app menu. Only enable this for a trusted personal instance: every bot on that instance can use
-  your account’s permissions.
-- **Desktop provider** (`SANDBOX_PROVIDER=desktop`) runs commands directly on the API/worker host,
-  with only a minimal shell environment (no server secrets). The API and worker refuse it unless
-  `NODE_ENV` is `development` or `test`, so a production server never runs bot commands on itself.
-  Setting this inside a container does not grant access to the physical computer. Docker deployments
-  use the authenticated native bridge when local computer access is selected; they never silently
-  fall back to executing on the backend host.
 - **Fake** is only an emulator for verification.
 - **None** boots the product without a computer host (fallback when Docker/supervisor is not
   configured, or when a remote provider is selected without its API key).

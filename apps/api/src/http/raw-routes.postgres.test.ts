@@ -38,7 +38,6 @@ describe.skipIf(!databaseUrl)("raw routes", () => {
       slackClientSecret: "raw-routes-client-secret",
       slackSigningSecret: "raw-routes-signing-secret",
       billingEmulator: true,
-      userDevicesEnabled: true,
       emailEmulator: true,
       nodeEnv: "development",
     });

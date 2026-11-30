@@ -2,17 +2,10 @@ import { removePiUserSessions } from "@rakazo/adapters";
 import type { AuthEnv } from "@rakazo/auth";
 import type { ThreadEvents } from "@rakazo/db";
 import { fullMembershipOrganizationIds } from "@rakazo/db";
-import { bestEffort, getLogger } from "@rakazo/logging";
+import { bestEffort } from "@rakazo/logging";
 import { deleteAccountContent } from "../account/account-deletion.js";
 import type { BillingService } from "../billing/billing.js";
 import type { SpaceDeletionDeps } from "../spaces/space-deletion.js";
-import type { DeviceStore } from "./user-devices.js";
-import { endUserDeviceSession } from "./user-devices.js";
-
-/** Cleanup after a change that already happened: a failure is logged, never thrown. */
-async function logged(label: string, cleanup: Promise<void> | undefined) {
-  await cleanup?.catch((error) => getLogger().error(label, error));
-}
 
 type AccountDeletionDeps = {
   spaceDeletion: SpaceDeletionDeps;
@@ -45,29 +38,6 @@ export function accountDeletionHooks(
           "seat count after an account deletion",
           billing?.syncSeats(organizationId),
         );
-    },
-  };
-}
-
-/** What the auth library calls as accounts and sessions end. */
-export function accountLifecycleHooks(
-  deps: AccountDeletionDeps & { deviceSessions: DeviceStore },
-): Pick<
-  AuthEnv,
-  "beforeDeleteUser" | "afterDeleteUser" | "afterDeleteSession" | "afterReplaceSession"
-> {
-  const { deviceSessions } = deps;
-  return {
-    ...accountDeletionHooks(deps),
-    // The session change already happened, so a registration cleanup failure must not fail sign-out.
-    afterDeleteSession: async (session) => {
-      await logged("user device revocation failed", endUserDeviceSession(deviceSessions, session));
-    },
-    afterReplaceSession: async (previous, session) => {
-      await logged(
-        "user device session update failed",
-        endUserDeviceSession(deviceSessions, previous, session),
-      );
     },
   };
 }

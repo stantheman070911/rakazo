@@ -6,9 +6,7 @@ import { BotAvatar, Button } from "@rakazo/ui-web";
 import { HardDrive, Maximize2, X } from "lucide-react";
 import type { ReactNode } from "react";
 import { ComputersUnavailableHint } from "../../../components/computers/ComputersUnavailableHint";
-import { runsOnUserMachine } from "../../../lib/computers/computer-sandbox";
 import { screenFrames, screenIframeSandbox } from "../../../lib/computers/computer-screen";
-import { DesktopKindEmptyState } from "./computer-view";
 
 type ComputerPanelProps = {
   bot: Bot;
@@ -98,7 +96,6 @@ function ComputerPreview({
     !computerBooting &&
     !computerScreenError &&
     !showComputerRecoveryHint &&
-    !runsOnUserMachine(computer) &&
     (!computer || computer.state === "stopped" || computer.state === "suspended");
   if (idle) {
     return (
@@ -137,9 +134,7 @@ function ComputerPreview({
     <div>
       <div
         data-testid="computer-preview"
-        data-state={
-          computer?.state === "running" && !runsOnUserMachine(computer) ? "running" : undefined
-        }
+        data-state={computer?.state === "running" ? "running" : undefined}
         className={`group relative rounded-xl bg-muted/50 ${
           showingRecoveryHint ? "" : "aspect-[16/10] overflow-hidden"
         }`}
@@ -150,10 +145,6 @@ function ComputerPreview({
           >
             <Trans>Open in full window</Trans>
           </div>
-        ) : runsOnUserMachine(computer) ? (
-          <DesktopKindEmptyState
-            className={`grid h-full place-items-center px-6 text-center text-body text-muted-foreground/80 ${hideOnHover}`}
-          />
         ) : computer?.state === "running" && embeddedScreenUrl && !computerScreenError ? (
           screenFrames(screenFrameKey, embeddedScreenUrl, heldScreen).map((frame) => (
             <iframe

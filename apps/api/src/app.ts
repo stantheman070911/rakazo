@@ -1,4 +1,3 @@
-import { createHmac } from "node:crypto";
 import type {
   AgentContextStrategy,
   AgentRuntime,
@@ -22,7 +21,6 @@ import type {
   PluginTextReader,
   RemoteConnectorDependencies,
   RunRuntimeEnv,
-  UserDeviceGateway,
 } from "@rakazo/adapters";
 import {
   BillingEmulator,
@@ -63,12 +61,7 @@ import {
   StripeBillingProvider,
   startServerFoundation,
   stripeBillingConfigFromEnv,
-  UserDeviceHub,
-  UserDevices,
-  userDeviceForwardSecret,
-  userDeviceInternalAddress,
   verifyModelServesAgents,
-  withHostComputerScreen,
 } from "@rakazo/adapters";
 import { createAuth, emailCopyAvailable, isBlockedAuthPath } from "@rakazo/auth";
 import type { ModelCredential } from "@rakazo/contracts";
@@ -112,16 +105,14 @@ import {
 import { scimDirectory } from "./auth/directory-route.js";
 import { requestSessions } from "./auth/request-session.js";
 import { createAuthResponseAudit } from "./auth/security-audit.js";
-import { accountLifecycleHooks } from "./auth/session-hooks.js";
+import { accountDeletionHooks } from "./auth/session-hooks.js";
 import { isTrustedOrigin } from "./auth/trusted-origins.js";
-import { mountUserDeviceRoutes } from "./auth/user-devices.js";
 import { createBillingService } from "./billing/billing.js";
 import { mountBillingRoutes } from "./billing/billing-webhook.js";
 import { mountBotAccess, prepareMcpAuthorization } from "./bot-access/public-api-routes.js";
 import { createSpeechSummarizer } from "./calls/speech-summary.js";
 import { mountVoiceHttpRoutes } from "./calls/voice.js";
 import { homeRetentionSweep } from "./computers/home-retention.js";
-import { localSignupAdmitter, mountLocalComputerHost } from "./computers/local-settings.js";
 import { mountScreenTarget } from "./computers/screen-proxy.js";
 import { storeInboundAttachment } from "./content/artifacts.js";
 import { mountPageAppRoutes } from "./content/page-app-routes.js";
@@ -209,8 +200,6 @@ type CreateAppOverrides = Partial<AppEnv> & {
   logger?: Logger;
   runtime?: AgentRuntime;
   contextStrategy?: AgentContextStrategy;
-  /** Test-only stand-in for desktops connected to this server. */
-  userDevices?: UserDeviceGateway;
   /** Test-only present moment the agent is told. */
   now?: () => Date;
   /** Test-only web search and fetch. */
@@ -238,7 +227,6 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
     logger: loggerOverride,
     runtime: runtimeOverride,
     contextStrategy,
-    userDevices: userDevicesOverride,
     web,
     browser,
     now,
@@ -440,17 +428,6 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
     meetings,
     meetingCalendar,
   };
-  const userDeviceSecret = userDeviceForwardSecret(env.encryptionKey);
-  const userDeviceHub = env.userDevicesEnabled
-    ? new UserDeviceHub({ prisma, address: userDeviceInternalAddress(env.apiHost, env.port) })
-    : undefined;
-  const userDevices = userDeviceHub
-    ? new UserDevices({ prisma, forwardSecret: userDeviceSecret, hub: userDeviceHub })
-    : undefined;
-  const deviceSessions = {
-    prisma,
-    devices: userDevices ?? new UserDevices({ prisma, forwardSecret: userDeviceSecret }),
-  };
   const directory = await scimDirectory(prisma, env);
   const mcpAuth = await prepareMcpAuthorization(env, prisma);
   const auth = createAuth(prisma, {
@@ -467,7 +444,6 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
     webOrigin: env.webOrigin,
     signupsEnabled: env.signupsEnabled,
     signupAllowlist: env.signupAllowlist,
-    admitsSignup: env.desktopStackToken ? localSignupAdmitter(env.desktopStackToken) : undefined,
     email,
     logger: authLibraryLogger("auth.request.failed"),
     onEmailError,
@@ -487,11 +463,10 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
             )
         : undefined,
     extraOrigins: env.extraAuthOrigins,
-    ...accountLifecycleHooks({
+    ...accountDeletionHooks({
       spaceDeletion: spaceDeletionDeps,
       events,
       billing,
-      deviceSessions,
     }),
   });
   const oauthTokenUpgrade = auth
@@ -517,15 +492,6 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
   // One cache serves models.list, selection validation, and run-time model
   // resolution alike, so a list call warms the run path in this process.
   const codexCatalog = new CodexCatalogCache();
-  // The computers bots may reach: paired desktops, and this server's own screen when it has one.
-  const botUserDevices =
-    userDevicesOverride ??
-    withHostComputerScreen(userDevices, {
-      prisma,
-      sandboxKind: env.sandboxProvider,
-      url: env.sandboxOptions.hostComputerUrl,
-      token: env.sandboxOptions.hostComputerToken,
-    });
   const { runtime, executor, jobHandlers, messagingDelivery, teamChat, pageRevisions } =
     createRunRuntime(runtimeEnv, connectors, {
       billingEnabled: modelCreditsEnabled,
@@ -566,7 +532,6 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
         ? (id: string) => messagingInstallations.isActive(id)
         : undefined,
       cloudAgent,
-      userDevices: botUserDevices,
       paymentWallet,
       realtime,
       web,
@@ -656,8 +621,6 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
 
   const routerDeps: RouterDeps = {
     organizationLoginBrowser: await organizationLoginBrowser(env.encryptionKey),
-    // The server's own screen is independent of a routine's paired-computer approval.
-    userDevices: userDevicesOverride ?? userDevices,
     pageRevisions,
     meetings,
     meetingCalendar,
@@ -800,7 +763,6 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
   }
   directory?.mount(app, {
     prisma,
-    devices: deviceSessions,
     events,
     meetingCalendar,
     afterDeparture: (actor, departure) =>
@@ -822,27 +784,7 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
     await auditAuthResponse(path, ip, response);
     return response;
   });
-  mountLocalComputerHost(app, {
-    token: env.desktopStackToken,
-    sandboxProvider: env.sandboxProvider,
-    prisma,
-  });
-  if (userDeviceHub && userDevices) {
-    mountUserDeviceRoutes(app, {
-      prisma,
-      hub: userDeviceHub,
-      devices: userDevices,
-      forwardSecret: userDeviceSecret,
-      pairingSecret: createHmac("sha256", env.encryptionKey)
-        .update("rakazo:user-device-pair:v1")
-        .digest("hex"),
-      session: async (request) => {
-        const found = await readSession(request);
-        return found ? { userId: found.user.id, sessionId: found.session.id } : null;
-      },
-      trustedOrigin: (origin) => isTrustedOrigin(origin, env),
-    });
-  }
+
   if (messagingInstallations) {
     // Slack's registered redirect; the signed-in app finishes it so only the installer can.
     app.get("/api/v1/messaging/install/slack/callback", (c) => {
@@ -942,7 +884,6 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
     runtime,
     awaitIdle: inMemoryJobs ? () => inMemoryJobs.awaitIdle() : undefined,
     backgroundFailures: inMemoryJobs ? () => inMemoryJobs.failureCounts() : undefined,
-    handleUpgrade: userDeviceHub?.handleUpgrade,
     stop: (options = {}) => {
       if (!options.letRunsFinish) runDrain.end();
       stopped ??= (async () => {
@@ -958,7 +899,6 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
         // Handlers still running would otherwise query the pool after it ends.
         const requestsSettled = settleWithTimeout(inFlight.settled(), REQUEST_DRAIN_MS);
         auth.disposeOidcDiscovery();
-        await userDeviceHub?.close();
         await oauthLogins.abortAll();
         await stopReferralEmails?.();
         await stopHomeRetention?.();

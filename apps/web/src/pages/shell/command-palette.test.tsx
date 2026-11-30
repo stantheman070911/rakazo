@@ -45,7 +45,6 @@ afterEach(async () => {
   await act(async () => root.unmount());
   document.body.innerHTML = "";
   vi.unstubAllGlobals();
-  delete window.rakazoDesktop;
 });
 
 async function open({
@@ -96,25 +95,9 @@ it("shows no number shortcut hints in a browser", async () => {
   expect(shortcutHints()).toEqual([]);
 });
 
-it("shows number shortcut hints in the desktop app", async () => {
-  window.rakazoDesktop = {} as never;
-  await open();
-  expect(shortcutHints()).toHaveLength(2);
-  expect(shortcutHints()[0]).toMatch(/1$/);
-  expect(shortcutHints()[1]).toMatch(/2$/);
-});
-
 it("leaves Cmd/Ctrl+number to the browser", async () => {
   const onSelectBot = vi.fn();
   await open({ onSelectBot });
   expect(pressMod1().defaultPrevented).toBe(false);
   expect(onSelectBot).not.toHaveBeenCalled();
-});
-
-it("selects the bot on Cmd/Ctrl+number in the desktop app", async () => {
-  window.rakazoDesktop = {} as never;
-  const onSelectBot = vi.fn();
-  await open({ onSelectBot });
-  expect(pressMod1().defaultPrevented).toBe(true);
-  expect(onSelectBot).toHaveBeenCalledWith("bot-1");
 });

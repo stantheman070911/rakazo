@@ -451,7 +451,6 @@ export function mcpRoutes(ctx: RouterContext) {
       serverId: string;
       redirectUri?: string;
       botId?: string;
-      capturesLoopback?: boolean;
     },
   ) {
     const expectedRedirect = new URL("/mcp/oauth/callback", deps.env.webOrigin).toString();
@@ -587,7 +586,6 @@ export function mcpRoutes(ctx: RouterContext) {
             serverId,
             redirectUri: input.redirectUri,
             botId: input.botId,
-            capturesLoopback: input.capturesLoopback,
           });
           if (signIn.status !== "authorization_required" && input.botId)
             await approveMcpAssignment(actor, { botId: input.botId, serverId });

@@ -130,7 +130,6 @@ export function toComputerStatus(
     busyBotName: work.busyBotName,
     canUpdate: capabilities.inPlaceUpdate,
     terminalAvailable: capabilities.terminal,
-    ...(capabilities.runsOnUserMachine ? { runsOnUserMachine: true } : {}),
     ...(diskFull ? { diskFullPercent: diskPercent } : {}),
   };
 }

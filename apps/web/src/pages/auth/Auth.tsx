@@ -18,17 +18,14 @@ import {
 } from "@rakazo/ui-web";
 import { ChevronLeft } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { Link, Navigate, useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { PasskeySignIn, usePasskeySignIn } from "../../components/account/PasskeySignIn";
 import { SocialSignInButtons } from "../../components/account/SocialSignInButtons";
-import { WindowChrome } from "../../components/WindowChrome";
 import { authClient } from "../../lib/auth/auth";
 import type { AuthCapabilities } from "../../lib/auth/auth-capabilities";
 import { fetchAuthCapabilities } from "../../lib/auth/auth-capabilities";
 import { newAccountDestination, signInNext } from "../../lib/auth/sign-in-next";
 import { holdSsoAutoStart, ssoAutoStartAllowed } from "../../lib/auth/sso-auto-start";
-import { runSsoFlow } from "../../lib/auth/sso-flow";
-import { desktopBridge } from "../../lib/platform/desktop";
 import { clearSpaceSelection } from "../../lib/query/rpc";
 import { authErrorText, credentialIssueText } from "../../lib/query/user-error";
 
@@ -77,7 +74,6 @@ export function AuthPage({
   // Signup triggers a session refresh that remounts the anonymous auth page.
   const sent = resetSent || searchParams.get("verify") === "email";
   const [reset, setReset] = useState<AuthCapabilities | null>(null);
-  const showAccountSwitch = mode !== "in" || reset?.registrationOpen !== false;
   const [capabilityError, setCapabilityError] = useState(false);
   const [capabilityAttempt, setCapabilityAttempt] = useState(0);
   const [codeSent, setCodeSent] = useState(false);
@@ -129,16 +125,14 @@ export function AuthPage({
   }, [mode, capabilityAttempt]);
 
   // A server whose only way in is one provider starts it at once, on sign-up too since a first
-  // visit lands there, but never after the provider sent back an error. Desktop keeps the click,
-  // as its sign-in opens a window.
+  // visit lands there, but never after the provider sent back an error.
   const onlyProvider =
-    (mode === "in" || (mode === "up" && reset?.registrationOpen !== false)) &&
+    (mode === "in" || mode === "up") &&
     reset &&
     !reset.passwordAuth &&
     providers.length === 1 &&
     (!reset.sso || reset.sso.availability === "available") &&
-    !searchParams.has("error") &&
-    !desktopBridge()
+    !searchParams.has("error")
       ? providers[0]?.id
       : undefined;
   useEffect(() => {
@@ -287,17 +281,12 @@ export function AuthPage({
   async function signInWithProvider(provider: string) {
     setError(null);
     try {
-      const result = await runSsoFlow(
-        (disableRedirect, callbackURL) =>
-          authClient.signIn.social({
-            disableRedirect,
-            provider,
-            newUserCallbackURL: callbackURL(newAccountDestination(next)),
-            callbackURL: callbackURL(next ?? "/app"),
-            errorCallbackURL: callbackURL(at ? `${at}${nextQuery}` : "/sign-in"),
-          }),
-        ["/app", "/onboarding", "/integrations/setup", "/sign-in", ...(next ? [next] : [])],
-      );
+      const result = await authClient.signIn.social({
+        provider,
+        newUserCallbackURL: newAccountDestination(next),
+        callbackURL: next ?? "/app",
+        errorCallbackURL: at ? `${at}${nextQuery}` : "/sign-in",
+      });
       if (result.error) setError(authErrorText(result.error, t`Could not continue`));
     } catch {
       setError(t`Could not continue`);
@@ -306,9 +295,6 @@ export function AuthPage({
 
   if (!sent && !reset && !capabilityError) {
     return <div className="h-full bg-background" />;
-  }
-  if (!sent && mode === "up" && reset?.registrationOpen === false) {
-    return <Navigate to={`/sign-in${nextQuery}`} replace />;
   }
 
   return (
@@ -392,25 +378,23 @@ export function AuthPage({
                   {error}
                 </p>
               ) : null}
-              {showAccountSwitch ? (
-                <p className="mt-8 text-center text-muted-foreground">
-                  {mode === "in" ? (
-                    <>
-                      <Trans>Don’t have an account?</Trans>{" "}
-                      <Link to={`/sign-up${nextQuery}`} className="font-medium text-foreground">
-                        <Trans>Sign up</Trans>
-                      </Link>
-                    </>
-                  ) : (
-                    <>
-                      <Trans>Already have an account?</Trans>{" "}
-                      <Link to={`/sign-in${nextQuery}`} className="font-medium text-foreground">
-                        <Trans>Sign in</Trans>
-                      </Link>
-                    </>
-                  )}
-                </p>
-              ) : null}
+              <p className="mt-8 text-center text-muted-foreground">
+                {mode === "in" ? (
+                  <>
+                    <Trans>Don’t have an account?</Trans>{" "}
+                    <Link to={`/sign-up${nextQuery}`} className="font-medium text-foreground">
+                      <Trans>Sign up</Trans>
+                    </Link>
+                  </>
+                ) : (
+                  <>
+                    <Trans>Already have an account?</Trans>{" "}
+                    <Link to={`/sign-in${nextQuery}`} className="font-medium text-foreground">
+                      <Trans>Sign in</Trans>
+                    </Link>
+                  </>
+                )}
+              </p>
             </>
           ) : null}
           {reset?.passwordAuth && !chooser ? (
@@ -581,7 +565,7 @@ export function AuthPage({
                   <Trans>Back</Trans>
                 </Button>
               ) : null}
-              {!codeStep && showAccountSwitch ? (
+              {!codeStep ? (
                 <p className="mt-8 text-center text-muted-foreground">
                   {mode === "in" ? (
                     <>
@@ -718,15 +702,12 @@ export function AuthFrame({
   onSubmit: (event: React.FormEvent) => void;
   children: React.ReactNode;
 }) {
-  const server = desktopBridge()?.server;
   return (
     <div
       className="flex min-h-full flex-col bg-background text-foreground"
       data-rakazo-surface="auth"
     >
-      <div className="app-drag flex items-center gap-2 px-5 py-[18px]">
-        <WindowChrome />
-      </div>
+      <div className="h-12 shrink-0" aria-hidden="true" />
       <div className="flex flex-1 items-center justify-center px-6 pb-16">
         <form
           onSubmit={onSubmit}
@@ -757,13 +738,6 @@ export function AuthFrame({
           {children}
         </form>
       </div>
-      {server ? (
-        <div className="flex justify-center pb-6">
-          <Button type="button" variant="text" size="sm" onClick={() => void server.change()}>
-            <Trans>Change server</Trans>
-          </Button>
-        </div>
-      ) : null}
     </div>
   );
 }

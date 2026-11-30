@@ -3,14 +3,10 @@
 // WEB_PORT (5173), and reads the rest of its environment as `vite preview` does.
 import type { Stats } from "node:fs";
 import { createReadStream, realpathSync, statSync } from "node:fs";
-import type { IncomingMessage } from "node:http";
 import http from "node:http";
 import https from "node:https";
-import net from "node:net";
 import path from "node:path";
-import type { Duplex } from "node:stream";
 import { pipeline } from "node:stream/promises";
-import tls from "node:tls";
 import { pathToFileURL } from "node:url";
 import { createServiceLogger } from "@rakazo/logging";
 import { forwardsToApi, hostAllowed } from "./api-proxy.js";
@@ -136,36 +132,6 @@ function forwardRequests(api: string): Middleware {
   };
 }
 
-function forwardUpgrade(api: string, req: IncomingMessage, socket: Duplex, head: Buffer): void {
-  const target = apiTarget(api);
-  const upstream = target.secure
-    ? tls.connect({ host: target.hostname, port: target.port, servername: target.hostname })
-    : net.connect(target.port, target.hostname);
-  const headers = [
-    ...withoutHopHeaders(req.rawHeaders, ["host", "x-forwarded-for"]),
-    "Host",
-    target.host,
-    "X-Forwarded-For",
-    appendForwardedFor(req),
-    "Connection",
-    "Upgrade",
-  ];
-  const lines = [`${req.method ?? "GET"} ${req.url} HTTP/1.1`];
-  for (let index = 0; index < headers.length; index += 2) {
-    lines.push(`${headers[index]}: ${headers[index + 1]}`);
-  }
-  upstream.once(target.secure ? "secureConnect" : "connect", () => {
-    upstream.write(`${lines.join("\r\n")}\r\n\r\n`);
-    if (head.length) upstream.write(head);
-    socket.pipe(upstream);
-    upstream.pipe(socket);
-  });
-  upstream.on("error", () => socket.destroy());
-  socket.on("error", () => upstream.destroy());
-  upstream.once("close", () => socket.destroy());
-  socket.once("close", () => upstream.destroy());
-}
-
 export function createWebServer(root: string, env: NodeJS.ProcessEnv): http.Server {
   const settings = webServerSettings(
     (name) => env[name],
@@ -201,17 +167,13 @@ export function createWebServer(root: string, env: NodeJS.ProcessEnv): http.Serv
       .writeHead(403, { "content-type": "text/plain" })
       .end("Blocked request. This host is not allowed.");
   });
-  server.on("upgrade", (req, socket, head) => {
+  server.on("upgrade", (req, socket) => {
     if (!hostAllowed(req.headers.host, settings.allowedHosts)) {
       socket.end("HTTP/1.1 404 Not Found\r\n\r\n");
       return;
     }
-    if (!forwardsToApi(req.url, true)) {
-      // The screen proxy answers its own upgrades.
-      if (!novncRequestPath(req.url)) socket.destroy();
-      return;
-    }
-    forwardUpgrade(settings.api, req, socket, head);
+    // The screen proxy answers its own upgrades; nothing else upgrades.
+    if (!novncRequestPath(req.url)) socket.destroy();
   });
   const afterFallback = attachPreviewMiddleware(host, settings, {
     root,

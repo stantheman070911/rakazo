@@ -174,10 +174,8 @@ async function startProxy() {
     allowedHosts: [],
     screenProxySecret: () => secret,
     performanceAssetDelayMs: 0,
-    desktopStackToken: "",
     instanceTheme: undefined,
     publicOrigin: undefined,
-    imageTag: "edge",
     appPolicy: "",
   };
   attachNovncProxy(host, settings);

@@ -1209,64 +1209,7 @@ describe("dictation engine choice", () => {
     expect(webSpeechAvailable()).toBe(true);
   });
 
-  it("listens through the desktop app's system recognizer when it offers one", () => {
-    vi.stubGlobal("window", {
-      webkitSpeechRecognition: class {},
-      rakazoDesktop: { platform: "darwin", speech: {} },
-    });
-    expect(webSpeechAvailable()).toBe(true);
-  });
-
-  it("treats Electron as having no usable Web Speech", () => {
-    vi.stubGlobal("window", {
-      webkitSpeechRecognition: class {},
-      rakazoDesktop: { platform: "darwin" },
-    });
-    expect(webSpeechAvailable()).toBe(false);
-  });
-
-  it("treats an Electron user agent as having no usable Web Speech", () => {
-    vi.stubGlobal("window", { webkitSpeechRecognition: class {} });
-    vi.stubGlobal("navigator", { userAgent: "Mozilla/5.0 Electron/44.2.0" });
-    expect(webSpeechAvailable()).toBe(false);
-  });
-
-  it.each(["hold", "endpoint"] as const)(
-    "prefers a configured provider over desktop speech for %s",
-    async (mode) => {
-      stubRecorderFallback(vi.fn());
-      vi.stubGlobal(
-        "AudioContext",
-        class {
-          state = "running";
-          createMediaStreamSource() {
-            return { connect() {} };
-          }
-          createAnalyser() {
-            return {
-              fftSize: 2048,
-              getByteTimeDomainData(data: Uint8Array) {
-                data.fill(128);
-              },
-            };
-          }
-          close() {
-            return Promise.resolve();
-          }
-        },
-      );
-      const start = vi.fn();
-      vi.stubGlobal("window", { rakazoDesktop: { platform: "darwin", speech: { start } } });
-      const dictation = new Dictation();
-      await dictation.listen({ mode, transcribe: true, onFinal: vi.fn() });
-      expect(navigator.mediaDevices.getUserMedia).toHaveBeenCalledOnce();
-      expect(start).not.toHaveBeenCalled();
-      expect(dictation.state.status).toBe("listening");
-      dictation.stop();
-    },
-  );
-
-  it.each(["browser", "desktop"])("keeps %s behavior without the speech bridge", async (host) => {
+  it("uses Web Speech in the browser when available", async () => {
     stubRecorderFallback(vi.fn());
     const start = vi.fn();
     vi.stubGlobal("window", {
@@ -1274,12 +1217,11 @@ describe("dictation engine choice", () => {
         start = start;
         abort() {}
       },
-      ...(host === "desktop" ? { rakazoDesktop: { platform: "darwin" } } : {}),
     });
     const dictation = new Dictation();
     await dictation.listen({ mode: "hold", transcribe: true, onFinal: vi.fn() });
-    expect(start).toHaveBeenCalledTimes(host === "browser" ? 1 : 0);
-    expect(navigator.mediaDevices.getUserMedia).toHaveBeenCalledTimes(host === "desktop" ? 1 : 0);
+    expect(start).toHaveBeenCalledTimes(1);
+    expect(navigator.mediaDevices.getUserMedia).not.toHaveBeenCalled();
     dictation.stop();
   });
 
@@ -1720,37 +1662,6 @@ describe("Dictation web speech", () => {
     rec?.onend?.();
     expect(rec?.start).toHaveBeenCalledTimes(2);
     expect(dictation.state.status).toBe("listening");
-  });
-
-  it("records through the connected voice provider in Electron", async () => {
-    const constructed = vi.fn();
-    class FakeRecognition {
-      start = vi.fn();
-      stop = vi.fn();
-      abort = vi.fn();
-      constructor() {
-        constructed();
-      }
-    }
-    vi.stubGlobal("window", {
-      webkitSpeechRecognition: FakeRecognition,
-      rakazoDesktop: { platform: "darwin" },
-    });
-    const fetchMock = vi.fn(async () => Response.json({ text: "from fish" }));
-    stubRecorderFallback(fetchMock);
-
-    const onFinal = vi.fn();
-    const dictation = new Dictation();
-    await dictation.listen({ mode: "hold", transcribe: true, onFinal });
-    expect(constructed).not.toHaveBeenCalled();
-    expect(dictation.state.error).toBeUndefined();
-    expect(dictation.state.status).toBe("listening");
-    dictation.submitHold();
-    await vi.waitFor(() => expect(onFinal).toHaveBeenCalledWith("from fish"));
-    expect(fetchMock).toHaveBeenCalledWith(
-      "/api/voice/transcribe",
-      expect.objectContaining({ method: "POST" }),
-    );
   });
 
   it.each(["network", "service-not-allowed", "language-not-supported"])(

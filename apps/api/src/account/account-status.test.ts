@@ -1,6 +1,5 @@
 import type * as Db from "@rakazo/db";
 import { describe, expect, it, vi } from "vitest";
-import { revokeUserDevices } from "../auth/user-devices.js";
 import type { AccountStatusDeps } from "./account-status.js";
 import { endDeactivatedAccess } from "./account-status.js";
 
@@ -34,36 +33,12 @@ describe("ending a deactivated account's access", () => {
         session: { deleteMany: step("sessions", true) },
         messagingLinkCode: { deleteMany: step("link codes") },
         bot: { updateMany: step("screens") },
-        userDevice: { findMany: vi.fn(async () => []) },
       },
-      devices: { prisma: { userDevice: { findMany: vi.fn(async () => []) } }, devices: {} },
       events: { notify: step("notify") },
       afterDeparture: step("left space-2"),
     } as unknown as AccountStatusDeps;
 
     await expect(endDeactivatedAccess(deps, "user-1")).rejects.toThrow(AggregateError);
     expect(calls).toEqual(["sessions", "link codes", "screens", "left space-2", "notify"]);
-  });
-
-  it("disconnects the other computers when one fails", async () => {
-    const disconnect = vi.fn(async () => undefined);
-    const store = {
-      prisma: {
-        userDevice: {
-          findMany: vi.fn(async () => [
-            { id: "device-1", sessionId: null },
-            { id: "device-2", sessionId: null },
-          ]),
-          updateMany: vi.fn(async ({ where }: { where: { id: string } }) => {
-            if (where.id === "device-1") throw new Error("unavailable");
-            return { count: 1 };
-          }),
-        },
-      },
-      devices: { disconnect },
-    } as unknown as Parameters<typeof revokeUserDevices>[0];
-
-    await expect(revokeUserDevices(store, "user-1")).rejects.toThrow(AggregateError);
-    expect(disconnect).toHaveBeenCalledExactlyOnceWith("device-2", "session-ended");
   });
 });

@@ -1,5 +1,4 @@
 import { useEffect } from "react";
-import { desktopBridge } from "./desktop";
 
 export interface SupportChat {
   crispWebsiteId: string;
@@ -27,10 +26,9 @@ export function showSupportChat(chat: SupportChat, target = window as CrispWindo
   return () => crisp.push(["do", "chat:hide"]);
 }
 
-/** The desktop renderer's policy does not allow Crisp, so the chat is web only. */
 export function useSupportChat(chat: SupportChat | null) {
   useEffect(() => {
-    if (!chat || desktopBridge()) return;
+    if (!chat) return;
     return showSupportChat(chat);
   }, [chat]);
 }

@@ -5,11 +5,9 @@ import type * as Db from "@rakazo/db";
 import type { PrismaClient, ThreadEvents } from "@rakazo/db";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DockerSandboxProvider } from "../providers/computer/docker/docker-sandbox.js";
-import { FakeSandboxProvider } from "../providers/computer/fake/fake-sandbox.js";
 import { InMemoryJobQueue } from "../runs/wakeups/wakeup.js";
 import { LocalAgentHomeStore } from "../storage/home.js";
 import { ComputerBusyError, provisionComputer } from "./computer-lifecycle.js";
-import { HostAwareSandbox } from "./sandbox/host-aware-sandbox.js";
 
 // The plan's size is read from billing, which these Prisma doubles do not model.
 vi.mock("@rakazo/db", async (importOriginal) => ({
@@ -73,7 +71,7 @@ async function fixture() {
   const execute = vi.spyOn(docker, "execute").mockImplementation(async function* () {
     yield { type: "exit", code: 0 };
   });
-  const sandbox = new HostAwareSandbox(docker, new FakeSandboxProvider(), async () => false);
+  const sandbox = docker;
   const prisma = {
     computer: { findUniqueOrThrow: vi.fn(async () => ({ ...row })), updateMany },
     $transaction: vi.fn(async (fn: (tx: unknown) => unknown) => fn(prisma)),
@@ -177,7 +175,7 @@ describe("running Docker computer reuse", () => {
         vi.fn(async () => {
           if (change === "state") f.row.state = "stopped";
           if (change === "provider") f.row.providerRef = "replacement";
-          if (change === "kind") f.row.kind = "desktop";
+          if (change === "kind") f.row.kind = "fake";
           if (change === "generation") f.row.screenGeneration++;
           if (change === "maintenance") f.row.maintenanceId = "maintenance";
           if (change === "ownership") f.unassign();

@@ -303,8 +303,6 @@ export interface SandboxKindCapabilities {
   inPlaceUpdate: boolean;
   /** Commands run in the host's own shell rather than bash on Linux. */
   nativeShell: boolean;
-  /** The computer is the user's own machine, which costs nothing and owns its own lifetime. */
-  runsOnUserMachine: boolean;
   screen: { width: number; height: number };
   /** Whether the computer works in the server's home directory itself rather than a copy. */
   serverHomeMount: "always" | "optional" | "never";
@@ -314,12 +312,8 @@ export interface SandboxKindCapabilities {
   storedHomeIsBackup: boolean;
   /** The provider can read the disk of a stopped sandbox without starting it. */
   readStoppedFiles?: boolean;
-  /** Largest file one transfer can carry, when the provider's transport is tighter than the server's limit. */
-  maxFileBytes?: number;
   /** The provider confirms machine size for size-based allowance accounting. */
   sizedUsage?: boolean;
-  /** On the desktop app's own server, the person may give bots the host machine instead. */
-  offersHostComputer?: boolean;
 }
 
 export interface SandboxCapabilities {

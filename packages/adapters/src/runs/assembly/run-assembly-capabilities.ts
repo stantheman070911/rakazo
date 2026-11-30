@@ -72,8 +72,6 @@ import {
   unavailableBuiltinToolReasons,
 } from "../tools/run-tool-selection.js";
 import { historyMyChatsAllowed } from "../tools/run-tools-memory.js";
-import type { UserComputerState } from "../tools/run-tools-user-computer.js";
-import { USER_COMPUTER_SHELL_TOOL, userComputerOwner } from "../tools/run-tools-user-computer.js";
 import {
   modelCreditBillingEnabled,
   resolvedModelRunFields,
@@ -373,9 +371,7 @@ export async function prepareRunComputer(
   ]
     .filter(Boolean)
     .join("\n\n");
-  const graphical =
-    !sandboxKindCapabilities(computerKind).runsOnUserMachine &&
-    deps.sandbox.describe().capabilities.graphical;
+  const graphical = deps.sandbox.describe().capabilities.graphical;
   // Gate on the pair written to the run row above; re-deriving it would drop the
   // deployment fallback and gate a vision-capable default as text-only.
   const modelSeesImages = modelAcceptsImageInput(
@@ -560,33 +556,6 @@ export async function resolveRunCapabilities(
     run.trigger !== "bot_message" &&
     !conversationThread.groupId &&
     !nonOwnerChatRun;
-  const userComputerOwnerId = userComputerOwner({
-    trigger: conversationRun.trigger,
-    sourceRole: (origin?.sourceMessage ?? sourceMessage)?.role,
-    messagingChannelRun: nonOwnerChatRun,
-    runUserId: run.userId,
-    botUserId: bot.userId,
-    ownerComputerRoutine: parts.records.ownerComputerRoutine,
-  });
-  let userComputer: UserComputerState;
-  let userComputerShell = false;
-  let userComputerScreen = false;
-  if (
-    userComputerOwnerId &&
-    deps.userDevices &&
-    !disabledBuiltinTools.has(USER_COMPUTER_SHELL_TOOL)
-  ) {
-    const device = await deps.userDevices.connected(userComputerOwnerId).catch(() => null);
-    if (device) {
-      userComputer = "connected";
-      userComputerShell = !device.screenOnly;
-      // The macOS and Windows desktops fetch a screen driver; Linux has none yet.
-      const computers = await deps.userDevices.list(userComputerOwnerId);
-      userComputerScreen = [device, ...computers.filter((computer) => computer.connected)].some(
-        (computer) => computer.platform === "darwin" || computer.platform === "win32",
-      );
-    } else userComputer = "offline";
-  }
   const cloudAgent = await cloudAgentPromise;
   // Revocation blocks new instructions, but existing owned agents still need cleanup.
   const cloudAgentCleanupEnabled = Boolean(
@@ -626,10 +595,6 @@ export async function resolveRunCapabilities(
     emailName,
     botEmail,
     emailInbox,
-    userComputerOwnerId,
-    userComputer,
-    userComputerShell,
-    userComputerScreen,
     cloudAgent,
     cloudAgentCleanupEnabled,
   };
@@ -663,7 +628,6 @@ export async function selectRunTools(
     conversationThread,
     ticketBoardEnabled,
     unknownChannelSourceId,
-    ownerComputerRoutine,
   } = parts.records;
   const { connectedPlugins, semanticMemory } = parts.connected;
   const { discovered, groupReplyOptional, history, semanticMemoryEnabled } = parts.turnContext;
@@ -679,8 +643,6 @@ export async function selectRunTools(
     pageBrowserAllowed,
     paymentWalletEnabled,
     sourceMessage,
-    userComputerScreen,
-    userComputerShell,
     voiceCall,
   } = parts.capabilities;
   const myChatsAllowed = historyMyChatsAllowed(
@@ -693,22 +655,20 @@ export async function selectRunTools(
           (sourceMessage && mayBeChannelMessage(sourceMessage)),
       ),
   );
-  // In a group the members are the room's; a bot elsewhere messages the Space's other bots. A
-  // routine with its owner's computer messages none, nor reads their names and descriptions.
-  const teammates =
-    conversationThread.groupId || ownerComputerRoutine
-      ? []
-      : await deps.prisma.bot.findMany({
-          where: {
-            spaceId: run.spaceId,
-            archivedAt: null,
-            id: { not: bot.id },
-            thread: { isNot: null },
-          },
-          select: { id: true, name: true, description: true },
-          orderBy: { createdAt: "asc" },
-          take: BOT_DIRECTORY_LIMIT,
-        });
+  // In a group the members are the room's; a bot elsewhere messages the Space's other bots.
+  const teammates = conversationThread.groupId
+    ? []
+    : await deps.prisma.bot.findMany({
+        where: {
+          spaceId: run.spaceId,
+          archivedAt: null,
+          id: { not: bot.id },
+          thread: { isNot: null },
+        },
+        select: { id: true, name: true, description: true },
+        orderBy: { createdAt: "asc" },
+        take: BOT_DIRECTORY_LIMIT,
+      });
   // Another group the bot belongs to, which post_to_group can post into.
   const otherGroups = await deps.prisma.chatGroup.findMany({
     where: {
@@ -738,7 +698,6 @@ export async function selectRunTools(
         ),
       historyRetrievalEnabled: contextStrategy !== "current" && !unknownChannelSourceId,
       historyMyChats: myChatsAllowed,
-      ownPromptOnly: ownerComputerRoutine,
       meetingTranscriptsAvailable: parts.meetingTranscriptsAvailable,
       graphicalToolsAllowed,
       pageBrowserAllowed,
@@ -763,8 +722,6 @@ export async function selectRunTools(
       hasTeammates: teammates.length > 0,
       hasGroups: otherGroups.length > 0,
       followUpFromUser: sourceMessage?.role === "user",
-      userComputer: userComputerShell,
-      userComputerScreen,
       emailInbox,
       emailClaimable: Boolean(deps.inboundEmailDomain) && !emailName && run.userId === bot.userId,
       emailSend: Boolean(deps.email),
@@ -775,7 +732,6 @@ export async function selectRunTools(
     // creator's, and a connected agent's messages run as them, so only their runs may
     // open, approve or use one.
     ...(run.userId === bot.userId &&
-    !ownerComputerRoutine &&
     offersAgentConnectionTools({
       hasMessagingIdentity,
       crossSpaceCommunication: bot.crossSpaceCommunication === true,
@@ -788,11 +744,9 @@ export async function selectRunTools(
     trigger: run.trigger,
     clientNonce: run.clientNonce,
   });
-  // Connector and MCP results are other services' text, which a routine with its owner's computer
-  // never reads (see selectBuiltinToolsForRun's ownPromptOnly).
-  const exposedConnectorTools = ownerComputerRoutine
-    ? []
-    : discovered.filter((tool) => !builtinAgentTools.some((builtin) => builtin.name === tool.name));
+  const exposedConnectorTools = discovered.filter(
+    (tool) => !builtinAgentTools.some((builtin) => builtin.name === tool.name),
+  );
   const strategicConnectorTools = filterStrategicInitiativeTools(exposedConnectorTools, {
     trigger: run.trigger,
     clientNonce: run.clientNonce,
@@ -886,7 +840,7 @@ export async function loadComputerInstructions(
   const { heldForTakeover } = hold.takeover;
   const { bot } = parts.records;
   const { context } = parts.connected;
-  const { computerKind, computerMode, graphical, runComputer, storedComputer } = parts.computer;
+  const { computerKind, computerMode, graphical, storedComputer } = parts.computer;
   const { disabledBuiltinTools, graphicalToolsAllowed } = parts.capabilities;
   const { tools } = parts.tools;
   const baseComputerInstruction = persistentComputerInstruction({

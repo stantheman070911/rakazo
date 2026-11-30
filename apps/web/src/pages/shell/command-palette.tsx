@@ -11,16 +11,11 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
-  CommandShortcut,
-  Kbd,
 } from "@rakazo/ui-web";
 import { Check } from "lucide-react";
 import type { ComponentType } from "react";
 import { useEffect, useMemo, useState } from "react";
 import { formatRelativeTime } from "../../lib/locale/relative-time";
-import { desktopBridge } from "../../lib/platform/desktop";
-import { useEventListener } from "../../lib/use-event-listener";
-import { isApplePlatform } from "./shell-shortcuts";
 
 /** Pages listed before anything is typed. */
 const RECENT_PAGES = 5;
@@ -64,13 +59,6 @@ export function CommandPalette({
 }) {
   const [search, setSearch] = useState("");
   useEffect(() => onSearchChange?.(search), [search, onSearchChange]);
-  const desktop = Boolean(desktopBridge());
-  const [modKey, setModKey] = useState("⌘");
-
-  useEffect(() => {
-    setModKey(isApplePlatform() ? "⌘" : "Ctrl");
-  }, []);
-
   useEffect(() => {
     if (!open) setSearch("");
   }, [open]);
@@ -127,17 +115,6 @@ export function CommandPalette({
         ))}
       </CommandGroup>
     ) : null;
-  useEventListener(open ? window : null, "keydown", (event) => {
-    if (!(event.metaKey || event.ctrlKey) || event.altKey || event.shiftKey || event.repeat) {
-      return;
-    }
-    if (!desktop || !/^[1-9]$/.test(event.key)) return;
-    const bot = filteredBots[Number(event.key) - 1];
-    if (!bot) return;
-    event.preventDefault();
-    onSelectBot(bot.id);
-    onOpenChange(false);
-  });
 
   return (
     <CommandDialog
@@ -165,10 +142,8 @@ export function CommandPalette({
           </CommandEmpty>
           {pagesFirst ? pagesGroup : null}
           <CommandGroup>
-            {filteredBots.map((bot, index) => {
+            {filteredBots.map((bot) => {
               const subtitle = botSubtitle(bot);
-              // Browsers keep Cmd/Ctrl+1–9 for switching tabs, so only the desktop app answers them.
-              const shortcut = desktop && index < 9 ? `${modKey}${index + 1}` : null;
               return (
                 <CommandItem
                   key={bot.id}
@@ -200,11 +175,6 @@ export function CommandPalette({
                       </div>
                     ) : null}
                   </div>
-                  {shortcut ? (
-                    <CommandShortcut className="tracking-normal">
-                      <Kbd>{shortcut}</Kbd>
-                    </CommandShortcut>
-                  ) : null}
                 </CommandItem>
               );
             })}

@@ -61,20 +61,6 @@ describe("procedureSecurityEvent", () => {
     expect(JSON.stringify(event)).not.toContain("ghp_secretvalue");
   });
 
-  it("lists which deployment settings changed without the allowlist itself", () => {
-    const event = procedureSecurityEvent(
-      ["deployment", "update"],
-      { signupsEnabled: true, signupAllowlist: ["owner@example.test"], computerHost: undefined },
-      actor,
-    );
-    expect(event?.type).toBe("deployment.settings.changed");
-    expect(event?.metadata).toMatchObject({
-      changed: "signupAllowlist,signupsEnabled",
-      signupsEnabled: true,
-    });
-    expect(JSON.stringify(event)).not.toContain("owner@example.test");
-  });
-
   it("records an MCP approval as a decision", () => {
     expect(
       procedureSecurityEvent(

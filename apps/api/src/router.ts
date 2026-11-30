@@ -37,7 +37,6 @@ import type {
   RemoteConnectorDependencies,
   TicketChangeNotifier,
   UserCloudAgents,
-  UserDeviceGateway,
   verifyModelServesAgents,
 } from "@rakazo/adapters";
 import { computerProviderRegistry, computerSignInClient } from "@rakazo/adapters";
@@ -92,8 +91,6 @@ export interface RouterDeps {
   userCloudAgents?: UserCloudAgents;
   /** The deployment's wallet provider; absent hides purchases. */
   paymentWallet?: PaymentWalletProvider | null;
-  /** The computers people paired, never this server's own screen; absent when none can be. */
-  userDevices?: Pick<UserDeviceGateway, "pairedSince">;
   prisma: PrismaClient;
   events: ThreadEvents;
   boardEvents: BoardEvents;
@@ -185,7 +182,6 @@ export interface RouterDeps {
     gitSha?: string;
     integrationsCatalogUrl?: string;
     mcpAllowPrivateEndpoint?: boolean;
-    desktopHostChoiceEnabled?: boolean;
     computerSettingsEnabled?: boolean;
     /** The apps this deployment registered with computer providers, so accounts sign in to them. */
     computerSignInClients?: ComputerSignInClient[];
@@ -259,7 +255,6 @@ export function routerEnv(env: AppEnv): RouterDeps["env"] {
     gitSha: env.gitSha,
     integrationsCatalogUrl: env.integrationsCatalogUrl,
     mcpAllowPrivateEndpoint: env.mcpAllowPrivateEndpoint,
-    desktopHostChoiceEnabled: Boolean(env.desktopStackToken),
     computerSettingsEnabled: env.computerSettingsEnabled,
     computerSignInClients: computerProviderRegistry.flatMap(
       (provider) => computerSignInClient(provider.id, env.sandboxOptions) ?? [],

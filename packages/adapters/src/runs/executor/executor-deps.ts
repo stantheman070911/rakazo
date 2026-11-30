@@ -25,7 +25,6 @@ import type {
   CloudAgentConnection,
   UserCloudAgents,
 } from "../../cloud-agents/cloud-agent-factory.js";
-import type { UserDeviceGateway } from "../../computers/host/user-device-protocol.js";
 import type { RemoteTransportDependencies } from "../../mcp/remote-mcp.js";
 import type { MemoryProviderResolver } from "../../memory/memory-provider-factory.js";
 import type { MessagingDelivery } from "../../messaging/messaging-delivery.js";
@@ -106,8 +105,6 @@ export interface ExecutorDeps {
    * can still run for the OAuth account whose backend lists it.
    */
   codexCatalog?: CodexLiveCatalog;
-  /** The run starter's connected desktop; absent never offers user_computer_shell. */
-  userDevices?: UserDeviceGateway;
   /** Aborts when this process's runs must stop: each hands itself back to start elsewhere. */
   shutdownSignal?: AbortSignal;
   /**

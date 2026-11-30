@@ -14,7 +14,6 @@ import {
   Users,
 } from "lucide-react";
 import { computersAreUnavailable } from "../../lib/computers/computer-sandbox";
-import { desktopBridge } from "../../lib/platform/desktop";
 import type { AppearancePreference } from "../../lib/preferences/ui-appearance";
 import { getUiAppearancePreference, setUiAppearance } from "../../lib/preferences/ui-appearance";
 import { useSettingsNavItems } from "../settings/settings-nav";
@@ -47,7 +46,6 @@ export function usePaletteActions({
     wallet: Boolean(me?.paymentWalletProvider),
     computer: me?.computerSettingsEnabled === true && computersAreUnavailable(me?.sandboxProvider),
     billing: me?.billingEnabled === true,
-    updates: Boolean(desktopBridge()?.update),
     labs: Boolean(me?.labsAvailable.length),
   });
   return [

@@ -1,6 +1,6 @@
-import { sandboxKindCapabilities } from "../../../computers/sandbox/sandbox-kind-capabilities.js";
+import { sandboxKindCapabilities } from "./sandbox/sandbox-kind-capabilities.js";
 
-export { desktopGuardRefusalMessage } from "./desktop-command-guard.prompt.js";
+export { desktopGuardRefusalMessage } from "./shared-desktop-guard.prompt.js";
 
 // Processes of the shared desktop: the browser, the display, its window manager, the viewer, and
 // the session bus and portal the browser's file chooser uses.

@@ -64,8 +64,6 @@ export const SESSIONLESS_ROUTES: Readonly<Record<string, string>> = {
   "GET /api/monitoring/config": "public: where clients send error reports, from configuration",
   "POST /api/monitoring/tunnel": "public: forwards an error report to the configured project only",
   "POST /api/csp-report": "public: logs a browser's policy violation report, limited per address",
-  "GET /api/devices/connect":
-    "none: only says to upgrade; the socket is upgraded before the app, by the device's token",
   "GET /api/dev/emails": "public in development only: mail the loopback-only emulator captured",
   "GET /health": "public: liveness, a constant body",
   "GET /ready": "public: readiness, no deployment details",

@@ -30,7 +30,6 @@ import {
   groupMessageBotUnavailableReason,
   routineRunToolUnavailableReason,
 } from "./run-tool-selection.prompt.js";
-import { USER_COMPUTER_SCREEN_TOOLS, USER_COMPUTER_TOOLS } from "./run-tools-user-computer.js";
 
 export const READ_ONLY_AGENT_TOOLS = new Set([
   "computer_observe",
@@ -60,20 +59,6 @@ export const READ_ONLY_AGENT_TOOLS = new Set([
   "list_secrets",
   "cloud_agent_status",
   "purchase_status",
-]);
-
-/**
- * All a routine with its owner's computer is offered: the owner's computer, the web and the owner's
- * own answers. Everything else could hand it text the owner did not approve (mail, files, memory,
- * history, tickets, skills, connectors, other bots) or reach stored state. Once the run reads the
- * web, the owner's computer asks before every call (see userComputerGate).
- */
-const OWN_PROMPT_ONLY_TOOLS: ReadonlySet<string> = new Set([
-  "user_computer_list",
-  ...USER_COMPUTER_TOOLS,
-  "web_search",
-  "web_fetch",
-  "ask_user",
 ]);
 
 /** The bot's own inbox, offered only in its owner's runs outside groups and channels. */
@@ -145,8 +130,6 @@ export function selectBuiltinToolsForRun(options: {
   historyRetrievalEnabled?: boolean;
   /** See historyMyChatsAllowed; otherwise search_history offers only this chat. */
   historyMyChats?: boolean;
-  /** A routine with its owner's computer: only OWN_PROMPT_ONLY_TOOLS. */
-  ownPromptOnly?: boolean;
   meetingTranscriptsAvailable?: boolean;
   graphicalToolsAllowed: boolean;
   /** Page browser tools need a graphical computer (Chrome), not model vision. */
@@ -178,10 +161,6 @@ export function selectBuiltinToolsForRun(options: {
   hasGroups?: boolean;
   /** A follow-up run whose source message the user wrote. */
   followUpFromUser?: boolean;
-  /** The person who started this run has their desktop connected (see userComputerOwner). */
-  userComputer?: boolean;
-  /** Their connected desktop can look at and drive its apps. */
-  userComputerScreen?: boolean;
   /** The bot has an email address and this run is its owner's own, outside any group or channel. */
   emailInbox?: boolean;
   /** This server receives email and the bot has no address yet. */
@@ -251,9 +230,6 @@ export function selectBuiltinToolsForRun(options: {
       (emailMailbox || !EMAIL_INBOX_TOOL_NAMES.has(tool.name)) &&
       ((emailMailbox && options.emailSend) || tool.name !== "send_email") &&
       (emailClaimOffered || tool.name !== "claim_email_address") &&
-      (options.userComputer || tool.name !== "user_computer_shell") &&
-      (options.userComputer || options.userComputerScreen || tool.name !== "user_computer_list") &&
-      (options.userComputerScreen || !USER_COMPUTER_SCREEN_TOOLS.has(tool.name)) &&
       // Already on a call, or reached through a messaging channel that cannot ring.
       ((options.phoneCallsEnabled &&
         !options.groupId &&
@@ -263,7 +239,6 @@ export function selectBuiltinToolsForRun(options: {
         tool.name !== "call_user") &&
       (options.historyRetrievalEnabled ||
         !["search_history", "read_history"].includes(tool.name)) &&
-      (!options.ownPromptOnly || OWN_PROMPT_ONLY_TOOLS.has(tool.name)) &&
       (options.meetingTranscriptsAvailable || tool.name !== READ_MEETING_TRANSCRIPT) &&
       (!options.messagingChannelRun ||
         (!SCHEDULE_TOOL_NAMES.has(tool.name) &&

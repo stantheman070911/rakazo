@@ -19,7 +19,6 @@ import { authClient } from "../lib/auth/auth";
 import { toolActivityPreference } from "../lib/chat/tool-activity-preference";
 import { composerEnterToSendPreference } from "../lib/composer/composer-enter-to-send-pref";
 import { PagesProvider, usePagesForChat } from "../lib/pages/pages";
-import { desktopBridge } from "../lib/platform/desktop";
 import { usePreloadRecoveryState } from "../lib/platform/preload-recovery";
 import { botsSidebarDensityPreference } from "../lib/preferences/bots-sidebar-density-pref";
 import { chatPreferencesQuery, useChatPreferences } from "../lib/preferences/chat-preferences";
@@ -48,7 +47,6 @@ import { useComposerModelShortcuts } from "./shell/composer/use-composer-model-s
 import { ComputerOverlay } from "./shell/computers/computer-overlay";
 import { ComputerPanel } from "./shell/computers/computer-panel";
 import { useComputerControls, useComputerState } from "./shell/computers/use-computer";
-import { HostComputerPrompt } from "./shell/host-computer-prompt";
 import { KeyboardShortcutsDialog } from "./shell/keyboard-shortcuts-dialog";
 import { rightPanelStorageKey } from "./shell/right-panel-state";
 import { ShellDialogs, useShellDialogs } from "./shell/shell-dialogs";
@@ -187,7 +185,6 @@ function SpaceShell({ sidebarScrollRef }: { sidebarScrollRef: Ref<HTMLDivElement
   const { mobileSidebarOpen, setMobileSidebarOpen, swipeHandlers } = useMobileSidebar();
   const isMobileSidebar = useIsMobile();
   const [panelCoversChat, setPanelCoversChat] = useState(false);
-  const [panelOverlays, setPanelOverlays] = useState(false);
   const pages = usePagesForChat();
   const sidebar = useSidebarView({
     userId,
@@ -236,7 +233,6 @@ function SpaceShell({ sidebarScrollRef }: { sidebarScrollRef: Ref<HTMLDivElement
       rpc,
       activeBotId,
       activeGroupId,
-      notificationSounds: me?.chatPreferences?.notificationSounds,
       openChat: (alert) => {
         setMobileSidebarOpen(false);
         navigate(alert.groupId ? `/app/g/${alert.groupId}` : `/app/${alert.botId}`);
@@ -335,32 +331,23 @@ function SpaceShell({ sidebarScrollRef }: { sidebarScrollRef: Ref<HTMLDivElement
     registerQuoteShortcut,
     shortcutsOpen,
     setShortcutsOpen,
-    findOpen,
-    setFindOpen,
-    findInputRef,
   } = useShellShortcutActions({
-    botId,
     groupId,
     active,
-    activeGroup,
     bots,
     botSections,
     snoozeNow,
-    navigate,
     selectBot,
     setCommandPaletteOpen: dialogs.setCommandPaletteOpen,
     setCreateMenuOpen,
-    setOverlay,
     panel,
     setPanel,
-    panelOverlays,
     computerOpen,
     isMobileSidebar,
     mobileSidebarOpen,
     setMobileSidebarOpen,
     sidebarCollapsed: sidebar.collapsed,
     setSidebarCollapsed: sidebar.setCollapsedPref,
-    openSidebarSearch: () => search.setSearchOpen(true),
     modelShortcuts,
     refreshThread,
   });
@@ -636,9 +623,6 @@ function SpaceShell({ sidebarScrollRef }: { sidebarScrollRef: Ref<HTMLDivElement
           if (active) void refreshThread(active.id);
         }}
       />
-      {bootstrapMe !== undefined ? (
-        <HostComputerPrompt initialMe={bootstrapMe ?? undefined} onMeUpdated={setBootstrapMe} />
-      ) : null}
       {userId && bootstrapMe ? (
         <TimezonePrompt
           key={userId}
@@ -721,7 +705,7 @@ function SpaceShell({ sidebarScrollRef }: { sidebarScrollRef: Ref<HTMLDivElement
         footerLogos={footerLogos}
         user={session.data?.user}
         boardEnabled={hasLab(bootstrapMe?.labs, "board")}
-        navLinks={desktopBridge() ? [] : (bootstrapMe?.navLinks ?? [])}
+        navLinks={bootstrapMe?.navLinks ?? []}
         openSettings={openSettings}
         openIntegrations={() => setOverlay({ kind: "integrations" })}
         openSkills={() => setOverlay({ kind: "skills" })}
@@ -732,12 +716,6 @@ function SpaceShell({ sidebarScrollRef }: { sidebarScrollRef: Ref<HTMLDivElement
       <ChatColumn
         drawerOpen={mobileSidebarOpen}
         covered={panelCoversChat}
-        findOpen={findOpen}
-        findInputRef={findInputRef}
-        onCloseFind={() => {
-          setFindOpen(false);
-          focusComposer();
-        }}
         header={
           <ChatHeader
             inGroup={inGroup}
@@ -860,7 +838,6 @@ function SpaceShell({ sidebarScrollRef }: { sidebarScrollRef: Ref<HTMLDivElement
         refreshGroupThread={refreshGroupThread}
         discardChatAttachments={composer.discardThreadAttachments}
         onCoversChat={setPanelCoversChat}
-        onOverlays={setPanelOverlays}
         computerOpen={computerOpen}
         computerPanel={
           active ? (
@@ -950,7 +927,7 @@ function SpaceShell({ sidebarScrollRef }: { sidebarScrollRef: Ref<HTMLDivElement
       <KeyboardShortcutsDialog
         open={shortcutsOpen}
         onOpenChange={setShortcutsOpen}
-        host={{ desktop: Boolean(desktopBridge()), apple: isApplePlatform() }}
+        host={{ apple: isApplePlatform() }}
         dictation={Boolean(bootstrapMe?.phoneCallsEnabled)}
         modelPicker={chatPreferences.composerModelPicker}
       />

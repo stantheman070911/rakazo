@@ -178,8 +178,6 @@ function account(provider: string, modelId: string) {
     defaultModel: modelId,
     hostCredentialProvider: null,
     hostCredentialSource: null,
-    computerHost: null,
-    canChooseHostComputer: false,
     sandboxProvider: "docker",
     mcpStdioEnabled: false,
     avatarStyle: "organic" as const,

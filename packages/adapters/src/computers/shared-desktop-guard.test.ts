@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { desktopGuardApplies, protectedComputerLifecycleRefusal } from "./desktop-command-guard.js";
+import { desktopGuardApplies, protectedComputerLifecycleRefusal } from "./shared-desktop-guard.js";
 
 describe("desktop-protection guard", () => {
   it.each([

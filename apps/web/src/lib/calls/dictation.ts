@@ -9,10 +9,8 @@ import {
   withAbort,
 } from "@rakazo/core";
 import { getActiveUiLocale } from "../locale/i18n.js";
-import { desktopBridge } from "../platform/desktop.js";
 import { selectedSpaceId, withSpaceHeaders } from "../query/rpc.js";
 import { errorText, voiceAccountErrorText } from "../query/user-error.js";
-import { DesktopSpeechRecognition } from "./desktop-speech.js";
 import { ensureVoiceConsent, invalidateVoiceConsent } from "./voice-consent.js";
 
 export type DictationMode = "hold" | "endpoint";
@@ -59,20 +57,6 @@ export function webSpeechAvailable(): boolean {
 }
 
 /**
- * Electron exposes webkitSpeechRecognition without a speech-service key, so
- * recognition fails with `network`. Don't treat that API as available there.
- */
-function electronSpeechHost(): boolean {
-  if (typeof window !== "undefined") {
-    const host = window as Window & { rakazoDesktop?: unknown };
-    if (host.rakazoDesktop) return true;
-  }
-  if (typeof navigator === "undefined") return false;
-  const agent = navigator.userAgent;
-  return typeof agent === "string" && agent.includes("Electron");
-}
-
-/**
  * Phones cannot hold a speech session open: `start()` replays the system tone on every
  * restart and the session ends at each pause, so Web Speech there means one beep per
  * phrase and a transcript that keeps getting cut. Server transcription records silently,
@@ -90,7 +74,6 @@ export function prefersServerDictation(): boolean {
 export function usesServerDictation(transcribe: boolean | undefined): boolean {
   return (
     (prefersServerDictation() && transcribe !== false) ||
-    Boolean(desktopBridge()?.speech && transcribe) ||
     (!webSpeechAvailable() && Boolean(transcribe))
   );
 }
@@ -196,9 +179,6 @@ export function combineTranscript(prefix: string, speechText: string): string {
 
 function speechRecognitionCtor(): SpeechRecognitionCtor | undefined {
   if (typeof window === "undefined") return undefined;
-  // The desktop app listens through the operating system's recognizer instead.
-  if (desktopBridge()?.speech) return DesktopSpeechRecognition;
-  if (electronSpeechHost()) return undefined;
   const host = window as Window & {
     SpeechRecognition?: SpeechRecognitionCtor;
     webkitSpeechRecognition?: SpeechRecognitionCtor;
@@ -325,7 +305,6 @@ export class Dictation {
     this.mode = opts.mode;
     this.set({ status: "listening", transcript: "" });
     const transcribe = Boolean(opts.transcribe);
-    // Desktop system speech is a fallback for an unconfigured transcription provider.
     // An unknown capability is not a refusal: a device whose browser cannot hold the
     // microphone open goes to the server even before the voice status has loaded.
     if (opts.autoLanguage || usesServerDictation(opts.transcribe)) {
@@ -350,7 +329,7 @@ export class Dictation {
     }
     this.set({
       ...IDLE,
-      error: t`This browser has no on-device dictation. Connect a voice provider with transcription, or use Chrome / the desktop app.`,
+      error: t`This browser has no on-device dictation. Connect a voice provider with transcription, or use Chrome.`,
     });
   }
 
@@ -410,13 +389,7 @@ export class Dictation {
       const code = event.error;
       this.set({
         ...IDLE,
-        error:
-          // macOS asks only once; after a refusal, only System Settings can allow it again.
-          code === "not-allowed" && desktopBridge()?.speech
-            ? t`Allow Rakazo to use Speech Recognition and the microphone in System Settings.`
-            : code
-              ? t`Dictation failed: ${code}`
-              : t`Dictation failed.`,
+        error: code ? t`Dictation failed: ${code}` : t`Dictation failed.`,
       });
     };
     rec.onend = () => {
@@ -542,7 +515,7 @@ export class Dictation {
       for (const track of stream.getTracks()) track.stop();
       this.failListening(
         mine,
-        t`This browser can't detect when you stop talking. Use Chrome, the desktop app, or hold-to-talk in the composer.`,
+        t`This browser can't detect when you stop talking. Use Chrome, or hold-to-talk in the composer.`,
       );
       return;
     }

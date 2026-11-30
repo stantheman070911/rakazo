@@ -1,6 +1,6 @@
 // The web server's own middleware: what `vite preview` (and, where it applies, the dev server)
 // adds in front of the built app, and what the standalone server runs without Vite.
-import { randomUUID, timingSafeEqual } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import type { ClientRequest, IncomingMessage, ServerResponse } from "node:http";
 import http from "node:http";
@@ -10,7 +10,6 @@ import path from "node:path";
 import type { Duplex } from "node:stream";
 import tls from "node:tls";
 import { wuyingScreenPolicy } from "@rakazo/adapters/wuying-screen-policy";
-import type { DesktopStackProbeResponse } from "@rakazo/contracts";
 import {
   appContentSecurityPolicy,
   COMPUTER_SCREEN_RUNTIME_PATH,
@@ -69,8 +68,6 @@ export type WebServerHost = {
   } | null;
 };
 
-const DESKTOP_STACK_PROBE_PATH = "/.well-known/rakazo-desktop-stack";
-const DESKTOP_STACK_TOKEN_HEADER = "x-rakazo-desktop-stack-token";
 const SCREEN_UPSTREAM_TIMEOUT_MS = 20_000;
 
 function screenPolicy(url: string | undefined) {
@@ -80,38 +77,6 @@ function screenPolicy(url: string | undefined) {
 export function socketErrorCode(error: unknown) {
   const code = (error as NodeJS.ErrnoException | null)?.code;
   return typeof code === "string" && /^[A-Z0-9_]{1,32}$/.test(code) ? code : "UNKNOWN";
-}
-
-function equalStackToken(expected: string, supplied: string | string[] | undefined) {
-  if (expected === "" || typeof supplied !== "string") return false;
-  const expectedBytes = Buffer.from(expected);
-  const suppliedBytes = Buffer.from(supplied);
-  return (
-    expectedBytes.byteLength === suppliedBytes.byteLength &&
-    timingSafeEqual(expectedBytes, suppliedBytes)
-  );
-}
-
-export function attachDesktopStackProbe(
-  server: WebServerHost,
-  { desktopStackToken: token, imageTag }: WebServerSettings,
-) {
-  server.middlewares.use((req, res, next) => {
-    if (req.url?.split("?", 1)[0] !== DESKTOP_STACK_PROBE_PATH) {
-      next();
-      return;
-    }
-    if (!equalStackToken(token, req.headers[DESKTOP_STACK_TOKEN_HEADER])) {
-      res.statusCode = 404;
-      res.end("Not found");
-      return;
-    }
-    const body: DesktopStackProbeResponse = { ok: true, imageTag };
-    res.statusCode = 200;
-    res.setHeader("cache-control", "no-store");
-    res.setHeader("content-type", "application/json; charset=utf-8");
-    res.end(JSON.stringify(body));
-  });
 }
 
 export function sharedPageHeaders(req: IncomingMessage, res: ServerResponse, next: () => void) {
@@ -503,14 +468,12 @@ export function webServerSettings(read: (name: string) => string | undefined, lo
         BETTER_AUTH_SECRET: read("BETTER_AUTH_SECRET"),
       }),
     performanceAssetDelayMs: Number(read("RAKAZO_PERFORMANCE_ASSET_DELAY_MS") ?? 0),
-    desktopStackToken: read("RAKAZO_DESKTOP_STACK_TOKEN") ?? "",
     instanceTheme:
       themeFile &&
       instanceThemeMiddleware(themeFile, (reason) =>
         log.warn("web.instance_theme_ignored", { reason }),
       ),
     publicOrigin: publicOrigin(read("RAKAZO_HOST")),
-    imageTag: read("RAKAZO_IMAGE_TAG") ?? "edge",
     appPolicy: appContentSecurityPolicy({
       scriptSrc: parseContentSecuritySources(
         "RAKAZO_CSP_SCRIPT_SRC",
@@ -563,7 +526,6 @@ export function attachPreviewMiddleware(
   middlewares.use(missingAssetMiddleware(site.assetsDir, site.assetsUrl, archive));
   // Without RAKAZO_THEME the page never links the theme, so the default deploy is unchanged.
   if (settings.instanceTheme) middlewares.use(settings.instanceTheme);
-  attachDesktopStackProbe(server, settings);
   const delayMs = settings.performanceAssetDelayMs;
   if (Number.isFinite(delayMs) && delayMs > 0) {
     middlewares.use((req, _res, next) => {

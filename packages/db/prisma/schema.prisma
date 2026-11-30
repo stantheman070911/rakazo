@@ -118,7 +118,6 @@ model User {
   botEmailSends               BotEmailSend[]
   signupSurvey                SignupSurvey?
   computerRuns                ComputerRun[]
-  devices                     UserDevice[]
 
   @@unique([email])
   @@map("user")
@@ -166,36 +165,6 @@ model EmailSend {
 
   @@id([userId, kind])
   @@map("email_sends")
-}
-
-model UserDevice {
-  id          String                 @id @default(cuid())
-  userId      String
-  user        User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
-  name        String
-  platform    String
-  tokenHash   String                 @unique
-  sessionId   String?
-  createdAt   DateTime               @default(now())
-  lastSeenAt  DateTime?
-  revokedAt   DateTime?
-  revokedBy   String?
-  connections UserDeviceConnection[]
-
-  @@index([userId, revokedAt])
-  @@map("user_devices")
-}
-
-model UserDeviceConnection {
-  deviceId     String     @id
-  device       UserDevice @relation(fields: [deviceId], references: [id], onDelete: Cascade)
-  connectionId String     @unique
-  address      String
-  connectedAt  DateTime   @default(now())
-  heartbeatAt  DateTime   @default(now())
-
-  @@index([heartbeatAt])
-  @@map("user_device_connections")
 }
 
 model Account {
@@ -1019,7 +988,6 @@ model DeploymentSettings {
   deploymentModelProvider         String?
   deploymentModelId               String?
   deploymentModelCredentialCipher String?
-  computerHost                    String?
   /// Provider id for new computers chosen in Settings; null keeps SANDBOX_PROVIDER.
   computerProvider                String?
   computerProviderCipher          String?
@@ -1781,11 +1749,6 @@ model Routine {
   /// Runs as a turn in its chat, with the whole conversation, waiting while the bot is busy there.
   /// Otherwise it runs on time alongside other work, with its recent results and the chat's last messages.
   inChat         Boolean   @default(false)
-  /// While set, a run may use the owner's own computer if its prompt hashes to this (see
-  /// routineRunUsesOwnerComputer). Only the owner sets it, in the app. A database trigger clears it
-  /// when the prompt, owner or bot changes, or it starts running in its chat or watching, and
-  /// another when the owner pairs or unpairs a computer.
-  computerPromptHash String?
   webhookEnabled Boolean   @default(false)
   githubEnabled  Boolean   @default(false)
   messageProvider String?

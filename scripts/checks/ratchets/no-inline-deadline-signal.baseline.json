@@ -4,8 +4,6 @@
   "apps/api/src/integrations/integration-catalog.ts": 1,
   "packages/adapters/src/approvals/decision-auto-review.ts": 1,
   "packages/adapters/src/computers/computer-disk.ts": 1,
-  "packages/adapters/src/computers/host/host-computer-sandbox.ts": 1,
-  "packages/adapters/src/computers/host/user-device-gateway.ts": 1,
   "packages/adapters/src/integrations/plugin-connectors.ts": 1,
   "packages/adapters/src/media/media-generation-provider.ts": 1,
   "packages/adapters/src/models/model-connect-check.ts": 1,

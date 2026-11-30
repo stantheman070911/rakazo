@@ -127,8 +127,7 @@ const SHELL_CSP =
 export const MCP_APP_SHELL_HTML = `<!DOCTYPE html><meta http-equiv="Content-Security-Policy" content="${SHELL_CSP}"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width, initial-scale=1"><style>html,body{margin:0;background:transparent}iframe{display:block;width:100%;height:100%;border:0;background:transparent}html,body{height:100%}</style><iframe id="app" title="App" sandbox="allow-scripts allow-forms" referrerpolicy="no-referrer"></iframe><!--rakazo-app-boot--><script>
 (() => {
   const frame = document.getElementById("app");
-  const native = Boolean(window.ReactNativeWebView);
-  const up = (message) => native ? window.ReactNativeWebView.postMessage(JSON.stringify(message)) : parent.postMessage(message, "*");
+  const up = (message) => parent.postMessage(message, "*");
   const GESTURE_WINDOW_MS = 1000;
   let key = "", gesture = 0, gestureAt = 0;
   const guard = () => {
@@ -154,7 +153,7 @@ export const MCP_APP_SHELL_HTML = `<!DOCTYPE html><meta http-equiv="Content-Secu
       up({ type: "rakazo-app:view", message: data, gesture: fresh });
       return;
     }
-    const fromHost = native ? event.source === window : event.source === parent && parent !== window;
+    const fromHost = event.source === parent && parent !== window;
     if (!fromHost || !data || typeof data !== "object") return;
     if (data.type === "rakazo-app:load") load(data);
     else if (data.type === "rakazo-app:host" && rpc(data.message)) frame.contentWindow.postMessage(data.message, "*");

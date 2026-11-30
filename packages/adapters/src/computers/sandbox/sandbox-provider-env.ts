@@ -20,11 +20,8 @@ export function resolveSandboxProvider(source: NodeJS.ProcessEnv = process.env):
 
 export function sandboxProviderOptionsFromEnv(
   source: NodeJS.ProcessEnv = process.env,
-): Pick<SandboxProviderOptions, SandboxSettingOption | "hostComputerUrl" | "hostComputerToken"> {
-  const options: Record<string, unknown> = {
-    hostComputerUrl: source.SANDBOX_HOST_URL,
-    hostComputerToken: source.SANDBOX_HOST_TOKEN,
-  };
+): Pick<SandboxProviderOptions, SandboxSettingOption> {
+  const options: Record<string, unknown> = {};
   for (const provider of Object.values(computerProviders)) {
     for (const [option, binding] of envBindings(provider)) {
       options[option] = (binding.read ?? optional)(source[binding.name], source);

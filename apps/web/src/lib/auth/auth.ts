@@ -5,9 +5,7 @@ import type { OrganizationClientOptions } from "better-auth/client/plugins";
 import { emailOTPClient, organizationClient } from "better-auth/client/plugins";
 import type { ReactAuthClient } from "better-auth/react";
 import { createAuthClient } from "better-auth/react";
-import { desktopBridge } from "../platform/desktop";
 
-const signupSurface = desktopBridge() ? "desktop" : "web";
 if (typeof window !== "undefined") rememberSignupAttribution(window);
 
 export const authClient: ReactAuthClient<{
@@ -19,7 +17,7 @@ export const authClient: ReactAuthClient<{
   ];
 }> = createAuthClient({
   fetchOptions: {
-    headers: { [SIGNUP_SURFACE_HEADER]: signupSurface },
+    headers: { [SIGNUP_SURFACE_HEADER]: "web" },
   },
   plugins: [organizationClient(), emailOTPClient(), passkeyClient()],
 });

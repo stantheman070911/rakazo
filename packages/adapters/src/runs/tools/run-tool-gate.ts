@@ -81,7 +81,6 @@ import { reviewToolCall } from "./run-tool-review.js";
 import { BUILTIN_AGENT_TOOL_NAMES, READ_ONLY_AGENT_TOOLS } from "./run-tool-selection.js";
 import { callMediaTool } from "./run-tools-files.js";
 import { callPaidService } from "./run-tools-integrations.js";
-import { USER_COMPUTER_TOOLS, userComputerGate } from "./run-tools-user-computer.js";
 
 export type AppliedEffect = Awaited<ReturnType<typeof recordEffect>>;
 
@@ -384,22 +383,20 @@ export async function gateToolCall(
             ),
           )
         : false));
-  const plan = USER_COMPUTER_TOOLS.has(name)
-    ? await userComputerGate(ctx, approvalResolved.decision === "deny", name, args, mode)
-    : planActionGate({
-        resolved: approvalResolved,
-        mode,
-        mandatory: mandatoryInAnyRun,
-        steerable:
-          guardedInNeverAsk && mode === "never"
-            ? !ctx.source.ownerStartedRun || (await isRunTainted(ctx))
-            : undefined,
-        consequential: requiresApprovalByDefault,
-        reviewOnly,
-        checkerConfigured,
-        newDestination: siteGate === "new",
-        purchase: paying,
-      });
+  const plan = planActionGate({
+    resolved: approvalResolved,
+    mode,
+    mandatory: mandatoryInAnyRun,
+    steerable:
+      guardedInNeverAsk && mode === "never"
+        ? !ctx.source.ownerStartedRun || (await isRunTainted(ctx))
+        : undefined,
+    consequential: requiresApprovalByDefault,
+    reviewOnly,
+    checkerConfigured,
+    newDestination: siteGate === "new",
+    purchase: paying,
+  });
   if (plan === "deny") {
     await auditToolCall(ctx, name, "denied", {
       reason: approvalResolved.decision === "deny" ? "rule" : "never_asks",

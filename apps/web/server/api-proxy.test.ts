@@ -3,7 +3,6 @@ import http from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { USER_DEVICE_CONNECT_PATH } from "@rakazo/contracts";
 import type { PreviewServer } from "vite";
 import { preview } from "vite";
 import { afterEach, describe, expect, it } from "vitest";
@@ -45,7 +44,7 @@ async function startPreview(
       host: "127.0.0.1",
       port: 0,
       allowedHosts,
-      proxy: apiProxy(target, () => allowedHosts),
+      proxy: apiProxy(target),
     },
   });
   cleanup.push(() => server.close());
@@ -54,13 +53,13 @@ async function startPreview(
 
 function upgrade(
   port: number,
-  options: { path?: string; headers?: Record<string, string>; timeoutMs?: number } = {},
+  options: { path: string; headers?: Record<string, string>; timeoutMs?: number },
 ) {
   return new Promise<number | undefined>((resolve, reject) => {
     const request = http.request({
       host: "127.0.0.1",
       port,
-      path: options.path ?? USER_DEVICE_CONNECT_PATH,
+      path: options.path,
       headers: {
         Connection: "Upgrade",
         Upgrade: "websocket",
@@ -86,72 +85,28 @@ function upgrade(
 }
 
 describe("apiProxy", () => {
-  it("forwards the device socket and preserves authentication, origin and address headers", async () => {
-    const { target, upgrades } = await startApi();
-    const port = await startPreview(target);
-
-    await expect(
-      upgrade(port, {
-        path: `${USER_DEVICE_CONNECT_PATH}?v=1`,
-        headers: {
-          Authorization: "Bearer fake-device-token",
-          Origin: "https://app.example.test",
-          "X-Forwarded-For": "203.0.113.9",
-        },
-      }),
-    ).resolves.toBe(101);
-    expect(upgrades).toEqual([
-      expect.objectContaining({
-        authorization: "Bearer fake-device-token",
-        origin: "https://app.example.test",
-        "x-forwarded-for": "203.0.113.9, 127.0.0.1",
-      }),
-    ]);
-  });
-
   it("appends the hop it saw to an API request's forwarded address", async () => {
     const { target } = await startApi();
     const port = await startPreview(target);
 
-    const response = await fetch(`http://127.0.0.1:${port}/api/devices`, {
+    const response = await fetch(`http://127.0.0.1:${port}/api/threads`, {
       headers: { "X-Forwarded-For": "203.0.113.9" },
     });
     expect(await response.json()).toMatchObject({ "x-forwarded-for": "203.0.113.9, 127.0.0.1" });
   });
 
-  it.each([
-    "/api/threads",
-    "/rpc",
-    "/unrelated",
-    `${USER_DEVICE_CONNECT_PATH}%2f..%2fthreads`,
-    `${USER_DEVICE_CONNECT_PATH}x`,
-    `${USER_DEVICE_CONNECT_PATH}/../../threads`,
-  ])("forwards no other upgrade path, such as %s", async (path) => {
-    const { target, upgrades } = await startApi();
-    const port = await startPreview(target);
+  it.each(["/api/threads", "/rpc", "/unrelated"])(
+    "forwards no upgrade path, such as %s",
+    async (path) => {
+      const { target, upgrades } = await startApi();
+      const port = await startPreview(target);
 
-    await expect(upgrade(port, { path, timeoutMs: 500 })).rejects.toThrow(
-      "upgrade was never answered",
-    );
-    expect(upgrades).toHaveLength(0);
-  });
-
-  it("lets any host through when the server allows every host", async () => {
-    const { target, upgrades } = await startApi();
-    const port = await startPreview(target, true);
-
-    await expect(upgrade(port, { headers: { Host: "evil.example" } })).resolves.toBe(101);
-    expect(upgrades).toHaveLength(1);
-  });
-
-  it("refuses a device socket for a host the server does not serve", async () => {
-    const { target, upgrades } = await startApi();
-    const port = await startPreview(target);
-
-    await expect(upgrade(port, { headers: { Host: "evil.example" } })).resolves.toBe(404);
-    await expect(upgrade(port, { headers: { Host: "app.example.test" } })).resolves.toBe(101);
-    expect(upgrades).toHaveLength(1);
-  });
+      await expect(upgrade(port, { path, timeoutMs: 500 })).rejects.toThrow(
+        "upgrade was never answered",
+      );
+      expect(upgrades).toHaveLength(0);
+    },
+  );
 });
 
 describe("hostAllowed", () => {

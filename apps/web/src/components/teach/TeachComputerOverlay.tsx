@@ -1,8 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import type { ComputerStatus } from "@rakazo/contracts";
 import { Button, Label, Popover, PopoverContent, PopoverTrigger, Textarea } from "@rakazo/ui-web";
 import { useEffect, useRef, useState } from "react";
-import { runsOnUserMachine } from "../../lib/computers/computer-sandbox";
 import { rpc } from "../../lib/query/rpc";
 import { errorText } from "../../lib/query/user-error";
 
@@ -12,12 +10,10 @@ import { errorText } from "../../lib/query/user-error";
  */
 export function TeachComputerOverlayControl({
   botId,
-  computer,
   busy: busyProp,
   onRefresh,
 }: {
   botId: string;
-  computer: ComputerStatus | null;
   busy?: boolean;
   onRefresh: () => Promise<void>;
 }) {
@@ -87,9 +83,6 @@ export function TeachComputerOverlayControl({
       cancelled = true;
     };
   }, [botId, onRefresh]); // t omitted: identity churn must not re-lock Start
-
-  // Hide only for desktop-host bots. Null computer still shows the control so teaching can boot.
-  if (runsOnUserMachine(computer)) return null;
 
   async function refreshView() {
     const requestBotId = botId;

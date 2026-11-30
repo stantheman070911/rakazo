@@ -7,12 +7,9 @@ import {
   recordSecurityEvent,
   runAsSystem,
 } from "@rakazo/db";
-import type { DeviceStore } from "../auth/user-devices.js";
-import { revokeUserDevices } from "../auth/user-devices.js";
 
 export interface AccountStatusDeps {
   prisma: PrismaClient;
-  devices: DeviceStore;
   events: Pick<ThreadEvents, "notify">;
   meetingCalendar?: Pick<MeetingCalendarService, "disconnectUser">;
   /** What follows leaving a Space (as after `afterSpaceDeparture`); never throws. */
@@ -107,7 +104,7 @@ function revokeUserPageApps(prisma: AccountStatusDeps["prisma"], userId: string)
 }
 
 /**
- * Ends what a deactivated account had going: sign-ins, paired computers, views of its bots'
+ * Ends what a deactivated account had going: sign-ins, views of its bots'
  * screens, runs, and membership of other people's Spaces. Its
  * own bots, chats, memory, files and connections stay. Sign-in and new runs are refused separately for as long as the account
  * stays deactivated. Every step is tried even when an earlier one fails, and running it again
@@ -117,7 +114,6 @@ export async function endDeactivatedAccess(deps: AccountStatusDeps, userId: stri
   const { prisma } = deps;
   const steps: Array<() => Promise<unknown>> = [
     () => prisma.session.deleteMany({ where: { userId } }),
-    () => revokeUserDevices(deps.devices, userId),
     async () => deps.meetingCalendar?.disconnectUser(userId),
     // A pending code would otherwise link a chat app to the account after this.
     () => prisma.messagingLinkCode.deleteMany({ where: { userId } }),

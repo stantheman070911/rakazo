@@ -10,8 +10,6 @@ import {
   RunJobPublisher,
   RunStarter,
   SpaceMemoryProviderResolver,
-  UserDevices,
-  userDeviceForwardSecret,
 } from "@rakazo/adapters";
 import {
   assertNoOwnedOrganizationWithMembers,
@@ -23,9 +21,7 @@ import {
   recordAuditEvent,
   recordSecurityEvent,
 } from "@rakazo/db";
-import { bestEffort } from "@rakazo/logging";
 import { accountDeletionHooks } from "../../auth/session-hooks.js";
-import { revokeUserDevices } from "../../auth/user-devices.js";
 import { createBillingService } from "../../billing/billing.js";
 import { adminEmail, findAdminAccount } from "./account-target.js";
 import type { AdminCommand, AdminContext } from "./admin-command.js";
@@ -123,19 +119,6 @@ async function deleteAccount({ env, pool, prisma, secrets }: AdminContext, userI
       metadata: { by: "operator" },
     });
     await hooks.beforeDeleteUser(userId);
-    await bestEffort(
-      "account deletion device revocation",
-      revokeUserDevices(
-        {
-          prisma,
-          devices: new UserDevices({
-            prisma,
-            forwardSecret: userDeviceForwardSecret(env.encryptionKey),
-          }),
-        },
-        userId,
-      ),
-    );
     // The user row cascades to authentication accounts and sessions in the same transaction.
     const deleted = await prisma.$transaction(async (tx) => {
       await clearAccountIdentity(tx, userId);

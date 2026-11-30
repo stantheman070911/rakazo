@@ -12,7 +12,6 @@ import {
 } from "@rakazo/logging/monitoring";
 import type * as SentryReact from "@sentry/react";
 import type { ErrorInfo } from "react";
-import { desktopBridge } from "./desktop";
 import { importChunk, recoveringByReload } from "./preload-recovery";
 
 const MAX_PENDING = 20;
@@ -119,10 +118,7 @@ async function loadSentry(fetchImpl: typeof fetch): Promise<typeof SentryReact |
     // The API is unreachable; the app shows its own connection error.
     return undefined;
   }
-  const desktopReports = await desktopBridge()
-    ?.monitoring?.enabled()
-    .catch(() => false);
-  explicitlyDisabled = !config.dsn || desktopReports === false;
+  explicitlyDisabled = !config.dsn;
   if (!config.dsn || explicitlyDisabled) return undefined;
   // Errors queued during startup count the user too, unless a sign-out or a newer answer came first.
   if (signedInState !== false && userId === undefined && isMonitoringUserId(config.userId))

@@ -131,7 +131,6 @@ function modelTurnRequest(
     pageBrowserAllowed,
     replyMode,
     sourceMessage,
-    userComputer,
   } = turn.capabilities;
   const { strategicBuiltins, taskCatalogInstruction, tools, unavailableToolReasons } = turn.tools;
   const { computerInstruction, workspaceInstruction } = turn.computerInstructions;
@@ -250,7 +249,6 @@ function modelTurnRequest(
       backgroundHelpersAllowed: backgroundHelpersAllowed({
         trigger: run.trigger,
       }),
-      userComputer,
     })
       .filter((instruction): instruction is string => Boolean(instruction))
       .join("\n\n"),

@@ -21,12 +21,10 @@ const stopStallWatch = watchEventLoopStalls("api.event_loop_stalled");
 
 try {
   const env = loadEnv();
-  const { app, stop, handleUpgrade } = await createApp({ ...env, logger });
+  const { app, stop } = await createApp({ ...env, logger });
   const server = serve({ fetch: app.fetch, port: env.port, hostname: env.apiHost }, () => {
     logger.info("api listening", { "http.host": env.apiHost, "http.port": env.port });
   });
-  // Desktop apps hold an outbound socket so bots can reach the user's own computer.
-  if (handleUpgrade) server.on("upgrade", handleUpgrade);
 
   // A stop that hands runs back is killed 30 seconds after the signal; leave time for stop().
   const drain = trackConnections(server as Server);

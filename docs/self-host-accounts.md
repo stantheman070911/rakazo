@@ -68,7 +68,7 @@ rules as password signup. Signing in with a code to an existing unverified accou
 account's password, SSO links and sessions, since nothing proved they belonged to the mailbox
 owner. This is what stops someone who registered another person's address from keeping access.
 A password reset proves the mailbox the same way, so resetting an unverified account's password
-also removes its SSO links, passkeys and paired devices.
+also removes its SSO links and passkeys.
 
 Allowlisted signup requires mailbox verification and email delivery, including the first account.
 Without email delivery, use the server-side account bootstrap described below; public signup never marks an address verified or assigns server permissions.
@@ -384,7 +384,7 @@ group requests are refused. Rotating it means changing the value and restarting 
   the directory gets a conflict for it, as it does when two accounts' emails differ only by case;
   the operator decides what to do with those accounts.
 - **Turning a person off** (`active: false`) or **deleting** them deactivates the account at once.
-  It ends every sign-in and paired computer, removes notification registrations, cancels runs
+  It ends every sign-in, cancels runs
   they started, skips their routines, and refuses any new sign-in, run, webhook delivery or
   message from their linked chat apps. Their bots, chats, memory, files and connections stay.
   They also leave every shared space someone else invited them into, as if removed: what they

@@ -37,10 +37,7 @@ let primedBootstrap: {
   seed?: AppBootstrap;
 } | null = null;
 
-const initialTarget = initialBootstrapTarget(
-  window.location.pathname,
-  Boolean(window.rakazoDesktop),
-);
+const initialTarget = initialBootstrapTarget(window.location.pathname);
 if (initialTarget) {
   const { botId, groupId } = initialTarget;
   const promise = requestBootstrap(botId, undefined, groupId);

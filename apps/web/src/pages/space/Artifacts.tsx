@@ -54,14 +54,12 @@ import { VideoPreview } from "../../components/messages/ArtifactFileCard";
 import { PdfViewer } from "../../components/messages/PdfViewer";
 import { SandboxedHtmlViewer } from "../../components/messages/SandboxedHtmlViewer";
 import { Notice } from "../../components/Notice";
-import { WindowChrome } from "../../components/WindowChrome";
 import { takeInitialBootstrap } from "../../lib/bootstrap";
 import { useCopyText } from "../../lib/copy-text";
 import { formatRelativeTime } from "../../lib/locale/relative-time";
 import { decodeArtifactBase64, downloadArtifactBytes } from "../../lib/pages/artifact-open";
 import { selectFilePreviewContents } from "../../lib/pages/file-preview-selection";
 import { useObjectUrl } from "../../lib/pages/use-object-url";
-import { desktopBridge } from "../../lib/platform/desktop";
 import { createStoredPreference } from "../../lib/preferences/stored-preference";
 import { useSave, useSpaceQueries } from "../../lib/query/query";
 import { errorText } from "../../lib/query/user-error";
@@ -252,8 +250,7 @@ export function ArtifactsPage() {
 
   return (
     <div className="flex h-full min-w-0 flex-col bg-background text-foreground/90">
-      <header className="app-drag flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border px-4 py-3">
-        {desktopBridge() ? <WindowChrome /> : null}
+      <header className="select-none flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border px-4 py-3">
         <div className="flex min-w-fit flex-1 items-center gap-1">
           <IconTooltip label={t`Back`}>
             <Link
@@ -262,7 +259,7 @@ export function ArtifactsPage() {
               className={buttonVariants({
                 variant: "ghost",
                 size: "icon",
-                className: "app-no-drag text-muted-foreground",
+                className: "text-muted-foreground",
               })}
             >
               <ChevronLeft />
@@ -273,7 +270,7 @@ export function ArtifactsPage() {
           </h1>
         </div>
         {showFilters ? (
-          <div className="app-no-drag flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <SearchToggle query={searchQuery} onQueryChange={setSearchQuery} />
             {bots.length > 1 ? (
               <BotFilter bots={bots} value={activeBotId} onValueChange={setActiveBotId} />

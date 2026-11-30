@@ -36,7 +36,6 @@ export function ShellSidePanel({
   onClearBot,
   discardChatAttachments,
   onCoversChat,
-  onOverlays,
 }: {
   rpc: ReturnType<typeof createSpaceRpc>;
   panel: Panel;
@@ -60,7 +59,6 @@ export function ShellSidePanel({
   /** Drops a deleted chat's pending attachments with their previews. */
   discardChatAttachments: (threadKey: string) => void;
   onCoversChat: (covers: boolean) => void;
-  onOverlays: (overlays: boolean) => void;
 }) {
   const { t } = useLingui();
   const open = Boolean(panel && (active || activeGroup));
@@ -81,7 +79,6 @@ export function ShellSidePanel({
       open={open}
       panel={panel ?? "closed"}
       onCoversChat={onCoversChat}
-      onOverlays={onOverlays}
       onEscape={panel === "settings" && !computerOpen ? () => setPanel(null) : undefined}
     >
       {open ? (

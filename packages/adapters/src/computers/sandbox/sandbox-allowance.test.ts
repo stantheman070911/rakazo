@@ -452,11 +452,16 @@ describe("computer allowance", () => {
 });
 
 describe("computer allowance used up", () => {
-  function usedUpDeps(hours: number, organizationId: string | null = "organization") {
+  function usedUpDeps(
+    hours: number,
+    organizationId: string | null = "organization",
+    sandbox?: Partial<SandboxProvider>,
+  ) {
     const { deps, prisma } = allowanceDeps({
       billing: true,
       mode: "byok",
       hours: [{ kind: "e2b", hours }],
+      sandbox,
     });
     Object.assign(prisma, {
       space: {
@@ -474,7 +479,10 @@ describe("computer allowance used up", () => {
 
   it("never stops a free computer or one whose space is gone", async () => {
     expect(
-      await sandboxAllowanceUsedUp(usedUpDeps(25), { spaceId: "space", kind: "desktop" }),
+      await sandboxAllowanceUsedUp(
+        usedUpDeps(25, "organization", { billsWhileRunning: () => false }),
+        { spaceId: "space", kind: "docker" },
+      ),
     ).toBe(false);
     expect(await sandboxAllowanceUsedUp(usedUpDeps(25, null), paid)).toBe(false);
   });
@@ -492,11 +500,6 @@ describe("computer hourly cost", () => {
       sandboxHourlyCostMicros({ billsWhileRunning: () => true } as never, { kind: "e2b" }),
     ).toBe(SANDBOX_HOURLY_COST_MICROS);
     expect(sandboxHourlyCostMicros({} as SandboxProvider, { kind: "docker" })).toBe(0);
-  });
-
-  it("never charges for a host computer", () => {
-    const sandbox = { billsWhileRunning: () => true } as never;
-    expect(sandboxHourlyCostMicros(sandbox, { kind: "desktop" })).toBe(0);
   });
 });
 

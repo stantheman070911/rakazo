@@ -8,7 +8,6 @@ import {
   hostCredentialSource,
   mcpStdioAvailable,
   resolveMemberMainModel,
-  sandboxKindCapabilities,
   selectConfiguredModel,
 } from "@rakazo/adapters";
 import type { Actor, Me } from "@rakazo/contracts";
@@ -86,10 +85,6 @@ export async function meDto(deps: RouterDeps, actor: Actor): Promise<Me> {
         Boolean(deps.env.deploymentModelHostCredentials),
       deps.env.defaultProvider,
     ),
-    computerHost: computerHostFor(setup.settings?.computerHost, sandboxProvider),
-    canChooseHostComputer:
-      Boolean(deps.env.desktopHostChoiceEnabled) &&
-      sandboxKindCapabilities(sandboxProvider).offersHostComputer === true,
     // The deployment's provider: an account's own choice covers only its Team Computers.
     sandboxProvider,
     computerSettingsEnabled: Boolean(deps.env.computerSettingsEnabled),
@@ -111,16 +106,6 @@ export async function meDto(deps: RouterDeps, actor: Actor): Promise<Me> {
       ? { id: deps.paymentWallet.describe().id, name: deps.paymentWallet.displayName }
       : null,
   };
-}
-
-function computerHostFor(
-  stored: string | null | undefined,
-  sandboxProvider: string,
-): "docker" | "this-mac" | null {
-  if (sandboxProvider === "desktop") return "this-mac";
-  if (!sandboxKindCapabilities(sandboxProvider).offersHostComputer) return null;
-  if (stored === "this-mac" || stored === "docker") return stored;
-  return null;
 }
 
 /** Whether this member can use the deployment's model under the current funding mode. */

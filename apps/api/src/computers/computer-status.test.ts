@@ -28,14 +28,6 @@ describe("toComputerStatus", () => {
       screenAvailable: false,
       terminalAvailable: false,
     });
-    expect(status.runsOnUserMachine).toBeUndefined();
-  });
-  it("says when the computer is the person's own machine", () => {
-    const computer = { state: "running", scope: "team", controlHolder: "none", homeRevision: "r" };
-    expect(toComputerStatus("bot", { ...computer, kind: "desktop" }).runsOnUserMachine).toBe(true);
-    expect(toComputerStatus("bot", { ...computer, kind: "docker" })).not.toHaveProperty(
-      "runsOnUserMachine",
-    );
   });
   it("warns at 90% full until the user hides it, and again once the disk fills further", () => {
     const computer = {
@@ -139,10 +131,10 @@ describe("toComputerStatus", () => {
     ).toBe(true);
   });
 
-  it("hides update on desktop computers", () => {
+  it("hides update on kinds that cannot update in place", () => {
     expect(
       toComputerStatus("bot-1", {
-        kind: "desktop",
+        kind: "wuying",
         state: "running",
         scope: "team",
         controlHolder: "none",

@@ -1,18 +1,13 @@
 import { ORPCError } from "@orpc/server";
 import { routineJobKey, routineWakeupJob } from "@rakazo/adapter-kit";
 import {
-  botEventRoutines,
   firstWatchCheck,
   hasRoutineEvents,
   isMcpEventRetryable,
-  listAgentSkillRecords,
-  lockOwnerComputerApproval,
   McpEventRequestError,
-  ownerComputerRefusal,
   parseRoutineWatch,
   postRoutineNotice,
   RoutineWatchError,
-  routineComputerFingerprint,
   routineEditChange,
   routineEdited,
   routineEndError,
@@ -89,65 +84,6 @@ export function routinesRoutes(ctx: RouterContext) {
     const event = watch.mcpEvent;
     if (!event || !mcpEvents) throw new ClientError("BAD_REQUEST", "MCP events are unavailable.");
     return readMcpEvents(() => mcpEvents.validate({ ...actor, botId: bot.id }, event));
-  }
-
-  /**
-   * "Use my computer" on: the fingerprint of the prompt the owner's editor showed, which this same
-   * update stores, while they have a computer paired and the routine may use it (see
-   * ownerComputerRefusal).
-   */
-  async function approveComputerPrompt(routine: {
-    id: string;
-    spaceId: string;
-    userId: string;
-    botId: string;
-    botUserId: string;
-    threadId: string | null;
-    prompt: string | undefined;
-    inChat: boolean;
-    watch: RoutineWatch | null;
-    eventTriggered: boolean;
-  }): Promise<string> {
-    const { prompt } = routine;
-    if (prompt === undefined || !(await deps.userDevices?.pairedSince(routine.userId))) {
-      throw new ClientError("BAD_REQUEST", "This routine can't use your computer.");
-    }
-    const [otherEventRoutines, thread, skills] = await Promise.all([
-      deps.prisma.routine.count({
-        where: { ...botEventRoutines([routine.botId]), id: { not: routine.id } },
-      }),
-      routine.threadId
-        ? deps.prisma.thread.findUnique({
-            where: { id: routine.threadId },
-            select: { groupId: true },
-          })
-        : null,
-      listAgentSkillRecords(deps.prisma, routine),
-    ]);
-    const fingerprint = routineComputerFingerprint(prompt, skills);
-    const refused = ownerComputerRefusal({
-      ownerId: routine.userId,
-      userId: routine.userId,
-      botUserId: routine.botUserId,
-      inChat: routine.inChat,
-      watch: routine.watch,
-      groupThread: Boolean(thread?.groupId),
-      botEventRoutines: routine.eventTriggered || otherEventRoutines > 0,
-      current: fingerprint,
-    });
-    if (refused === "event_routines") {
-      throw new ClientError(
-        "BAD_REQUEST",
-        "A bot with webhook, email, git or chat app triggers can't use your computer.",
-      );
-    }
-    if (refused === "text_changed") {
-      throw new ClientError("BAD_REQUEST", "A routine that uses a skill can't use your computer.");
-    }
-    if (refused || !fingerprint) {
-      throw new ClientError("BAD_REQUEST", "This routine can't use your computer.");
-    }
-    return fingerprint;
   }
 
   return {
@@ -398,22 +334,6 @@ export function routinesRoutes(ctx: RouterContext) {
         if (endError) throw new ClientError("BAD_REQUEST", endError);
         // What a watch read is not the owner's words, so it never runs as a turn in the chat.
         const inChat = watch ? false : input.inChat;
-        const computerPromptHash =
-          input.useComputer === undefined
-            ? undefined
-            : input.useComputer
-              ? await approveComputerPrompt({
-                  ...existing,
-                  // The text the owner's editor showed, never a stored one they may not have seen.
-                  prompt: input.prompt,
-                  inChat: inChat ?? existing.inChat,
-                  watch,
-                  botUserId: bot.userId,
-                  eventTriggered: Boolean(
-                    webhookEnabled || githubEnabled || messageProvider || emailSenders,
-                  ),
-                })
-              : null;
         const writesSchedule = nextRunAt?.getTime() !== existing.nextRunAt?.getTime();
         // An explicit on/off must not undo an enable, a disable or a finished one-shot that landed
         // after the read; neither may a schedule change computed from the old on/off state.
@@ -450,8 +370,6 @@ export function routinesRoutes(ctx: RouterContext) {
               ...(input.active !== undefined ? { resumeOnRestore: false } : {}),
               notify: input.notify,
               inChat,
-              // Changing the prompt without this clears it (see the routines table's trigger).
-              ...(computerPromptHash === undefined ? {} : { computerPromptHash }),
               webhookEnabled: input.webhookEnabled,
               githubEnabled: input.githubEnabled,
               messageProvider: input.messageProvider,
@@ -466,21 +384,7 @@ export function routinesRoutes(ctx: RouterContext) {
               ...(endChanged ? { endsAt } : {}),
             },
           });
-        const write =
-          typeof computerPromptHash === "string"
-            ? deps.prisma.$transaction(async (tx) => {
-                // Pairing checked again under the lock a device change takes, so a computer
-                // paired or unpaired since the check above can't leave this approval standing.
-                await lockOwnerComputerApproval(tx, existing.userId);
-                if (!(await deps.userDevices?.pairedSince(existing.userId))) {
-                  throw new ClientError("BAD_REQUEST", "This routine can't use your computer.");
-                }
-                // The table's trigger clears an approval left unchanged by a rename; this
-                // update approves the routine afresh, so it starts from none.
-                await tx.$executeRaw`UPDATE "routines" SET "computerPromptHash" = NULL WHERE "id" = ${existing.id}`;
-                return writeRoutine(tx);
-              })
-            : writeRoutine(deps.prisma);
+        const write = writeRoutine(deps.prisma);
         const row = await write.catch(async (error: unknown) => {
           if (isRecordNotFound(error)) {
             if (

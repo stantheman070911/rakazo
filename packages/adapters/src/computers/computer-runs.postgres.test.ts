@@ -413,14 +413,4 @@ describePostgres("computer runs (PostgreSQL)", () => {
       expect.objectContaining({ computerId: o.id, spaceId: null, userId: null, kind: "fake" }),
     ]);
   });
-
-  it("does not record host computers, whose stop only Electron sees", async () => {
-    const o = await owner();
-
-    await runAsTenant(o.tenant, () =>
-      recordComputerRunStart(db.prisma, { ...o.computer, kind: "desktop" }, new Date()),
-    );
-
-    expect(await o.runs()).toEqual([]);
-  });
 });

@@ -7,7 +7,6 @@ import { SandboxDamagedError } from "@rakazo/adapter-kit";
 import type * as Db from "@rakazo/db";
 import type { PrismaClient, ThreadEvents } from "@rakazo/db";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { DesktopSandboxProvider } from "../providers/computer/desktop/desktop-sandbox.js";
 import { FakeSandboxProvider } from "../providers/computer/fake/fake-sandbox.js";
 import { InMemoryJobQueue } from "../runs/wakeups/wakeup.js";
 import { LocalAgentHomeStore } from "../storage/home.js";
@@ -40,11 +39,10 @@ afterEach(async () => {
   await Promise.all(roots.splice(0).map((root) => rm(root, { recursive: true, force: true })));
 });
 
-async function fixture(provider: "fake" | "desktop" = "fake") {
+async function fixture() {
   const root = await mkdtemp(path.join(tmpdir(), "rakazo-recovery-"));
   roots.push(root);
-  const sandbox: SandboxProvider =
-    provider === "desktop" ? new DesktopSandboxProvider({ root }) : new FakeSandboxProvider();
+  const sandbox: SandboxProvider = new FakeSandboxProvider();
   const home = new LocalAgentHomeStore(path.join(root, "homes"));
   const first = await sandbox.provision({ botId: "bot", homePath: root }, context);
   await home.writeFile("bot", "notes.txt", "checkpoint", context);
@@ -144,7 +142,7 @@ async function dockerBoot({
   kind = "docker",
 }: {
   stopped?: boolean;
-  kind?: "docker" | "desktop";
+  kind?: "docker" | "fake";
 } = {}) {
   const { deps, row, root } = await fixture();
   row.kind = kind;
@@ -191,8 +189,8 @@ describe("computer recovery preserves live work", () => {
     const { deps, row, root } = await fixture();
     row.state = "stopped";
     row.providerRef = null;
-    // Host access was turned off, so a computer that last ran on this Mac now boots in Docker.
-    row.kind = "desktop";
+    // The computer last ran on a non-mounted kind and now boots in Docker.
+    row.kind = "fake";
     deps.sandbox.provisionKind = async () => "docker";
     const home = objectHome(root);
     const hydrate = vi.spyOn(home, "hydrate");
@@ -230,8 +228,8 @@ describe("computer recovery preserves live work", () => {
     await deps.sandbox.destroy(first, context);
     row.state = "stopped";
     row.providerRef = null;
-    // Host access is turned off between choosing the kind and provisioning.
-    deps.sandbox.provisionKind = async () => "desktop";
+    // The active provider switches to a mounted kind between choosing and provisioning.
+    deps.sandbox.provisionKind = async () => "fake";
     const provisionFake = deps.sandbox.provision.bind(deps.sandbox);
     let mounted: string[] | undefined;
     vi.spyOn(deps.sandbox, "provision").mockImplementation(async (request, ctx) => {
@@ -280,8 +278,8 @@ describe("computer recovery preserves live work", () => {
     const { deps, row, root } = await fixture();
     row.kind = "docker";
     vi.spyOn(deps.sandbox, "isRunning").mockResolvedValue(false);
-    // Host access is on for the first reconnect, which fails after the folder is created.
-    deps.sandbox.provisionKind = async () => "desktop";
+    // A non-mounted kind is chosen for the first reconnect, which fails after the folder is created.
+    deps.sandbox.provisionKind = async () => "fake";
     const provisionFake = deps.sandbox.provision.bind(deps.sandbox);
     let mounted: string[] | undefined;
     vi.spyOn(deps.sandbox, "provision")
@@ -306,7 +304,7 @@ describe("computer recovery preserves live work", () => {
   it("stops a resumed computer that mounts a home it chose not to download", async () => {
     const { deps, row, root, first } = await fixture();
     row.state = "suspended";
-    deps.sandbox.provisionKind = async () => "desktop";
+    deps.sandbox.provisionKind = async () => "fake";
     const provisionFake = deps.sandbox.provision.bind(deps.sandbox);
     vi.spyOn(deps.sandbox, "provision").mockImplementation(async (request, ctx) => ({
       ...(await provisionFake(request, ctx)),
@@ -329,8 +327,8 @@ describe("computer recovery preserves live work", () => {
   it("fails a start whose automatic recovery mounts a home it chose not to download", async () => {
     const { deps, row, root } = await fixture();
     row.state = "suspended";
-    // Host access is turned off while the damaged computer is stopped and started again.
-    deps.sandbox.provisionKind = async () => "desktop";
+    // The active provider switches while the damaged computer is stopped and started again.
+    deps.sandbox.provisionKind = async () => "fake";
     const provisionFake = deps.sandbox.provision.bind(deps.sandbox);
     const provision = vi
       .spyOn(deps.sandbox, "provision")
@@ -424,8 +422,8 @@ describe("computer recovery preserves live work", () => {
     },
   );
 
-  it("downloads the saved home when a desktop computer reconnects on Docker", async () => {
-    const { home, otherHost, save, start } = await dockerBoot({ kind: "desktop" });
+  it("downloads the saved home when a non-Docker computer reconnects on Docker", async () => {
+    const { home, otherHost, save, start } = await dockerBoot({ kind: "fake" });
     await save(home, "saved.txt");
     await home.hydrate("bot");
     await save(otherHost, "elsewhere.txt");
@@ -579,55 +577,6 @@ describe("computer recovery preserves live work", () => {
       new TextDecoder().decode(await deps.sandbox.readFile(reconnected, "notes.txt", context)),
     ).toBe("live work");
   });
-
-  it.each(["error", "stopped", "suspended"])(
-    "reconnects desktop files after an adapter restart from %s without importing an old checkpoint",
-    async (state) => {
-      const { deps, row, root, first } = await fixture("desktop");
-      row.state = state;
-      deps.sandbox = new DesktopSandboxProvider({ root });
-      const restore = vi.spyOn(deps.sandbox, "importWorkspace");
-      const reconnected = await provisionComputer(deps, row.id, context);
-      expect(reconnected).toMatchObject({ providerRef: first.providerRef, fresh: false });
-      expect(restore).not.toHaveBeenCalled();
-      expect(
-        new TextDecoder().decode(await deps.sandbox.readFile(reconnected, "notes.txt", context)),
-      ).toBe("live work");
-    },
-  );
-
-  it("reuses a running desktop computer another process started without revoking its screens", async () => {
-    const { deps, row, root, computer, first } = await fixture("desktop");
-    deps.sandbox = new DesktopSandboxProvider({ root });
-    const provision = vi.spyOn(deps.sandbox, "provision");
-
-    const reused = await provisionComputer(deps, row.id, context);
-
-    expect(provision).not.toHaveBeenCalled();
-    expect(reused.providerRef).toBe(first.providerRef);
-    expect(
-      new TextDecoder().decode(await deps.sandbox.readFile(reused, "notes.txt", context)),
-    ).toBe("live work");
-    expect(computer.updateMany).not.toHaveBeenCalledWith(
-      expect.objectContaining({ data: expect.objectContaining({ state: "booting" }) }),
-    );
-    expect(row.state).toBe("running");
-  });
-
-  it.each(["retained", "restarted"])(
-    "restores the checkpoint when a desktop workspace is actually absent with a %s provider",
-    async (provider) => {
-      const { deps, row, root, first } = await fixture("desktop");
-      expect(first.fresh).toBe(true);
-      await rm(first.providerRef, { recursive: true });
-      if (provider === "restarted") deps.sandbox = new DesktopSandboxProvider({ root });
-      const reconnected = await provisionComputer(deps, row.id, context);
-      expect(reconnected).toMatchObject({ providerRef: first.providerRef, fresh: true });
-      expect(
-        new TextDecoder().decode(await deps.sandbox.readFile(reconnected, "notes.txt", context)),
-      ).toBe("checkpoint");
-    },
-  );
 
   it.each([
     "Path notes.txt not found",

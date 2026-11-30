@@ -37,7 +37,6 @@ import {
 } from "@rakazo/ui-web";
 import { RefreshCw } from "lucide-react";
 import { useState } from "react";
-import { analyticsSurface } from "../../lib/platform/desktop";
 import { useSave } from "../../lib/query/query";
 import type { RpcClient } from "../../lib/query/rpc";
 import { ConfirmDialog } from "../ConfirmDialog";
@@ -553,7 +552,7 @@ export function ModelCreditsSettings({
             action(async (client) => {
               await client.billing.selectFunding({
                 funding: "credits",
-                surface: analyticsSurface(),
+                surface: "web",
               });
               window.location.reload();
             })

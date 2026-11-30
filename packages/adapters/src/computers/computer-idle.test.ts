@@ -898,7 +898,6 @@ describe("sandbox idle", () => {
     expect(findMany).toHaveBeenCalledExactlyOnceWith({
       where: {
         providerRef: { not: null },
-        kind: { notIn: ["desktop"] },
         OR: [{ state: "running" }, { state: "suspending", updatedAt: { lte: abandonedBefore } }],
       },
       select: { id: true },
@@ -1517,26 +1516,6 @@ describe("maximum active lifetime", () => {
       vi.stubEnv("COMPUTER_MAX_ACTIVE_MS", "0");
       harness.computer.runningSince = longAgo;
       await sleepComputerIfIdle(harness.deps, harness.computer.id);
-      expect(harness.sandbox.stop).not.toHaveBeenCalled();
-    });
-
-    it("never caps a native desktop computer", async () => {
-      vi.stubEnv("COMPUTER_MAX_ACTIVE_UNBILLED_MS", "60000");
-      const harness = idleHarness({
-        billsWhileRunning: false,
-        runningSince: new Date(now - 30 * 24 * 60 * 60_000),
-        backgroundWorkProbeCode: 0,
-      });
-      harness.computer.kind = "desktop";
-
-      await touchRunningComputer(harness.deps, harness.computer);
-      await sleepComputerIfIdle(harness.deps, harness.computer.id);
-
-      expect(harness.sandbox.keepAlive).toHaveBeenCalledOnce();
-      expect(harness.jobs.enqueue).toHaveBeenCalledOnce();
-      expect(harness.jobs.enqueue).toHaveBeenCalledWith(
-        expect.objectContaining({ availableAt: new Date(now + DEFAULT_SANDBOX_IDLE_MS) }),
-      );
       expect(harness.sandbox.stop).not.toHaveBeenCalled();
     });
   });

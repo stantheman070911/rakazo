@@ -66,7 +66,7 @@ function computer(state: ComputerStatus["state"]): ComputerStatus {
 async function render(
   state: ComputerStatus["state"],
   onStart = vi.fn(),
-  options: { hasControl?: boolean; shared?: boolean; error?: string; ownMachine?: boolean } = {},
+  options: { hasControl?: boolean; shared?: boolean; error?: string } = {},
 ) {
   await act(async () => {
     root.render(
@@ -75,7 +75,6 @@ async function render(
         computer={{
           ...computer(state),
           ...(options.shared ? { shared: true } : {}),
-          ...(options.ownMachine ? { runsOnUserMachine: true } : {}),
         }}
         computerViewport={null}
         recordingSkill={null}
@@ -159,9 +158,4 @@ it("offers to save a screenshot of a running computer, whatever its frame is doi
   expect(save()).toBeNull();
   await render("stopped");
   expect(save()).toBeNull();
-});
-
-it("offers no screenshot of the user's own machine, which has no screen in the app", async () => {
-  await render("running", vi.fn(), { ownMachine: true });
-  expect(container.querySelector('[data-testid="save-screenshot"]')).toBeNull();
 });

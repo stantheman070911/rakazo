@@ -8,8 +8,6 @@ import { useParams, useSearchParams } from "react-router-dom";
 import { useBilling } from "../../../components/billing/SubscriptionGate";
 import { IconTooltip } from "../../../components/IconTooltip";
 import { InviteDialog } from "../../../components/spaces/InviteDialog";
-import { WindowChrome } from "../../../components/WindowChrome";
-import { desktopBridge, windowChromeKind } from "../../../lib/platform/desktop";
 
 const MeetingsDialog = lazy(() => import("../meetings/meetings-dialog"));
 
@@ -45,21 +43,19 @@ export function ChatHeader({
   const { t } = useLingui();
   const referral = useBilling().status?.referral;
   const [inviteOpen, setInviteOpen] = useState(false);
-  const macChrome = windowChromeKind(desktopBridge()) === "darwin";
   return (
     <div
       data-testid="chat-header"
       className="pointer-events-none absolute inset-x-0 top-0 z-10 grid grid-cols-[1fr_minmax(0,auto)_1fr] items-center gap-2 px-3 pt-2 pb-3 md:px-[22px] [&_button]:pointer-events-auto"
     >
       <div className="flex items-center">
-        {macChrome ? <WindowChrome className="md:hidden" /> : null}
         <Button
           variant="floating"
           size="icon-lg"
           data-navigation-trigger=""
           aria-label={t`Open navigation`}
           onClick={onOpenNavigation}
-          className="app-no-drag md:hidden"
+          className="md:hidden"
         >
           <Menu strokeWidth={1.75} className="size-4.5" />
         </Button>
@@ -71,7 +67,7 @@ export function ChatHeader({
           data-testid="bot-settings-trigger"
           aria-expanded={panelOpen}
           onClick={onTogglePanel}
-          className="app-no-drag h-auto min-w-0 gap-2 py-1 ps-1 pe-3.5"
+          className="h-auto min-w-0 gap-2 py-1 ps-1 pe-3.5"
         >
           {inGroup ? (
             <GroupAvatar
@@ -109,7 +105,6 @@ export function ChatHeader({
               onClick={() => onCall(active)}
               data-active={inCall ? "" : undefined}
               data-voice-ready={voiceReady ? "" : undefined}
-              className="app-no-drag"
             >
               <Phone strokeWidth={1.75} className="size-4.5" />
             </Button>
@@ -125,7 +120,6 @@ export function ChatHeader({
               size="icon-lg"
               aria-label={t`Invite a friend`}
               onClick={() => setInviteOpen(true)}
-              className="app-no-drag"
             >
               <Gift strokeWidth={1.75} className="size-4.5" />
             </Button>
@@ -162,7 +156,6 @@ function MeetingsControl({ botId }: { botId: string }) {
           size="icon-lg"
           aria-label={t`Meetings`}
           onClick={() => setView("meetings")}
-          className="app-no-drag"
         >
           <Video strokeWidth={1.75} className="size-4.5" />
         </Button>

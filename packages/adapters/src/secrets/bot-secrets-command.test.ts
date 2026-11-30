@@ -1,6 +1,3 @@
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import type { ProcessEvent } from "@rakazo/adapter-kit";
 import type { BotSecretDestination } from "@rakazo/contracts";
 import { createStreamingRedactor, redactSecrets } from "@rakazo/core";
@@ -8,7 +5,6 @@ import { deferred, flush } from "@rakazo/core/test-async";
 import { installAuditEventStore } from "@rakazo/db";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { redactAgentCommandResult } from "../computers/sandbox/agent-environment.js";
-import { DesktopSandboxProvider } from "../providers/computer/desktop/desktop-sandbox.js";
 import { computerTools } from "../runs/tools/run-tools-computer.js";
 import {
   forgetBotSecret,
@@ -379,53 +375,6 @@ describe("shell command environment", () => {
       "fake-good-token",
       Buffer.from("fake-good-token").toString("base64"),
     ]);
-  });
-
-  it("removes a failed bot credential from the desktop host environment", async () => {
-    const db = fakeDatabase();
-    await save(db, "cli-token", "fake-bot-token");
-    const requestEnvironment = await shellCommandEnvironment({
-      prisma: db.prisma,
-      secretStore: {
-        async load() {
-          throw new Error("unreadable");
-        },
-      },
-      scope,
-      registerRedactions: vi.fn(),
-    });
-    const root = mkdtempSync(path.join(tmpdir(), "rakazo-command-env-"));
-    const desktop = new DesktopSandboxProvider({ root });
-    const context = {
-      operationId: "test",
-      traceId: "test",
-      spaceId: "test",
-      userId: "test",
-      signal: new AbortController().signal,
-    };
-    vi.stubEnv("CLI_TOKEN", "fake-host-token");
-    try {
-      const computer = await desktop.provision({ botId: "test", homePath: "/unused" }, context);
-      const events = [];
-      for await (const event of desktop.execute(
-        computer,
-        {
-          argv: [
-            process.execPath,
-            "-e",
-            "process.exit(Object.hasOwn(process.env, 'CLI_TOKEN') ? 1 : 0)",
-          ],
-          ...requestEnvironment,
-        },
-        context,
-      ))
-        events.push(event);
-      expect(events).toEqual([{ type: "exit", code: 0 }]);
-      await desktop.destroy(computer, context);
-    } finally {
-      vi.unstubAllEnvs();
-      rmSync(root, { recursive: true, force: true });
-    }
   });
 
   it("redacts encoded command credentials before any shell command registers them", async () => {

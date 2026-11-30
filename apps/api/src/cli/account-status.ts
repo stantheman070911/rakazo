@@ -7,9 +7,7 @@ import {
   MeetingCalendarService,
   meetingCalendarScope,
   PostgresRealtimeFanout,
-  UserDevices,
   unwrapEnvFromKeyManager,
-  userDeviceForwardSecret,
 } from "@rakazo/adapters";
 import { resolveMeetingSigningKey } from "@rakazo/core/node/secrets-guard";
 import {
@@ -79,13 +77,6 @@ try {
     const outcome = await setAccountActive(
       {
         prisma,
-        devices: {
-          prisma,
-          devices: new UserDevices({
-            prisma,
-            forwardSecret: userDeviceForwardSecret(env.encryptionKey),
-          }),
-        },
         events,
         meetingCalendar,
         // Without the API's computers and jobs: open chats hear of it now, and screens and

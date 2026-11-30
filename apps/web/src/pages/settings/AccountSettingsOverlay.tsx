@@ -35,7 +35,6 @@ import {
   ComputersUnavailableHint,
   computersAreUnavailable,
 } from "../../components/computers/ComputersUnavailableHint";
-import { DesktopUpdateSection } from "../../components/DesktopUpdates";
 import { AccountDataSettings } from "../../components/settings/AccountDataSettings";
 import { ApiKeysSettings } from "../../components/settings/ApiKeysSettings";
 import { McpClientsSettings } from "../../components/settings/McpClientsSettings";
@@ -51,7 +50,6 @@ import { keepTimezone } from "../../lib/locale/kept-timezone";
 import { timezoneOptions } from "../../lib/locale/local-timezone";
 import type { UiLocale } from "../../lib/locale/ui-locale";
 import { UI_LOCALES } from "../../lib/locale/ui-locale";
-import { desktopBridge } from "../../lib/platform/desktop";
 import type { BotsSidebarDensity } from "../../lib/preferences/bots-sidebar-density-pref";
 import { botsSidebarDensityPreference } from "../../lib/preferences/bots-sidebar-density-pref";
 import {
@@ -65,7 +63,6 @@ import { getUiAppearancePreference, setUiAppearance } from "../../lib/preference
 import { useQueryUserId, useSave, useSpaceQueries } from "../../lib/query/query";
 import type { RpcClient } from "../../lib/query/rpc";
 import { authErrorText } from "../../lib/query/user-error";
-import { AppIconPicker } from "./AppIconPicker";
 
 export type SettingsGeneralProps = {
   email?: string | null;
@@ -146,7 +143,6 @@ export function GeneralSettingsPanels({
   const showToolActivityId = useId();
   const enterToSend = composerEnterToSendPreference.use();
   const enterToSendId = useId();
-  const notificationSoundsId = useId();
   const composerModelId = useId();
   const loadRemoteImages = remoteImagesPreference.use();
   const loadRemoteImagesId = useId();
@@ -364,7 +360,6 @@ export function GeneralSettingsPanels({
             }
           />
         ) : null}
-        <AppIconPicker />
         <SettingsRow
           label={
             <span id={sidebarDensityLabelId}>
@@ -525,29 +520,6 @@ export function GeneralSettingsPanels({
         />
       </SettingsGroup>
 
-      {desktopBridge() && me?.chatPreferences?.notificationSounds !== undefined ? (
-        <SettingsGroup title={<Trans>Notifications</Trans>}>
-          <SettingsRow
-            label={
-              <Label
-                htmlFor={notificationSoundsId}
-                className="text-body font-normal text-foreground"
-              >
-                <Trans>Sound for alerts that need attention</Trans>
-              </Label>
-            }
-            control={
-              <Switch
-                id={notificationSoundsId}
-                checked={me.chatPreferences.notificationSounds}
-                disabled={chatSaveDisabled}
-                onCheckedChange={(notificationSounds) => chatSave.run({ notificationSounds })}
-              />
-            }
-          />
-        </SettingsGroup>
-      ) : null}
-
       {chatSave.error ? (
         <p role="alert" className="text-body-sm text-destructive">{t`Could not save`}</p>
       ) : null}
@@ -620,14 +592,6 @@ export function ComputerSettingsPanel({
           onProviderChange={onSandboxProviderChange}
         />
       ) : null}
-    </div>
-  );
-}
-
-export function UpdatesSettingsPanel() {
-  return (
-    <div className="space-y-5">
-      <DesktopUpdateSection />
     </div>
   );
 }

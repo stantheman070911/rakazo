@@ -1,7 +1,6 @@
 import type { Space } from "@rakazo/contracts";
 import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
 import type { SetURLSearchParams } from "react-router-dom";
-import { desktopBridge } from "../../lib/platform/desktop";
 import type { ImportSetupTarget } from "./bots/import-setup-card";
 import type { SettingsSection, ShellOverlay } from "./shell-overlay-url";
 
@@ -43,10 +42,6 @@ export function useShellSettings({
   function openSpaceSettings(spaceId: string) {
     openSettings("space", spaceId);
   }
-  // The app menu owns Cmd+, because macOS takes it before the page sees a keydown.
-  const openSettingsRef = useRef(openSettings);
-  openSettingsRef.current = openSettings;
-  useEffect(() => desktopBridge()?.settings?.onOpen(() => openSettingsRef.current("general")), []);
 
   // An import's setup checklist re-checks on each thread refresh, so refresh once setup closes.
   const importSetupOpen = useRef(false);

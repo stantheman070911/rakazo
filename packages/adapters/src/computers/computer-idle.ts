@@ -36,7 +36,6 @@ import { EXECUTION_LEASE_MS, screenLeaseIdForRun, toComputerRef } from "./comput
 import { checkpointComputerWorkspace } from "./computer-workspace.js";
 import { sandboxAllowanceUsedUp } from "./sandbox/sandbox-allowance.js";
 import { isSandboxDamagedError, isSandboxGoneError } from "./sandbox/sandbox-errors.js";
-import { sandboxKindCapabilities, sandboxKindsWhere } from "./sandbox/sandbox-kind-capabilities.js";
 import {
   endTeachingWithLease,
   expireComputerControl,
@@ -252,8 +251,6 @@ export async function cancelComputerRunWork(
       await sandbox.cancelRunWork(computer, computerId, runId, context);
       return;
     }
-    if (sandboxKindCapabilities(computer.kind).runsOnUserMachine) return;
-
     for await (const _event of sandbox.execute(
       computer,
       { argv: cancelComputerRunWorkArgv(computerId, runId), timeoutMs: 15_000 },
@@ -401,8 +398,6 @@ function activeLimitReached(
   ref: ComputerRef,
   runningSince: Date | null | undefined,
 ): boolean {
-  // Electron owns a native computer's lifetime.
-  if (sandboxKindCapabilities(ref.kind).runsOnUserMachine) return false;
   const limit =
     sandbox.billsWhileRunning?.(ref) === true
       ? computerMaxActiveMs()
@@ -445,9 +440,6 @@ export async function sleepComputerIfIdle(
   if (!computerIdleSleepEnabled()) return;
   let computer = await loadComputer(deps.prisma, computerId);
   if (!computer?.providerRef || !mayNeedSleep(computer)) return;
-  // Native computers have no provisioned runtime to suspend; Electron owns their lifetime.
-  if (sandboxKindCapabilities(computer.kind).runsOnUserMachine) return;
-
   if (computer.controlBotId && computer.controlLeaseId && !hasActiveComputerControl(computer)) {
     try {
       await expireComputerControl(deps, computer.id, computer.controlLeaseId);
@@ -1020,7 +1012,6 @@ export function createIdleComputerSweeper(
     const computers = await deps.prisma.computer.findMany({
       where: {
         providerRef: { not: null },
-        kind: { notIn: sandboxKindsWhere((capabilities) => capabilities.runsOnUserMachine) },
         OR: [{ state: "running" }, { state: "suspending", updatedAt: { lte: abandonedBefore } }],
       },
       select: { id: true },

@@ -16,7 +16,6 @@
   "packages/adapters/src/providers/billing/stripe/stripe-billing.ts": 1,
   "packages/adapters/src/providers/computer/boat/boat-sandbox.ts": 1,
   "packages/adapters/src/providers/computer/createos/createos-sandbox.ts": 1,
-  "packages/adapters/src/providers/computer/desktop/desktop-sandbox.ts": 1,
   "packages/adapters/src/providers/computer/wuying/wuying-sandbox.ts": 1,
   "packages/adapters/src/providers/integration/composio/composio-connector.ts": 1,
   "packages/adapters/src/runtime/pi/models/pi-oauth.ts": 1,

@@ -241,8 +241,6 @@ describeWithDatabase("API authorization and resource isolation", () => {
       ["mcpConsent", { accept: true, query: "sig=fixture" }],
       ["mcpClients/list"],
       ["mcpClients/disconnect", { id: "missing-client" }],
-      ["deployment/get"],
-      ["deployment/update", { signupsEnabled: true }],
       ["updater/status"],
       ["updater/check", {}],
       ["updater/apply", {}],
@@ -2508,8 +2506,6 @@ describeWithDatabase("API authorization and resource isolation", () => {
     });
     for (const cookie of [formerOwner, other]) {
       expect((await rpc<Actor>(app, cookie, "me")).isDeploymentOwner).toBe(false);
-      await expectForbidden(app, cookie, "deployment/get", {});
-      await expectForbidden(app, cookie, "deployment/update", { signupsEnabled: false });
       await expectForbidden(app, cookie, "security/events", {});
       await expectForbidden(app, cookie, "updater/status", {});
       await expectForbidden(app, cookie, "updater/check", {});

@@ -181,7 +181,7 @@ function keyButton(name: string) {
 }
 
 function keyboardFixture(
-  overrides: { pasteText?: (text: string) => boolean; nativeKeys?: boolean; keyBar?: boolean } = {},
+  overrides: { pasteText?: (text: string) => boolean; keyBar?: boolean } = {},
 ) {
   const inputListeners = new Map<string, (event: object) => void>();
   const rootListeners = new Map<string, (event: ReturnType<typeof preventableEvent>) => void>();
@@ -268,18 +268,6 @@ function keyboardFixture(
     ungrab() {}
   }
   const pasteText = overrides.pasteText;
-  const windowTarget: {
-    __rakazoNativeKeys: boolean;
-    rakazoComputerKeyboard?: {
-      run: (command: {
-        type: string;
-        name?: string;
-        text?: string;
-        control?: boolean;
-        count?: number;
-      }) => void;
-    };
-  } = { __rakazoNativeKeys: overrides.nativeKeys === true };
   const detach = attachMobileKeyboard(rfb, {
     button,
     input,
@@ -288,7 +276,6 @@ function keyboardFixture(
     backspaceKeysym: 0xff08,
     lookupKeysym: (codePoint: number) => codePoint,
     documentTarget,
-    windowTarget,
     pasteText,
   });
   return {
@@ -304,7 +291,6 @@ function keyboardFixture(
     keyBarListeners,
     buttons,
     keyboard,
-    windowTarget,
     detach,
   };
 }
@@ -557,11 +543,7 @@ describe("mobile computer keyboard", () => {
     expect(embed).toMatch(/mobile-keyboard-open #screen/);
     expect(embed).toMatch(/mobile-key-bar/);
     expect(embed).toMatch(/data-key="Escape"/);
-    expect(embed).toMatch(/__rakazoNativeKeys/);
     expect(embed).toMatch(/--mobile-visual-height/);
-    const keyboard = readFileSync(path.join(root, "mobile-keyboard.js"), "utf8");
-    expect(keyboard).toMatch(/rakazoComputerKeyboard/);
-    expect(keyboard).toMatch(/__rakazoNativeKeys/);
     expect(start).toMatch(/mobile-keyboard\.js/);
     expect(COMPUTER_IMAGE_CONTEXT_FILES).toContain("mobile-keyboard.js");
   });
@@ -590,8 +572,8 @@ describe("mobile computer keyboard", () => {
     expect(input.value).toBe(seed);
   });
 
-  it("forwards typed text, Enter, and special keys through the native bridge", () => {
-    const { input, inputListeners, keys, windowTarget, detach } = keyboardFixture();
+  it("forwards typed text and Enter", () => {
+    const { input, inputListeners, keys, detach } = keyboardFixture();
     const seed = input.value;
     input.value = `${seed}a\n`;
     inputListeners.get("input")?.({ target: input, inputType: "insertText" });
@@ -599,21 +581,7 @@ describe("mobile computer keyboard", () => {
       [97, undefined, undefined],
       [0xff0d, "Enter", undefined],
     ]);
-    windowTarget.rakazoComputerKeyboard?.run({ type: "key", name: "Escape" });
-    windowTarget.rakazoComputerKeyboard?.run({ type: "key", name: "Tab" });
-    windowTarget.rakazoComputerKeyboard?.run({ type: "key", name: "ArrowUp" });
-    windowTarget.rakazoComputerKeyboard?.run({ type: "char", text: "c", control: true });
-    expect(keys.slice(2)).toEqual([
-      [0xff1b, "Escape", undefined],
-      [0xff09, "Tab", undefined],
-      [0xff52, "ArrowUp", undefined],
-      [0xffe3, "ControlLeft", true],
-      [99, undefined, true],
-      [99, undefined, false],
-      [0xffe3, "ControlLeft", false],
-    ]);
     detach();
-    expect(windowTarget.rakazoComputerKeyboard).toBeUndefined();
   });
 
   it("sends one Backspace for a deleted emoji and the whole new emoji for a replaced one", () => {
@@ -634,17 +602,6 @@ describe("mobile computer keyboard", () => {
       [0xff08, "Backspace", undefined],
       [0x1f601, undefined, undefined],
     ]);
-  });
-
-  it("keeps the in-page keyboard hidden when the native app supplies keys", () => {
-    const { button, keyBar, keys, windowTarget } = keyboardFixture({
-      nativeKeys: true,
-      keyBar: true,
-    });
-    expect(button.hidden).toBe(true);
-    expect(keyBar?.hidden).toBe(true);
-    windowTarget.rakazoComputerKeyboard?.run({ type: "key", name: "ArrowLeft" });
-    expect(keys).toEqual([[0xff51, "ArrowLeft", undefined]]);
   });
 
   it("latches Ctrl on the key bar until the next key", () => {

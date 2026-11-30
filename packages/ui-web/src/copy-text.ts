@@ -1,4 +1,3 @@
-import type { RakazoDesktop } from "@rakazo/contracts";
 import { useEffect, useRef, useState } from "react";
 
 /**
@@ -34,17 +33,9 @@ export async function writeClipboard(text: string, isCurrent = () => true): Prom
       return true;
     }
   } catch {
-    // A desktop document can lose focus even during a Copy click.
+    // A document can lose focus even during a Copy click.
   }
   if (!isCurrent()) return false;
-  const desktop = (globalThis as { rakazoDesktop?: RakazoDesktop }).rakazoDesktop;
-  if (desktop?.clipboard) {
-    try {
-      if (await desktop.clipboard.writeText(text)) return true;
-    } catch {
-      // Older or disconnected bridges can still use the selection fallback.
-    }
-  }
   return isCurrent() && copyBySelection(text);
 }
 

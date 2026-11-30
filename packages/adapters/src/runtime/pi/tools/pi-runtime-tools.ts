@@ -218,10 +218,6 @@ export function describeToolActivity(
     return clipToolResultText(text, ACTIVITY_DETAIL_LIMIT);
   };
   if (toolName === "shell") return `Running: ${detail(record.command)}`;
-  if (toolName === "user_computer_shell")
-    return `Running on your computer: ${detail(record.command)}`;
-  if (toolName === "user_computer_observe") return `Looking at ${detail(record.app)}`;
-  if (toolName === "user_computer_act") return `Using ${detail(record.app)}`;
   if (toolName === "read_file") return `Reading ${detail(record.path)}`;
   if (toolName === "write_file") return `Writing ${detail(record.path)}`;
   if (toolName === "list_files") return `Listing ${detail(record.path ?? ".")}`;
@@ -442,13 +438,10 @@ function toAgentTool(
           uri: raw.uri ? String(raw.uri) : "",
         };
       }
-      if (tool.name === "shell" || tool.name === "user_computer_shell") {
+      if (tool.name === "shell") {
         return {
           command: String(raw.command ?? ""),
-          ...(tool.name === "user_computer_shell" && raw.computerId !== undefined
-            ? { computerId: raw.computerId }
-            : {}),
-          // The executor chooses the default: the bot's folder, or the user's home.
+          // The executor chooses the default: the bot's folder.
           ...(raw.cwd ? { cwd: String(raw.cwd) } : {}),
         };
       }

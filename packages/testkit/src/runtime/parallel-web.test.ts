@@ -14,7 +14,7 @@ vi.mock("../../../adapters/src/computers/computer-lifecycle.js", async (original
     _prisma: unknown,
     input: { computerId: string; botId: string; runId: string },
   ) => ({ ...input, fence: 7 }),
-  provisionComputer: async () => ({ id: "computer", kind: "desktop" }),
+  provisionComputer: async () => ({ id: "computer", kind: "fake" }),
 }));
 
 afterEach(() => vi.unstubAllEnvs());

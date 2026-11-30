@@ -53,14 +53,11 @@ import {
   sandboxProviderOptionsFromEnv,
   shutdownPiTelemetry,
   startServerFoundation,
-  UserDevices,
-  userDeviceForwardSecret,
-  withHostComputerScreen,
   withRunWorker,
 } from "@rakazo/adapters";
 import { emailCopyAvailable } from "@rakazo/auth/email-copy";
 import { LIFECYCLE_EMAIL_KINDS } from "@rakazo/contracts";
-import { abortableDelay, parseEnvFlag } from "@rakazo/core";
+import { abortableDelay } from "@rakazo/core";
 import {
   MAX_SANDBOX_COMMAND_TIMEOUT_MS,
   sandboxCommandTimeoutExceedsMax,
@@ -232,21 +229,6 @@ async function main() {
       ? (id: string) => messagingInstallations.isActive(id)
       : undefined,
     cloudAgent,
-    // Device sockets live in an API process; the worker forwards to whichever one holds it.
-    userDevices: withHostComputerScreen(
-      parseEnvFlag("USER_DEVICES_ENABLED", process.env.USER_DEVICES_ENABLED, true)
-        ? new UserDevices({
-            prisma,
-            forwardSecret: userDeviceForwardSecret(env.encryptionKey),
-          })
-        : undefined,
-      {
-        prisma,
-        sandboxKind: sandboxProvider,
-        url: sandboxOptions.hostComputerUrl,
-        token: sandboxOptions.hostComputerToken,
-      },
-    ),
     paymentWallet,
     realtime,
     stoppingSignal: shutdown.signal,

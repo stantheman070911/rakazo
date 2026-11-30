@@ -2,7 +2,6 @@ import { useLingui } from "@lingui/react/macro";
 import {
   Brain,
   Building2,
-  CloudDownload,
   Cpu,
   CreditCard,
   FlaskConical,
@@ -33,7 +32,6 @@ export function useSettingsNavItems(available: {
   wallet: boolean;
   computer: boolean;
   billing: boolean;
-  updates: boolean;
   labs: boolean;
 }): SettingsNavItem[] {
   const { t } = useLingui();
@@ -99,8 +97,5 @@ export function useSettingsNavItems(available: {
       description: t`Spaces keep work apart. Bots, chats, memory and computers never cross between them.`,
     },
     { id: "organization", label: t`Organization`, icon: Building2 },
-    ...(available.updates
-      ? [{ id: "updates" as const, label: t`Updates`, icon: CloudDownload }]
-      : []),
   ];
 }

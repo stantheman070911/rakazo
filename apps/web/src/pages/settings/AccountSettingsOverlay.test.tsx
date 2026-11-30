@@ -128,10 +128,6 @@ vi.mock("../../components/ai/primitives", () => ({ SuccessPop: () => null }));
 vi.mock("../../components/computers/ComputersUnavailableHint", () => ({
   ComputersUnavailableHint: () => null,
 }));
-vi.mock("../../components/computers/ComputerDeviceSettings", () => ({
-  ComputerDeviceSettings: () => null,
-}));
-vi.mock("../../components/DesktopUpdates", () => ({ DesktopUpdateSection: () => null }));
 vi.mock("../../lib/auth/auth", () => ({
   authClient: { changePassword: vi.fn(), updateUser: vi.fn() },
 }));

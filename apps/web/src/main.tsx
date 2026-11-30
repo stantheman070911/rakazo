@@ -7,7 +7,6 @@ import { StrictMode, useEffect, useLayoutEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, useLocation } from "react-router-dom";
 import { App } from "./App";
-import { DesktopUpdatesProvider } from "./components/DesktopUpdates";
 import { I18nBootstrap } from "./components/I18nBootstrap";
 import { captureReferral } from "./lib/billing/referral";
 import { webLogoAvatarActivity } from "./lib/bots/logo-avatar-activity";
@@ -79,15 +78,13 @@ createRoot(document.getElementById("root")!, { onCaughtError: reportCaughtReactE
         <SignupAttributionOnNavigate />
         <ClientUpdateOnNavigate />
         <QueryClientProvider client={queryClient}>
-          <DesktopUpdatesProvider>
-            {/* Wait for a pause, so passing over icons does not flash their labels. */}
-            <TooltipProvider delay={500}>
-              <BotAvatarActivityProvider source={webLogoAvatarActivity}>
-                <App />
-              </BotAvatarActivityProvider>
-            </TooltipProvider>
-            <Toaster />
-          </DesktopUpdatesProvider>
+          {/* Wait for a pause, so passing over icons does not flash their labels. */}
+          <TooltipProvider delay={500}>
+            <BotAvatarActivityProvider source={webLogoAvatarActivity}>
+              <App />
+            </BotAvatarActivityProvider>
+          </TooltipProvider>
+          <Toaster />
         </QueryClientProvider>
       </BrowserRouter>
     </I18nBootstrap>

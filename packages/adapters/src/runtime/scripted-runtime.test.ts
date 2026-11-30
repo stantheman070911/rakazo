@@ -216,34 +216,6 @@ describe("inferScript shell", () => {
   });
 });
 
-describe("inferScript user computer", () => {
-  it("runs hostname on the user's computer", () => {
-    expect(inferScript("run hostname on my computer")[0]?.toolCalls).toEqual([
-      { name: "user_computer_shell", args: { command: "hostname" } },
-    ]);
-  });
-
-  it("looks at and types in an app on the user's computer", () => {
-    expect(inferScript("look at TextEdit on my computer")[0]?.toolCalls).toEqual([
-      { name: "user_computer_observe", args: { app: "TextEdit" } },
-    ]);
-    expect(
-      inferScript('type "Hello" in a new TextEdit document on my computer')[0]?.toolCalls,
-    ).toEqual([
-      {
-        name: "user_computer_act",
-        args: {
-          app: "TextEdit",
-          actions: [
-            { kind: "menu", path: ["File", "New"] },
-            { kind: "type", text: "Hello" },
-          ],
-        },
-      },
-    ]);
-  });
-});
-
 describe("inferScript quote markdown fixture", () => {
   it("returns the markdown fixture including the caller marker", () => {
     expect(inferScript("quote markdown fixture md-stamp")[0]?.assistant).toContain(

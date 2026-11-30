@@ -31,7 +31,6 @@ const nightlySpecs = [
   "computer-needs-you-card",
   "computer-update",
   "computers-unavailable",
-  "desktop-update",
   "direct-mcp-integrations",
   "fetch-approval-card",
   "gallery",

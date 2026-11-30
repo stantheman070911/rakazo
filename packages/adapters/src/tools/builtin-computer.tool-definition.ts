@@ -17,7 +17,7 @@ export function shellDescription(screenTool: "computer_observe" | "browser_snaps
   return SHELL_DESCRIPTION;
 }
 
-/** Media, computer, browser, file and desktop app tools. */
+/** Media, computer, browser and file tools. */
 export const computerTools: ConnectorTool[] = [
   {
     name: "generate_image",
@@ -241,99 +241,6 @@ export const computerTools: ConnectorTool[] = [
         cwd: { type: "string" },
       },
       required: ["command"],
-    },
-  },
-  {
-    name: "user_computer_list",
-    description:
-      "List the user's connected, allowed computers with computerId, name and bound (the computer used when computerId is omitted). Pass computerId to user_computer_shell, user_computer_observe or user_computer_act to target one explicitly.",
-    inputSchema: { type: "object", properties: {} },
-  },
-  {
-    name: "user_computer_shell",
-    description:
-      "Run a command on the user's own computer. Use only when the task needs their local files, credentials, or network. cwd defaults to their home folder and must stay inside it.",
-    inputSchema: {
-      type: "object",
-      properties: {
-        computerId: {
-          type: "string",
-          minLength: 1,
-          maxLength: 64,
-          description: "Id from user_computer_list. Omit to use the bound computer.",
-        },
-        command: { type: "string" },
-        cwd: { type: "string" },
-      },
-      required: ["command"],
-    },
-  },
-  {
-    name: "user_computer_observe",
-    description:
-      "Look at one app on the user's own computer without disturbing them: opens it in the background if needed and returns its window as numbered accessibility rows ([N]) and a screenshot. query narrows the rows. Use only when the task needs an app on their computer.",
-    inputSchema: {
-      type: "object",
-      properties: {
-        computerId: {
-          type: "string",
-          minLength: 1,
-          maxLength: 64,
-          description: "Id from user_computer_list. Omit to use the bound computer.",
-        },
-        app: { type: "string", minLength: 1, maxLength: 200 },
-        query: { type: "string", maxLength: 200 },
-      },
-      required: ["app"],
-    },
-  },
-  {
-    name: "user_computer_act",
-    description:
-      'Act in one app on the user\'s own computer, in the background, and return its window afterwards. Observe it first. Up to 24 ordered actions: click (element, or x,y in screenshot pixels; button, double), type (text, into element or the focused field), set (value of element: a pop-up\'s choice, a field\'s whole text), key (key such as return, tab, escape, up, a; modifiers cmd, shift, option, ctrl), scroll (direction, amount, at element or x,y), menu (path from the menu bar, like ["File","New"]; use it instead of shortcuts), wait (ms). Element numbers come from the latest observation of that app.',
-    inputSchema: {
-      type: "object",
-      properties: {
-        computerId: {
-          type: "string",
-          minLength: 1,
-          maxLength: 64,
-          description: "Id from user_computer_list. Omit to use the bound computer.",
-        },
-        app: { type: "string", minLength: 1, maxLength: 200 },
-        actions: {
-          type: "array",
-          minItems: 1,
-          maxItems: 24,
-          items: {
-            type: "object",
-            properties: {
-              kind: {
-                type: "string",
-                enum: ["click", "type", "set", "key", "scroll", "menu", "wait"],
-              },
-              element: { type: "integer", minimum: 0 },
-              x: { type: "number" },
-              y: { type: "number" },
-              button: { type: "string", enum: ["left", "right"] },
-              double: { type: "boolean" },
-              text: { type: "string" },
-              value: { type: "string" },
-              key: { type: "string" },
-              modifiers: {
-                type: "array",
-                items: { type: "string", enum: ["cmd", "shift", "option", "ctrl"] },
-              },
-              direction: { type: "string", enum: ["up", "down", "left", "right"] },
-              amount: { type: "integer", minimum: 1, maximum: 20 },
-              path: { type: "array", items: { type: "string" } },
-              ms: { type: "integer", minimum: 0, maximum: 5000 },
-            },
-            required: ["kind"],
-          },
-        },
-      },
-      required: ["app", "actions"],
     },
   },
   {

@@ -65,18 +65,6 @@ describe("createSandboxProvider", () => {
     expect((await createSandboxProvider("e2b", { accessToken })).describe().id).toBe("none");
   });
 
-  it("refuses the desktop provider in a production server process", async () => {
-    vi.stubEnv("NODE_ENV", "production");
-    try {
-      await expect(createSandboxProvider("desktop", {})).rejects.toThrow(
-        "SANDBOX_PROVIDER=desktop runs bot commands directly on this host",
-      );
-    } finally {
-      vi.unstubAllEnvs();
-    }
-    expect((await createSandboxProvider("desktop", {})).describe().id).toBe("desktop");
-  });
-
   it("returns the Kubernetes provider without contacting the cluster", async () => {
     const sandbox = await createSandboxProvider("kubernetes", {
       kubernetesNamespace: "rakazo-computers",
@@ -156,7 +144,7 @@ describe("createSandboxProvider", () => {
 
   it("throws on unknown provider", async () => {
     await expect(createSandboxProvider("bogus", {})).rejects.toThrow(
-      'Unknown SANDBOX_PROVIDER "bogus". Use none | docker | wuying | e2b | novita | daytona | createos | boat | boxd | instabox | railway | kubernetes | incus | local-vm | desktop | fake.',
+      'Unknown SANDBOX_PROVIDER "bogus". Use none | docker | wuying | e2b | novita | daytona | createos | boat | boxd | instabox | railway | kubernetes | incus | local-vm | fake.',
     );
   });
 

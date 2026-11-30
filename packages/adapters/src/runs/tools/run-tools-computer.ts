@@ -17,7 +17,7 @@ import {
   redactBrowserResult,
 } from "../../browser/browser-tools.js";
 import { BACKGROUND_WORK_LAUNCH } from "../../computers/computer-idle.js";
-import { nativeShellCommandArgv } from "../../computers/host/native-shell.js";
+import { nativeShellCommandArgv } from "../../computers/native-shell.js";
 import { redactShellStreams } from "../../computers/sandbox/agent-environment.js";
 import { sandboxKindCapabilities } from "../../computers/sandbox/sandbox-kind-capabilities.js";
 import {
@@ -41,16 +41,16 @@ import {
   unchangedVisualLoopToolResult,
   unchangedVisualStreakAfterPageBrowser,
 } from "../../computers/screens/computer-tools.js";
+import {
+  desktopGuardApplies,
+  desktopGuardRefusalMessage,
+  protectedComputerLifecycleRefusal,
+} from "../../computers/shared-desktop-guard.js";
 import { purchaseApprovalOf } from "../../payments/purchase-gate.js";
 import {
   resolvePurchaseCardFill,
   resolvePurchasePayTokenFill,
 } from "../../payments/purchase-service.js";
-import {
-  desktopGuardApplies,
-  desktopGuardRefusalMessage,
-  protectedComputerLifecycleRefusal,
-} from "../../providers/computer/desktop/desktop-command-guard.js";
 import {
   LOGIN_CODE_CHANGED,
   loginCodeClaim,

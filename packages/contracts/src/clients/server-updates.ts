@@ -1,17 +1,4 @@
 import * as z from "zod";
-import { Id } from "../ids.js";
-
-export const DeploymentSettingsSchema = z.object({
-  ownerUserId: Id.nullable(),
-  signupsEnabled: z.boolean(),
-  signupAllowlist: z.array(z.string()),
-  hasDeploymentModelCredential: z.boolean(),
-  defaultProvider: z.string().nullable(),
-  defaultModel: z.string().nullable(),
-  computerHost: z.enum(["docker", "this-mac"]).nullable(),
-  canChooseHostComputer: z.boolean(),
-  sandboxProvider: z.string(),
-});
 
 export const ServerUpdateSourceSchema = z.object({
   repoUrl: z.string().max(400),

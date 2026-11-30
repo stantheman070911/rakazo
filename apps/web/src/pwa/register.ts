@@ -1,14 +1,11 @@
-type ServiceWorkerHost = Pick<Window, "addEventListener" | "navigator" | "rakazoDesktop">;
+type ServiceWorkerHost = Pick<Window, "addEventListener" | "navigator">;
 
-/**
- * Production browsers only. Dev must always reach Vite, and Electron serves the
- * renderer itself, so a worker there would shadow the bundled assets.
- */
+/** Production builds only: dev must always reach Vite. */
 export function registerServiceWorker(
   target: ServiceWorkerHost = window,
   production: boolean = import.meta.env.PROD,
 ): void {
-  if (!production || target.rakazoDesktop || !("serviceWorker" in target.navigator)) return;
+  if (!production || !("serviceWorker" in target.navigator)) return;
   target.addEventListener(
     "load",
     () => {

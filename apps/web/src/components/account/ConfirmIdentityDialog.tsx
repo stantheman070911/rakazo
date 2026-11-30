@@ -18,7 +18,6 @@ import {
   requestIdentityCode,
 } from "../../lib/auth/account-security";
 import { authClient } from "../../lib/auth/auth";
-import { runSsoFlow } from "../../lib/auth/sso-flow";
 import { authErrorText } from "../../lib/query/user-error";
 
 /**
@@ -129,17 +128,12 @@ export function ConfirmIdentityDialog({
                   disabled={pending}
                   onClick={() =>
                     void action(async () => {
-                      const result = await runSsoFlow(
-                        (disableRedirect, callbackURL) =>
-                          authClient.signIn.social({
-                            disableRedirect,
-                            provider: provider.id,
-                            additionalData: { reauthenticate: true },
-                            callbackURL: callbackURL(window.location.href),
-                            errorCallbackURL: callbackURL(window.location.href),
-                          }),
-                        [window.location.href],
-                      );
+                      const result = await authClient.signIn.social({
+                        provider: provider.id,
+                        additionalData: { reauthenticate: true },
+                        callbackURL: window.location.href,
+                        errorCallbackURL: window.location.href,
+                      });
                       if (result.error)
                         throw new Error(authErrorText(result.error, t`Could not continue`));
                     })

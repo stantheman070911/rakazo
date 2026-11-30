@@ -116,7 +116,6 @@ export async function createRunContext(
     ownerStartedRun,
     pageBrowserAllowed,
     replyMode,
-    userComputerOwnerId,
     voiceCall,
   } = parts.capabilities;
   const {
@@ -155,7 +154,6 @@ export async function createRunContext(
     overLimitActionCalls: 0,
     toolResults: new Map(),
     tainted: initiallyTainted,
-    taintedBeyondOwnComputer: initiallyTainted,
     outsideText: initialOutsideText,
     // A resumed turn replaces this with the baseline its saved prompt was built from.
     ownInstructionsBaseline: bot.instructions ?? "",
@@ -203,8 +201,6 @@ export async function createRunContext(
       callEndRun,
       callClientNonce: callClientNonceForRun,
       peerMessage,
-      userComputerOwner: userComputerOwnerId,
-      ownerComputerRoutine: parts.records.ownerComputerRoutine,
     },
     computer: {
       stored: storedComputer,
@@ -271,15 +267,8 @@ export async function buildTurnPrompt(
   const { takeoverResume } = hold.takeover;
   const { checkpointModelResolver, savedComputerMode } = parts.saved;
   let { turnCheckpoint } = parts.saved;
-  const {
-    agentSkills,
-    nonOwnerChatRun,
-    ownerComputerRoutine,
-    savedSkills,
-    task,
-    thread,
-    conversationThread,
-  } = parts.records;
+  const { agentSkills, nonOwnerChatRun, savedSkills, task, thread, conversationThread } =
+    parts.records;
   const { connectedPlugins, context } = parts.connected;
   const { compactedHistory, people, speakers } = parts.thread;
   const {
@@ -295,17 +284,9 @@ export async function buildTurnPrompt(
   const { callEndRun, disabledBuiltinTools, ownerStartedRun, voiceCall } = parts.capabilities;
   const { approvedEffects, tools } = parts.tools;
   const { ctx } = parts;
-  // A routine with its owner's computer runs the exact text they approved, skills already expanded,
-  // and reads no app or skill names, which others can change after the owner approved it.
-  const pluginLine = ownerComputerRoutine
-    ? undefined
-    : connectedPluginsInstruction(connectedPlugins);
-  const runSavedSkills = nonOwnerChatRun || ownerComputerRoutine ? [] : savedSkills;
-  const runAgentSkills = ownerComputerRoutine
-    ? []
-    : nonOwnerChatRun
-      ? builtinAgentSkillRecords()
-      : agentSkills;
+  const pluginLine = connectedPluginsInstruction(connectedPlugins);
+  const runSavedSkills = nonOwnerChatRun ? [] : savedSkills;
+  const runAgentSkills = nonOwnerChatRun ? builtinAgentSkillRecords() : agentSkills;
   const taughtSkillIndex = runSavedSkills.slice(0, 20);
   const taughtSkillsLine = taughtSkillsInstruction(
     taughtSkillIndex.map((skill) => ({
@@ -384,20 +365,17 @@ export async function buildTurnPrompt(
         },
       }),
     );
-    // The name is not part of what the owner approved, and any of their runs can rename it.
     routineNote = routineRunInstruction(
-      ownerComputerRoutine ? undefined : routine?.name,
+      routine?.name,
       parts.records.historyReach === "recent",
       routine ? routineEnded(routine) : false,
     );
     if (routine && lateSince)
       lateRoutineNote = lateRoutineRunInstruction(lateSince, executionStartedAt, routine.timezone);
   }
-  // Other members' account names are text the owner of a routine with their computer never approved.
-  const sharedSpaceNote =
-    people && !ownerComputerRoutine
-      ? await loadSharedSpaceNote(deps.prisma, run.spaceId, run.userId)
-      : undefined;
+  const sharedSpaceNote = people
+    ? await loadSharedSpaceNote(deps.prisma, run.spaceId, run.userId)
+    : undefined;
   const prompt = [
     replyContext,
     parts.meetingContext,
@@ -461,10 +439,9 @@ export async function buildTurnPrompt(
       )
     : replayHistory;
   const runtimeHistory = [...historicalContext, ...historyWithImages, ...recalledContext];
-  const groupDirectory =
-    conversationThread.groupId || ownerComputerRoutine
-      ? undefined
-      : await loadBotGroupDirectory(deps.prisma, run);
+  const groupDirectory = conversationThread.groupId
+    ? undefined
+    : await loadBotGroupDirectory(deps.prisma, run);
   const botDirectory =
     [renderBotDirectory(parts.tools.teammates, parts.tools.strategicBuiltins), groupDirectory]
       .filter(Boolean)

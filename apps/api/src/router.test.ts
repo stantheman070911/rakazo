@@ -835,8 +835,6 @@ describe("server operation authorization", () => {
         },
       );
       for (const call of [
-        () => client.deployment.get(),
-        () => client.deployment.update({ signupsEnabled: true }),
         () => client.security.events({}),
         () => client.updater.status(),
         () => client.updater.check({}),

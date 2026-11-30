@@ -25,11 +25,6 @@
       "development": "./src/clients/network-host.ts",
       "default": "./src/clients/network-host.ts"
     },
-    "./user-devices": {
-      "types": "./src/devices/user-devices.ts",
-      "development": "./src/devices/user-devices.ts",
-      "default": "./src/devices/user-devices.ts"
-    },
     "./test-timing": {
       "types": "./src/testing/timing.test-support.ts",
       "development": "./src/testing/timing.test-support.ts",

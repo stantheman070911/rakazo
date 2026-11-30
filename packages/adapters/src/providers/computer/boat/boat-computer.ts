@@ -19,7 +19,6 @@ export const boatComputer: ComputerProviderDefinition = {
     terminal: true,
     inPlaceUpdate: true,
     nativeShell: false,
-    runsOnUserMachine: false,
     screen: { width: 1920, height: 1080 },
     serverHomeMount: "never",
     serverOwnsStoredTeamHome: true,

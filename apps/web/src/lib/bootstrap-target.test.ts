@@ -3,31 +3,27 @@ import { describe, expect, it } from "vitest";
 import { initialBootstrapTarget, linkedBotRoute, linkedGroupRoute } from "./bootstrap-target";
 
 describe("initial bootstrap target", () => {
-  it("primes the Electron root before its client-side redirect", () => {
-    expect(initialBootstrapTarget("/", true)).toEqual({ botId: undefined });
-    expect(initialBootstrapTarget("/", false)).toBeNull();
-  });
-
   it("primes browser app routes and decodes their selected bot", () => {
-    expect(initialBootstrapTarget("/app/board", false)).toEqual({ botId: undefined });
-    expect(initialBootstrapTarget("/app/x/clients", false)).toEqual({ botId: undefined });
-    expect(initialBootstrapTarget("/app", false)).toEqual({ botId: undefined });
-    expect(initialBootstrapTarget("/app/research%20bot", false)).toEqual({
+    expect(initialBootstrapTarget("/app/board")).toEqual({ botId: undefined });
+    expect(initialBootstrapTarget("/app/x/clients")).toEqual({ botId: undefined });
+    expect(initialBootstrapTarget("/app")).toEqual({ botId: undefined });
+    expect(initialBootstrapTarget("/app/research%20bot")).toEqual({
       botId: "research bot",
     });
-    expect(initialBootstrapTarget("/app/g/group-1?m=message-1", false)).toStrictEqual({
+    expect(initialBootstrapTarget("/app/g/group-1?m=message-1")).toStrictEqual({
       botId: undefined,
       groupId: "group-1",
     });
-    expect(initialBootstrapTarget("/app/g", false)).toStrictEqual({
+    expect(initialBootstrapTarget("/app/g")).toStrictEqual({
       botId: undefined,
       groupId: undefined,
     });
   });
 
   it("does not prime unrelated routes", () => {
-    expect(initialBootstrapTarget("/sign-in", true)).toBeNull();
-    expect(initialBootstrapTarget("/onboarding", false)).toBeNull();
+    expect(initialBootstrapTarget("/")).toBeNull();
+    expect(initialBootstrapTarget("/sign-in")).toBeNull();
+    expect(initialBootstrapTarget("/onboarding")).toBeNull();
   });
 });
 
@@ -43,7 +39,7 @@ describe("linked bot in another Space", () => {
       spaceId: "work",
       path: "/app/scout?m=message-1&routine=r1",
     });
-    expect(initialBootstrapTarget("/app/scout?m=message-1", false)).toEqual({ botId: "scout" });
+    expect(initialBootstrapTarget("/app/scout?m=message-1")).toEqual({ botId: "scout" });
   });
 
   it("stays put for a bot already here, no link, or no other Space", () => {

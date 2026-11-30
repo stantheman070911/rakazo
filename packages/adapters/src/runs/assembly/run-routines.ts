@@ -21,8 +21,8 @@ import {
   spaceTakesWork,
 } from "@rakazo/db";
 import { getLogger } from "@rakazo/logging";
+import { protectedComputerLifecycleRefusal } from "../../computers/shared-desktop-guard.js";
 import { routineRunModelPin } from "../../models/model-selection.js";
-import { protectedComputerLifecycleRefusal } from "../../providers/computer/desktop/desktop-command-guard.js";
 import { findPendingRoutineTick, routineTimerNonce } from "../../routines/routine-coalescing.js";
 import {
   deleteEndedRoutine,

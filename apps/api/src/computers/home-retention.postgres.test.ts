@@ -319,8 +319,8 @@ describePostgres("saved home retention (PostgreSQL)", () => {
     expect(await objects()).toEqual([]);
   });
 
-  it("leaves a desktop computer's stored copy alone", async () => {
-    await system.computer.update({ where: { id }, data: { kind: "desktop" } });
+  it("leaves a backup-home computer's stored copy alone", async () => {
+    await system.computer.update({ where: { id }, data: { kind: "docker" } });
     await sweep();
     travel(9);
     await sweep();

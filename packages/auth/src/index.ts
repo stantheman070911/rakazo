@@ -118,8 +118,6 @@ export interface AuthEnv {
   webOrigin: string;
   signupsEnabled: string | undefined;
   signupAllowlist: string | undefined;
-  /** When set, only a request it accepts may create an account, whatever the signup policy. */
-  admitsSignup?: (headers: Headers | undefined) => boolean;
   extraOrigins?: string[];
   email?: TransactionalEmailProvider;
   logger?: BetterAuthOptions["logger"];
@@ -127,10 +125,6 @@ export interface AuthEnv {
   beforeDeleteUser?: (userId: string) => Promise<void>;
   /** Runs once the account is gone. */
   afterDeleteUser?: (userId: string) => Promise<void>;
-  /** Runs when a session row is deleted. Delivery also drops a token whose session is missing or expired. */
-  afterDeleteSession?: (session: AuthSession) => Promise<void>;
-  /** Runs when a password change replaces the caller's own session instead of ending it. */
-  afterReplaceSession?: (previous: AuthSession, session: AuthSession) => Promise<void>;
   /** Runs after each sign-in, with the headers of the request that signed in. */
   afterSignIn?: (userId: string, headers?: Headers) => Promise<void>;
   /** The operator provisions accounts from a directory over SCIM (see `createDirectory`). */
@@ -178,12 +172,6 @@ const REVOCATION_PATHS = new Set(["/revoke-session", "/revoke-sessions", "/revok
 function signsOutEverywhere(path: string, body: unknown): boolean {
   if (path === "/revoke-sessions" || path === "/revoke-other-sessions") return true;
   return path === "/change-password" && isRecord(body) && body.revokeOtherSessions === true;
-}
-
-/** Runs every cleanup even when one fails, then reports the first failure. */
-async function allThenThrow(work: readonly (Promise<unknown> | undefined)[]) {
-  const failed = (await Promise.allSettled(work)).find((outcome) => outcome.status === "rejected");
-  if (failed) throw failed.reason;
 }
 
 function revokePageApps(prisma: PrismaClient, userId: string) {
@@ -239,11 +227,6 @@ export function createAuth(prisma: PrismaClient, env: AuthEnv) {
     }
   };
   const discovery = env.oidc ? oidcDiscovery(env.oidc) : undefined;
-  /** The signup policy as it applies to the request asking. */
-  const admission = (headers: Headers | undefined) => {
-    const policy = signupPolicyFromEnv(env);
-    return env.admitsSignup && !env.admitsSignup(headers) ? { ...policy, enabled: false } : policy;
-  };
   /** The directory provisioned this account, so it is admitted whatever the signup policy. */
   const provisioned = async (userId: string) =>
     Boolean(env.directoryProvisioning) &&
@@ -426,7 +409,7 @@ export function createAuth(prisma: PrismaClient, env: AuthEnv) {
         const email = String(user.email ?? "").toLowerCase();
         if (isMessagingEmail(email)) return { error: "EMAIL_NOT_AVAILABLE" };
         if (source.action === "create-user") {
-          const policy = admission(ctx?.headers);
+          const policy = signupPolicyFromEnv(env);
           const bypassAllowlist = providerId === "oidc" && env.oidc?.allowSignupBypass;
           if (!policy.enabled) return { error: "REGISTRATION_CLOSED" };
           if (!bypassAllowlist && !emailAllowed(email, policy.allowlist))
@@ -635,7 +618,7 @@ export function createAuth(prisma: PrismaClient, env: AuthEnv) {
             .trim()
             .toLowerCase();
           if (!(await ctx.context.internalAdapter.findUserByEmail(email))) {
-            const policy = admission(ctx.headers);
+            const policy = signupPolicyFromEnv(env);
             if (!policy.enabled || !emailAllowed(email, policy.allowlist)) {
               if (ctx.path === SEND_SIGN_IN_CODE_PATH) return ctx.json({ success: true });
               throw new APIError("BAD_REQUEST", { code: "INVALID_OTP", message: "Invalid OTP" });
@@ -643,11 +626,9 @@ export function createAuth(prisma: PrismaClient, env: AuthEnv) {
           }
         }
         let policy =
-          ctx.path === "/sign-up/email"
-            ? admission(ctx.headers)
-            : ctx.path === "/sign-in/email"
-              ? signupPolicyFromEnv(env)
-              : undefined;
+          ctx.path === "/sign-up/email" || ctx.path === "/sign-in/email"
+            ? signupPolicyFromEnv(env)
+            : undefined;
         let requireEmailVerification = false;
         if (ctx.path === "/sign-up/email") {
           if (!policy?.enabled) {
@@ -787,7 +768,7 @@ export function createAuth(prisma: PrismaClient, env: AuthEnv) {
           before: async (session, ctx) => {
             // The auth adapter can still be inside the signup transaction.
             const user = await ctx?.context.internalAdapter.findUserById(session.userId);
-            const policy = admission(ctx?.headers);
+            const policy = signupPolicyFromEnv(env);
             const oidcSignIn = isOidcCallback(ctx);
             const bypassAllowlist = oidcSignIn && env.oidc?.allowSignupBypass;
             if (!user || isMessagingEmail(user.email)) {
@@ -868,15 +849,12 @@ export function createAuth(prisma: PrismaClient, env: AuthEnv) {
             }
             const previous = replacedSession(ctx);
             if (previous) {
-              await allThenThrow([
-                runAsSystem("move page apps to the replacing sign-in", () =>
-                  prisma.pageApp.updateMany({
-                    where: { sessionId: previous.id },
-                    data: { sessionId: session.id },
-                  }),
-                ),
-                env.afterReplaceSession?.(previous, session),
-              ]);
+              await runAsSystem("move page apps to the replacing sign-in", () =>
+                prisma.pageApp.updateMany({
+                  where: { sessionId: previous.id },
+                  data: { sessionId: session.id },
+                }),
+              );
             }
           },
         },
@@ -892,13 +870,10 @@ export function createAuth(prisma: PrismaClient, env: AuthEnv) {
               });
             }
             if (replacedSession(ctx)?.id !== session.id) {
-              // A page app ends with the sign-in it was installed through, as a paired computer does.
-              await allThenThrow([
-                runAsSystem("end page apps with their sign-in", () =>
-                  prisma.pageApp.deleteMany({ where: { sessionId: session.id } }),
-                ),
-                env.afterDeleteSession?.(session),
-              ]);
+              // A page app ends with the sign-in it was installed through.
+              await runAsSystem("end page apps with their sign-in", () =>
+                prisma.pageApp.deleteMany({ where: { sessionId: session.id } }),
+              );
             }
           },
         },
@@ -993,7 +968,6 @@ export function createAuth(prisma: PrismaClient, env: AuthEnv) {
   authContext = auth.$context;
   return Object.assign(auth, {
     emailCodeSignIn,
-    registrationOpen: (headers: Headers) => admission(headers).enabled,
     /** Encrypts OAuth tokens stored before encryption was enabled. Safe to rerun. */
     encryptStoredOAuthTokens: async () => encryptStoredOAuthTokens(prisma, await tokenKey()),
     ssoAvailability: () => discovery?.availability(),
@@ -1021,10 +995,6 @@ async function revokeUnprovenCredentials(prisma: PrismaClient, userId: string) {
     await tx.messagingIdentity.deleteMany({ where: { userId } });
     await tx.messagingLinkCode.deleteMany({ where: { userId } });
     await tx.pageApp.deleteMany({ where: { userId } });
-    await tx.userDevice.updateMany({
-      where: { userId, revokedAt: null },
-      data: { revokedAt: new Date() },
-    });
   });
 }
 

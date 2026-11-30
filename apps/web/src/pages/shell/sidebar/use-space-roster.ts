@@ -134,7 +134,7 @@ export function useSpaceRoster({
   /** The chat the URL names now, not at the shell's last render; null on another page's URL. */
   const liveRoute = useCallback((): ChatRoute | null => {
     const { pathname } = window.location;
-    const route = initialBootstrapTarget(pathname, false);
+    const route = initialBootstrapTarget(pathname);
     if (!route || route.botId || route.groupId) return route;
     // Only the router knows which chatless paths under /app are the shell's: those it rendered.
     return pathname === renderedPath.current ? route : null;

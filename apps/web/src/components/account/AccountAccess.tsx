@@ -8,7 +8,6 @@ import { fetchAccountSecurity, requestAccountDeletionCode } from "../../lib/auth
 import { authClient } from "../../lib/auth/auth";
 import { forgetSignedIn } from "../../lib/auth/returning-user";
 import { holdSsoAutoStart } from "../../lib/auth/sso-auto-start";
-import { runSsoFlow } from "../../lib/auth/sso-flow";
 import { clearComposerDrafts } from "../../lib/composer/composer-draft";
 import { useSave } from "../../lib/query/query";
 import { authErrorText } from "../../lib/query/user-error";
@@ -140,17 +139,12 @@ export function DeleteAccountForm({
                   onClick={() =>
                     void reauthenticate(async () => {
                       const returnTo = ssoReturnURL(false);
-                      const result = await runSsoFlow(
-                        (disableRedirect, callbackURL) =>
-                          authClient.signIn.social({
-                            disableRedirect,
-                            provider: provider.id,
-                            additionalData: { reauthenticate: true },
-                            callbackURL: callbackURL(returnTo),
-                            errorCallbackURL: callbackURL(returnTo),
-                          }),
-                        [returnTo],
-                      );
+                      const result = await authClient.signIn.social({
+                        provider: provider.id,
+                        additionalData: { reauthenticate: true },
+                        callbackURL: returnTo,
+                        errorCallbackURL: returnTo,
+                      });
                       if (result.error)
                         throw new Error(authErrorText(result.error, t`Could not continue`));
                     })
@@ -250,16 +244,11 @@ export function LinkSsoRow({
     const returnTo = ssoReturnURL(false);
     const failed = ssoReturnURL(true, provider.id);
     try {
-      const result = await runSsoFlow(
-        (disableRedirect, callbackURL) =>
-          authClient.linkSocial({
-            disableRedirect,
-            provider: provider.id,
-            callbackURL: callbackURL(returnTo),
-            errorCallbackURL: callbackURL(failed),
-          }),
-        [returnTo, failed],
-      );
+      const result = await authClient.linkSocial({
+        provider: provider.id,
+        callbackURL: returnTo,
+        errorCallbackURL: failed,
+      });
       if (result.error) setError(authErrorText(result.error, t`Could not continue`));
       else if (onSecurity) onSecurity(await fetchAccountSecurity());
     } catch (cause) {

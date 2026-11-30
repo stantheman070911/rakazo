@@ -1,14 +1,10 @@
 import type { AppBootstrap } from "@rakazo/contracts";
 import { isReservedAppSegment } from "@rakazo/core";
 
-export function initialBootstrapTarget(path: string, desktop: boolean) {
+export function initialBootstrapTarget(path: string) {
   const pathname = path.split(/[?#]/)[0] ?? "";
-  const appRoute = pathname === "/app" || pathname.startsWith("/app/");
-  if (!appRoute && !(desktop && pathname === "/")) return null;
-  return {
-    botId: appRoute ? botIdFromPath(pathname) : undefined,
-    groupId: appRoute ? groupIdFromPath(pathname) : undefined,
-  };
+  if (pathname !== "/app" && !pathname.startsWith("/app/")) return null;
+  return { botId: botIdFromPath(pathname), groupId: groupIdFromPath(pathname) };
 }
 
 function botIdFromPath(pathname: string) {

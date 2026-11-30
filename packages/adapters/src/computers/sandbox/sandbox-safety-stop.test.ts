@@ -8,7 +8,7 @@ import {
   runningNovitaDesktop,
 } from "../../providers/computer/novita/novita-sandbox.js";
 import { provisionComputer } from "../computer-lifecycle.js";
-import { createRunSandbox } from "./host-aware-sandbox.js";
+import { createRunSandbox } from "./run-sandbox.js";
 import {
   isSandboxDamagedError,
   isSandboxGoneError,

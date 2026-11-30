@@ -2,7 +2,6 @@ import { boatComputer } from "../providers/computer/boat/boat-computer.js";
 import { boxdComputer } from "../providers/computer/boxd/boxd-computer.js";
 import { createosComputer } from "../providers/computer/createos/createos-computer.js";
 import { daytonaComputer } from "../providers/computer/daytona/daytona-computer.js";
-import { desktopComputer } from "../providers/computer/desktop/desktop-computer.js";
 import { dockerComputer } from "../providers/computer/docker/docker-computer.js";
 import { e2bComputer } from "../providers/computer/e2b/e2b-computer.js";
 import { fakeComputer } from "../providers/computer/fake/fake-computer.js";
@@ -35,7 +34,6 @@ export const computerProviders = {
   kubernetes: kubernetesComputer,
   incus: incusComputer,
   "local-vm": appleContainerComputer,
-  desktop: desktopComputer,
   fake: fakeComputer,
 } satisfies Record<string, ComputerProviderDefinition>;
 

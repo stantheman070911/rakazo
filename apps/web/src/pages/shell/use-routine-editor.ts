@@ -6,7 +6,6 @@ import {
   cronFromPreset,
   localTimezone,
   routineCanEnd,
-  routineComputerUpdate,
   routineCopy,
   routineDraftEndsAt,
   routineEndUpdate,
@@ -302,13 +301,6 @@ export function useRoutineEditor({
                 ...(routineDraft.inChat !== targetRoutine.inChat
                   ? { inChat: routineDraft.inChat }
                   : {}),
-                ...routineComputerUpdate(targetRoutine, {
-                  // The fallback prompt is not text the owner saw, so it is never approved.
-                  useComputer: routineDraft.useComputer && Boolean(routineDraft.prompt),
-                  name,
-                  prompt,
-                  eventTriggered: routineDraftEventTriggered(routineDraft),
-                }),
                 ...(routineModel.modelProvider !== targetRoutine.modelProvider ||
                 routineModel.modelId !== targetRoutine.modelId ||
                 routineModel.thinkingLevel !== targetRoutine.thinkingLevel

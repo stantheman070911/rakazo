@@ -3,9 +3,6 @@ import type { Bot } from "@rakazo/contracts";
 import { Button, Popover, PopoverContent, PopoverTrigger } from "@rakazo/ui-web";
 import { Bell, PanelLeft, PanelLeftClose, Plus, Search } from "lucide-react";
 import { IconTooltip } from "../../../components/IconTooltip";
-import { WindowChrome } from "../../../components/WindowChrome";
-import { desktopBridge, windowChromeKind } from "../../../lib/platform/desktop";
-import { useAppRail } from "../app-rail";
 import { BotCreatePicker } from "../bots/bot-picker";
 import type { Panel } from "../right-panel-state";
 
@@ -48,23 +45,18 @@ export function SidebarHeader({
   setCreateBotOpen: (open: boolean) => void;
 }) {
   const { t } = useLingui();
-  const hasWindowChrome = Boolean(desktopBridge());
-  // The rail holds the window controls from md up; the phone drawer still needs them.
-  const rail = useAppRail();
   const toggleLabel = mini ? t`Show bots` : t`Minimize bots`;
   // In the icon rail the actions stack, so a label above or below covers its neighbour.
   const labelSide = mini ? "inline-end" : undefined;
   // In the rail the buttons share the bot tiles' box, so hover shapes line up. Elsewhere they
   // float like the chat header's.
   const railTile = mini ? "size-12 rounded-xl text-muted-foreground" : "";
-  // Beside the macOS traffic lights the toggle keeps the spot it has in the open sidebar.
-  const pinnedToggle = windowChromeKind(desktopBridge()) === "darwin" && !rail;
   const toggle = (
     <IconTooltip label={toggleLabel} side={labelSide}>
       <Button
-        variant={mini && !pinnedToggle ? "ghost" : "floating"}
+        variant={mini ? "ghost" : "floating"}
         size="icon"
-        className={`app-no-drag hidden md:inline-flex ${mini && pinnedToggle ? "fixed start-23 top-2.5 z-20" : railTile}`}
+        className={`hidden md:inline-flex ${railTile}`}
         aria-label={toggleLabel}
         data-testid={mini ? "restore-bots-sidebar" : "minimize-bots-sidebar"}
         onClick={() => setBotsSidebarCollapsedPref(!mini)}
@@ -79,13 +71,9 @@ export function SidebarHeader({
   );
   return (
     <div
-      className={`app-drag flex items-center ${mini ? `flex-col gap-1 px-0 pb-3 ${hasWindowChrome && !rail ? "pt-5" : "pt-2"}` : "justify-between px-3 pt-2.5 pb-3"}`}
+      className={`select-none flex items-center ${mini ? "flex-col gap-1 px-0 pt-2 pb-3" : "justify-between px-3 pt-2.5 pb-3"}`}
     >
-      <div className={`flex items-center ${mini ? "flex-col gap-2" : "gap-2"}`}>
-        {hasWindowChrome ? <WindowChrome className={rail ? "md:hidden" : undefined} /> : null}
-        {toggle}
-      </div>
-      {/* Fits beside the macOS window controls at the narrowest sidebar width. */}
+      <div className={`flex items-center ${mini ? "flex-col gap-2" : "gap-2"}`}>{toggle}</div>
       <div className={`relative flex items-center gap-1 ${mini ? "flex-col" : ""}`}>
         {onSearch && !mini ? (
           <IconTooltip label={t`Search`} side={labelSide}>
@@ -96,7 +84,6 @@ export function SidebarHeader({
               aria-pressed={searchOpen}
               data-testid="sidebar-search-trigger"
               onClick={onSearch}
-              className="app-no-drag"
             >
               <Search className={ICON} strokeWidth={STROKE} aria-hidden="true" />
             </Button>
@@ -111,7 +98,7 @@ export function SidebarHeader({
               aria-pressed={activityMode}
               data-activity-mode={activityMode ? "on" : "off"}
               onClick={toggleActivityMode}
-              className={`app-no-drag ${activityMode ? "text-foreground" : ""}`}
+              className={`${activityMode ? "text-foreground" : ""}`}
             >
               {/* A filled bell marks Activity on, so on and hovered never look alike. */}
               <Bell
@@ -130,7 +117,7 @@ export function SidebarHeader({
                 <Button
                   variant={mini ? "ghost" : "floating"}
                   size="icon"
-                  className={`app-no-drag ${railTile}`}
+                  className={`${railTile}`}
                 />
               }
               aria-label={t`Create`}
@@ -143,7 +130,7 @@ export function SidebarHeader({
           {createMenuOpen ? (
             <PopoverContent
               align="end"
-              className="app-no-drag w-auto gap-0 overflow-hidden p-0 data-closed:animate-none"
+              className="w-auto gap-0 overflow-hidden p-0 data-closed:animate-none"
             >
               <BotCreatePicker
                 bots={bots}

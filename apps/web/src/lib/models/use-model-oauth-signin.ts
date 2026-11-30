@@ -10,12 +10,6 @@ import type {
 } from "@rakazo/contracts";
 import { cancelModelOAuthAttempt, finishModelOAuthAttempt } from "@rakazo/core";
 import { useEffect, useRef, useState } from "react";
-import {
-  analyticsSurface,
-  desktopBridge,
-  oauthStateOf,
-  onDesktopOAuthCallback,
-} from "../platform/desktop";
 import { useSpaceRpc } from "../query/space-rpc";
 import { errorText } from "../query/user-error";
 import { waitForModelOAuth } from "./model-auth";
@@ -51,7 +45,6 @@ export function useModelOAuthSignIn(options: {
   const oauthAbortRef = useRef<AbortController | null>(null);
   const oauthLoginIdRef = useRef<string | null>(null);
   const oauthCodeSubmittingRef = useRef(false);
-  const oauthCaptureRef = useRef<(() => void) | null>(null);
   const reportedStepsRef = useRef(new Set<string>());
   const onFinishedRef = useRef(onFinished);
   const onErrorRef = useRef(onError);
@@ -72,15 +65,8 @@ export function useModelOAuthSignIn(options: {
     void rpc.analytics.modelSignInStep({ loginId, step }).catch(() => undefined);
   }
 
-  function releaseOAuthCapture(expected?: (() => void) | null) {
-    if (expected !== undefined && oauthCaptureRef.current !== expected) return;
-    oauthCaptureRef.current?.();
-    oauthCaptureRef.current = null;
-  }
-
   /** Stops the sign-in in progress; `reason` says why for measurement only. */
   function cancelOAuthAttempt(reason: ModelSignInCancelReason = "cancelled", resetState = true) {
-    releaseOAuthCapture();
     oauthCodeSubmittingRef.current = false;
     const loginId = oauthLoginIdRef.current;
     oauthLoginIdRef.current = null;
@@ -113,12 +99,11 @@ export function useModelOAuthSignIn(options: {
     }
   }
 
-  async function submitOAuthCode(captured?: string, login?: ModelOAuthBegin) {
-    const attempt = login ?? oauth;
+  async function submitOAuthCode() {
+    const attempt = oauth;
     if (attempt?.mode !== "auth-url" || oauthCodeSubmittingRef.current) return;
     const controller = oauthAbortRef.current;
-    const capture = oauthCaptureRef.current;
-    const code = (captured ?? pasteCode).trim();
+    const code = pasteCode.trim();
     if (!controller || !code) return;
     oauthCodeSubmittingRef.current = true;
     setPasteCode("");
@@ -146,14 +131,11 @@ export function useModelOAuthSignIn(options: {
       }
       onErrorRef.current(errorText(err, "Could not finish sign-in"));
     } finally {
-      // A cancelled attempt may already have started another sign-in; do not clear
-      // its submitting guard or the newer desktop callback is dropped.
+      // A cancelled attempt may already have started another sign-in; do not clear its guard.
       if (oauthAbortRef.current === controller) {
         oauthCodeSubmittingRef.current = false;
       }
       if (!retryable) {
-        // Only drop this attempt's listener — a newer sign-in may already own the ref.
-        releaseOAuthCapture(capture);
         finishModelOAuthAttempt(oauthAbortRef, controller, () => setOauthPending(false));
       }
     }
@@ -175,10 +157,9 @@ export function useModelOAuthSignIn(options: {
           makeDefault: begin.makeDefault,
           ...(begin.scope ? { scope: begin.scope } : {}),
           label: begin.label,
-          // A desktop that opens the browser itself receives the loopback redirect; anywhere
-          // else the person opens the page from a link, so it shows a code to paste.
-          codePage: !desktopBridge()?.oauth.open,
-          surface: analyticsSurface(),
+          // The person opens the page from a link, so it shows a code to paste.
+          codePage: true,
+          surface: "web",
         },
         { signal: controller.signal },
       );
@@ -186,32 +167,8 @@ export function useModelOAuthSignIn(options: {
       oauthLoginIdRef.current = started.loginId;
       setPasteCode("");
       setOauth(started);
-      // Only desktop opens the page here; a browser blocks a tab opened after this await,
-      // so there the card's link opens it from the user's own click.
-      if (started.mode === "auth-url") {
-        // Subscribe before the popup exists: a provider that is already
-        // authorized can redirect before React commits the state above.
-        releaseOAuthCapture();
-        oauthCaptureRef.current = onDesktopOAuthCallback(
-          (code) => void submitOAuthCode(code, started),
-          oauthStateOf(started.verificationUri),
-        );
-        const browserAuth = desktopBridge()?.oauth;
-        if (browserAuth?.open) {
-          const cancelBrowser = () =>
-            void browserAuth.cancel?.(started.verificationUri).catch(() => undefined);
-          controller.signal.addEventListener("abort", cancelBrowser, { once: true });
-          const releaseCapture = oauthCaptureRef.current;
-          oauthCaptureRef.current = () => {
-            releaseCapture?.();
-            controller.signal.removeEventListener("abort", cancelBrowser);
-            cancelBrowser();
-          };
-          await browserAuth.open(started.verificationUri);
-          if (controller.signal.aborted) return;
-          reportSignInStep("page_opened", started.loginId);
-        }
-      }
+      // A browser blocks a tab opened after this await, so the card's link opens the page
+      // from the user's own click.
       waitingForCode = started.mode === "auth-url";
       if (!waitingForCode) await finishSubscriptionSignIn(started, controller);
     } catch (err) {
@@ -225,7 +182,6 @@ export function useModelOAuthSignIn(options: {
       setOauth(null);
     } finally {
       if (!waitingForCode) {
-        if (oauthAbortRef.current === controller) releaseOAuthCapture();
         finishModelOAuthAttempt(oauthAbortRef, controller, () => setOauthPending(false));
       }
     }

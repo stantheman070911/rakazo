@@ -100,7 +100,6 @@ afterEach(async () => {
   await act(async () => root.unmount());
   host.remove();
   vi.restoreAllMocks();
-  delete window.rakazoDesktop;
   localStorage.clear();
 });
 async function render(mode: "in" | "up" | "forgot" = "in", entry = "/") {
@@ -256,43 +255,6 @@ it("hides SSO in password recovery", async () => {
   expect(host.textContent).not.toContain("Continue with Example");
 });
 
-it("selects a non-redirecting SSO request on desktop", async () => {
-  vi.spyOn(window, "open").mockReturnValue({ close: vi.fn() } as unknown as Window);
-  window.rakazoDesktop = {} as NonNullable<Window["rakazoDesktop"]>;
-  vi.mocked(fetchAuthCapabilities).mockResolvedValue(capabilities);
-  vi.mocked(authClient.signIn.social).mockResolvedValue({
-    data: null,
-    error: { message: "Unavailable", status: 503, statusText: "Unavailable" },
-  });
-  await render();
-  const button = Array.from(host.querySelectorAll("button")).find((button) =>
-    button.textContent?.includes("Continue with"),
-  );
-  expect(button).toBeDefined();
-  await act(async () => button!.click());
-  expect(authClient.signIn.social).toHaveBeenCalledWith(
-    expect.objectContaining({ provider: "oidc", disableRedirect: true }),
-  );
-});
-
-it("lets the desktop app change its server from sign in", async () => {
-  const change = vi.fn(async () => undefined);
-  window.rakazoDesktop = { server: { change } } as unknown as NonNullable<Window["rakazoDesktop"]>;
-  vi.mocked(fetchAuthCapabilities).mockResolvedValue(capabilities);
-  await render();
-  const button = Array.from(host.querySelectorAll("button")).find(
-    (button) => button.textContent === "Change server",
-  )!;
-  await act(async () => button.click());
-  expect(change).toHaveBeenCalledOnce();
-});
-
-it("offers no server change in a browser", async () => {
-  vi.mocked(fetchAuthCapabilities).mockResolvedValue(capabilities);
-  await render();
-  expect(host.textContent).not.toContain("Change server");
-});
-
 it("keeps SSO available for retry while an authorization request is pending", async () => {
   vi.mocked(fetchAuthCapabilities).mockResolvedValue(capabilities);
   vi.mocked(authClient.signIn.social).mockReturnValue(new Promise(() => undefined));
@@ -344,13 +306,6 @@ it("waits for a click when storage cannot save that it started", async () => {
   vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
     throw new DOMException("Full", "QuotaExceededError");
   });
-  vi.mocked(fetchAuthCapabilities).mockResolvedValue(ssoOnly);
-  await render();
-  expect(authClient.signIn.social).not.toHaveBeenCalled();
-});
-
-it("waits for a click on desktop, where sign-in opens a window", async () => {
-  window.rakazoDesktop = {} as NonNullable<Window["rakazoDesktop"]>;
   vi.mocked(fetchAuthCapabilities).mockResolvedValue(ssoOnly);
   await render();
   expect(authClient.signIn.social).not.toHaveBeenCalled();

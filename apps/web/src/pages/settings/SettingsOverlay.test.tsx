@@ -137,11 +137,6 @@ vi.mock("../../components/computers/CloudComputerSizes", () => ({
     isError: false,
   }),
 }));
-vi.mock("../../components/computers/ComputerDeviceSettings", () => ({
-  ComputerDeviceSettings: () => <div data-testid="computer-devices" />,
-  useThisComputer: () => ({ thisComputer: null, plainHttp: false }),
-  userDevicesQuery: () => ({ queryKey: ["user:", "userDevices"], queryFn: async () => [] }),
-}));
 vi.mock("../../components/computers/ComputersUnavailableHint", () => ({
   computersAreUnavailable: () => false,
 }));
@@ -348,16 +343,6 @@ it("hides server updates and never requests server authority", async () => {
   }
 });
 
-it("shows Updates in the desktop app", async () => {
-  vi.stubGlobal("rakazoDesktop", { update: {} });
-  const { container, cleanup } = await render({});
-  try {
-    expect(updatesNav(container)).not.toBeNull();
-  } finally {
-    await cleanup();
-  }
-});
-
 it("offers Wallet only when the deployment has a wallet provider", async () => {
   const { container, rerender, cleanup } = await render({ section: "wallet" });
   const shown = () =>
@@ -405,7 +390,7 @@ it("says what a page is for only where its name does not", async () => {
   }
 });
 
-it("offers Computers once the Space has a cloud computer, with its sizes and paired computers", async () => {
+it("offers Computers once the Space has a cloud computer, with its sizes", async () => {
   const none = await render({ section: "computer" });
   try {
     expect(none.container.querySelector('[data-testid="settings-nav-computer"]')).toBeNull();
@@ -420,7 +405,6 @@ it("offers Computers once the Space has a cloud computer, with its sizes and pai
       "Computers",
     );
     expect(some.container.querySelector('[data-testid="cloud-computers"]')).not.toBeNull();
-    expect(some.container.querySelector('[data-testid="computer-devices"]')).not.toBeNull();
   } finally {
     cloudComputerCount.current = 0;
     await some.cleanup();

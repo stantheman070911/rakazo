@@ -37,7 +37,6 @@ import {
   useOwnSpaces,
 } from "../../components/integrations/space-availability";
 import { connectMcpOauth, MCP_OAUTH_CHANNEL } from "../../lib/integrations/mcp-connect";
-import { desktopBridge } from "../../lib/platform/desktop";
 import { useSave, useSpaceQueries } from "../../lib/query/query";
 import { useBoundSpaceId, useSpaceRpc } from "../../lib/query/space-rpc";
 import type { ErrorDetails } from "../../lib/query/user-error";
@@ -113,7 +112,6 @@ export function McpServersOverlay({
   const botsQuery = useQuery(botsOptions);
   const assignmentsOptions = queries.mcp.assignments.all.queryOptions();
   const assignmentsQuery = useQuery(assignmentsOptions);
-  const mcpBrowser = desktopBridge()?.mcpBrowser;
   const servers = serversQuery.data ?? [];
   const spaceCount = useOwnSpaces().length;
   const { organizations, activeOrganizationId } = useOrganizations();
@@ -325,8 +323,6 @@ export function McpServersOverlay({
     clearError();
     try {
       await rpc.mcp.servers.remove({ id: server.id });
-      // A server added again gets a fresh jar anyway; this drops the old one.
-      await mcpBrowser?.clear(server.id).catch(() => undefined);
       if (editing?.id === server.id) resetForm();
       await refresh();
     } catch (err) {
@@ -363,8 +359,6 @@ export function McpServersOverlay({
     clearError();
     try {
       setOauthPending(server.id);
-      // Forget the provider's cookies too, so the next Connect can pick another account.
-      await mcpBrowser?.clear(server.id);
       await rpc.mcp.oauth.disconnect({ serverId: server.id });
       await refresh();
     } catch (err) {

@@ -14,7 +14,6 @@ import {
 } from "@rakazo/core";
 import type { Run } from "@rakazo/db";
 import { storedMessageBlocks } from "@rakazo/db";
-import { USER_COMPUTER_SCREEN_TOOLS } from "../../computers/host/user-computer-tools.js";
 import { IMAGE_RETURNING_COMPUTER_TOOLS } from "../../models/model-vision.js";
 import type { ReplyState, RunContext } from "../assembly/run-context.js";
 import { publishMessage } from "../assembly/run-messages.js";
@@ -110,7 +109,6 @@ export function canPublishDurableProgress(reply: ReplyState) {
 const BROWSER_AND_DESKTOP_TOOLS = new Set([
   ...IMAGE_RETURNING_COMPUTER_TOOLS,
   ...PAGE_BROWSER_TOOL_NAMES,
-  ...USER_COMPUTER_SCREEN_TOOLS,
 ]);
 
 export function noteComputerTaskStep(reply: ReplyState, toolName: string) {

@@ -177,7 +177,6 @@ function RoutineShot() {
     modelKey: "",
     thinkingLevel: "",
     inChat: false,
-    useComputer: false,
     watch: null,
   });
   return (
@@ -251,8 +250,6 @@ const subscriptionMe: Me = {
   defaultModel: "claude-sonnet-5-5",
   hostCredentialProvider: null,
   hostCredentialSource: null,
-  computerHost: "docker",
-  canChooseHostComputer: true,
   sandboxProvider: "docker",
   mcpStdioEnabled: false,
   avatarStyle: "organic",

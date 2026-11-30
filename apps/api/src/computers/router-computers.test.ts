@@ -568,8 +568,8 @@ describe("computer terminal and file transfer", () => {
     );
   });
 
-  it("offers no terminal on host computers", async () => {
-    const { sandbox, call } = setup({ ...controlled, kind: "desktop" });
+  it("offers no terminal on kinds without one", async () => {
+    const { sandbox, call } = setup({ ...controlled, kind: "createos" });
     await expect(call("terminalUrl", {})).resolves.toEqual({
       status: 200,
       body: { json: { url: null } },
@@ -732,35 +732,6 @@ describe("computer terminal and file transfer", () => {
     await expect(call("downloadFile", { path: "big.zip" })).resolves.toMatchObject({
       status: 400,
       body: { json: { message: "File exceeds the 8 MiB download limit." } },
-    });
-  });
-
-  it("holds host computers to their transfer limit and other kinds to the server limit", async () => {
-    const hostLimit = adapters.sandboxKindCapabilities("desktop").maxFileBytes ?? 0;
-    expect(hostLimit).toBeGreaterThan(0);
-    expect(hostLimit).toBeLessThan(10 * 1024 * 1024);
-    const over = Buffer.alloc(hostLimit + 1).toString("base64");
-    const host = setup({ ...controlled, kind: "desktop" });
-    await expect(
-      host.call("uploadFile", { path: "a.bin", contentBase64: over }),
-    ).resolves.toMatchObject({
-      status: 400,
-      body: { json: { message: "File exceeds the 8 MiB upload limit." } },
-    });
-    expect(host.sandbox.writeFile).not.toHaveBeenCalled();
-    await host.call("downloadFile", { path: "a.bin" });
-    expect(host.sandbox.readFile).toHaveBeenCalledWith(
-      expect.anything(),
-      expect.anything(),
-      expect.anything(),
-      { maxBytes: hostLimit },
-    );
-
-    const other = setup(controlled);
-    await expect(
-      other.call("uploadFile", { path: "a.bin", contentBase64: over }),
-    ).resolves.toMatchObject({
-      status: 200,
     });
   });
 

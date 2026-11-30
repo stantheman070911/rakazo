@@ -7,7 +7,6 @@ import {
   createJobReconciler,
   createRunTrustLoaders,
   createScheduleFromTool,
-  DesktopSandboxProvider,
   DestinationEmulator,
   FakeComposioClient,
   FakeSandboxProvider,
@@ -1626,7 +1625,7 @@ describeJourneys("required product journeys", () => {
     expect(messages.map((row) => row.seq)).toEqual(Array.from({ length: 40 }, (_, i) => i));
   });
 
-  it("6: fake and desktop executor run the same graphical task", async () => {
+  it("6: fake executor runs a graphical task", async () => {
     const ctx = {
       operationId: "1",
       traceId: "1",
@@ -1635,18 +1634,12 @@ describeJourneys("required product journeys", () => {
       signal: new AbortController().signal,
     };
     const fake = new FakeSandboxProvider();
-    const desktop = new DesktopSandboxProvider();
     const a = await fake.provision({ botId: "ja", homePath: "/tmp/ja" }, ctx);
-    const c = await desktop.provision({ botId: "jc", homePath: "/tmp/jc" }, ctx);
     let out = "";
     for await (const event of fake.execute(a, { argv: ["echo", "same-task"] }, ctx)) {
       if (event.type === "stdout") out += event.data;
     }
-    for await (const event of desktop.execute(c, { argv: ["echo", "same-task"] }, ctx)) {
-      if (event.type === "stdout") out += event.data;
-    }
-    expect(out.match(/same-task/g)?.length).toBe(2);
-    await desktop.destroy(c, ctx);
+    expect(out).toContain("same-task");
   });
 
   it("7: destination write is independently inspectable and credentials stay out of the thread", async () => {
@@ -2824,21 +2817,6 @@ describeJourneys("required product journeys", () => {
       );
     },
   );
-
-  it("14: this-mac is refused unless the sandbox is docker", async () => {
-    const cookie = await signup(app, `host-j-${stamp}@rakazo.test`, "Host");
-    const me = await rpc<Me>(app, cookie, "me");
-    expect(me.canChooseHostComputer).toBe(false);
-    await prisma.deploymentSettings.update({
-      where: { id: "default" },
-      data: { ownerUserId: me.userId },
-    });
-    const res = await raw(app, cookie, "deployment/update", { computerHost: "this-mac" });
-    const text = await res.text();
-    expect(res.status).toBeGreaterThanOrEqual(400);
-    expect(res.status).toBe(403);
-    expect(text).toMatch(/FORBIDDEN/);
-  });
 
   it("15: ask, answer, stop, follow-up, and clientNonce stay consistent", async () => {
     const cookie = await signup(app, `ask-j-${stamp}@rakazo.test`, "Ask");
@@ -5146,7 +5124,7 @@ describeJourneys("required product journeys", () => {
   });
 });
 
-type Me = { spaceId: string; userId: string; canChooseHostComputer: boolean };
+type Me = { spaceId: string; userId: string };
 type Bot = {
   id: string;
   spaceId: string;

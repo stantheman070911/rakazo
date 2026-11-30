@@ -12,7 +12,6 @@ import { Check } from "lucide-react";
 import type { ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
 import { useSignOut } from "../../lib/auth/sign-out";
-import { desktopBridge } from "../../lib/platform/desktop";
 import type { RpcClient } from "../../lib/query/rpc";
 import { rpc } from "../../lib/query/rpc";
 import { AccountMenu } from "../account/AccountMenu";
@@ -140,7 +139,7 @@ export function CreditChoice({
       Promise.resolve().then(() =>
         rpc.analytics.screen({
           screen: "plans",
-          surface: desktopBridge() ? "desktop" : "web",
+          surface: "web",
         }),
       ),
     );
