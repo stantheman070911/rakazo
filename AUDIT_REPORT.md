@@ -141,6 +141,71 @@ Each provider lives in `packages/adapters/src/providers/<family>/<id>/`; remove 
 - 103 duplicated test basenames where clients re-test pure `core` / `contracts` rules (e.g. `ai-consent`, `billing`, `attachments`, `bot-secrets`).
 - Test-accessor candidates from Batch 1 (dead in production but the only coverage of live code; refactor the tests, then delete): `getMaxUploadSizeBytes` (only the web getter and module variable in `apps/web/src/lib/bootstrap.ts`; ~6 cases probe space-switch capabilities; the API's `maxUploadSizeBytes` at `apps/api/src/app.ts:878,893` is a different, live symbol), `resolveActionApproval` (wrapper over `resolveActionApprovalDetail`), `stripMentionToken` / `removeComposerMention` (wrappers over `stripSendMentionName` / `composerMentionSpans`; `removeComposerMention` is tested in `composer-mention-position.test.ts`), `releasedTakeoverComputerBlocks` (only coverage of `takeoverComputerSettledState`, used by `db/src/threads/thread-takeover.ts`), `browserCloseProgram` (runs the shipped `CLOSE_BROWSER` program, `desktop-runtime.ts:543`).
 
+## Upstream Changes to Adopt
+
+Reviewed against `upstream/main` at `f2cebf3`: 59 commits after the fork point (`420eece`, #6939). These 12 are recommended; not yet cherry-picked. Land them in upstream order on one branch, run `pnpm intl:extract`, and run the Postgres suites (2, 3 and 7 change `packages/db` behavior; 3 changes the schema).
+
+1. **`08aa261` Reject prototype property keys when reading skill reference files (#7035).**
+   - _Rationale:_ skill files are a plain object, so `skill_read` with `file: "toString"` returned an inherited property instead of "No such file".
+   - _Code quality:_ one line (`Object.hasOwn`) with a focused test.
+   - _Compatibility:_ applies cleanly.
+   - _Adjustments:_ none.
+2. **`93b28aa` Require explicit approval for stateful MCP resume tools (#6966).**
+   - _Rationale:_ a stateful MCP server's `resume` confirms a different action on each call, so one "Always allow" would approve every later one. The fix asks each time, refuses standing rules for it, and keeps it out of routine watches.
+   - _Code quality:_ an `explicitApproval` flag on `ConnectorTool` threaded through the gate. It finds continuations by the name `resume` (plus a regex for legacy rule names), not server metadata, so it fails safe: an unrelated `resume` tool just asks each time.
+   - _Compatibility:_ applies cleanly; touches `db/src/threads/thread-ask.ts` and `db/src/bots/approval-settings.ts`.
+   - _Adjustments:_ none.
+3. **`ab7aa9a` Let only the member who asked answer an organization MCP server's sign-in card (#6859).**
+   - _Rationale:_ an authorization bug in shared Spaces: another member could approve your card for an organization MCP server, closing it and queueing a follow-up run as the approver on your request.
+   - _Code quality:_ thorough, with a 288-line Postgres suite. Assignments become per member: the `bot_mcp_servers` unique key gains `userId`, and the old index is dropped in a deferred migration.
+   - _Compatibility:_ conflicts in `contracts/src/integrations/integrations-rpc.ts` (Batch 3b removed the adjacent `client` field); its migration `20270105160000_member_mcp_assignments` shares a timestamp with our `20270105160000_computer_own_connection`; includes mobile files. Highest risk of the 12.
+   - _Adjustments:_ drop the mobile files, resolve the `client` lines, rename the three migrations to later timestamps, run the Postgres suites.
+4. **`c9ab4e5` Start bot computers when the Docker API predates volume subpaths (#7218).**
+   - _Rationale:_ on Podman or Docker Engine before 26, computers on the default `/data` volume failed to start.
+   - _Code quality:_ instead of failing closed, binds only the bot's own home directory inside the volume, so isolation is unchanged; errors only when the volume's host path is unknown. Tests cover each API version.
+   - _Compatibility:_ applies cleanly; `infra/sandboxes/supervisor` only.
+   - _Adjustments:_ none; rebuild the supervisor image.
+5. **`7383cc4` Match remember old_text copied from the escaped memory in the prompt (#7210).**
+   - _Rationale:_ the prompt shows memory HTML-escaped, so editing an entry containing `<`, `>` or `&` never matched.
+   - _Code quality:_ `unescapePromptData` reverses `escapePromptData` in the right order; small and tested.
+   - _Compatibility:_ applies cleanly.
+   - _Adjustments:_ none.
+6. **`809510b` Label images replayed from earlier messages (#7220).**
+   - _Rationale:_ replayed history images were unlabeled, so a model took an old picture for a new one. Adds a short "[image from this earlier message, sent …]" lead and drops the empty text block.
+   - _Code quality:_ about 17 lines; bumps `HISTORY_FORMAT_VERSION` as the convention requires.
+   - _Compatibility:_ applies cleanly; changes the `runs.promptVersion` fingerprint (say whether an eval was run).
+   - _Adjustments:_ none.
+7. **`244cce1` + `5697246` Scope unaddressed group replies to the sender's own waiting questions (#7171, #7189).**
+   - _Rationale:_ an unaddressed group reply could answer another member's waiting question, and a newer question asked of someone else cancelled the sender's waiting run and wiped its checkpoint.
+   - _Code quality:_ `244cce1` is a 5-line filter; `5697246` adds a narrow "passed over" rule in `eligibleWaitingTextAnswer` (approval and secret cards still end the earlier question). Both have Postgres tests.
+   - _Compatibility:_ both apply cleanly; land in upstream order.
+   - _Adjustments:_ none.
+8. **`536efed` Resolve plugin commits without downloading their patches (#7214).**
+   - _Rationale:_ GitHub's single-commit endpoint returns every patch, so a large commit at a plugin repo's HEAD exceeded the 512 KB read cap and broke every preview from that repo.
+   - _Code quality:_ switches to the list endpoint (`per_page=1`); net two lines shorter.
+   - _Compatibility:_ applies cleanly.
+   - _Adjustments:_ none.
+9. **`3d43bdc` Record a Vault deletion in the activity log only when an item was removed (#5479).**
+   - _Rationale:_ removing a missing Vault item logged a false `credential.deleted` security event.
+   - _Code quality:_ the remove RPCs return `removed` (our `forgetBotSecret` already reports it), and the audit hook skips `removed: false`.
+   - _Compatibility:_ applies cleanly; its `botSecrets.remove` half goes with T2-3a in Batch 6.
+   - _Adjustments:_ none.
+10. **`7143c91` Say when a model sign-in expired instead of a generic provider error (#7172).**
+    - _Rationale:_ an expired model sign-in showed a generic provider error; it now gets its own message and the "connect a model" treatment, and still moves the run to its backup model.
+    - _Code quality:_ moves one constant into `core` and registers it with the run-error translator.
+    - _Compatibility:_ applies cleanly.
+    - _Adjustments:_ `pnpm intl:extract` for the English catalog.
+11. **`2345053` Stabilize mcp-package-installer lock tests without sleeps or polling (#7012).**
+    - _Rationale:_ replaces a raw 400 ms sleep and 15 s `vi.waitFor` loops with `deferred` hooks, as AGENTS.md requires.
+    - _Code quality:_ test-only, deterministic.
+    - _Compatibility:_ applies cleanly.
+    - _Adjustments:_ none.
+12. **`327ce9b` Offer retry when routine history fails (#7226).**
+    - _Rationale:_ a failed routine history read was a dead end.
+    - _Code quality:_ about 12 lines with `Button variant="text"`.
+    - _Compatibility:_ applies cleanly.
+    - _Adjustments:_ none.
+
 ## Rejected Claims (Do Not Re-propose)
 
 | Claim                                                                                          | Why it is wrong                                                                                                                                                                                                                                                                                                                   |
