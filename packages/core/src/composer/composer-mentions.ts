@@ -195,28 +195,6 @@ export function filterComposerMentionTargets<
   return scored.sort((a, b) => b.score - a.score || a.index - b.index).map(({ target }) => target);
 }
 
-/** A sent message's text cut into plain runs and the `@Name` runs that name a known target. */
-export type MentionTextPart<T> = { text: string; target?: T };
-
-export function splitMentionText<T extends MentionName>(
-  text: string,
-  targets: readonly T[],
-): MentionTextPart<T>[] {
-  const spans = composerMentionSpans(text, targets);
-  if (spans.length === 0) return [{ text }];
-  const parts: MentionTextPart<T>[] = [];
-  let index = 0;
-  for (const span of spans) {
-    const target = targets.find((candidate) => candidate.name.trim().toLowerCase() === span.name);
-    if (!target) continue;
-    if (span.start > index) parts.push({ text: text.slice(index, span.start) });
-    parts.push({ text: text.slice(span.start, span.end), target });
-    index = span.end;
-  }
-  if (index < text.length) parts.push({ text: text.slice(index) });
-  return parts;
-}
-
 export function completeComposerMention(
   text: string,
   query: ComposerMentionQuery,

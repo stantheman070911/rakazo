@@ -1,9 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import {
-  isUnauthorizedError,
-  ResponseBodyTooLargeError,
-  readBoundedJsonResponse,
-} from "./http-response.js";
+import { ResponseBodyTooLargeError, readBoundedJsonResponse } from "./http-response.js";
 
 describe("readBoundedJsonResponse", () => {
   it("parses a fragmented JSON response", async () => {
@@ -74,14 +70,5 @@ describe("readBoundedJsonResponse", () => {
     await expect(readBoundedJsonResponse(new Response("not-json"), 64)).rejects.toBeInstanceOf(
       SyntaxError,
     );
-  });
-});
-
-describe("isUnauthorizedError", () => {
-  it("recognizes only a 401 status", () => {
-    expect(isUnauthorizedError({ status: 401 })).toBe(true);
-    expect(isUnauthorizedError({ status: 403 })).toBe(false);
-    expect(isUnauthorizedError(new Error("401"))).toBe(false);
-    expect(isUnauthorizedError(null)).toBe(false);
   });
 });

@@ -583,7 +583,6 @@ export const ContactFields = z.object({
   email: optionalText(254),
 });
 export type ContactFields = z.output<typeof ContactFields>;
-export const CONTACT_FIELDS = Object.keys(ContactFields.shape) as (keyof ContactFields)[];
 
 export const ContactSecretValue = ContactFields.strict().refine(
   (contact) => Object.values(contact).some(Boolean),

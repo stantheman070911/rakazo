@@ -9,7 +9,7 @@ import {
 
 /**
  * MCP Apps (SEP-1865) on the host side: the content policy an app runs under, the document the
- * sandbox shows, and the view-to-host protocol. Web, Electron and the native apps share it.
+ * sandbox shows, and the view-to-host protocol.
  *
  * The boundary is the same opaque-origin sandbox bot-made HTML runs in: no cookies, storage or
  * app DOM. This host shows an app; it does not let it act. A view can ask to open a link and to
@@ -162,19 +162,6 @@ export const MCP_APP_SHELL_HTML = `<!DOCTYPE html><meta http-equiv="Content-Secu
   if (window.__rakazoApp) load(window.__rakazoApp);
 })();
 </script>`;
-
-/** The shell with the app already in it, for a WebView that loads one document. */
-export function mcpAppShellDocument(app: { head: string; body: string }): string {
-  const boot = JSON.stringify(app)
-    .replace(/</g, "\\u003c")
-    .replace(/\u2028/g, "\\u2028")
-    .replace(/\u2029/g, "\\u2029");
-  // A function, so `$&` and the like in the app's own code are not read as replacement patterns.
-  return MCP_APP_SHELL_HTML.replace(
-    "<!--rakazo-app-boot-->",
-    () => `<script>window.__rakazoApp=${boot};</script>`,
-  );
-}
 
 /** Text a view asked to put in the composer, on one line; null when unusable. */
 export function mcpAppMessageText(params: unknown): string | null {

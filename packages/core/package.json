@@ -35,11 +35,6 @@
       "development": "./src/threads/thread-cards.ts",
       "default": "./src/threads/thread-cards.ts"
     },
-    "./live-thread": {
-      "types": "./src/threads/live-thread.ts",
-      "development": "./src/threads/live-thread.ts",
-      "default": "./src/threads/live-thread.ts"
-    },
     "./message-quote": {
       "types": "./src/messages/message-quote.ts",
       "development": "./src/messages/message-quote.ts",
@@ -134,21 +129,6 @@
       "types": "./src/primitives/retry.ts",
       "development": "./src/primitives/retry.ts",
       "default": "./src/primitives/retry.ts"
-    },
-    "./translate": {
-      "types": "./src/locale/translate.ts",
-      "development": "./src/locale/translate.ts",
-      "default": "./src/locale/translate.ts"
-    },
-    "./text-direction": {
-      "types": "./src/locale/text-direction.ts",
-      "development": "./src/locale/text-direction.ts",
-      "default": "./src/locale/text-direction.ts"
-    },
-    "./ui-locale": {
-      "types": "./src/locale/ui-locale.ts",
-      "development": "./src/locale/ui-locale.ts",
-      "default": "./src/locale/ui-locale.ts"
     },
     "./node/prompt-source-version": {
       "types": "./src/node/prompt-source-version.ts",

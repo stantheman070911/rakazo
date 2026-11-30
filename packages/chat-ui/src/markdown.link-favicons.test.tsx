@@ -5,19 +5,15 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { describe, expect, it, vi } from "vitest";
 import type { LinkFavicons } from "./markdown";
-import { LinkFaviconsContext, LinkFaviconsPausedContext, useLinkFavicons } from "./markdown";
+import { LinkFaviconsContext, LinkFaviconsPausedContext, useLinkFavicon } from "./markdown";
 
 const ICON = "data:image/png;base64,iVBORw0KGgo=";
 const OTHER_ICON = "data:image/png;base64,R0lGODlh";
 
-function Probe({
-  hrefs,
-  seen,
-}: {
-  hrefs: readonly string[];
-  seen: { current: ReadonlyMap<string, string> };
-}) {
-  seen.current = useLinkFavicons(hrefs);
+function Probe({ href, seen }: { href: string; seen: Map<string, string> }) {
+  const { icon } = useLinkFavicon(href);
+  if (icon) seen.set(href, icon);
+  else seen.delete(href);
   return null;
 }
 
@@ -29,11 +25,13 @@ async function mountFavicons(
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   const container = document.createElement("div");
   const root = createRoot(container);
-  const seen = { current: new Map() as ReadonlyMap<string, string> };
+  const seen = new Map<string, string>();
   const tree = (nextPaused: boolean): ReactNode => (
     <LinkFaviconsContext.Provider value={favicons}>
       <LinkFaviconsPausedContext.Provider value={nextPaused}>
-        <Probe hrefs={hrefs} seen={seen} />
+        {hrefs.map((href) => (
+          <Probe key={href} href={href} seen={seen} />
+        ))}
       </LinkFaviconsPausedContext.Provider>
     </LinkFaviconsContext.Provider>
   );
@@ -41,7 +39,7 @@ async function mountFavicons(
     root.render(tree(paused));
   });
   return {
-    icons: () => Object.fromEntries(seen.current),
+    icons: () => Object.fromEntries(seen),
     async resume() {
       await act(async () => {
         root.render(tree(false));
@@ -55,7 +53,7 @@ async function mountFavicons(
   };
 }
 
-describe("useLinkFavicons", () => {
+describe("useLinkFavicon", () => {
   it("asks once per site and gives every link to it that site's icon", async () => {
     const load = vi.fn<LinkFavicons["load"]>(async (origin) => ({
       icon: origin === "https://many-a.example.test" ? ICON : OTHER_ICON,

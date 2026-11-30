@@ -10,7 +10,6 @@
       "development": "./src/index.ts",
       "default": "./src/index.ts"
     },
-    "./local-settings": "./src/clients/local-settings.js",
     "./mcp-paths": {
       "types": "./src/bot-access/mcp-paths.ts",
       "development": "./src/bot-access/mcp-paths.ts",

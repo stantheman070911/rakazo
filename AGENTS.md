@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Rakazo here is the Lean Core fork: `apps/api`, `apps/worker`, `apps/web` (plus `apps/cli`) on Postgres, with shared packages and Docker computers. `apps/mobile` and `apps/desktop` are slated for removal (`AUDIT_REPORT.md`), so do not extend them. The first question for any change is whether it should exist at all. Removing code beats adding it.
+Rakazo here is the Lean Core fork: `apps/api`, `apps/worker`, `apps/web` (plus `apps/cli`) on Postgres, with shared packages and Docker computers. The mobile and desktop apps are gone; their server-side and web leftovers are slated for removal (`AUDIT_REPORT.md`), so do not extend them. The first question for any change is whether it should exist at all. Removing code beats adding it.
 
 ## Safety
 

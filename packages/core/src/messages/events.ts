@@ -243,10 +243,6 @@ export function normalizeResponseStreamingPreference(
   return raw?.trim().toLowerCase() === "on" ? "on" : "off";
 }
 
-export function responseStreamingEnabled(preference: ResponseStreamingPreference = "off"): boolean {
-  return preference === "on";
-}
-
 /** Hide assistant token text on synthetic progress rows. Tool activity stays. */
 export function stripLiveStreamingProgress<
   T extends { id: string; blocks: readonly MessageBlock[] },

@@ -12,7 +12,6 @@ import {
   renderTokensCss,
   resolveAppearance,
   resolveAppearancePreference,
-  tokensForAppearance,
   UI_APPEARANCE_STORAGE_KEY,
   webDarkOverrides,
   webDarkTokens,
@@ -49,8 +48,6 @@ describe("appearance preference", () => {
   });
 
   it("returns distinct light and dark token sets", () => {
-    expect(tokensForAppearance("dark")).toBe(darkTokens);
-    expect(tokensForAppearance("light")).toBe(lightTokens);
     for (const key of Object.keys(darkTokens) as (keyof ColorTokens)[]) {
       if (
         key === "chatUserForeground" ||
@@ -80,16 +77,16 @@ describe("appearance preference", () => {
   });
 
   it("keeps user message surfaces muted, not cream invert", () => {
-    const dark = tokensForAppearance("dark");
-    const light = tokensForAppearance("light");
+    const dark = darkTokens;
+    const light = lightTokens;
     expect(dark.secondary).not.toBe(dark.primary);
     expect(light.secondary).not.toBe(light.primary);
     expect(dark.secondaryForeground).not.toBe(dark.primaryForeground);
   });
 
   it("separates user bubbles from bot bubbles and the sidebar from the app", () => {
-    const dark = tokensForAppearance("dark");
-    const light = tokensForAppearance("light");
+    const dark = darkTokens;
+    const light = lightTokens;
     expect(dark.chatUser).not.toBe(dark.muted);
     expect(light.chatUser).not.toBe(light.muted);
     expect(dark.sidebar).not.toBe(dark.background);
@@ -233,12 +230,12 @@ describe("web palette", () => {
     ["dark", darkTokens, webDarkOverrides, webDarkTokens],
     ["light", lightTokens, webLightOverrides, webLightTokens],
   ] as const)(
-    "differs from the %s mobile palette only in its overrides",
-    (theme, mobile, overrides, web) => {
+    "differs from the %s base palette only in its overrides",
+    (theme, base, overrides, web) => {
       expect(webTokensForAppearance(theme)).toBe(web);
-      for (const key of Object.keys(mobile) as (keyof ColorTokens)[]) {
+      for (const key of Object.keys(base) as (keyof ColorTokens)[]) {
         expect(web[key], key).toBe(
-          key in overrides ? overrides[key as keyof typeof overrides] : mobile[key],
+          key in overrides ? overrides[key as keyof typeof overrides] : base[key],
         );
       }
     },

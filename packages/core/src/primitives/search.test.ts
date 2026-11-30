@@ -1,7 +1,6 @@
 import type { SearchHit } from "@rakazo/contracts";
 import { describe, expect, it } from "vitest";
 import {
-  dedupeSearchHits,
   escapeJsonSearchWildcards,
   escapeSearchWildcards,
   extractLinksFromText,
@@ -363,18 +362,16 @@ describe("searchHitListKey", () => {
     const first = link("https://example.com/a");
     const second = link("https://example.com/b");
     expect(searchHitListKey(first)).not.toBe(searchHitListKey(second));
-    expect(dedupeSearchHits([first, second, first])).toEqual([first, second]);
   });
 
   it("keeps two files sent in the same message distinct", () => {
     const first = file("artifact-1");
     const second = file("artifact-2");
     expect(searchHitListKey(first)).not.toBe(searchHitListKey(second));
-    expect(dedupeSearchHits([first, second])).toEqual([first, second]);
   });
 
-  it("drops a repeated hit", () => {
+  it("gives a repeated hit the same key", () => {
     const hit = link("https://example.com/a");
-    expect(dedupeSearchHits([hit, { ...hit }])).toEqual([hit]);
+    expect(searchHitListKey({ ...hit })).toBe(searchHitListKey(hit));
   });
 });

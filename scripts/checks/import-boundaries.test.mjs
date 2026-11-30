@@ -23,35 +23,17 @@ const SERVER_PACKAGES = [
   "packages/db",
   "packages/memory",
 ];
-const CLIENT_CODE = [
-  "apps/mobile",
-  "apps/web",
-  "packages/chat-ui",
-  "packages/page-kit",
-  "packages/ui-web",
-];
+const CLIENT_CODE = ["apps/web", "packages/chat-ui", "packages/page-kit", "packages/ui-web"];
 const TESTKIT = "packages/testkit";
 // The testkit is the integration harness: its tests drive the whole API and the sandbox
 // supervisor, by name and through their exports maps. Tests that need an app live there.
 const TESTKIT_MAY_IMPORT = ["apps/api", "infra/sandboxes/supervisor"];
-// Code that runs on a server or in a desktop main process, beside the browser code of the same app.
-// Server code may import server packages; browser code may import neither.
-const SERVER_DIRS = ["apps/desktop/src/main", "apps/web/server"];
-const BROWSER_CODE = [
-  "apps/desktop/src/page-app-renderer",
-  "apps/desktop/src/preload",
-  "apps/desktop/src/setup-renderer",
-  "apps/mobile",
-  "apps/web/src",
-  "packages/chat-ui",
-  "packages/page-kit",
-  "packages/ui-web",
-];
+// Code that runs on a server, beside the browser code of the same app. Server code may import
+// server packages; browser code may import neither.
+const SERVER_DIRS = ["apps/web/server"];
+const BROWSER_CODE = ["apps/web/src", "packages/chat-ui", "packages/page-kit", "packages/ui-web"];
 // Core's Node-only modules, kept out of its main barrel.
 const SERVER_SUBPATH = /^@rakazo\/core\/node(?:\/|$)/;
-// The desktop build bundles workspace code into its output, and the packager copies every
-// package under "dependencies" into the app, so bundled packages belong in devDependencies.
-const BUNDLED = ["apps/desktop"];
 // Each provider implementation lives in providers/<family>/<provider id>/ and stands alone.
 const PROVIDER_FOLDER = /^packages\/adapters\/src\/providers\/[^/]+\/[^/]+\//;
 
@@ -93,8 +75,8 @@ const RULES = {
     fix: "Import a subpath the package exports; if none fits, add one to its package.json exports deliberately.",
   },
   runtime: {
-    title: "browser and renderer code never imports server or main-process code",
-    fix: "Code a page loads is bundled for the browser. Move what both sides need out of the server or main-process directory, or reach it over RPC or IPC.",
+    title: "browser code never imports server code",
+    fix: "Code a page loads is bundled for the browser. Move what both sides need out of the server directory, or reach it over RPC.",
   },
   server: {
     title: "UI packages and client apps never import server packages",
@@ -107,10 +89,6 @@ const RULES = {
   undeclared: {
     title: "imported workspace packages are declared dependencies",
     fix: 'Add it to this package.json as "workspace:*": under dependencies when shipped code imports it, under devDependencies when only tests do.',
-  },
-  bundled: {
-    title: "the desktop app lists the workspace packages it bundles as devDependencies",
-    fix: "The build compiles workspace code into the app, and the packager would also ship each of the package's own dependencies. Move it to devDependencies.",
   },
   unused: {
     title: "declared workspace dependencies are imported",
@@ -188,12 +166,11 @@ function externalPackage(specifier) {
  */
 function findEagerImports(sources) {
   // Client bundles split code with import() for load time, not to leave a package out.
-  const client = [...CLIENT_CODE, ...BUNDLED];
   const shipped = sources.filter(
     ({ file }) =>
       !isTestCode(file) &&
       !/(?:^|\/)scripts\//.test(file) &&
-      !client.some((dir) => file.startsWith(`${dir}/`)),
+      !CLIENT_CODE.some((dir) => file.startsWith(`${dir}/`)),
   );
   const lazy = new Set(
     shipped.flatMap(({ imports }) =>
@@ -305,7 +282,7 @@ function findViolations(sources, workspaces) {
       }
       if (target === TESTKIT && !testCode) flag("testkit");
       // Browser end-to-end specs run in Node and may seed the database.
-      // Every browser surface, including the desktop preload and setup renderer, is held to this.
+      // Every browser surface is held to this.
       const client = (CLIENT_CODE.includes(owner) || browser) && !under(SERVER_DIRS, file);
       if (SERVER_PACKAGES.includes(target) && client && !testCode) {
         flag("server");
@@ -318,15 +295,8 @@ function findViolations(sources, workspaces) {
     const file = `${workspace.dir}/package.json`;
     const dirOf = (name) => byName.get(name)?.dir;
     const declared = [...workspace.dependencies, ...workspace.devDependencies];
-    const bundled = BUNDLED.includes(workspace.dir);
-    const shippable = bundled ? declared : workspace.dependencies;
-    if (bundled) {
-      for (const name of workspace.dependencies) {
-        violations.push({ rule: "bundled", file, specifier: name });
-      }
-    }
     for (const target of used.named) {
-      const names = used.shipped.has(target) ? shippable : declared;
+      const names = used.shipped.has(target) ? workspace.dependencies : declared;
       if (!names.some((name) => dirOf(name) === target)) {
         violations.push({ rule: "undeclared", file, specifier: byDir.get(target).name });
       }
@@ -451,9 +421,6 @@ test("resolves specifiers to packages and reports each rule", () => {
     });
   const workspaces = [
     workspace("apps/api", ["core", "testkit"]),
-    workspace("apps/desktop", ["contracts"], {
-      devDependencies: { [scoped("core")]: "workspace:*" },
-    }),
     workspace("apps/web", ["ui-web", "db", "contracts"], {
       devDependencies: { [scoped("core")]: "workspace:*" },
     }),
@@ -466,7 +433,6 @@ test("resolves specifiers to packages and reports each rule", () => {
   const sources = [
     { file: "apps/api/src/index.ts", specifiers: [scoped("core"), scoped("testkit")] },
     { file: "apps/api/src/index.test.ts", specifiers: [scoped("testkit"), "./index.js"] },
-    { file: "apps/desktop/src/main/main.ts", specifiers: [scoped("core"), scoped("contracts")] },
     {
       file: "apps/web/src/app.tsx",
       specifiers: [
@@ -484,8 +450,6 @@ test("resolves specifiers to packages and reports each rule", () => {
       specifiers: ["../server/proxy.js", scoped("core/node/screen"), scoped("core")],
     },
     { file: "apps/web/src/page.test.tsx", specifiers: ["../server/proxy.js"] },
-    { file: "apps/desktop/src/preload/preload.cjs", specifiers: ["../main/ipc.js"] },
-    { file: "apps/desktop/src/preload/bridge.cjs", specifiers: [scoped("db")] },
     {
       file: "apps/web/server/proxy.ts",
       specifiers: [scoped("db"), scoped("core/node/screen"), "../src/shared.js"],
@@ -512,20 +476,16 @@ test("resolves specifiers to packages and reports each rule", () => {
       "app: packages/db/src/index.ts -> @rakazo/api",
       "app: packages/testkit/src/browser.ts -> @rakazo/web",
       "app: packages/testkit/src/index.ts -> ../../../apps/api/src/app.ts",
-      "bundled: apps/desktop/package.json -> @rakazo/contracts",
       "core: packages/core/src/index.ts -> @rakazo/db",
       "exports: apps/web/src/app.tsx -> @rakazo/ui-web/src/internal",
       "leaf: packages/contracts/src/index.ts -> @rakazo/core",
       "relative: apps/web/src/app.tsx -> ../../../packages/contracts/src/index.ts",
       "relative: packages/testkit/src/index.ts -> ../../../apps/api/src/app.ts",
       "relative: scripts/build.mjs -> ../packages/core/src/index.ts",
-      "runtime: apps/desktop/src/preload/preload.cjs -> ../main/ipc.js",
       "runtime: apps/web/src/page.tsx -> ../server/proxy.js",
       "runtime: apps/web/src/page.tsx -> @rakazo/core/node/screen",
-      "server: apps/desktop/src/preload/bridge.cjs -> @rakazo/db",
       "server: apps/web/src/app.tsx -> @rakazo/db",
       "testkit: apps/api/src/index.ts -> @rakazo/testkit",
-      "undeclared: apps/desktop/package.json -> @rakazo/db",
       "undeclared: apps/web/package.json -> @rakazo/core",
       "unused: packages/ui-web/package.json -> @rakazo/contracts",
       "vendor: packages/adapters/src/providers/computer/one/one-sandbox.ts -> ../two/two-sandbox.js",

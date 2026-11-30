@@ -1,12 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 import {
   createMcpAppHost,
-  MCP_APP_SHELL_HTML,
   mcpAppContentSecurityPolicy,
   mcpAppDocument,
   mcpAppDomains,
   mcpAppMessageText,
-  mcpAppShellDocument,
 } from "./mcp-app.js";
 
 describe("MCP app domains", () => {
@@ -88,23 +86,6 @@ describe("MCP app content policy", () => {
       /^<!DOCTYPE html><meta http-equiv="Content-Security-Policy" content="default-src 'none';/,
     );
     expect(app.body).toBe("<html><head><script>alert(1)</script></head><body>Hi</body></html>");
-  });
-});
-
-describe("MCP app shell", () => {
-  it("embeds the app for a one-document WebView without letting it close the script", () => {
-    const shell = mcpAppShellDocument({ head: "<meta>", body: "</script><b> </b>" });
-    expect(shell).toContain('window.__rakazoApp={"head":"\\u003cmeta>"');
-    expect(shell).not.toContain("</script><b>");
-    expect(shell).toContain("\\u2028");
-    // Minified code is full of `$&` and `$'`, which a string replacement would expand.
-    const code = '<script>a.replace(/x/, "$&$\'$`")</script>';
-    expect(mcpAppShellDocument({ head: "", body: code })).toContain(
-      JSON.stringify(code).replace(/</g, "\\u003c"),
-    );
-    expect(MCP_APP_SHELL_HTML).toContain("<!--rakazo-app-boot-->");
-    expect(MCP_APP_SHELL_HTML).toContain('sandbox="allow-scripts allow-forms"');
-    expect(MCP_APP_SHELL_HTML).not.toContain("allow-same-origin");
   });
 });
 

@@ -2,13 +2,7 @@ import type { AiConsentStatus } from "@rakazo/contracts";
 import { AI_DISCLOSURE_VERSION } from "@rakazo/contracts";
 import { describe, expect, it, vi } from "vitest";
 import { deferred } from "../primitives/async.test-support.js";
-import {
-  AiConsentBlocked,
-  aiConsentTarget,
-  aiConsentTargets,
-  aiDataUsesForProcedure,
-  ensureAiDataConsent,
-} from "./ai-consent.js";
+import { AiConsentBlocked, ensureAiDataConsent } from "./ai-consent.js";
 
 const status: AiConsentStatus = {
   scope: "account-space",
@@ -90,7 +84,7 @@ describe("foreground AI consent", () => {
       keys: ["model"],
     });
   });
-  it("does not prompt for already granted permissions or read-only procedures", async () => {
+  it("does not prompt for already granted permissions", async () => {
     const prompt = vi.fn();
     await ensureAiDataConsent({
       uses: ["model"],
@@ -102,28 +96,6 @@ describe("foreground AI consent", () => {
       allow: vi.fn(),
     });
     expect(prompt).not.toHaveBeenCalled();
-    expect(aiDataUsesForProcedure("threads/get")).toEqual([]);
-    expect(aiDataUsesForProcedure("threads/send")).toEqual(["model", "memory"]);
-    expect(aiDataUsesForProcedure("threads/sendWithRoutines")).toEqual(["model", "memory"]);
-    expect(aiDataUsesForProcedure("voice/prepare")).toEqual(["voice"]);
-    expect(
-      aiDataUsesForProcedure("routines/update", { routineId: "routine", active: false }),
-    ).toEqual([]);
-    expect(
-      aiDataUsesForProcedure("routines/update", { routineId: "routine", active: true }),
-    ).toEqual(["model", "memory"]);
-    expect(aiConsentTarget({ routineId: "routine-1" })).toEqual({ routineId: "routine-1" });
-    expect(aiConsentTarget({ botId: "bot", text: "hello" })).toEqual({ botId: "bot" });
-    // A voice request for the account's copy is asked about the account's provider.
-    expect(aiConsentTarget({ text: "hello", scope: "account" })).toEqual({
-      settingsScope: "account",
-    });
-    expect(aiConsentTarget({ botId: "bot", scope: "elsewhere" })).toEqual({ botId: "bot" });
-    expect(aiConsentTargets({ groupId: "group", routineIds: ["routine-1", "routine-2"] })).toEqual([
-      { groupId: "group" },
-      { routineId: "routine-1" },
-      { routineId: "routine-2" },
-    ]);
   });
   it("coalesces concurrent prompts and grants for one account-space recipient", async () => {
     const decision = deferred<boolean>();

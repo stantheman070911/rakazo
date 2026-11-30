@@ -33,7 +33,7 @@ export const LOGO_BODY_PATH =
 export const LOGO_LEFT_HAND_PATH = "M-2 74C7 68 22 75 26 83C31 93 26 102 19 107H-2Z";
 export const LOGO_RIGHT_HAND_PATH = "M102 73C92 68 78 75 74 83C69 93 74 102 81 107H102Z";
 
-/** Shared vector paint palette for web SVG and react-native-svg. */
+/** Shared vector paint palette for the web SVG avatar. */
 export function logoAvatarPaint(hex: string, originalOrange = false) {
   const full = hex.length === 4 ? `#${[...hex.slice(1)].map((c) => c + c).join("")}` : hex;
   const raw = originalOrange ? "#ff7b08" : full;

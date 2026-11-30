@@ -152,15 +152,3 @@ export function searchHitListKey(hit: SearchHit): string {
     hit.url ?? "",
   ].join("\u0000");
 }
-
-export function dedupeSearchHits(hits: readonly SearchHit[]): SearchHit[] {
-  const seen = new Set<string>();
-  const unique: SearchHit[] = [];
-  for (const hit of hits) {
-    const key = searchHitListKey(hit);
-    if (seen.has(key)) continue;
-    seen.add(key);
-    unique.push(hit);
-  }
-  return unique;
-}

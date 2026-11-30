@@ -1,13 +1,7 @@
 import type { Routine, RoutineEmailSenders } from "@rakazo/contracts";
-import {
-  DAY_MS,
-  isEndOfZonedDay,
-  wallClock,
-  zonedDateTime,
-  zonedEndDateTime,
-} from "../primitives/time.js";
+import { isEndOfZonedDay, wallClock, zonedDateTime, zonedEndDateTime } from "../primitives/time.js";
 import type { CronPreset } from "./schedule.js";
-import { isOneShotRoutineCrons, nextCronDateAcross, presetFromCron } from "./schedule.js";
+import { isOneShotRoutineCrons, presetFromCron } from "./schedule.js";
 
 /** The fields every routine editor changes; an editor that offers more triggers adds its own. */
 export type RoutineDraft = {
@@ -93,13 +87,6 @@ export function routineEndUpdate(
   const time = wallClock(saved, routine.timezone).slice(11);
   const moved = zonedDateTime(`${endsOn}T${time}`, routine.timezone);
   return { endsAt: moved?.toISOString() ?? endsAt };
-}
-
-export function defaultRoutineEndDay(crons: string[], timezone: string, now = new Date()): string {
-  const weekAhead = new Date(now.getTime() + 7 * DAY_MS);
-  const next = nextCronDateAcross(crons, now, timezone);
-  const later = next && next.getTime() > weekAhead.getTime() ? next : weekAhead;
-  return wallClock(later, timezone).slice(0, 10);
 }
 
 export function formatRoutineEnd(endsAt: string, timezone: string, locale: string): string {

@@ -9,11 +9,8 @@ const include = [
   "packages/*/src/**/*.test.{ts,tsx}",
   "infra/sandboxes/supervisor/src/**/*.test.ts",
   "infra/updater/src/**/*.test.ts",
-  "apps/desktop/src/**/*.test.ts",
   "apps/web/src/**/*.test.{ts,tsx}",
   "apps/web/server/**/*.test.ts",
-  "apps/mobile/{lib,components}/**/*.test.{ts,tsx}",
-  "apps/mobile/plugins/**/*.test.js",
   "apps/api/src/**/*.test.ts",
   "apps/worker/src/**/*.test.ts",
   "apps/cli/src/**/*.test.ts",
@@ -48,22 +45,11 @@ const isolated = include
   );
 
 export default defineConfig({
-  // Mobile imports its translation catalogs as `.po` files.
+  // Web imports its translation catalogs as `.po` files.
   // Some runs start outside the repo, so the config is named rather than searched for.
   plugins: [lingui({ configPath: path.join(root, "lingui.config.ts") })],
   resolve: {
     alias: [
-      {
-        // The published dist keeps JSX inside .js files, which vite cannot parse;
-        // tests load the package's shipped TypeScript source instead.
-        find: /^@ronradtke\/react-native-markdown-display$/,
-        replacement: fileURLToPath(
-          new URL(
-            "./packages/chat-ui/node_modules/@ronradtke/react-native-markdown-display/src/index.tsx",
-            import.meta.url,
-          ),
-        ),
-      },
       {
         find: /^@lingui\/core\/macro$/,
         replacement: fileURLToPath(
@@ -76,29 +62,9 @@ export default defineConfig({
           new URL("./packages/testkit/src/lingui-react-macro.ts", import.meta.url),
         ),
       },
-      {
-        // A native view; tests see its Markdown as text.
-        find: /^react-native-enriched-markdown$/,
-        replacement: fileURLToPath(
-          new URL("./packages/chat-ui/src/enriched-markdown-test-stub.tsx", import.meta.url),
-        ),
-      },
-      // Native-only transitive deps of the renderer contain uncompiled Flow
-      // source; stub them out in tests (they never render anyway).
-      ...["react-native-fit-image", "@react-native-vector-icons/material-design-icons"].map(
-        (dep) => ({
-          find: new RegExp(`^${dep.replace(/[/]/g, "\\/")}$`),
-          replacement: fileURLToPath(
-            new URL("./packages/chat-ui/src/native-test-stubs.tsx", import.meta.url),
-          ),
-        }),
-      ),
     ],
   },
   test: {
-    // Load the markdown renderer's shipped TypeScript source through vite so
-    // react-native can be mocked in node tests.
-    server: { deps: { inline: [/react-native-markdown-display/] } },
     environment: "node",
     setupFiles: ["./packages/testkit/src/pin-test-env.ts"],
     restoreMocks: true,

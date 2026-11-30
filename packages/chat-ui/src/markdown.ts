@@ -5,7 +5,7 @@ import { httpUrl } from "@rakazo/contracts";
 import { urlSite } from "@rakazo/core/egress";
 import LinkifyIt from "linkify-it";
 import type { ReactNode } from "react";
-import { createContext, useContext, useEffect, useMemo, useSyncExternalStore } from "react";
+import { createContext, useContext, useEffect, useSyncExternalStore } from "react";
 
 import remarkGfm from "remark-gfm";
 import remarkParse from "remark-parse";
@@ -186,46 +186,27 @@ export function withBlockMentions(
   });
 }
 
-type LinkifyRules = {
-  set(options: { fuzzyLink: boolean }): unknown;
-  add(schema: string, definition: null): unknown;
-};
-
-type LinkifyParser = {
-  set(options: { linkify: boolean }): unknown;
-  linkify: LinkifyRules;
-};
-
 type ExplicitLinkMatch = {
   index: number;
   lastIndex: number;
   url: string;
 };
 
-type ExplicitLinkify = LinkifyRules & {
+type ExplicitLinkify = {
+  set(options: { fuzzyLink: boolean }): unknown;
+  add(schema: string, definition: null): unknown;
   match(text: string): ExplicitLinkMatch[] | null;
 };
 
-function applyExplicitLinkRules(linkify: LinkifyRules) {
-  linkify.set({ fuzzyLink: false });
-  linkify.add("ftp:", null);
-  linkify.add("//", null);
-}
-
 /**
- * Turn bare http(s) URLs and email addresses into links, as the web renderer's GFM autolinks
- * do. Bare domains stay text: fuzzy matching would also link file names like setup.py or
- * notes.md. ftp: and protocol-relative URLs stay text because sanitizeMarkdownUrl would not
- * open them.
+ * Bare http(s) URLs and email addresses become links, as GFM autolinks do. Bare domains stay
+ * text: fuzzy matching would also link file names like setup.py or notes.md. ftp: and
+ * protocol-relative URLs stay text because sanitizeMarkdownUrl would not open them.
  */
-export function linkifyExplicitUrls<T extends LinkifyParser>(parser: T): T {
-  parser.set({ linkify: true });
-  applyExplicitLinkRules(parser.linkify);
-  return parser;
-}
-
 const plainTextLinkify: ExplicitLinkify = new LinkifyIt();
-applyExplicitLinkRules(plainTextLinkify);
+plainTextLinkify.set({ fuzzyLink: false });
+plainTextLinkify.add("ftp:", null);
+plainTextLinkify.add("//", null);
 
 const protocolPattern = /^([a-z][a-z\d+.-]*):/i;
 const safeProtocols = new Set(["http", "https", "mailto", "tel"]);
@@ -567,44 +548,6 @@ export function useLinkFavicon(href: string): { icon: string | null; unusable: (
       if (origin) setLinkFavicon(key, null);
     },
   };
-}
-
-/** The icons the API has for these links so far, by link. */
-export function useLinkFavicons(hrefs: readonly string[]): ReadonlyMap<string, string> {
-  const source = useContext(LinkFaviconsContext);
-  const paused = useContext(LinkFaviconsPausedContext);
-  const origins = [...new Set(hrefs.flatMap((href) => linkFaviconOrigin(href) ?? []))].sort();
-  const originList = JSON.stringify(origins);
-  // The joined icons are a string, so an unchanged answer keeps the same snapshot.
-  const snapshot = () =>
-    JSON.stringify(origins.map((origin) => linkFavicons.get(faviconKey(source, origin)) ?? null));
-  const icons = useSyncExternalStore(subscribeLinkFavicons, snapshot, snapshot);
-  useEffect(() => {
-    const shown: string[] = JSON.parse(originList);
-    const releases = shown.map((origin) => showFaviconLink(faviconKey(source, origin)));
-    return () => {
-      for (const release of releases) release();
-    };
-  }, [source, originList]);
-  useEffect(() => {
-    if (!source || paused) return;
-    for (const origin of JSON.parse(originList) as string[]) {
-      askForFavicon(source, origin, faviconKey(source, origin));
-    }
-  }, [source, paused, originList]);
-  return useMemo(() => {
-    const byOrigin = new Map<string, string>();
-    (JSON.parse(icons) as (string | null)[]).forEach((icon, index) => {
-      const origin = (JSON.parse(originList) as string[])[index];
-      if (icon && origin) byOrigin.set(origin, icon);
-    });
-    const byHref = new Map<string, string>();
-    for (const href of hrefs) {
-      const icon = byOrigin.get(linkFaviconOrigin(href) ?? "");
-      if (icon) byHref.set(href, icon);
-    }
-    return byHref;
-  }, [icons, originList, hrefs]);
 }
 
 export function closeUnterminatedFence(markdown: string): string {

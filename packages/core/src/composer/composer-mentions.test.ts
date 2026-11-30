@@ -9,7 +9,6 @@ import {
   partitionComposerMentions,
   resolveComposerSendPlan,
   routineScheduleSubtitle,
-  splitMentionText,
   stripMentionKinds,
   stripMentionToken,
   toThreadMentionPayload,
@@ -368,35 +367,5 @@ describe("filterComposerMentionTargets", () => {
       });
       expect(routed).toEqual(members.includes("All") ? ["All"] : members);
     }
-  });
-});
-
-describe("splitMentionText", () => {
-  const targets = [{ name: "Ada" }, { name: "Ada Lovelace" }, { name: "everyone" }];
-
-  it("cuts out each known @Name, longest name first, and keeps the rest as plain runs", () => {
-    expect(splitMentionText("hi @Ada Lovelace and @ada, @everyone!", targets)).toEqual([
-      { text: "hi " },
-      { text: "@Ada Lovelace", target: targets[1] },
-      { text: " and " },
-      { text: "@ada", target: targets[0] },
-      { text: ", " },
-      { text: "@everyone", target: targets[2] },
-      { text: "!" },
-    ]);
-  });
-
-  it("leaves text without a known name, an email address and a longer word alone", () => {
-    expect(splitMentionText("mail ada@example.test or @Adam", targets)).toEqual([
-      { text: "mail ada@example.test or @Adam" },
-    ]);
-  });
-
-  it("reads mentions the way group messages wake bots", () => {
-    expect(splitMentionText("请@Ada看下", targets)).toEqual([
-      { text: "请" },
-      { text: "@Ada", target: targets[0] },
-      { text: "看下" },
-    ]);
   });
 });

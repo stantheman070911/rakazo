@@ -242,7 +242,6 @@ const BLINK_STARTS_FOUR = [3200, 8900, 14200, 21100] as const;
 
 /** Cubic-bezier inversion matches native CSS timing, with no overshoot. */
 function ease(value: number, x1 = 0.45, x2 = 0.25): number {
-  "worklet";
   if (value <= 0) return 0;
   if (value >= 1) return 1;
   let low = 0;
@@ -258,7 +257,6 @@ function ease(value: number, x1 = 0.45, x2 = 0.25): number {
 }
 
 function sample(track: Track, progress: number, blink = false): number {
-  "worklet";
   for (let index = 1; index < track.length; index++) {
     const left = track[index - 1]!;
     const right = track[index]!;
@@ -271,7 +269,6 @@ function sample(track: Track, progress: number, blink = false): number {
 }
 
 function phase(elapsed: number, delay: number, period: number): number {
-  "worklet";
   return ((((elapsed - delay) % period) + period) % period) / period;
 }
 
@@ -286,7 +283,6 @@ export function logoAvatarFrame(
   elapsedMs: number,
   reduced = false,
 ): LogoAvatarFrame {
-  "worklet";
   const result: LogoAvatarFrame = {
     eyeX: 0,
     eyeY: 0,

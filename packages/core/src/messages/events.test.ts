@@ -18,7 +18,6 @@ import {
   redactSecrets,
   redactSecretsAfter,
   reduceLiveMessageBlocks,
-  responseStreamingEnabled,
   runFailureError,
   sanitizeJsonValue,
   sanitizeUtf16ForJson,
@@ -60,9 +59,6 @@ describe("response streaming preference", () => {
     expect(normalizeResponseStreamingPreference("")).toBe("off");
     expect(normalizeResponseStreamingPreference(null)).toBe("off");
     expect(normalizeResponseStreamingPreference("maybe")).toBe("off");
-    expect(responseStreamingEnabled()).toBe(false);
-    expect(responseStreamingEnabled("off")).toBe(false);
-    expect(responseStreamingEnabled("on")).toBe(true);
   });
 
   it("strips live token bubbles and leaves tool activity", () => {
