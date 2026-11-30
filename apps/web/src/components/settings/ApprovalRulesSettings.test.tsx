@@ -173,9 +173,7 @@ it("sets the mode, says what it does, and lists Auto only when an approval model
     await vi.waitFor(() =>
       expect(button(container, "Never ask")?.getAttribute("aria-pressed")).toBe("true"),
     );
-    expect(container.textContent).toContain(
-      "Asks only before purchases and the first use of your computer. Only Block rules apply.",
-    );
+    expect(container.textContent).toContain("Never asks. Only Block rules apply.");
     // No rules yet, so no rule groups.
     expect(container.querySelector('[data-testid^="approval-rules-"]')).toBeNull();
     await act(async () => root.unmount());

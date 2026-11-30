@@ -1,7 +1,5 @@
 // @vitest-environment jsdom
-import { readdirSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { AppLocaleSchema } from "@rakazo/contracts";
 import type { ReactElement } from "react";
 import { act, useState } from "react";
 import { createRoot } from "react-dom/client";
@@ -43,15 +41,8 @@ const PIXEL =
 const longRows = Array.from({ length: 250 }, (_, index) => [`Row ${index}`, index * 1000]);
 
 describe("page words", () => {
-  it("cover the app's shipped web languages", () => {
-    const here = dirname(fileURLToPath(import.meta.url));
-    const shipped = readdirSync(join(here, "../../../../packages/i18n/locales"), {
-      withFileTypes: true,
-    })
-      .filter((entry) => entry.isDirectory())
-      .map((entry) => entry.name)
-      .sort();
-    expect([...PAGE_LOCALES].sort()).toEqual(shipped);
+  it("cover every account language", () => {
+    expect([...PAGE_LOCALES].sort()).toEqual([...AppLocaleSchema.options].sort());
   });
 
   it("give every language every word, with the English placeholders and a plural fallback", () => {

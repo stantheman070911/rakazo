@@ -131,10 +131,6 @@ vi.mock("../../components/computers/ComputersUnavailableHint", () => ({
 vi.mock("../../lib/auth/auth", () => ({
   authClient: { changePassword: vi.fn(), updateUser: vi.fn() },
 }));
-vi.mock("../../lib/locale/i18n", () => ({
-  getActiveUiLocale: () => "en",
-  setUiLocale: (locale: string) => Promise.resolve(locale),
-}));
 vi.mock("../../lib/preferences/ui-appearance", () => ({
   getUiAppearancePreference: () => "system",
   setUiAppearance: vi.fn(),

@@ -6,8 +6,9 @@ Open **Settings** from the account menu (your avatar at the bottom of the sideba
 
 ## Preferences
 
-**Settings → General** holds your name, **Appearance** (light, dark or system), **Sidebar density**,
-**Language** and **Timezone**. Routines run on your timezone.
+**Settings → General** holds your name, **Appearance** (light, dark or system), **Sidebar density**
+and **Timezone**. Routines run on your timezone. The app is in English; your emails and your bot's
+computer use your browser's language.
 
 Under **Advanced**:
 

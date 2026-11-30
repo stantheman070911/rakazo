@@ -249,7 +249,6 @@ test("create, switch, rename and delete an organization", async ({ page }, testI
 const auditTest = test.extend({ locale: "de-DE", timezoneId: "America/New_York" });
 
 auditTest("owner activity log uses the UI language", async ({ page }, testInfo) => {
-  await page.addInitScript(() => localStorage.setItem("rakazo.uiLocale", "en"));
   await signup(page, `audit-log-${Date.now()}@rakazo.test`, "password12", "Audit Owner");
   await completeOnboarding(page);
   await rpc(page, "spaces/create", { name: "Audited space" });

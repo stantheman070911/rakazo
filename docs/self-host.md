@@ -5,8 +5,6 @@ Other self-hosted AI agents are compared on the [self-hosted AI agent](https://r
 
 The signed-in product is a long-running API, a Graphile Worker, Postgres, and a computer provider (Docker supervisor, E2B, Daytona, CreateOS, or Boat). It is not a static site.
 
-English | [简体中文](./zh-CN/self-host.md)
-
 ## What you need
 
 - A server with 2 vCPUs and 4 GB of RAM. Rakazo itself uses about 1 GB; each running bot computer
@@ -169,7 +167,7 @@ Compose bot homes mount only their own subdirectory of the application volume us
   [Docker computers](./self-host-docker-computers.md): where bot computers run and how they are
   limited.
 - [Kubernetes / k3s installation](./self-host-kubernetes.md): a staged single-node recipe,
-  computer isolation and login-gate troubleshooting ([한국어](./ko-KR/self-host-kubernetes.md)).
+  computer isolation and login-gate troubleshooting.
 - [Storage and encryption](./self-host-storage.md): content encryption, object storage and upload
   limits.
 - [Production deployment](./self-host-production.md): a public single-VM install with automatic

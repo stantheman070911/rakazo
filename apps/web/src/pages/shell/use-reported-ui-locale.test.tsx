@@ -3,8 +3,6 @@ import { act } from "react";
 import type { Root } from "react-dom/client";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { activateUiLocale, setCatalogLoadersForTests } from "../../lib/locale/i18n";
-import { UI_LOCALES } from "../../lib/locale/ui-locale";
 import type { createSpaceRpc } from "../../lib/query/rpc";
 import { useReportedUiLocale } from "./use-reported-ui-locale";
 
@@ -18,14 +16,9 @@ function Reporter({ saved }: { saved: string | null | undefined }) {
   return null;
 }
 
-beforeEach(async () => {
+beforeEach(() => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
-  setCatalogLoadersForTests(
-    Object.fromEntries(
-      UI_LOCALES.map((locale) => [locale, async () => ({ messages: {} })]),
-    ) as never,
-  );
-  await activateUiLocale("es");
+  vi.spyOn(navigator, "language", "get").mockReturnValue("es-MX");
   update.mockClear();
   container = document.createElement("div");
   document.body.append(container);
@@ -35,22 +28,15 @@ beforeEach(async () => {
 afterEach(() => {
   act(() => root.unmount());
   container.remove();
-  setCatalogLoadersForTests(null);
-  vi.unstubAllGlobals();
 });
 
-it("saves the app language when the account has another, then each one picked", async () => {
+it("saves the browser's language when the account has another", () => {
   act(() => root.render(<Reporter saved="en" />));
   expect(update).toHaveBeenCalledWith({ locale: "es" });
-
-  await act(() => activateUiLocale("de"));
-  expect(update).toHaveBeenLastCalledWith({ locale: "de" });
-  expect(update).toHaveBeenCalledTimes(2);
 });
 
-it("leaves a matching account and an older server alone", async () => {
+it("leaves a matching account and an older server alone", () => {
   act(() => root.render(<Reporter saved="es" />));
   act(() => root.render(<Reporter saved={undefined} />));
-  await act(() => activateUiLocale("fr"));
   expect(update).not.toHaveBeenCalled();
 });

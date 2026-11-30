@@ -8,7 +8,7 @@ import {
   VOICE_RESPONSE_TIMEOUT_MS,
   withAbort,
 } from "@rakazo/core";
-import { getActiveUiLocale } from "../locale/i18n.js";
+import { browserLocale } from "../locale/ui-locale.js";
 import { selectedSpaceId, withSpaceHeaders } from "../query/rpc.js";
 import { errorText, voiceAccountErrorText } from "../query/user-error.js";
 import { ensureVoiceConsent, invalidateVoiceConsent } from "./voice-consent.js";
@@ -97,17 +97,17 @@ const RESTART_BACKOFF_AFTER = 2;
 const RESTART_BACKOFF_MS = 900;
 const RESTART_GIVE_UP_AFTER = 4;
 
-/** English UI follows the browser; other UI languages keep matching regional variants. */
+/** The browser's language, with its regional variant when it has one. */
 export function recognitionLanguage(): string {
-  return recognitionLocaleTag(getActiveUiLocale(), navigator.language);
+  return recognitionLocaleTag(browserLocale(), navigator.language);
 }
 
 /**
- * Language hint for server transcription: the primary subtag of the app's own locale
+ * Language hint for server transcription: the primary subtag of the browser's app language
  * (`es`, `pt`, `zh`). Undefined leaves detection to the provider.
  */
 export function transcriptionLanguage(): string | undefined {
-  const tag = speechLocaleTag(getActiveUiLocale());
+  const tag = speechLocaleTag(browserLocale());
   return tag ? tag.split("-")[0]?.toLowerCase() : undefined;
 }
 

@@ -9,44 +9,6 @@ import {
   signup,
 } from "../helpers/helpers";
 
-test(
-  "Korean webhook routine keeps its URL and header value in English",
-  { tag: "@nightly" },
-  async ({ page }, testInfo) => {
-    const stamp = Date.now();
-    const userName = `Korean Routine ${stamp}`;
-    await signup(page, `routine-ko-${stamp}@rakazo.test`, "password12", userName);
-    await completeOnboarding(page);
-
-    await page.getByRole("button", { name: new RegExp(userName) }).click();
-    await page.getByRole("button", { name: "Settings", exact: true }).click();
-    const settings = page.getByTestId("user-settings");
-    await settings.getByTestId("ui-locale-select").click();
-    await page.getByRole("option", { name: "한국어", exact: true }).click();
-    await page.getByRole("button", { name: "계정 설정 닫기" }).click();
-
-    await openBotPanel(page);
-    await page.getByTestId("routine-create-button").click();
-    await page.getByPlaceholder("이 루틴의 이름을 정하세요").fill("한국어 웹훅 확인");
-    await page
-      .getByPlaceholder("이 루틴이 실행될 때마다 무엇을 해야 하나요?")
-      .fill("웹훅을 확인합니다.");
-    await page.getByRole("button", { name: "트리거 추가" }).click();
-    await page.getByRole("menuitem", { name: "웹훅", exact: true }).click();
-
-    await expect(page.getByText("웹훅이 실행될 때", { exact: true })).toBeVisible();
-    await expect(page.getByText("저장 후 사용 가능", { exact: true })).toBeVisible();
-    const saved = page.waitForResponse(
-      (response) => response.url().includes("/rpc/routines/create") && response.ok(),
-    );
-    await page.getByRole("button", { name: "저장", exact: true }).click();
-    await saved;
-    await expect(page.getByRole("button", { name: "URL 복사", exact: true })).toBeVisible();
-    await expect(page.getByText(/^Authorization: Bearer /)).toBeVisible();
-    await captureScreenshot(page, testInfo, "routine-webhook-ko");
-  },
-);
-
 test("routine test-run completes and survives reload", async ({ page }, testInfo) => {
   const stamp = Date.now();
   await signup(page, `routine-${stamp}@rakazo.test`, "password12", "Routine");

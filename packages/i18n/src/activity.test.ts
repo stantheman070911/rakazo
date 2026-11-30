@@ -1,20 +1,11 @@
-import { i18n } from "@lingui/core";
 import type { RunActivityRow } from "@rakazo/contracts";
-import { afterEach, describe, expect, it } from "vitest";
-import { messages as germanMessages } from "../locales/de/messages.po";
+import { describe, expect, it } from "vitest";
 import {
   activityPreview,
   formatRelativeTime,
   routineRunLateLabel,
   runStatusLabel,
 } from "./activity";
-
-function german() {
-  i18n.load("de", germanMessages);
-  i18n.activate("de");
-}
-
-afterEach(() => i18n.activate("en"));
 
 describe("formatRelativeTime", () => {
   const now = new Date("2026-01-01T12:00:00.000Z");
@@ -76,24 +67,20 @@ describe("activityPreview", () => {
         ...overrides,
       });
     expect(preview()).toBe("Update from Maya: Ready");
-    german();
-    expect(preview()).toBe("Update von Maya: Ready");
     expect(preview({ agentMessage: { fromBotName: "Maya", kind: "update", text: "" } })).toBe(
-      "Update von Maya",
+      "Update from Maya",
     );
     expect(preview({ agentMessage: { fromBotName: " ", kind: "request", text: "Ready" } })).toBe(
-      "Ein anderer Agent fragt: Ready",
+      "Another agent asked: Ready",
     );
     expect(preview({ agentMessage: { fromBotName: " ", kind: "request", text: "" } })).toBe(
-      "Ein anderer Agent fragt",
+      "Another agent asked",
     );
     expect(preview({ agentMessage: { fromBotName: "Maya", kind: "request", text: "Ready" } })).toBe(
-      "Maya fragt: Ready",
+      "Maya asked: Ready",
     );
     expect(preview({ agentMessage: null, promptSnippet: "" })).toBe("");
-    expect(preview({ agentMessage: { kind: "unknown" } })).toBe(
-      "Nachricht von einem anderen Agenten",
-    );
+    expect(preview({ agentMessage: { kind: "unknown" } })).toBe("Message from another agent");
   });
 
   it("preserves composed snippets from older servers without agentMessage", () => {
@@ -120,7 +107,7 @@ describe("routineRunLateLabel", () => {
     messageId: null,
   };
 
-  it("labels only a run that started late, in the active language", () => {
+  it("labels only a run that started late", () => {
     expect(routineRunLateLabel(run)).toBeUndefined();
     expect(routineRunLateLabel({ ...run, lateSince: "2026-01-02T11:40:00Z" })).toBe(
       "Started 20m late",
@@ -128,9 +115,8 @@ describe("routineRunLateLabel", () => {
     expect(routineRunLateLabel({ ...run, lateSince: "2026-01-02T09:30:00Z" })).toBe(
       "Started 2h late",
     );
-    german();
     expect(routineRunLateLabel({ ...run, lateSince: "2025-12-30T12:00:00Z" })).toBe(
-      "3 T. verspätet gestartet",
+      "Started 3d late",
     );
   });
 });

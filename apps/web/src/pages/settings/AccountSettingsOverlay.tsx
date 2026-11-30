@@ -6,7 +6,6 @@ import type {
   SignInProvider,
 } from "@rakazo/contracts";
 import {
-  APP_LOCALE_LABELS,
   accountDisplay,
   displayName,
   localTimezone,
@@ -26,7 +25,7 @@ import {
   ToggleGroupItem,
 } from "@rakazo/ui-web";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { AccountAccess, LinkSsoRow } from "../../components/account/AccountAccess";
 import { PasskeySettings } from "../../components/account/PasskeySettings";
 import { SuccessPop } from "../../components/ai/primitives";
@@ -45,11 +44,8 @@ import { fetchAuthCapabilities } from "../../lib/auth/auth-capabilities";
 import { usePasskeysSupported } from "../../lib/auth/passkeys";
 import { toolActivityPreference } from "../../lib/chat/tool-activity-preference";
 import { composerEnterToSendPreference } from "../../lib/composer/composer-enter-to-send-pref";
-import { getActiveUiLocale, setUiLocale } from "../../lib/locale/i18n";
 import { keepTimezone } from "../../lib/locale/kept-timezone";
 import { timezoneOptions } from "../../lib/locale/local-timezone";
-import type { UiLocale } from "../../lib/locale/ui-locale";
-import { UI_LOCALES } from "../../lib/locale/ui-locale";
 import type { BotsSidebarDensity } from "../../lib/preferences/bots-sidebar-density-pref";
 import { botsSidebarDensityPreference } from "../../lib/preferences/bots-sidebar-density-pref";
 import {
@@ -129,8 +125,6 @@ export function GeneralSettingsPanels({
   }
 
   const [accountSecurity, setAccountSecurity] = useState<AccountSecurity | null>(null);
-  const [locale, setLocale] = useState<UiLocale>(() => getActiveUiLocale());
-  const localeRequestRef = useRef(0);
   const [appearance, setAppearance] = useState<AppearancePreference>(() =>
     getUiAppearancePreference(),
   );
@@ -208,16 +202,6 @@ export function GeneralSettingsPanels({
   });
   const timezonePending = timezoneSave.pending;
   const selectedTimezone = timezone ?? deviceTimezone;
-
-  function chooseLocale(next: UiLocale) {
-    if (next === locale) return;
-    const requestId = ++localeRequestRef.current;
-    setLocale(next);
-    void setUiLocale(next).then((activated) => {
-      if (requestId !== localeRequestRef.current) return;
-      setLocale(activated);
-    });
-  }
 
   function chooseTimezone(next: string) {
     if (!onTimezoneChange || timezonePending || next === timezone) return;
@@ -386,10 +370,6 @@ export function GeneralSettingsPanels({
               </ToggleGroupItem>
             </ToggleGroup>
           }
-        />
-        <SettingsRow
-          label={<Trans>Language</Trans>}
-          control={<UiLocalePicker value={locale} onChange={chooseLocale} />}
         />
         {onTimezoneChange ? (
           <div data-testid="timezone-settings">
@@ -797,28 +777,5 @@ function AppearancePicker({
         </ToggleGroupItem>
       ))}
     </ToggleGroup>
-  );
-}
-
-function UiLocalePicker({
-  value,
-  onChange,
-}: {
-  value: UiLocale;
-  onChange: (locale: UiLocale) => void;
-}) {
-  const { t } = useLingui();
-  return (
-    <OptionSelect
-      className="w-56 max-w-full"
-      data-testid="ui-locale-select"
-      aria-label={t`Language`}
-      options={UI_LOCALES.map((code) => ({
-        value: code,
-        label: APP_LOCALE_LABELS[code],
-      }))}
-      value={value}
-      onValueChange={onChange}
-    />
   );
 }

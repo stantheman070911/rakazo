@@ -22,7 +22,7 @@ Test processes (`NODE_ENV=test`) do not load `.env`. `AGENT_RUNTIME=scripted`, `
 
 ## Strings
 
-Write UI strings with Lingui's `t` or `<Trans>` and leave the `messages.po` catalogs alone; untranslated strings show in English.
+The UI is English only. Write UI strings with Lingui's `t` or `<Trans>`, then run `pnpm intl:extract` and commit `packages/i18n/locales/en/messages.po`.
 
 ## Secrets
 

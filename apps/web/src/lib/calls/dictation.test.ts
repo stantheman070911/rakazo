@@ -1278,13 +1278,8 @@ describe("Dictation web speech", () => {
     return { transcript, isFinal: true };
   }
 
-  it("listens in the language the app is set to", async () => {
-    vi.stubGlobal("localStorage", {
-      getItem: (key: string) => (key === "rakazo.uiLocale" ? "nl" : null),
-      setItem: () => undefined,
-      removeItem: () => undefined,
-      clear: () => undefined,
-    });
+  it("listens in the browser's language", async () => {
+    vi.stubGlobal("navigator", { language: "nl" });
 
     const dictation = new Dictation();
     await dictation.listen({ mode: "hold", onFinal: () => undefined });
@@ -1301,34 +1296,13 @@ describe("Dictation web speech", () => {
     expect(instances[0]?.lang).toBe("es-CL");
   });
 
-  it("keeps the app's language when the browser speaks another one", async () => {
-    vi.stubGlobal("navigator", { language: "de-DE" });
-    vi.stubGlobal("localStorage", {
-      getItem: (key: string) => (key === "rakazo.uiLocale" ? "es" : null),
-      setItem: () => undefined,
-      removeItem: () => undefined,
-      clear: () => undefined,
-    });
-
-    const dictation = new Dictation();
-    await dictation.listen({ mode: "hold", onFinal: () => undefined });
-
-    expect(instances[0]?.lang).toBe("es-ES");
-  });
-
   it.each([
     ["es-CL", "es-CL"],
     ["es-419", "es-MX"],
     ["es_AR", "es-AR"],
     ["it-IT", "it-IT"],
-  ])("follows browser %s as %s when the UI is English", async (browser, expected) => {
+  ])("follows browser %s as %s", async (browser, expected) => {
     vi.stubGlobal("navigator", { language: browser });
-    vi.stubGlobal("localStorage", {
-      getItem: (key: string) => (key === "rakazo.uiLocale" ? "en" : null),
-      setItem: () => undefined,
-      removeItem: () => undefined,
-      clear: () => undefined,
-    });
 
     const dictation = new Dictation();
     await dictation.listen({ mode: "hold", onFinal: () => undefined });

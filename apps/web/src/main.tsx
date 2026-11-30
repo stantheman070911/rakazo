@@ -10,8 +10,6 @@ import { App } from "./App";
 import { I18nBootstrap } from "./components/I18nBootstrap";
 import { captureReferral } from "./lib/billing/referral";
 import { webLogoAvatarActivity } from "./lib/bots/logo-avatar-activity";
-import { applyUiDirection } from "./lib/locale/apply-ui-direction";
-import { resolveUiLocale } from "./lib/locale/ui-locale";
 import { clientUpdates } from "./lib/platform/client-update";
 import { reportCaughtReactError } from "./lib/platform/monitoring";
 import { markAfterPaint, markOnce } from "./lib/platform/performance";
@@ -27,7 +25,6 @@ installPreloadRecovery();
 clientUpdates().install();
 registerServiceWorker();
 lockStandaloneZoom();
-applyUiDirection(resolveUiLocale());
 applyUiAppearance();
 captureReferral(window.location.search);
 

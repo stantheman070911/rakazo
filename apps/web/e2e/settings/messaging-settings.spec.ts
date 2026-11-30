@@ -234,26 +234,17 @@ test("messaging settings show linked chat apps, channels, connections, and team 
   await expect(conversationSettings.getByText("GitHub")).toBeVisible();
   await captureScreenshot(page, testInfo, "messaging-team-conversation-settings");
   await settings.getByTestId("settings-nav-general").click();
-  await settings.getByTestId("ui-locale-select").click();
-  await page.getByRole("option", { name: "한국어", exact: true }).click();
-  await expect(settings.getByTestId("settings-nav-messaging")).toHaveText("메시징");
   await settings.getByTestId("settings-nav-messaging").click();
 
   await expect(messagingSettings).toBeVisible();
   await expect(messagingSettings.getByText("+15551230001, Chief")).toBeVisible();
   await expect(messagingSettings.getByText("424242, Lead")).toBeVisible();
-  // The request sentences follow the new language too.
-  await expect(messagingSettings.getByText("Chief이(가) Family에 초대되었습니다")).toBeVisible();
-  await expect(
-    messagingSettings.getByText("Dana님의 Assistant이(가) Chief에 연결하려고 합니다"),
-  ).toBeVisible();
-  await expect(messagingSettings.getByRole("button", { name: "허용" })).toHaveCount(2);
 
   await messagingSettings.getByRole("button", { name: /iMessage/ }).click();
   await page.getByRole("menuitem", { name: "Lead", exact: true }).click();
   await expect(page.getByTestId("messaging-link-code")).toContainText("ABCD-2345");
   await expect(page.getByTestId("messaging-link-code")).toContainText("+15550001111");
-  await captureScreenshot(page, testInfo, "messaging-settings-ko");
+  await captureScreenshot(page, testInfo, "messaging-settings-link-code");
 });
 
 test("Slack setup has one Connect action that opens workspace authorization", async ({

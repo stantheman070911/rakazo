@@ -122,7 +122,7 @@ export function ApprovalRulesSettings({ scope }: { scope: SettingsScope }) {
       : autoReview?.mode === "auto"
         ? t`A model approves routine actions and asks you about the rest.`
         : autoReview?.mode === "never"
-          ? t`Asks only before purchases and the first use of your computer. Only Block rules apply.`
+          ? t`Never asks. Only Block rules apply.`
           : autoReview?.mode === "ask"
             ? t`Asks before sending, spending or changing anything in your apps.`
             : null;

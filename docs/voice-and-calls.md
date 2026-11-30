@@ -64,9 +64,8 @@ Choose **Device voice** in a bot's settings to have the phone read its replies. 
 language still uses the configured provider to transcribe your microphone audio.
 
 During calls, the microphone stays closed while the bot speaks and reopens after a short pause to
-avoid picking up the reply from the speaker. When the app is in English, on-device speech
-recognition follows the phone's preferred language. To use Portuguese recognition on a phone
-set to English, choose **Português (Brasil)** in **Settings → General → Language**.
+avoid picking up the reply from the speaker. On-device speech recognition follows the browser's
+preferred language.
 
 On Android, a call keeps going with the screen off.
 
