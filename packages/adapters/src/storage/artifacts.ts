@@ -3,13 +3,7 @@ import { constants } from "node:fs";
 import type { FileHandle } from "node:fs/promises";
 import { mkdir, open, readdir, rename, rm, stat } from "node:fs/promises";
 import path from "node:path";
-import type {
-  AdapterContext,
-  ArtifactPut,
-  ArtifactStore,
-  NotificationMessage,
-  NotificationProvider,
-} from "@rakazo/adapter-kit";
+import type { AdapterContext, ArtifactPut, ArtifactStore } from "@rakazo/adapter-kit";
 import type { ContentKeyRing } from "@rakazo/db";
 import {
   artifactKeyId,
@@ -250,22 +244,5 @@ export class LocalArtifactStore implements ArtifactStore {
       await source.close();
       await rm(temp, { force: true });
     }
-  }
-}
-
-export class CapturingNotificationProvider implements NotificationProvider {
-  readonly sent: NotificationMessage[] = [];
-
-  describe() {
-    return {
-      id: "capturing",
-      contractVersion: "1",
-      adapterVersion: "0.1.0",
-      capabilities: { push: false, email: false },
-    };
-  }
-
-  async send(message: NotificationMessage, _context: AdapterContext): Promise<void> {
-    this.sent.push(message);
   }
 }

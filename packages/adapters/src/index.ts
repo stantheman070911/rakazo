@@ -198,7 +198,6 @@ export * from "./providers/web/fake/fake-web.js";
 export * from "./providers/web/keenable/keenable-web.js";
 export * from "./providers/web/keyless-http/keyless-http-web.js";
 export * from "./providers/web/parallel/parallel-web.js";
-export * from "./routines/release-watch.js";
 export { releaseRoutineBackoffs } from "./routines/routine-backoff.js";
 export {
   routineEndError,

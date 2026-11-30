@@ -20,7 +20,7 @@ const found = scan(rules, repoFiles());
 
 test("counts source files above 1,000 lines", () => {
   const text = "line\n".repeat(1000);
-  for (const file of ["packages/core/src/task.ts", "packages/testkit/src/cli/flows.ts"]) {
+  for (const file of ["packages/core/src/task.ts", "packages/testkit/src/cli/harness.ts"]) {
     assert.deepEqual(countFileLines(text, file), []);
     assert.deepEqual(countFileLines(`${text}line`, file), [
       { line: 1001, text: "1001 lines, limit 1000" },
@@ -28,15 +28,12 @@ test("counts source files above 1,000 lines", () => {
   }
 });
 
-test("exempts tests and evals from the file line limit", () => {
+test("exempts tests from the file line limit", () => {
   const text = "line\n".repeat(3000);
   for (const file of [
     "packages/core/src/task.test.ts",
     "apps/web/e2e/task.spec.ts",
     "infra/sandboxes/computer/test_task.py",
-    "packages/testkit/src/cli/evals.ts",
-    "packages/testkit/src/cli/approval-eval.ts",
-    "packages/testkit/src/evals/suites/recall.ts",
   ]) {
     assert.deepEqual(countFileLines(text, file), [], file);
   }

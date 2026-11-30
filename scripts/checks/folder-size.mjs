@@ -1,9 +1,9 @@
-// How many non-test, non-eval code files sit directly in each folder. A folder past the limit mixes modules that
+// How many non-test code files sit directly in each folder. A folder past the limit mixes modules that
 // should be grouped by topic, the same way a file past its line limit mixes responsibilities.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { isEvalFile, isTestFile } from "./file-kinds.mjs";
+import { isTestFile } from "./file-kinds.mjs";
 import { repoFiles } from "./ratchets.mjs";
 
 export const LIMIT = 40;
@@ -21,7 +21,7 @@ export function folderCounts(files) {
   const counts = new Map();
   for (const file of files) {
     if (!CODE.test(file) || IGNORED.some((pattern) => pattern.test(file))) continue;
-    if (isTestFile(file) || isEvalFile(file)) continue;
+    if (isTestFile(file)) continue;
     const folder = path.posix.dirname(file);
     counts.set(folder, (counts.get(folder) ?? 0) + 1);
   }

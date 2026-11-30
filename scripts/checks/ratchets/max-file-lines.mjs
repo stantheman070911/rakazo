@@ -1,14 +1,14 @@
-import { isEvalFile, isTestFile } from "../file-kinds.mjs";
+import { isTestFile } from "../file-kinds.mjs";
 
 const SOURCE_LIMIT = 1000;
 
-export const message = `A new source file may not exceed ${SOURCE_LIMIT} lines. Tests and evals are exempt. Split the file along its responsibilities; do not add it to the frozen list.`;
+export const message = `A new source file may not exceed ${SOURCE_LIMIT} lines. Tests are exempt. Split the file along its responsibilities; do not add it to the frozen list.`;
 
 export const include = ["**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs,css,py,sh,swift,kt}"];
 
 /** One hit for a source file over the limit. */
 export function count(text, file) {
-  if (isTestFile(file) || isEvalFile(file)) return [];
+  if (isTestFile(file)) return [];
   let lines = text.endsWith("\n") || text === "" ? 0 : 1;
   for (let at = text.indexOf("\n"); at !== -1; at = text.indexOf("\n", at + 1)) lines += 1;
   return lines > SOURCE_LIMIT

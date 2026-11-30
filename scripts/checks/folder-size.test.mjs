@@ -11,7 +11,7 @@ test(`no folder holds more than ${LIMIT} code files, or its frozen count`, () =>
   assert.deepEqual(
     over,
     [],
-    `Group these folders' files into topic folders (limit ${LIMIT} code files each, excluding tests and evals). Folders already past it are frozen in scripts/checks/folder-size.baseline.json and may only shrink; after shrinking one, run node scripts/checks/folder-size.mjs --tighten.\n${over.map(({ folder, count, allowed }) => `  ${folder}: ${count} files, allowed ${allowed}`).join("\n")}`,
+    `Group these folders' files into topic folders (limit ${LIMIT} code files each, excluding tests). Folders already past it are frozen in scripts/checks/folder-size.baseline.json and may only shrink; after shrinking one, run node scripts/checks/folder-size.mjs --tighten.\n${over.map(({ folder, count, allowed }) => `  ${folder}: ${count} files, allowed ${allowed}`).join("\n")}`,
   );
 });
 
@@ -24,7 +24,7 @@ test("the baseline only freezes folders past the limit, in order", () => {
   }
 });
 
-test("counts direct children and skips tests, evals, generated files and vendor files", () => {
+test("counts direct children and skips tests, generated files and vendor files", () => {
   const counts = folderCounts([
     "a/one.ts",
     "a/two.test.ts",
@@ -34,13 +34,9 @@ test("counts direct children and skips tests, evals, generated files and vendor 
     "a/capture.c",
     "a/b/three.ts",
     "db/generated/client.ts",
-    "packages/testkit/src/cli/evals.ts",
-    "packages/testkit/src/cli/approval-eval.ts",
-    "packages/testkit/src/cli/flows.ts",
-    "packages/testkit/src/evals/suites/recall.ts",
     "packages/ui-web/src/components/ui/button.tsx",
   ]);
-  assert.deepEqual(Object.fromEntries(counts), { a: 2, "a/b": 1, "packages/testkit/src/cli": 1 });
+  assert.deepEqual(Object.fromEntries(counts), { a: 2, "a/b": 1 });
   assert.deepEqual(oversized(new Map([["a", LIMIT + 2]]), { a: LIMIT + 5 }), []);
   assert.deepEqual(oversized(new Map([["a", LIMIT + 2]]), {}), [
     { folder: "a", count: LIMIT + 2, allowed: LIMIT },
