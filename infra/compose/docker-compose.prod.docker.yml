@@ -8,9 +8,8 @@
 #
 # The base file alone keeps the remote-provider (E2B) topology. Adding this file
 # flips the default SANDBOX_PROVIDER to docker and adds the in-stack supervisor,
-# matching docker-compose.images.yml. When the `updater` profile is enabled too,
-# mirror the file list into RAKAZO_COMPOSE_FILE and add supervisor to
-# RAKAZO_UPDATE_SERVICES (see docs/self-host-upgrading.md).
+# matching docker-compose.images.yml. List both files in RAKAZO_COMPOSE_FILE so
+# the backup and deploy scripts use the same stack.
 
 services:
   # One-shot stub whose build produces the image the supervisor launches bot
@@ -53,7 +52,7 @@ services:
       - appdata:/data
 
   # Runs from the app image and holds the Docker socket, which is root-equivalent
-  # on the host, so it is scoped like the updater: no `ports`, no `env_file`, and
+  # on the host, so it is narrowly scoped: no `ports`, no `env_file`, and
   # only the internal `app` network. Caddy has no route to it. Compose labels the
   # container with the project, which is how it finds the `web` screen proxy to
   # join each bot network.

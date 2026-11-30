@@ -1,6 +1,6 @@
 # Repo checks
 
-Fast, offline checks of repo conventions. Run them with `pnpm checks`; CI runs every `*.test.mjs` here in the lint job, so keep each one to plain Node with no build step and well under a second.
+Fast, offline checks of repo conventions. Run them with `pnpm checks`; CI runs them in its checks job, so keep each one to plain Node with no build step and well under a second.
 
 ## Ratchets
 

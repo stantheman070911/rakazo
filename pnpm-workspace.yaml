@@ -3,7 +3,6 @@ packages:
   - "packages/*"
   - "infra/sandboxes/protected-browser"
   - "infra/sandboxes/supervisor"
-  - "infra/updater"
 
 engineStrict: true
 strictPeerDependencies: false

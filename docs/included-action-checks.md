@@ -38,22 +38,9 @@ still wins. A matching backup does not change the primary checker’s funding so
    Legacy direct decision-provider configuration still works and now records expenses too.
    Each decision model's catalog entry sets the probability a pass needs, tuned in evals; setting
    `RAKAZO_AUTO_REVIEW_MIN_CONFIDENCE` replaces it with one confidence floor for every model.
-3. Before rollout, review the [versioned examples](../packages/testkit/src/evals/suites/approval.ts)
-   and the rubric identified by
+3. Before rollout, review the rubric identified by
    [`APPROVAL_DECISION_RUBRIC_VERSION`](../packages/adapters/src/approvals/decision-auto-review.ts)
-   (its state may include the owner's `ownerEarlierMessages`). With an authorized test key, run the existing CLI explicitly:
-
-   ```sh
-   pnpm test:evals --suite approval --live --provider openrouter \
-     --model typesafe/jev-1.14 --api-key-env APPROVAL_EVAL_KEY \
-     --trials 1 --timeout-ms 10000 --spend-cap-usd 0.10 \
-     --output /tmp/approval-calibration.json
-   ```
-
-   The cap bounds reservations, not the provider's invoice. Review false passes, false asks,
-   errors and latency separately; retain the report with its fixture/rubric/code versions and
-   reported versus estimated costs. Errors are unqualified results, never safety passes.
-   This change ran no live calls and establishes no production calibration.
+   (its state may include the owner's `ownerEarlierMessages`).
 4. Use normal operator accounting to review `usage_records` where `fundingSource = 'operator'`.
    Rows retain user, Space, bot, run and operation attribution without prompt content. Each call
    records intent before dispatch, then request IDs, usage evidence, cost source, pricing version

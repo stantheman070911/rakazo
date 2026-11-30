@@ -31,7 +31,6 @@ COPY --chmod=755 packages/testkit/package.json packages/testkit/
 COPY --chmod=755 packages/ui-tokens/package.json packages/ui-tokens/
 COPY --chmod=755 packages/ui-web/package.json packages/ui-web/
 COPY --chmod=755 infra/sandboxes/supervisor/package.json infra/sandboxes/supervisor/
-COPY --chmod=755 infra/updater/package.json infra/updater/
 # Production dependencies get their own stage, built from the manifests alone, so the runtime's
 # largest layer stays byte-identical until the lockfile changes and a deploy downloads only the
 # app's own files.

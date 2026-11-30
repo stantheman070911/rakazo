@@ -37,7 +37,7 @@ RAKAZO_HOST=rakazo.<tailnet>.ts.net
 
 `<tailnet>` is your tailnet's DNS name (for example `tail1234`), and the first label is
 `TAILSCALE_HOSTNAME`. If you already use a profile, list both:
-`COMPOSE_PROFILES=updater,tailscale`. If `RAKAZO_HOST` is already another name, add the tailnet name
+`COMPOSE_PROFILES=pitr,tailscale`. If `RAKAZO_HOST` is already another name, add the tailnet name
 to `RAKAZO_ALLOWED_HOSTS` instead. Recreate the services with `docker compose up -d`, using the same
 Compose file and env-file options as your install. The `tailscale` service joins your tailnet as
 its own device and serves the web app there; leave `RAKAZO_WEB_BIND` at `127.0.0.1`. The first

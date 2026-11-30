@@ -41,8 +41,8 @@ BUILD_CACHE_GB="${RAKAZO_DEPLOY_BUILD_CACHE_GB:-8}"
 [[ "${MIN_FREE_GB}" =~ ^(0|[1-9][0-9]*)$ ]] || { echo "RAKAZO_DEPLOY_MIN_FREE_GB must be a whole number" >&2; exit 1; }
 
 cd "${APP_DIR}"
-# Where CI publishes the app image. Unset: the GHCR app image of the GitHub repository the checkout
-# tracks, which is where publish-server-image.yml pushes. Empty: always build on the host.
+# Where a published app image is pulled from. Unset: the GHCR app image of the GitHub repository the
+# checkout tracks, if anyone publishes one there. Empty: always build on the host.
 if [[ -z "${RAKAZO_DEPLOY_IMAGE+set}" ]]; then
   RAKAZO_DEPLOY_IMAGE=""
   origin_url="$(git config --get remote.origin.url || true)"

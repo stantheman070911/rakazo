@@ -1,7 +1,7 @@
 # What the api and worker both read. Each service adds the keys only it reads, so a process
 # only sees what it uses instead of the whole .env. A key with no value is passed through
 # when .env (or the shell) sets it and left unset otherwise. Keep in sync with the code:
-# infra/updater/src/compose-env.test.ts fails when a read is missing here or a key is unused.
+# packages/testkit/src/infra/compose-env.test.ts fails when a read is missing here or a key is unused.
 x-app-environment: &app-environment # Runtime
   NODE_ENV: ${NODE_ENV:-production}
   # The app's own login, subject to row-level security (docs/self-host-configuration.md#database-roles).
@@ -37,7 +37,6 @@ x-app-environment: &app-environment # Runtime
   MAX_UPLOAD_SIZE_MB:
   MAX_ATTACHMENTS_PER_MESSAGE:
   WORKSPACE_SAVE_MAX_GB:
-  RAKAZO_UPDATE_RESTART_SUPERVISOR:
   TICKET_BOARD_ENABLED:
   AUTH_RATE_LIMIT_ENABLED:
   RAKAZO_MESSAGE_USER_MAX_CHARS:

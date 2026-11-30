@@ -264,7 +264,7 @@ create_env() {
       "SCREEN_PROXY_SECRET=")
         printf 'SCREEN_PROXY_SECRET=%s\n' "$(openssl rand -hex 32)"
         ;;
-      "SANDBOX_SUPERVISOR_TOKEN="|"RAKAZO_UPDATER_TOKEN=")
+      "SANDBOX_SUPERVISOR_TOKEN=")
         printf '%s=%s\n' "${line%%=*}" "$(openssl rand -hex 32)"
         ;;
       *)
@@ -342,7 +342,7 @@ warn_unpassed_settings() {
   while IFS= read -r key; do
     # Deployment tooling consumes these; they are deliberately absent from container environments.
     case "$key" in
-      COMPOSE_*|RAKAZO_IMAGE_TAG_PREVIOUS|RAKAZO_COMPUTER_IMAGE_TAG_PREVIOUS) continue ;;
+      COMPOSE_*) continue ;;
     esac
     grep -qw -e "$key" "$COMPOSE_FILE" ${override_present:+"$OVERRIDE_FILE"} || unpassed+=" $key"
   done < <(sed -nE 's/^[[:space:]]*(export[[:space:]]+)?([A-Za-z_][A-Za-z0-9_]*)=.*/\2/p' "$ENV_FILE" | sort -u)

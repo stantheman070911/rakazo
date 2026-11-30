@@ -75,7 +75,6 @@
   "infra/sandboxes/supervisor/src/networks.ts": 11,
   "infra/sandboxes/supervisor/src/routes.ts": 3,
   "infra/sandboxes/supervisor/src/supervisor-logic.ts": 2,
-  "infra/updater/src/index.ts": 2,
   "packages/adapters/src/approvals/http-decisions.ts": 1,
   "packages/adapters/src/bots/child-bots.ts": 3,
   "packages/adapters/src/browser/browser-tools.ts": 1,

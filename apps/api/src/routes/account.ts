@@ -329,17 +329,6 @@ export function accountRoutes(ctx: RouterContext) {
         );
       }),
     },
-    updater: {
-      status: authed.updater.status.handler(() => {
-        throw new ORPCError("FORBIDDEN");
-      }),
-      check: authed.updater.check.handler(() => {
-        throw new ORPCError("FORBIDDEN");
-      }),
-      apply: authed.updater.apply.handler(() => {
-        throw new ORPCError("FORBIDDEN");
-      }),
-    },
     approvalRules: {
       effective: authed.approvalRules.effective.handler(async ({ context }) => {
         const { target, rules, preference } = await readEffectiveApprovalRules(

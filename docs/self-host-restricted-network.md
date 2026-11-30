@@ -85,7 +85,7 @@ BUSYBOX_IMAGE=registry.example.com/library/busybox@sha256:<trusted-busybox-diges
 ```
 
 Mirror both app and computer images and pair their tags to the same published version. Arm64
-hosts need multi-architecture tags; see [published images and tags](./self-host-upgrading.md#published-images-and-tags).
+hosts need multi-architecture tags; see [images](./self-host-upgrading.md#images).
 Image overrides are defined in [docker-compose.images.yml](../infra/compose/docker-compose.images.yml).
 
 For Docker Hub images, you can instead merge `registry-mirrors` into the Docker daemon's existing

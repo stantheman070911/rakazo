@@ -14,7 +14,6 @@ const ENTRIES = [
   "apps/api/src/index.ts",
   "apps/worker/src/index.ts",
   "infra/sandboxes/supervisor/src/index.ts",
-  "infra/updater/src/index.ts",
 ];
 // @chat-adapter/state-memory is left out: it is the Chat SDK's own in-memory state, which
 // every messaging platform needs, not a vendor.

@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, "../..");
-const { parse, stringify } = createRequire(path.join(root, "infra/updater/package.json"))("yaml");
+const { parse, stringify } = createRequire(path.join(root, "packages/core/package.json"))("yaml");
 
 export const standalonePath = path.join(here, "docker-compose.standalone.yml");
 
@@ -45,8 +45,7 @@ export function buildStandalone() {
   const base = read("docker-compose.images.yml");
   const overlay = read("docker-compose.standalone.overlay.yml");
 
-  // The updater rewrites an installer's deploy folder and .env, which a panel install has neither of.
-  const { updater: _updater, ...services } = base.services;
+  const services = { ...base.services };
   for (const [name, service] of Object.entries(overlay.services)) {
     services[name] = services[name] ? mergeService(name, services[name], service) : service;
   }
@@ -56,8 +55,7 @@ export function buildStandalone() {
     merged[key] = value;
   }
   merged.services = services;
-  const { control: _control, ...networks } = base.networks;
-  merged.networks = networks;
+  merged.networks = base.networks;
   merged.volumes = { ...base.volumes, ...overlay.volumes };
 
   return (

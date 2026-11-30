@@ -39,4 +39,4 @@ sha="$(gh pr view <release PR> --json mergeCommit -q .mergeCommit.oid)"
 git fetch origin main && git tag vX.Y.Z "$sha" && git push origin vX.Y.Z
 ```
 
-The tag publishes the server images.
+No workflow publishes images on a tag; self-hosters build from the checkout.

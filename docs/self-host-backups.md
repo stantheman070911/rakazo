@@ -84,10 +84,9 @@ The same script backs up an install made with `install-images.sh`, which has no 
 `RAKAZO_DEPLOY_DIR` to the directory holding `docker-compose.images.yml` and `.env`; with no
 production Compose file there, the script uses `docker-compose.images.yml` and, when present,
 `docker-compose.override.yml`. For any other set of files, list them in `RAKAZO_COMPOSE_FILE`, in
-order, as paths inside the deployment directory, separated the way the
-[updater](./self-host-upgrading.md#deployments-that-layer-a-compose-overlay) takes them. A list
-already set in the deployment's `.env` for the updater is used as it is; a value in
-`/etc/rakazo/backup.env` takes its place.
+order, as paths inside the deployment directory, separated like Compose's own `COMPOSE_FILE`
+(`:` unless `COMPOSE_PATH_SEPARATOR` says otherwise). A list already set in the deployment's `.env`
+is used as it is; a value in `/etc/rakazo/backup.env` takes its place.
 
 Fetch the script and units for the release you run, then enable the timer:
 
@@ -195,7 +194,7 @@ bash infra/compose/backup-drill.sh ./<stamp> rakazo-backup.key
 
 **Never extract appdata over the active volume.** Files created after the snapshot would survive
 and mix with the restored database. Extract into a clean sibling directory, then preserve the
-old tree before replacing it. Pause automatic deploys and the updater during recovery. Stop
+old tree before replacing it. Pause automatic deploys during recovery. Stop
 any other processes that write to this database or volume. Keep the application stopped if
 any step fails.
 
@@ -315,7 +314,7 @@ PITR_AGE_RECIPIENTS=age1exampleprimaryrecipient age1examplerecoveryrecipient
 # PITR_RETAIN_DAYS, PITR_MAX_WAL_GB.
 ```
 
-`COMPOSE_PROFILES` is comma-separated; with the updater it is `updater,pitr`. Leave `PITR_ENDPOINT`
+`COMPOSE_PROFILES` is comma-separated, for example `tailscale,pitr`. Leave `PITR_ENDPOINT`
 unset for AWS S3. Then turn it on from the checkout:
 
 ```bash

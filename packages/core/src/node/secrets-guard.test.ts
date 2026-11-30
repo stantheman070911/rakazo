@@ -11,7 +11,6 @@ import {
   resolveEncryptionKey,
   resolveScreenProxySecret,
   resolveSupervisorToken,
-  resolveUpdaterToken,
   timingSafeStringEqual,
 } from "./secrets-guard.js";
 
@@ -205,47 +204,6 @@ describe("secrets-guard", () => {
       resolveSupervisorToken({
         NODE_ENV: "production",
         SANDBOX_SUPERVISOR_TOKEN: "too-short",
-      }),
-    ).toThrow(/at least 32 characters/);
-  });
-
-  it("requires the updater to use a dedicated token", () => {
-    expect(() =>
-      resolveUpdaterToken({ NODE_ENV: "test", BETTER_AUTH_SECRET: "custom-auth" }),
-    ).toThrow(/RAKAZO_UPDATER_TOKEN/);
-    expect(
-      resolveUpdaterToken({
-        NODE_ENV: "test",
-        RAKAZO_UPDATER_TOKEN: "updater-only",
-        SANDBOX_SUPERVISOR_TOKEN: "supervisor-only",
-        BETTER_AUTH_SECRET: "custom-auth",
-      }),
-    ).toBe("updater-only");
-    expect(() =>
-      resolveUpdaterToken({
-        NODE_ENV: "test",
-        RAKAZO_UPDATER_TOKEN: "custom-auth",
-        BETTER_AUTH_SECRET: "custom-auth",
-      }),
-    ).toThrow(/must differ/);
-    expect(() =>
-      resolveUpdaterToken({
-        NODE_ENV: "test",
-        RAKAZO_UPDATER_TOKEN: "supervisor-only",
-        SANDBOX_SUPERVISOR_TOKEN: "supervisor-only",
-      }),
-    ).toThrow(/must differ/);
-    expect(() =>
-      resolveUpdaterToken({
-        NODE_ENV: "test",
-        RAKAZO_UPDATER_TOKEN: "screen-only",
-        SCREEN_PROXY_SECRET: "screen-only",
-      }),
-    ).toThrow(/must differ/);
-    expect(() =>
-      resolveUpdaterToken({
-        NODE_ENV: "production",
-        RAKAZO_UPDATER_TOKEN: "too-short",
       }),
     ).toThrow(/at least 32 characters/);
   });

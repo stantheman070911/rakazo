@@ -10,8 +10,7 @@ or `off` (default `info`). Production defaults to `LOG_FORMAT=json`; development
 unless you set `json` or `pretty`.
 
 Axiom is optional. Set both `AXIOM_TOKEN` and `AXIOM_DATASET` for ingest to one shared dataset.
-Services set `service.name` (`rakazo-api`, `rakazo-worker`, `rakazo-sandbox-supervisor`,
-`rakazo-updater`). A partial Axiom config logs a one-time warning and stays off. `AXIOM_EDGE` is a
+Services set `service.name` (`rakazo-api`, `rakazo-worker`, `rakazo-sandbox-supervisor`). A partial Axiom config logs a one-time warning and stays off. `AXIOM_EDGE` is a
 regional hostname; `AXIOM_EDGE_URL` must be https and wins when both are set.
 
 ## Computer usage events
@@ -111,8 +110,8 @@ the collector can count affected users; the raw id, email and IP address are nev
 browser receives its hash from the API. Reporting is off without a DSN; an invalid DSN logs a
 warning and stays off.
 
-Compose passes these into the API, worker, supervisor, and updater. Computer containers and updater
-child commands do not receive them.
+Compose passes these into the API, worker and supervisor. Computer containers do not receive
+them.
 
 ## Tracing
 

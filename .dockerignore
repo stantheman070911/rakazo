@@ -24,9 +24,8 @@ test-results
 verify-report
 *.log
 
-# Credentials, dumps and agent scratch never belong in an image. CI builds from a clean checkout;
-# these keep an untracked file out of a fallback build on a host checkout. infra/compose/
-# check-image.sh fails the publish if one still gets in.
+# Credentials, dumps and agent scratch never belong in an image. These keep an untracked file out
+# of a build from a host checkout.
 **/.env
 **/.env.*
 !**/.env.example

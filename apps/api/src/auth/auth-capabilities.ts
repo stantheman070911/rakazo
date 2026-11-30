@@ -35,7 +35,6 @@ export function mountAuthCapabilities(
       billing: Boolean(billing),
       passkeyRpId: auth.passkeyRpId,
       crispWebsiteId: billing ? (env.crispWebsiteId ?? null) : null,
-      demoAccount: env.demoAccount ?? null,
     } satisfies AuthCapabilities);
   });
 }

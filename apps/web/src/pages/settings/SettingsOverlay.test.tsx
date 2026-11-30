@@ -38,18 +38,16 @@ vi.mock("@rakazo/ui-web", () => ({
 vi.mock("./AccountSettingsOverlay", () => ({
   ComputerSettingsPanel: () => null,
   GeneralSettingsPanels: () => null,
-  UpdatesSettingsPanel: () => null,
 }));
 
 vi.mock("./UsageSettingsPanel", () => ({ UsageSettingsPanel: () => null }));
-const { memoryConfigs, memoryConfigChange, providerConfig, updaterStatus } = vi.hoisted(() => ({
+const { memoryConfigs, memoryConfigChange, providerConfig } = vi.hoisted(() => ({
   memoryConfigs: [] as unknown[],
   memoryConfigChange: { current: (_config: unknown) => {} },
   providerConfig: vi.fn(async (_spaceId: string): Promise<unknown> => null),
-  updaterStatus: vi.fn(async (): Promise<unknown> => ({ installKind: "compose" })),
 }));
 vi.mock("../../lib/query/rpc", () => ({
-  rpc: { updater: { status: updaterStatus } },
+  rpc: {},
   createSpaceRpc: () => ({ memory: { providerConfig: () => providerConfig("") } }),
   selectedSpaceId: () => null,
   rpcForSpace: (spaceId: string) => ({
@@ -325,19 +323,6 @@ it("edits the memory of the space the app is showing, even after another space's
     await act(async () => memoryConfigChange.current(null));
     expect(onMemoryConfigChange).toHaveBeenCalledWith(null);
     expect(providerConfig).not.toHaveBeenCalled();
-  } finally {
-    await cleanup();
-  }
-});
-
-const updatesNav = (container: HTMLElement) =>
-  container.querySelector('[data-testid="settings-nav-updates"]');
-
-it("hides server updates and never requests server authority", async () => {
-  const { container, cleanup } = await render({});
-  try {
-    expect(updatesNav(container)).toBeNull();
-    expect(updaterStatus).not.toHaveBeenCalled();
   } finally {
     await cleanup();
   }

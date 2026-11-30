@@ -51,8 +51,7 @@ local models and approvals are covered in [models](./self-host-models.md).
 
 The example defaults to `latest`, which follows stable releases only. Every publish is multi-arch
 (`amd64` + `arm64`), so arm64 hosts need no special tag. A stable release must exist; setup never
-falls back to a main build. Automatic updates are disabled by default; opt in to
-[scheduled stable updates](./self-host-upgrading.md#scheduled-stable-updates) if desired.
+falls back to a main build. To upgrade, see [Upgrading](./self-host-upgrading.md).
 
 Open [http://127.0.0.1:5173](http://127.0.0.1:5173). Signup never grants server-administration permissions. Put TLS in front of `:5173` for a public host and set the three public origins to
 that HTTPS URL.
@@ -115,42 +114,6 @@ secrets: `docker compose exec api sh /run/rakazo-secrets/start node dist/cli/adm
 
 If the installer, Compose downloads, or image pulls are blocked, use the
 [restricted-network guide](./self-host-restricted-network.md) for mirror settings and local files.
-
-## Hosting platforms
-
-To run Rakazo without managing a server, [deploy on Railway](https://railway.com/new/template/rakazo-template)
-([setup guide](../infra/railway/README.md)) or
-[deploy to Render](https://render.com/deploy?repo=https://github.com/elie222/rakazo)
-([setup guide](../infra/render/README.md)).
-
-## Any VPS: paste user data
-
-Hosts such as DigitalOcean, Vultr, Akamai (Linode), Hetzner and Hostinger take a cloud-init
-"user data" script when you create a server. Create an Ubuntu 22.04 or newer server of the
-[size above](#what-you-need), paste [`infra/cloud-init/user-data.yaml`](../infra/cloud-init/user-data.yaml)
-into that field, and Rakazo installs itself into `/opt/rakazo` on first boot with no SSH.
-`/var/log/cloud-init-output.log` shows progress.
-
-Its two settings are optional. `OPENROUTER_API_KEY` gives everyone a model; user data stays readable
-from the host's metadata service, so you may prefer to connect a model in the app instead. Without
-`RAKAZO_DOMAIN`, Rakazo listens only on the server's loopback: open an SSH tunnel with
-`ssh -N -L 5173:127.0.0.1:5173 root@SERVER_IP` and browse to `http://127.0.0.1:5173`.
-
-To serve it publicly, point a domain's DNS at the server and run:
-
-```bash
-sudo bash /opt/rakazo/setup-server.sh --domain app.example.com
-```
-
-This sets the public origins in `.env`, restarts the stack and starts Caddy, which serves the
-domain with an automatic HTTPS certificate. Setting `RAKAZO_DOMAIN` in the user data does the same
-on first boot. Signup is open, so once your account exists, close it:
-
-```bash
-sudo bash /opt/rakazo/setup-server.sh --close-signup
-```
-
-The script is safe to rerun, and the login message repeats the next step.
 
 ## Docker Compose (single machine)
 

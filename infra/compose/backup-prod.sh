@@ -10,8 +10,8 @@ trim() {
   value="${value#"${value%%[![:space:]]*}"}"
   printf '%s' "${value%"${value##*[![:space:]]}"}"
 }
-# A setting from this service's environment, else from the deployment's .env, where the updater's
-# copy of it lives. The file is read, never sourced; a later assignment wins, as in Compose.
+# A setting from this service's environment, else from the deployment's .env. The file is read,
+# never sourced; a later assignment wins, as in Compose.
 setting() {
   local line value="" quoted
   if [[ -n "${!1:-}" ]]; then
@@ -34,12 +34,12 @@ setting() {
   done <"${ENV_FILE}"
   printf '%s' "${value}"
 }
-# The stack's Compose files, as the updater takes them: paths inside the deployment directory,
+# The stack's Compose files, as the deploy scripts take them: paths inside the deployment directory,
 # in order, separated like Compose's own COMPOSE_FILE.
 COMPOSE_SEPARATOR="$(setting COMPOSE_PATH_SEPARATOR)"
 COMPOSE_SEPARATOR="${COMPOSE_SEPARATOR:-:}"
 COMPOSE_FILES="$(setting RAKAZO_COMPOSE_FILE)"
-# Compose would expand a reference before the updater sees the list; this script does not, and
+# Compose would expand a reference in the list; this script does not, and
 # guessing would back up some other stack.
 [[ "${COMPOSE_FILES}${COMPOSE_SEPARATOR}" != *'$'* ]] || {
   echo "RAKAZO_COMPOSE_FILE or COMPOSE_PATH_SEPARATOR uses a \$ reference; set the plain value in /etc/rakazo/backup.env" >&2
@@ -62,7 +62,7 @@ while [[ -n "${COMPOSE_FILES}" ]]; do
   else
     COMPOSE_FILES="${COMPOSE_FILES#*"${COMPOSE_SEPARATOR}"}"
   fi
-  # Like the updater: surrounding spaces and empty entries are ignored.
+  # Like Compose: surrounding spaces and empty entries are ignored.
   entry="$(trim "${entry}")"
   [[ -n "${entry}" ]] || continue
   [[ "${entry}" != /* && "/${entry}/" != */../* ]] || {

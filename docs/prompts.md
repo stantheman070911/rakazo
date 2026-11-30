@@ -54,15 +54,6 @@ not captured by this release fingerprint. New authored model instructions belong
 in the named definition files; discovery cannot recognize prose hidden in arbitrary
 implementation files.
 
-## Comparing outcomes
-
-`scripts/prompt-version-outcomes.sql` groups completed runs by the recorded version.
-It reports operational signals, not answer quality or proof that a prompt caused a
-change. Account for model, trigger and task differences when comparing versions.
-The field describes the latest attempt and is recorded after setup, so setup
-failures and older runs may have no version. This cleanup does not add per-call
-versions for auxiliary judges or summaries.
-
 Keep prompt wording unchanged in organization-only changes. Existing offline
 behavior tests cover assembly and tool contracts; the source-version tests cover
 automatic discovery, conditional edits, schemas and production embedding. A contract

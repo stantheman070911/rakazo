@@ -54,7 +54,7 @@ tailnet-only.
    COMPOSE_PROFILES=tailscale-ingress
    ```
 
-   If you already use a profile, list both: `COMPOSE_PROFILES=updater,tailscale-ingress`.
+   If you already use a profile, list both: `COMPOSE_PROFILES=pitr,tailscale-ingress`.
 5. Run `docker compose --env-file .env -f docker-compose.images.yml up -d`, then check it:
 
    ```bash
