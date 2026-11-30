@@ -1,6 +1,6 @@
 # Product definition
 
-How Rakazo behaves, by capability, following [VISION.md](VISION.md). These are decisions, not proof that every path conforms; keep known gaps explicit, update a section when a decision changes, and let Git keep the history.
+How Stewie behaves, by capability, following [VISION.md](VISION.md). These are decisions, not proof that every path conforms; keep known gaps explicit, update a section when a decision changes, and let Git keep the history.
 
 ## Conversation
 
@@ -69,5 +69,5 @@ The deployment picks the default mode, so a server without any model still works
 ## Deployment administration
 
 App accounts never administer the server: signup order, email address and workspace ownership grant no deployment privileges.
-The only admins are verified accounts listed in `RAKAZO_ADMIN_EMAILS`, which nothing in the app can change. They can review plugin submissions and add stdio MCP servers, never change the server or read other accounts.
+The only admins are verified accounts listed in `STEWIE_ADMIN_EMAILS`, which nothing in the app can change. They can review plugin submissions and add stdio MCP servers, never change the server or read other accounts.
 Operators configure the server through environment variables and manage updates, logs and shared credentials through deployment tooling.

@@ -1,5 +1,5 @@
-import type { PublicTask } from "@rakazo/contracts";
-import { abortableDelay } from "@rakazo/core";
+import type { PublicTask } from "@stewie/contracts";
+import { abortableDelay } from "@stewie/core";
 import type { Client } from "./client.js";
 import { ApiError } from "./client.js";
 

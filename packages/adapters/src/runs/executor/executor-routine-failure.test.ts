@@ -1,12 +1,12 @@
-import type { NotificationMessage } from "@rakazo/adapter-kit";
+import type { NotificationMessage } from "@stewie/adapter-kit";
 import {
   ModelAccountError,
   SandboxAllowanceUsedError,
   SandboxProviderAccountError,
   SandboxRateLimitError,
   TransientModelError,
-} from "@rakazo/adapter-kit";
-import { createLogger, createTestSink, installLogger } from "@rakazo/logging";
+} from "@stewie/adapter-kit";
+import { createLogger, createTestSink, installLogger } from "@stewie/logging";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type * as ComputerLifecycleModule from "../../computers/computer-lifecycle.js";
 import { createRunExecutor } from "./executor.js";

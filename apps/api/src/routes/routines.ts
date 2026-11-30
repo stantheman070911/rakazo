@@ -1,5 +1,5 @@
 import { ORPCError } from "@orpc/server";
-import { routineJobKey, routineWakeupJob } from "@rakazo/adapter-kit";
+import { routineJobKey, routineWakeupJob } from "@stewie/adapter-kit";
 import {
   firstWatchCheck,
   hasRoutineEvents,
@@ -17,17 +17,17 @@ import {
   stableStringify,
   validateRoutineWatch,
   wakeRun,
-} from "@rakazo/adapters";
-import type { Actor, RoutineWatch } from "@rakazo/contracts";
-import { canonicalPiProviderId, ROUTINE_TRIGGER_REQUIRED } from "@rakazo/contracts";
+} from "@stewie/adapters";
+import type { Actor, RoutineWatch } from "@stewie/contracts";
+import { canonicalPiProviderId, ROUTINE_TRIGGER_REQUIRED } from "@stewie/contracts";
 import {
   ClientError,
   expandSkillReferencesInPrompt,
   hasMixedOneShotSchedule,
   isOneShotRoutineCrons,
-} from "@rakazo/core";
-import type { PrismaClient } from "@rakazo/db";
-import { IsolationError, isRecordNotFound, Prisma } from "@rakazo/db";
+} from "@stewie/core";
+import type { PrismaClient } from "@stewie/db";
+import { IsolationError, isRecordNotFound, Prisma } from "@stewie/db";
 import { assertRoutineModel } from "../bots/model-pins.js";
 import { assertEmailTrigger } from "../email/bot-email-address.js";
 import { listRoutineRuns } from "../routines/routine-runs.js";

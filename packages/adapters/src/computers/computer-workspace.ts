@@ -10,13 +10,13 @@ import type {
   StreamedPortableFile,
   WorkspaceDirectoryRequest,
   WorkspaceExportLimits,
-} from "@rakazo/adapter-kit";
-import { WorkspaceTooLargeError } from "@rakazo/adapter-kit";
-import type { ComputerMode } from "@rakazo/contracts";
-import { browserProfilePathForScreen } from "@rakazo/core/node/desktop-runtime";
-import { parseScreenLeaseId } from "@rakazo/core/node/screen-lease";
-import type { PrismaClient } from "@rakazo/db";
-import { getLogger } from "@rakazo/logging";
+} from "@stewie/adapter-kit";
+import { WorkspaceTooLargeError } from "@stewie/adapter-kit";
+import type { ComputerMode } from "@stewie/contracts";
+import { browserProfilePathForScreen } from "@stewie/core/node/desktop-runtime";
+import { parseScreenLeaseId } from "@stewie/core/node/screen-lease";
+import type { PrismaClient } from "@stewie/db";
+import { getLogger } from "@stewie/logging";
 import { createStagingDirectory, LocalAgentHomeStore } from "../storage/home.js";
 import {
   shouldSkipPortableWorkspaceFile,

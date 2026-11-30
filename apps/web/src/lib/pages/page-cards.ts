@@ -1,5 +1,5 @@
-import type { MessageBlock } from "@rakazo/contracts";
-import { newestPageCards, pageCardSuperseded } from "@rakazo/core";
+import type { MessageBlock } from "@stewie/contracts";
+import { newestPageCards, pageCardSuperseded } from "@stewie/core";
 
 export type PageBlock = Extract<MessageBlock, { kind: "page" }>;
 

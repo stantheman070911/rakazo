@@ -1,12 +1,12 @@
 import { randomUUID } from "node:crypto";
 import { setTimeout as sleep } from "node:timers/promises";
-import type { BrowserProvider, SandboxProvider } from "@rakazo/adapter-kit";
-import type { ComputerCommand } from "@rakazo/contracts";
-import { COMPUTER_COMMAND_OUTPUT_MAX_CHARS } from "@rakazo/contracts";
-import { redactSecrets } from "@rakazo/core";
-import { sandboxCommandTimeoutMs } from "@rakazo/core/node/sandbox-command";
-import { RunHistoryWriteError, releasePayment } from "@rakazo/db";
-import { bestEffort, getLogger } from "@rakazo/logging";
+import type { BrowserProvider, SandboxProvider } from "@stewie/adapter-kit";
+import type { ComputerCommand } from "@stewie/contracts";
+import { COMPUTER_COMMAND_OUTPUT_MAX_CHARS } from "@stewie/contracts";
+import { redactSecrets } from "@stewie/core";
+import { sandboxCommandTimeoutMs } from "@stewie/core/node/sandbox-command";
+import { RunHistoryWriteError, releasePayment } from "@stewie/db";
+import { bestEffort, getLogger } from "@stewie/logging";
 import { recordPagePayment } from "../../billing/spending-gate.js";
 import { getActiveTeachingSession } from "../../bots/teaching-session.js";
 import {
@@ -632,7 +632,7 @@ export const computerTools: ToolHandlers = {
                   "bash",
                   "-c",
                   BACKGROUND_WORK_LAUNCH,
-                  "rakazo-background-launch",
+                  "stewie-background-launch",
                   // Marker id must match sleepComputerIfIdle's probe (DB id), not ComputerRef.id
                   // (providerRef via toComputerRef). Scope launches to this run for cancel teardown.
                   ctx.computer.stored.id,

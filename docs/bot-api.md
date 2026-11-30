@@ -3,13 +3,13 @@
 Hand work to your bots from scripts and other agents. An API key acts as you: it can use the bots
 you can use, in every Space you belong to, and nothing else in your account.
 
-The examples use `https://rakazo.example.com` for the address you open Rakazo at. Replace it with
+The examples use `https://stewie.example.com` for the address you open Stewie at. Replace it with
 yours.
 
 ## API keys
 
-In **Settings**, under **API keys**, choose **Create key** and give it a name. Rakazo asks you to
-confirm it's you, then shows the key once. Copy it then: Rakazo keeps only a hash.
+In **Settings**, under **API keys**, choose **Create key** and give it a name. Stewie asks you to
+confirm it's you, then shows the key once. Copy it then: Stewie keeps only a hash.
 
 Send the key as `Authorization: Bearer <key>`. Delete a key in the same place to stop everything
 using it at once. Each key may make 60 requests a minute; past that, the answer is `429` with a
@@ -27,15 +27,15 @@ question with a follow-up message; approve or decline an action in the app.
 
 ## OpenAI-compatible endpoint
 
-Point any OpenAI SDK at `https://rakazo.example.com/api/v1` with your key. Models are your bots:
+Point any OpenAI SDK at `https://stewie.example.com/api/v1` with your key. Models are your bots:
 `GET /models` lists them, and `model` takes a bot's id or its exact name.
 
 ```ts
 import OpenAI from "openai";
 
 const client = new OpenAI({
-  baseURL: "https://rakazo.example.com/api/v1",
-  apiKey: process.env.RAKAZO_API_KEY,
+  baseURL: "https://stewie.example.com/api/v1",
+  apiKey: process.env.STEWIE_API_KEY,
 });
 
 const stream = await client.chat.completions.create({
@@ -50,7 +50,7 @@ for await (const chunk of stream) process.stdout.write(chunk.choices[0]?.delta?.
 
 `POST /chat/completions` reads the last `user` message and ignores sampling settings: the bot uses
 the model it is set to. Streaming sends each reply as the bot posts it. The response carries an
-`x-rakazo-task-id` header, so a long turn can be followed with the task API below. A request that
+`x-stewie-task-id` header, so a long turn can be followed with the task API below. A request that
 does not stream returns once the turn settles, or after 15 minutes with what the bot has said so
 far, marked `finish_reason: "length"`; the bot keeps working either way. A turn that fails or is cancelled answers with an error, as
 the last event of a stream. Token counts are reported as zero.
@@ -90,22 +90,22 @@ bot asked while it needs input.
 
 ### Callbacks
 
-With an HTTPS `callback_url`, Rakazo posts `{ "type": "task.settled", "id": "…", "task": { … } }`
+With an HTTPS `callback_url`, Stewie posts `{ "type": "task.settled", "id": "…", "task": { … } }`
 there each time the task completes, fails, is cancelled or needs input. `id`, also sent as the
-`x-rakazo-delivery` header, names that state and stays the same if a delivery is retried, so drop
+`x-stewie-delivery` header, names that state and stays the same if a delivery is retried, so drop
 one you have already handled. A callback carries at most the newest 65,536 characters of output, with
 `"truncated": true` when it was cut; read the task for all of it.
 
 The create response includes a `callback_secret`, shown once. It is the same for every task one
-key sends to the same address; a new key gets a new secret. Each callback carries `x-rakazo-signature: t=<unix seconds>,v1=<signature>`,
+key sends to the same address; a new key gets a new secret. Each callback carries `x-stewie-signature: t=<unix seconds>,v1=<signature>`,
 where the signature is the hex HMAC-SHA256 of `<t>.<raw body>` with that secret. Check it, and
 reject an old `t`. A failed delivery is retried with backoff. The address must be public: private
 and local addresses are refused.
 
 ## MCP server
 
-`https://rakazo.example.com/api/mcp` is a Streamable HTTP MCP server. Add that URL to an MCP client
-that supports OAuth, then sign in to Rakazo and approve access to your bots. OAuth is available on
+`https://stewie.example.com/api/mcp` is a Streamable HTTP MCP server. Add that URL to an MCP client
+that supports OAuth, then sign in to Stewie and approve access to your bots. OAuth is available on
 HTTPS and on HTTP loopback addresses for local development.
 
 Disconnect a signed-in client under **Settings → General → MCP clients**.
@@ -115,9 +115,9 @@ You can also use an API key. With a client that takes a JSON config:
 ```json
 {
   "mcpServers": {
-    "rakazo": {
+    "stewie": {
       "type": "http",
-      "url": "https://rakazo.example.com/api/mcp",
+      "url": "https://stewie.example.com/api/mcp",
       "headers": { "Authorization": "Bearer <your key>" }
     }
   }
@@ -129,23 +129,23 @@ to `wait_seconds` (60 by default) for the task to settle before they return.
 
 ## CLI
 
-The Rakazo CLI lets you chat with bots and delegate tasks from your terminal. Install
-[`@rakazo/cli` from npm](https://www.npmjs.com/package/@rakazo/cli) with Node.js 24 or later.
+The Stewie CLI lets you chat with bots and delegate tasks from your terminal. Install
+[`@stewie/cli` from npm](https://www.npmjs.com/package/@stewie/cli) with Node.js 24 or later.
 
 ```sh
-npm install --global @rakazo/cli
+npm install --global @stewie/cli
 ```
 
 ```sh
-rakazo login --url https://rakazo.example.com   # asks for the key, saves both
-rakazo bots
-rakazo chat Research "What changed on our pricing page this week?"
-rakazo task create Research "Watch for new model releases and report daily" --wait
-rakazo task wait <task id>
-rakazo task send <task id> "Yes, post it"
+stewie login --url https://stewie.example.com   # asks for the key, saves both
+stewie bots
+stewie chat Research "What changed on our pricing page this week?"
+stewie task create Research "Watch for new model releases and report daily" --wait
+stewie task wait <task id>
+stewie task send <task id> "Yes, post it"
 ```
 
-`RAKAZO_URL` and `RAKAZO_API_KEY` override the saved login. Add `--json` for machine-readable
+`STEWIE_URL` and `STEWIE_API_KEY` override the saved login. Add `--json` for machine-readable
 output.
 
 ### Build from source
@@ -154,6 +154,6 @@ From a checkout of the repository, run:
 
 ```sh
 pnpm install
-pnpm --filter @rakazo/cli build
-alias rakazo="node $PWD/apps/cli/dist/rakazo.js"
+pnpm --filter @stewie/cli build
+alias stewie="node $PWD/apps/cli/dist/stewie.js"
 ```

@@ -1,6 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { useListSearch } from "@rakazo/chat-ui/hooks";
-import { MAX_MODEL_CONNECTION_LABEL } from "@rakazo/contracts";
+import { useListSearch } from "@stewie/chat-ui/hooks";
+import { MAX_MODEL_CONNECTION_LABEL } from "@stewie/contracts";
 import {
   Button,
   Command,
@@ -15,7 +15,7 @@ import {
   PopoverContent,
   PopoverTrigger,
   SectionHeading,
-} from "@rakazo/ui-web";
+} from "@stewie/ui-web";
 import { ChevronRight, Plus } from "lucide-react";
 import type { ReactNode } from "react";
 import { useRef, useState } from "react";

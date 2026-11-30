@@ -25,7 +25,7 @@ async function adminComputers(route: Route) {
 test("an admin selects a computer provider and sees its fields", async ({ page }, testInfo) => {
   await signup(
     page,
-    `computer-settings-${randomUUID()}@rakazo.test`,
+    `computer-settings-${randomUUID()}@stewie.test`,
     "password12",
     "Computer settings",
   );
@@ -85,7 +85,7 @@ test("an admin selects a computer provider and sees its fields", async ({ page }
 
 for (const enabled of [undefined, false]) {
   test(`Computer settings stay hidden when the flag is ${enabled}`, async ({ page }, testInfo) => {
-    await signup(page, `computer-hidden-${randomUUID()}@rakazo.test`, "password12", "Settings");
+    await signup(page, `computer-hidden-${randomUUID()}@stewie.test`, "password12", "Settings");
     await completeOnboarding(page);
     const disabledComputers = async (route: Route) => {
       const response = await route.fetch();

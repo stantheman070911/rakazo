@@ -1,6 +1,6 @@
 import { ORPCError } from "@orpc/server";
-import type { SandboxProvider, SecretStore } from "@rakazo/adapter-kit";
-import { SecretStoreUnavailableError } from "@rakazo/adapter-kit";
+import type { SandboxProvider, SecretStore } from "@stewie/adapter-kit";
+import { SecretStoreUnavailableError } from "@stewie/adapter-kit";
 import type {
   ComputerGrant,
   ComputerSignInClient,
@@ -8,7 +8,7 @@ import type {
   SecretCleanup,
   SecretCleanupDeps,
   StoredComputerSettings,
-} from "@rakazo/adapters";
+} from "@stewie/adapters";
 import {
   assertSafeWebUrl,
   COMPUTER_PROVIDER_SECRET_KIND,
@@ -29,13 +29,13 @@ import {
   refreshComputerProvider,
   revokeComputerGrant,
   savedSecretIn,
-} from "@rakazo/adapters";
-import type { Actor, ComputerProviderSettings, ComputerProviderUpdate } from "@rakazo/contracts";
-import { COMPUTER_SIGN_IN_CALLBACK_PATH } from "@rakazo/contracts";
-import { ClientError } from "@rakazo/core";
-import type { PrismaClient } from "@rakazo/db";
-import { Prisma, runAsSystem, withTransactionRetry } from "@rakazo/db";
-import { bestEffort, getLogger } from "@rakazo/logging";
+} from "@stewie/adapters";
+import type { Actor, ComputerProviderSettings, ComputerProviderUpdate } from "@stewie/contracts";
+import { COMPUTER_SIGN_IN_CALLBACK_PATH } from "@stewie/contracts";
+import { ClientError } from "@stewie/core";
+import type { PrismaClient } from "@stewie/db";
+import { Prisma, runAsSystem, withTransactionRetry } from "@stewie/db";
+import { bestEffort, getLogger } from "@stewie/logging";
 import { requireAdmin } from "../auth/admins.js";
 import type { RouterDeps } from "../router.js";
 

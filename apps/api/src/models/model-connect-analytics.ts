@@ -1,21 +1,21 @@
-import type { ProductAnalytics } from "@rakazo/adapter-kit";
-import type { PiOAuthEnded, PiOAuthMeasure, PiOAuthPending } from "@rakazo/adapters";
-import { listPiCatalog } from "@rakazo/adapters";
+import type { ProductAnalytics } from "@stewie/adapter-kit";
+import type { PiOAuthEnded, PiOAuthMeasure, PiOAuthPending } from "@stewie/adapters";
+import { listPiCatalog } from "@stewie/adapters";
 import type {
   Actor,
   AnalyticsErrorKind,
   AnalyticsModelConnectMethod,
   AnalyticsModelSignInFlow,
   AnalyticsModelSignInStep,
-} from "@rakazo/contracts";
+} from "@stewie/contracts";
 import {
   AnalyticsSurface,
   canonicalPiProviderId,
   MODEL_KEY_REJECTED_ERROR,
   OPENAI_COMPATIBLE_PROVIDER_ID,
-} from "@rakazo/contracts";
-import { normalizeRunError } from "@rakazo/core";
-import { bestEffort } from "@rakazo/logging";
+} from "@stewie/contracts";
+import { normalizeRunError } from "@stewie/core";
+import { bestEffort } from "@stewie/logging";
 import type { RouterDeps } from "../router.js";
 import { modelSetup } from "../routes/shared.js";
 

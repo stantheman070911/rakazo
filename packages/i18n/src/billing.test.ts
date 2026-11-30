@@ -1,5 +1,5 @@
 import { i18n } from "@lingui/core";
-import type { BillingStatus } from "@rakazo/contracts";
+import type { BillingStatus } from "@stewie/contracts";
 import { beforeAll, expect, it } from "vitest";
 import {
   billingDateLabel,

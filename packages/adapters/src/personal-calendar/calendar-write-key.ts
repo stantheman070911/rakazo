@@ -1,5 +1,5 @@
-import type { CalendarOperation } from "@rakazo/contracts";
-import { approvalEffectKey } from "@rakazo/core/node/approval-effect-key";
+import type { CalendarOperation } from "@stewie/contracts";
+import { approvalEffectKey } from "@stewie/core/node/approval-effect-key";
 
 /** Same calendar, run and draft retain their identity across retries and equivalent ISO offsets. */
 export function calendarWriteKey(runId: string, operation: CalendarOperation) {

@@ -6,7 +6,7 @@
 # Pin a published vX.Y.Z tag for a fixed version; `latest` moves to each new stable release.
 # Default SANDBOX_PROVIDER=docker boots a local computer via the in-stack supervisor (no E2B key).
 # Optional: set e2b / daytona / boat plus the matching API key for remote computers.
-name: rakazo
+name: stewie
 
 # What the api and worker both read. Each service adds the keys only it reads, so a process
 # only sees what it uses instead of the whole .env. A key with no value is passed through
@@ -15,7 +15,7 @@ name: rakazo
 x-app-environment: &app-environment # Runtime
   NODE_ENV: production
   # The app's own login, subject to row-level security (docs/self-host-configuration.md#database-roles).
-  DATABASE_URL: postgres://rakazo_app:${POSTGRES_APP_PASSWORD:?Set POSTGRES_APP_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-rakazo}
+  DATABASE_URL: postgres://stewie_app:${POSTGRES_APP_PASSWORD:?Set POSTGRES_APP_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-stewie}
   REALTIME_DATABASE_URL:
   DB_POOL_MAX:
   DATA_DIR: /data
@@ -49,7 +49,7 @@ x-app-environment: &app-environment # Runtime
   WORKSPACE_SAVE_MAX_GB:
   TICKET_BOARD_ENABLED:
   AUTH_RATE_LIMIT_ENABLED:
-  RAKAZO_MESSAGE_USER_MAX_CHARS:
+  STEWIE_MESSAGE_USER_MAX_CHARS:
   TEACH_RECORDING_TTL_MS:
   STUCK_WORK_NOTIFY_AFTER_MS:
   STUCK_WORK_EXPIRE_AFTER_MS:
@@ -67,7 +67,7 @@ x-app-environment: &app-environment # Runtime
   EMAIL_FROM:
   EMAIL_REPLY_TO:
   EMAIL_COPY_DIR: ${EMAIL_COPY_DIR:-/app/email-copy}
-  RAKAZO_SECRETS_ALLOW_PRIVATE_HTTP:
+  STEWIE_SECRETS_ALLOW_PRIVATE_HTTP:
   # Secret storage
   SECRET_STORE: ${SECRET_STORE:-encrypted}
   INFISICAL_URL: ${INFISICAL_URL:-}
@@ -110,7 +110,7 @@ x-app-environment: &app-environment # Runtime
   PI_DEFAULT_MODEL:
   PI_DEFAULT_CREDENTIALS:
   PI_SESSION_RECORDING:
-  RAKAZO_LIVE_MODEL_CATALOG:
+  STEWIE_LIVE_MODEL_CATALOG:
   OPENROUTER_API_KEY:
   ANTHROPIC_API_KEY:
   TYPESAFE_API_KEY:
@@ -120,25 +120,25 @@ x-app-environment: &app-environment # Runtime
   MODEL_CONNECT_TIMEOUT_MS:
   MODEL_CREDIT_OFFERINGS:
   MODEL_STREAM_IDLE_TIMEOUT_MS:
-  RAKAZO_LOCAL_MODELS:
-  RAKAZO_LOCAL_MODELS_URL:
-  RAKAZO_LOCAL_MODELS_API_KEY:
+  STEWIE_LOCAL_MODELS:
+  STEWIE_LOCAL_MODELS_URL:
+  STEWIE_LOCAL_MODELS_API_KEY:
   # Where a localhost model or speech URL goes: the computer running Docker.
-  RAKAZO_LOOPBACK_HOST: host.docker.internal
-  RAKAZO_LOCAL_VISION_MODELS:
-  RAKAZO_LOCAL_REASONING_MODELS:
-  RAKAZO_LOCAL_CONTEXT_WINDOW:
-  RAKAZO_LOCAL_MAX_TOKENS:
-  RAKAZO_LOCAL_TOKENS_PER_MINUTE:
-  RAKAZO_LOCAL_PROMPT_CACHE:
-  RAKAZO_OPENAI_COMPATIBLE_VISION_MODELS:
-  RAKAZO_OPENAI_COMPAT_ALLOW_PUBLIC:
-  RAKAZO_OPENAI_COMPAT_PRIVATE_HOSTS:
-  RAKAZO_MODEL_PROVIDER_ALLOWLIST:
-  RAKAZO_AUTO_REVIEW_PROVIDER:
-  RAKAZO_AUTO_REVIEW_MODEL:
-  RAKAZO_AUTO_REVIEW_MIN_CONFIDENCE:
-  RAKAZO_AUTO_REVIEW_TIMEOUT_MS:
+  STEWIE_LOOPBACK_HOST: host.docker.internal
+  STEWIE_LOCAL_VISION_MODELS:
+  STEWIE_LOCAL_REASONING_MODELS:
+  STEWIE_LOCAL_CONTEXT_WINDOW:
+  STEWIE_LOCAL_MAX_TOKENS:
+  STEWIE_LOCAL_TOKENS_PER_MINUTE:
+  STEWIE_LOCAL_PROMPT_CACHE:
+  STEWIE_OPENAI_COMPATIBLE_VISION_MODELS:
+  STEWIE_OPENAI_COMPAT_ALLOW_PUBLIC:
+  STEWIE_OPENAI_COMPAT_PRIVATE_HOSTS:
+  STEWIE_MODEL_PROVIDER_ALLOWLIST:
+  STEWIE_AUTO_REVIEW_PROVIDER:
+  STEWIE_AUTO_REVIEW_MODEL:
+  STEWIE_AUTO_REVIEW_MIN_CONFIDENCE:
+  STEWIE_AUTO_REVIEW_TIMEOUT_MS:
   FISH_TTS_MODEL:
   FISH_ASR_MODEL:
   MEDIA_GENERATION_PROVIDER:
@@ -260,7 +260,7 @@ x-app-environment: &app-environment # Runtime
   RAILWAY_ENVIRONMENT_ID:
   RAILWAY_SANDBOX_REGION:
   RAILWAY_MAX_WORKSPACE_FILE_BYTES:
-  RAKAZO_COMPUTER_PROXY:
+  STEWIE_COMPUTER_PROXY:
   WUYING_ACCESS_KEY_ID:
   WUYING_ACCESS_KEY_SECRET:
   WUYING_DESKTOP_ID:
@@ -346,7 +346,7 @@ x-app-environment: &app-environment # Runtime
   https_proxy: ${https_proxy:-${HTTPS_PROXY:-}}
   no_proxy: ${no_proxy:-${NO_PROXY:-}}
   # Hosts the proxy must be asked for by name instead of the checked address.
-  RAKAZO_PROXY_CONNECT_BY_HOSTNAME_HOSTS:
+  STEWIE_PROXY_CONNECT_BY_HOSTNAME_HOSTS:
 
 services:
   postgres:
@@ -358,22 +358,22 @@ services:
     pids_limit: 200
     mem_limit: 2g
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-rakazo}
+      POSTGRES_USER: ${POSTGRES_USER:-stewie}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
-      POSTGRES_DB: ${POSTGRES_DB:-rakazo}
+      POSTGRES_DB: ${POSTGRES_DB:-stewie}
     volumes:
       - pgdata:/var/lib/postgresql/data
     networks:
       - data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-rakazo} -d ${POSTGRES_DB:-rakazo}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-stewie} -d ${POSTGRES_DB:-stewie}"]
       interval: 5s
       timeout: 5s
       retries: 20
 
   # Pull-only stub so `compose up` fetches the published desktop image without a checkout.
   computer:
-    image: ${RAKAZO_COMPUTER_IMAGE:-ghcr.io/elie222/rakazo/computer}:${RAKAZO_COMPUTER_IMAGE_TAG:-latest}
+    image: ${STEWIE_COMPUTER_IMAGE:-ghcr.io/stantheman070911/stewie/computer}:${STEWIE_COMPUTER_IMAGE_TAG:-latest}
     # Keep locally cached rollback images; latest still refreshes when explicitly pulled.
     pull_policy: missing
     command: ["true"]
@@ -411,9 +411,9 @@ services:
   # Runs from the app image. Not published as its own image and not exposed on the host:
   # access to the supervisor is equivalent to control of the Docker host.
   supervisor:
-    image: ${RAKAZO_IMAGE:-ghcr.io/elie222/rakazo/app}:${RAKAZO_IMAGE_TAG:-latest}
+    image: ${STEWIE_IMAGE:-ghcr.io/stantheman070911/stewie/app}:${STEWIE_IMAGE_TAG:-latest}
     restart: unless-stopped
-    command: ["pnpm", "--filter", "@rakazo/sandbox-supervisor", "start"]
+    command: ["pnpm", "--filter", "@stewie/sandbox-supervisor", "start"]
     init: true
     user: root
     security_opt:
@@ -427,10 +427,10 @@ services:
       SUPERVISOR_HOST: "0.0.0.0"
       SUPERVISOR_PORT: "7091"
       DOCKER_SOCKET: /var/run/docker.sock
-      RAKAZO_COMPUTER_IMAGE: ${RAKAZO_COMPUTER_IMAGE:-ghcr.io/elie222/rakazo/computer}:${RAKAZO_COMPUTER_IMAGE_TAG:-latest}
-      RAKAZO_COMPUTER_MEMORY: ${RAKAZO_COMPUTER_MEMORY:-2g}
-      RAKAZO_COMPUTER_CPUS: ${RAKAZO_COMPUTER_CPUS:-2}
-      RAKAZO_COMPUTER_PIDS_LIMIT: ${RAKAZO_COMPUTER_PIDS_LIMIT:-2048}
+      STEWIE_COMPUTER_IMAGE: ${STEWIE_COMPUTER_IMAGE:-ghcr.io/stantheman070911/stewie/computer}:${STEWIE_COMPUTER_IMAGE_TAG:-latest}
+      STEWIE_COMPUTER_MEMORY: ${STEWIE_COMPUTER_MEMORY:-2g}
+      STEWIE_COMPUTER_CPUS: ${STEWIE_COMPUTER_CPUS:-2}
+      STEWIE_COMPUTER_PIDS_LIMIT: ${STEWIE_COMPUTER_PIDS_LIMIT:-2048}
       SANDBOX_COMMAND_TIMEOUT_MS: ${SANDBOX_COMMAND_TIMEOUT_MS:-300000}
       SANDBOX_TEAM_SCREEN_LIMIT: ${SANDBOX_TEAM_SCREEN_LIMIT:-0}
       SANDBOX_MAX_COMPUTERS_PER_SPACE: ${SANDBOX_MAX_COMPUTERS_PER_SPACE:-0}
@@ -472,10 +472,10 @@ services:
       retries: 20
 
   # Applies migrations as the database owner, creates the runtime login, and exits. Only this
-  # container gets the owner login: the API and worker connect as rakazo_app, which row-level
+  # container gets the owner login: the API and worker connect as stewie_app, which row-level
   # security binds, so code running in either cannot find a login that bypasses it.
   migrate:
-    image: ${RAKAZO_IMAGE:-ghcr.io/elie222/rakazo/app}:${RAKAZO_IMAGE_TAG:-latest}
+    image: ${STEWIE_IMAGE:-ghcr.io/stantheman070911/stewie/app}:${STEWIE_IMAGE_TAG:-latest}
     working_dir: /app/apps/api
     command: ["pnpm", "db:deploy"]
     restart: "no"
@@ -486,8 +486,8 @@ services:
     pids_limit: 256
     mem_limit: 1536m
     environment:
-      DATABASE_URL: postgres://rakazo_app:${POSTGRES_APP_PASSWORD:?Set POSTGRES_APP_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-rakazo}
-      DATABASE_MIGRATION_URL: postgres://${POSTGRES_USER:-rakazo}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-rakazo}
+      DATABASE_URL: postgres://stewie_app:${POSTGRES_APP_PASSWORD:?Set POSTGRES_APP_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-stewie}
+      DATABASE_MIGRATION_URL: postgres://${POSTGRES_USER:-stewie}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-stewie}
     networks:
       - data
     depends_on:
@@ -495,7 +495,7 @@ services:
         condition: service_healthy
 
   api:
-    image: ${RAKAZO_IMAGE:-ghcr.io/elie222/rakazo/app}:${RAKAZO_IMAGE_TAG:-latest}
+    image: ${STEWIE_IMAGE:-ghcr.io/stantheman070911/stewie/app}:${STEWIE_IMAGE_TAG:-latest}
     restart: unless-stopped
     # Node runs directly, not through pnpm: pnpm does not pass SIGTERM on, so a stop would kill the
     # process before its graceful shutdown finishes in-flight requests and jobs.
@@ -520,7 +520,7 @@ services:
       BETTER_AUTH_SECRET:
       BETTER_AUTH_URL: ${BETTER_AUTH_URL:-http://127.0.0.1:5173}
       WEB_ORIGIN: ${WEB_ORIGIN:-http://127.0.0.1:5173}
-      RAKAZO_EXTRA_AUTH_ORIGINS:
+      STEWIE_EXTRA_AUTH_ORIGINS:
       AUTH_PASSWORD_ENABLED: ${AUTH_PASSWORD_ENABLED:-true}
       AUTH_BREACHED_PASSWORD_CHECK_ENABLED: ${AUTH_BREACHED_PASSWORD_CHECK_ENABLED:-false}
       COMPUTER_SETTINGS_ENABLED:
@@ -547,7 +547,7 @@ services:
       SIGNUPS_ENABLED:
       SIGNUP_ALLOWLIST:
       SCREEN_PROXY_SECRET: ${SCREEN_PROXY_SECRET:?Set SCREEN_PROXY_SECRET in .env}
-      RAKAZO_GIT_SHA:
+      STEWIE_GIT_SHA:
       SENTRY_BROWSER_DSN: ${SENTRY_BROWSER_DSN:-}
       PRIVACY_POLICY_URL:
       INBOUND_EMAIL_SECRET:
@@ -559,16 +559,16 @@ services:
       CRISP_WEBSITE_ID:
       INTEGRATIONS_CATALOG_URL:
       TEAM_CHAT_BOT_ID:
-      SLACK_RAKAZO_BOT_ID:
+      SLACK_STEWIE_BOT_ID:
       SPACE_TEARDOWN_TIMEOUT_MS:
-      RAKAZO_MIN_CLIENT_BUILD:
-      RAKAZO_NAV_LINKS:
-      RAKAZO_ADMIN_EMAILS:
+      STEWIE_MIN_CLIENT_BUILD:
+      STEWIE_NAV_LINKS:
+      STEWIE_ADMIN_EMAILS:
       CREDIT_CODES:
       DEPLOYMENT_VOICE:
       VOICE_SUMMARY_MIN_CHARS:
     ports:
-      - "127.0.0.1:${RAKAZO_API_PORT:-3100}:3100"
+      - "127.0.0.1:${STEWIE_API_PORT:-3100}:3100"
     volumes:
       - appdata:/data
       - ingress:/run/ingress
@@ -595,7 +595,7 @@ services:
       retries: 20
 
   worker:
-    image: ${RAKAZO_IMAGE:-ghcr.io/elie222/rakazo/app}:${RAKAZO_IMAGE_TAG:-latest}
+    image: ${STEWIE_IMAGE:-ghcr.io/stantheman070911/stewie/app}:${STEWIE_IMAGE_TAG:-latest}
     restart: unless-stopped
     # Directly, not through pnpm, so a stop reaches it (see the api command).
     working_dir: /app/apps/worker
@@ -641,7 +641,7 @@ services:
         condition: service_healthy
 
   web:
-    image: ${RAKAZO_IMAGE:-ghcr.io/elie222/rakazo/app}:${RAKAZO_IMAGE_TAG:-latest}
+    image: ${STEWIE_IMAGE:-ghcr.io/stantheman070911/stewie/app}:${STEWIE_IMAGE_TAG:-latest}
     restart: unless-stopped
     # Directly, not through pnpm, so a stop reaches it (see the api command).
     working_dir: /app/apps/web
@@ -662,16 +662,16 @@ services:
       # Keep that fixed so pids_limit holds on many-core hosts (#2430).
       RAYON_NUM_THREADS: "4"
       API_PROXY_TARGET: http://api:3100
-      RAKAZO_HOST: ${RAKAZO_HOST:-localhost}
-      RAKAZO_ALLOWED_HOSTS: ${RAKAZO_ALLOWED_HOSTS:-}
-      RAKAZO_IMAGE_TAG: ${RAKAZO_IMAGE_TAG:-latest}
+      STEWIE_HOST: ${STEWIE_HOST:-localhost}
+      STEWIE_ALLOWED_HOSTS: ${STEWIE_ALLOWED_HOSTS:-}
+      STEWIE_IMAGE_TAG: ${STEWIE_IMAGE_TAG:-latest}
       SCREEN_PROXY_SECRET: ${SCREEN_PROXY_SECRET:?Set SCREEN_PROXY_SECRET in .env}
-      RAKAZO_CSP_SCRIPT_SRC: ${RAKAZO_CSP_SCRIPT_SRC:-}
-      RAKAZO_CSP_CONNECT_SRC: ${RAKAZO_CSP_CONNECT_SRC:-}
-      RAKAZO_THEME: ${RAKAZO_THEME:-}
+      STEWIE_CSP_SCRIPT_SRC: ${STEWIE_CSP_SCRIPT_SRC:-}
+      STEWIE_CSP_CONNECT_SRC: ${STEWIE_CSP_CONNECT_SRC:-}
+      STEWIE_THEME: ${STEWIE_THEME:-}
       CRISP_WEBSITE_ID:
     ports:
-      - "${RAKAZO_WEB_BIND:-127.0.0.1}:${RAKAZO_WEB_PORT:-5173}:5173"
+      - "${STEWIE_WEB_BIND:-127.0.0.1}:${STEWIE_WEB_PORT:-5173}:5173"
     networks:
       - app
     depends_on:
@@ -714,15 +714,15 @@ services:
       - no-new-privileges:true
     environment:
       TS_AUTHKEY: ${TAILSCALE_AUTH_KEY:-}
-      TS_HOSTNAME: ${TAILSCALE_HOSTNAME:-rakazo}
+      TS_HOSTNAME: ${TAILSCALE_HOSTNAME:-stewie}
       TS_STATE_DIR: /var/lib/tailscale
       TS_USERSPACE: "true"
       TS_SERVE_CONFIG: /tmp/serve.json
-      RAKAZO_SERVE_CONFIG: '{"TCP": {"443": {"HTTPS": true}}, "Web": {"$${TS_CERT_DOMAIN}:443": {"Handlers": {"/": {"Proxy": "http://web:5173"}}}}}'
+      STEWIE_SERVE_CONFIG: '{"TCP": {"443": {"HTTPS": true}}, "Web": {"$${TS_CERT_DOMAIN}:443": {"Handlers": {"/": {"Proxy": "http://web:5173"}}}}}'
     entrypoint:
       - /bin/sh
       - -c
-      - printf "%s" "$$RAKAZO_SERVE_CONFIG" > /tmp/serve.json && exec /usr/local/bin/containerboot
+      - printf "%s" "$$STEWIE_SERVE_CONFIG" > /tmp/serve.json && exec /usr/local/bin/containerboot
     volumes:
       - tailscale-state:/var/lib/tailscale
     networks:

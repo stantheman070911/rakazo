@@ -8,11 +8,11 @@ import type {
   JobTransaction,
   JobWorkerHost,
   QueuedAhead,
-} from "@rakazo/adapter-kit";
-import { RetryJobLaterError } from "@rakazo/adapter-kit";
-import type { DatabaseOutage, PrismaClient } from "@rakazo/db";
-import { databaseCapacityBackoffMs, databaseOutage } from "@rakazo/db";
-import { getLogger, runCorrelatedJob, unwrapJobPayload, wrapJobPayload } from "@rakazo/logging";
+} from "@stewie/adapter-kit";
+import { RetryJobLaterError } from "@stewie/adapter-kit";
+import type { DatabaseOutage, PrismaClient } from "@stewie/db";
+import { databaseCapacityBackoffMs, databaseOutage } from "@stewie/db";
+import { getLogger, runCorrelatedJob, unwrapJobPayload, wrapJobPayload } from "@stewie/logging";
 import type { JobHelpers, Runner, WorkerUtils } from "graphile-worker";
 import { Logger, makeWorkerUtils, run } from "graphile-worker";
 import type { Pool } from "pg";

@@ -1,5 +1,5 @@
-import type { NotificationMessage } from "@rakazo/adapter-kit";
-import type { MessageBlock } from "@rakazo/contracts";
+import type { NotificationMessage } from "@stewie/adapter-kit";
+import type { MessageBlock } from "@stewie/contracts";
 import {
   BACKGROUND_HELPER_TRIGGER,
   displayName,
@@ -8,10 +8,10 @@ import {
   redactSecrets,
   truncatedPlainText,
   truncatePlainText,
-} from "@rakazo/core";
-import type { PrismaClient, ThreadEvents } from "@rakazo/db";
-import { membersSnoozing } from "@rakazo/db";
-import { getLogger } from "@rakazo/logging";
+} from "@stewie/core";
+import type { PrismaClient, ThreadEvents } from "@stewie/db";
+import { membersSnoozing } from "@stewie/db";
+import { getLogger } from "@stewie/logging";
 import { messageBlocksText } from "../assembly/run-replies.prompt.js";
 import type { ExecutorDeps } from "../executor/executor-deps.js";
 

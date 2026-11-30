@@ -1,8 +1,8 @@
 import type { InferRouterInitialContext } from "@orpc/server";
 import { RPCHandler } from "@orpc/server/fetch";
-import type { Actor } from "@rakazo/contracts";
-import { deferred } from "@rakazo/core/test-async";
-import type { PrismaClient } from "@rakazo/db";
+import type { Actor } from "@stewie/contracts";
+import { deferred } from "@stewie/core/test-async";
+import type { PrismaClient } from "@stewie/db";
 import { describe, expect, it, vi } from "vitest";
 import type { RouterDeps } from "../router.js";
 import { createRouter } from "../router.js";
@@ -301,12 +301,12 @@ function messagingDeps(
       resolveAddresses: overrides.resolveAddresses,
       openSignup: false,
     },
-    dataDir: "/tmp/rakazo-router-test",
+    dataDir: "/tmp/stewie-router-test",
   } as unknown as RouterDeps;
   const actor = {
     spaceId: "ws-1",
     userId: "user-1",
-    email: "user@rakazo.test",
+    email: "user@stewie.test",
     isDeploymentOwner: false,
   } satisfies Actor;
   return {

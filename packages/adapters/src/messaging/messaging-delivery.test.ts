@@ -7,23 +7,23 @@ import type {
   MessagingSendRequest,
   MessagingSendResult,
   MessagingSurface,
-} from "@rakazo/adapter-kit";
+} from "@stewie/adapter-kit";
 import {
   MESSAGING_SEND_MAX_ATTEMPTS,
   messagingReplyJob,
   messagingReplyJobKey,
   messagingSendJobKey,
   RetryJobLaterError,
-} from "@rakazo/adapter-kit";
+} from "@stewie/adapter-kit";
 import {
   BOT_MESSAGE_MAX_HOPS,
   CHAT_APP_ASK_NOTE,
   CHAT_APP_TAKEOVER_NOTE,
   TAKEOVER_COMPUTER_PENDING_STATE,
-} from "@rakazo/core";
-import { deferred } from "@rakazo/core/test-async";
-import type { Prisma, PrismaClient } from "@rakazo/db";
-import { SpaceDeletionInProgressError } from "@rakazo/db";
+} from "@stewie/core";
+import { deferred } from "@stewie/core/test-async";
+import type { Prisma, PrismaClient } from "@stewie/db";
+import { SpaceDeletionInProgressError } from "@stewie/db";
 import type { Adapter } from "chat";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { SlackInstallProvider } from "../providers/messaging/slack/slack-install-provider.js";
@@ -1994,7 +1994,7 @@ describe("deliverRun for team chat", () => {
     expect(t.world.externalMessages[0]!.status).toBe("running");
   });
 
-  const failure = "Assistant could not complete that request. Open Rakazo for details.";
+  const failure = "Assistant could not complete that request. Open Stewie for details.";
   it.each([
     ["a run that failed", "direct", "failed", [["external-message:em-1:failure", failure]]],
     [
@@ -2168,7 +2168,7 @@ describe("delegated team-chat replies", () => {
       [
         "team-chat-run:run-c",
         "slack:C1:1700.1",
-        "Assistant could not complete the delegated request. Open Rakazo for details.",
+        "Assistant could not complete the delegated request. Open Stewie for details.",
         "sent",
       ],
     ]);

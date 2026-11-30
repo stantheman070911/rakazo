@@ -1,6 +1,6 @@
-import type { ComputerRef } from "@rakazo/adapter-kit";
-import type { PrismaClient } from "@rakazo/db";
-import { planComputerSize } from "@rakazo/db";
+import type { ComputerRef } from "@stewie/adapter-kit";
+import type { PrismaClient } from "@stewie/db";
+import { planComputerSize } from "@stewie/db";
 import { toComputerRef } from "./screens/computer-support.js";
 
 /**

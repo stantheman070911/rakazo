@@ -1,11 +1,11 @@
-import { MemoryRevisionConflictError } from "@rakazo/adapter-kit";
+import { MemoryRevisionConflictError } from "@stewie/adapter-kit";
 import {
   HistoryReadInputSchema,
   HistorySearchInputSchema,
   isDeletableMemoryDocument,
   MEMORY_INDEX_PATH,
-} from "@rakazo/contracts";
-import { readHistory, searchHistory } from "@rakazo/db";
+} from "@stewie/contracts";
+import { readHistory, searchHistory } from "@stewie/db";
 import { redactConnectorPayload } from "../../integrations/connector-safety.js";
 import { stampMemoryEntry, userMemoryDate } from "../../memory/memory-expiry.js";
 import { reportRecallFailure } from "../../memory/memory-failures.js";

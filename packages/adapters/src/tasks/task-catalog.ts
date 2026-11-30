@@ -1,5 +1,5 @@
-import type { ConnectorTool } from "@rakazo/adapter-kit";
-import type { PrismaClient } from "@rakazo/db";
+import type { ConnectorTool } from "@stewie/adapter-kit";
+import type { PrismaClient } from "@stewie/db";
 import { listSchedulesFromTool } from "../tools/schedule-tools.js";
 import { listAgentSkillRecords } from "../tools/skill-tools.js";
 import { listScratchpadItems } from "./scratchpad-tools.js";

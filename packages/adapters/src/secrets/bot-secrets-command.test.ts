@@ -1,8 +1,8 @@
-import type { ProcessEvent } from "@rakazo/adapter-kit";
-import type { BotSecretDestination } from "@rakazo/contracts";
-import { createStreamingRedactor, redactSecrets } from "@rakazo/core";
-import { deferred, flush } from "@rakazo/core/test-async";
-import { installAuditEventStore } from "@rakazo/db";
+import type { ProcessEvent } from "@stewie/adapter-kit";
+import type { BotSecretDestination } from "@stewie/contracts";
+import { createStreamingRedactor, redactSecrets } from "@stewie/core";
+import { deferred, flush } from "@stewie/core/test-async";
+import { installAuditEventStore } from "@stewie/db";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { redactAgentCommandResult } from "../computers/sandbox/agent-environment.js";
 import { computerTools } from "../runs/tools/run-tools-computer.js";

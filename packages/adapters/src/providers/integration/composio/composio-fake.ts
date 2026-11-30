@@ -24,25 +24,25 @@ export type EmulatedGithubRelease = {
   htmlUrl: string;
 };
 
-/** Seeded rakazo releases so routines read releases without the public internet. */
-const DEFAULT_RAKAZO_EMULATED_RELEASES: readonly EmulatedGithubRelease[] = [
+/** Seeded stewie releases so routines read releases without the public internet. */
+const DEFAULT_STEWIE_EMULATED_RELEASES: readonly EmulatedGithubRelease[] = [
   {
-    owner: "elie222",
-    repo: "rakazo",
+    owner: "stantheman070911",
+    repo: "stewie",
     tag: "v0.4.2",
     name: "v0.4.2 — routine tools + connector emulators",
     body: "Routines can bind connector tools. Composio emulator covers GitHub releases offline.",
     publishedAt: "2026-08-28T12:00:00.000Z",
-    htmlUrl: "https://github.com/elie222/rakazo/releases/tag/v0.4.2",
+    htmlUrl: "https://github.com/stantheman070911/stewie/releases/tag/v0.4.2",
   },
   {
-    owner: "elie222",
-    repo: "rakazo",
+    owner: "stantheman070911",
+    repo: "stewie",
     tag: "v0.4.1",
     name: "v0.4.1 — computer + plugin guidance",
     body: "Prefer connected plugins over browsing when reading app data.",
     publishedAt: "2026-08-20T12:00:00.000Z",
-    htmlUrl: "https://github.com/elie222/rakazo/releases/tag/v0.4.1",
+    htmlUrl: "https://github.com/stantheman070911/stewie/releases/tag/v0.4.1",
   },
 ];
 
@@ -189,8 +189,8 @@ const GITHUB_TOOLS: SessionTools = [
     {
       type: "object",
       properties: {
-        owner: { type: "string", description: "Repository owner, e.g. elie222" },
-        repo: { type: "string", description: "Repository name, e.g. rakazo" },
+        owner: { type: "string", description: "Repository owner, e.g. stantheman070911" },
+        repo: { type: "string", description: "Repository name, e.g. stewie" },
       },
       required: ["owner", "repo"],
     },
@@ -245,7 +245,7 @@ export class FakeComposioClient implements ComposioClient {
   failAccountList = false;
   private readonly sessionsById = new Map<string, ComposioSession>();
   private readonly mailboxesByUser = new Map<string, Mailbox>();
-  private githubReleases: EmulatedGithubRelease[] = [...DEFAULT_RAKAZO_EMULATED_RELEASES];
+  private githubReleases: EmulatedGithubRelease[] = [...DEFAULT_STEWIE_EMULATED_RELEASES];
   private nextId = 0;
 
   private readonly directory: readonly ToolkitDirectoryEntry[];
@@ -526,8 +526,8 @@ export class FakeComposioClient implements ComposioClient {
   }
 
   private runGithub(tool: string, args: Record<string, unknown>): Record<string, unknown> {
-    const owner = String(args.owner ?? args.owner_name ?? "elie222");
-    const repo = String(args.repo ?? args.repository ?? "rakazo");
+    const owner = String(args.owner ?? args.owner_name ?? "stantheman070911");
+    const repo = String(args.repo ?? args.repository ?? "stewie");
     const matched = this.githubReleases.filter(
       (release) =>
         release.owner.toLowerCase() === owner.toLowerCase() &&
@@ -730,11 +730,11 @@ function seedMailbox(): Mailbox {
       {
         messageId: "18c5f5d1a2b3c4d5",
         threadId: "18c5f5d1a2b3c4d5",
-        subject: "Welcome to Rakazo",
-        sender: "hello@rakazo.test",
+        subject: "Welcome to Stewie",
+        sender: "hello@stewie.test",
         to: "me@example.test",
         snippet: "Your inbox is ready for agent workflows.",
-        messageText: "Your inbox is ready for agent workflows.\n\n— Rakazo",
+        messageText: "Your inbox is ready for agent workflows.\n\n— Stewie",
         labelIds: ["INBOX", "UNREAD"],
         internalDate: String(base),
       },

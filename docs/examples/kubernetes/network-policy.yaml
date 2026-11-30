@@ -2,10 +2,10 @@
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: rakazo-default-deny
+  name: stewie-default-deny
   labels:
-    rakazo.example/phase: foundation
-  namespace: rakazo
+    stewie.example/phase: foundation
+  namespace: stewie
 spec:
   podSelector: {}
   policyTypes:
@@ -15,10 +15,10 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: rakazo-computers
+  name: stewie-computers
   labels:
-    rakazo.example/phase: foundation
-  namespace: rakazo-sandboxes
+    stewie.example/phase: foundation
+  namespace: stewie-sandboxes
 spec:
   podSelector: {}
   policyTypes:
@@ -28,22 +28,22 @@ spec:
     - from:
         - namespaceSelector:
             matchLabels:
-              kubernetes.io/metadata.name: rakazo
+              kubernetes.io/metadata.name: stewie
           podSelector:
             matchLabels:
-              app: rakazo-api
+              app: stewie-api
         - namespaceSelector:
             matchLabels:
-              kubernetes.io/metadata.name: rakazo
+              kubernetes.io/metadata.name: stewie
           podSelector:
             matchLabels:
-              app: rakazo-worker
+              app: stewie-worker
         - namespaceSelector:
             matchLabels:
-              kubernetes.io/metadata.name: rakazo
+              kubernetes.io/metadata.name: stewie
           podSelector:
             matchLabels:
-              app: rakazo-web
+              app: stewie-web
       ports:
         - port: 6080
           protocol: TCP
@@ -89,14 +89,14 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: rakazo-postgres
+  name: stewie-postgres
   labels:
-    rakazo.example/phase: foundation
-  namespace: rakazo
+    stewie.example/phase: foundation
+  namespace: stewie
 spec:
   podSelector:
     matchLabels:
-      app: rakazo-postgres
+      app: stewie-postgres
   policyTypes:
     - Ingress
     - Egress
@@ -104,16 +104,16 @@ spec:
     - from:
         - podSelector:
             matchLabels:
-              app: rakazo-api
+              app: stewie-api
         - podSelector:
             matchLabels:
-              app: rakazo-worker
+              app: stewie-worker
         - podSelector:
             matchLabels:
-              app: rakazo-migrate
+              app: stewie-migrate
         - podSelector:
             matchLabels:
-              app: rakazo-bootstrap
+              app: stewie-bootstrap
       ports:
         - port: 5432
   egress: []
@@ -121,14 +121,14 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: rakazo-web
+  name: stewie-web
   labels:
-    rakazo.example/phase: foundation
-  namespace: rakazo
+    stewie.example/phase: foundation
+  namespace: stewie
 spec:
   podSelector:
     matchLabels:
-      app: rakazo-web
+      app: stewie-web
   policyTypes:
     - Ingress
     - Egress
@@ -158,13 +158,13 @@ spec:
     - to:
         - podSelector:
             matchLabels:
-              app: rakazo-api
+              app: stewie-api
       ports:
         - port: 3100
     - to:
         - namespaceSelector:
             matchLabels:
-              kubernetes.io/metadata.name: rakazo-sandboxes
+              kubernetes.io/metadata.name: stewie-sandboxes
       ports:
         - port: 6080
           protocol: TCP
@@ -175,14 +175,14 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: rakazo-api
+  name: stewie-api
   labels:
-    rakazo.example/phase: foundation
-  namespace: rakazo
+    stewie.example/phase: foundation
+  namespace: stewie
 spec:
   podSelector:
     matchLabels:
-      app: rakazo-api
+      app: stewie-api
   policyTypes:
     - Ingress
     - Egress
@@ -190,10 +190,10 @@ spec:
     - from:
         - podSelector:
             matchLabels:
-              app: rakazo-web
+              app: stewie-web
         - podSelector:
             matchLabels:
-              app: rakazo-worker
+              app: stewie-worker
       ports:
         - port: 3100
   egress:
@@ -212,19 +212,19 @@ spec:
     - to:
         - podSelector:
             matchLabels:
-              app: rakazo-postgres
+              app: stewie-postgres
       ports:
         - port: 5432
     - to:
         - podSelector:
             matchLabels:
-              app: rakazo-api
+              app: stewie-api
       ports:
         - port: 3100
     - to:
         - namespaceSelector:
             matchLabels:
-              kubernetes.io/metadata.name: rakazo-sandboxes
+              kubernetes.io/metadata.name: stewie-sandboxes
       ports:
         - port: 6080
           protocol: TCP
@@ -260,14 +260,14 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: rakazo-worker
+  name: stewie-worker
   labels:
-    rakazo.example/phase: foundation
-  namespace: rakazo
+    stewie.example/phase: foundation
+  namespace: stewie
 spec:
   podSelector:
     matchLabels:
-      app: rakazo-worker
+      app: stewie-worker
   policyTypes:
     - Ingress
     - Egress
@@ -288,19 +288,19 @@ spec:
     - to:
         - podSelector:
             matchLabels:
-              app: rakazo-postgres
+              app: stewie-postgres
       ports:
         - port: 5432
     - to:
         - podSelector:
             matchLabels:
-              app: rakazo-api
+              app: stewie-api
       ports:
         - port: 3100
     - to:
         - namespaceSelector:
             matchLabels:
-              kubernetes.io/metadata.name: rakazo-sandboxes
+              kubernetes.io/metadata.name: stewie-sandboxes
       ports:
         - port: 6080
           protocol: TCP
@@ -336,14 +336,14 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: rakazo-migrate
+  name: stewie-migrate
   labels:
-    rakazo.example/phase: foundation
-  namespace: rakazo
+    stewie.example/phase: foundation
+  namespace: stewie
 spec:
   podSelector:
     matchLabels:
-      app: rakazo-migrate
+      app: stewie-migrate
   policyTypes:
     - Ingress
     - Egress
@@ -364,21 +364,21 @@ spec:
     - to:
         - podSelector:
             matchLabels:
-              app: rakazo-postgres
+              app: stewie-postgres
       ports:
         - port: 5432
 ---
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: rakazo-bootstrap
+  name: stewie-bootstrap
   labels:
-    rakazo.example/phase: foundation
-  namespace: rakazo
+    stewie.example/phase: foundation
+  namespace: stewie
 spec:
   podSelector:
     matchLabels:
-      app: rakazo-bootstrap
+      app: stewie-bootstrap
   policyTypes:
     - Ingress
     - Egress
@@ -399,6 +399,6 @@ spec:
     - to:
         - podSelector:
             matchLabels:
-              app: rakazo-postgres
+              app: stewie-postgres
       ports:
         - port: 5432

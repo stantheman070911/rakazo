@@ -1,4 +1,4 @@
-import { HTML_VIEWER_PATH } from "@rakazo/contracts/content-security-policy";
+import { HTML_VIEWER_PATH } from "@stewie/contracts/content-security-policy";
 import { useEffect, useRef, useState } from "react";
 import { useEventListener } from "../../lib/use-event-listener";
 
@@ -17,7 +17,7 @@ document.addEventListener("click", (event) => {
 document.addEventListener("submit", (event) => event.preventDefault(), true);
 </script>`;
 
-const SCROLL_PREVIEW = "rakazo-page:scroll-preview";
+const SCROLL_PREVIEW = "stewie-page:scroll-preview";
 const SCROLL_PREVIEW_GUARD = `<style>
 @media (pointer: fine) {
   :root { overflow-anchor: none; scrollbar-width: none; }
@@ -86,7 +86,7 @@ export function SandboxedHtmlViewer({
     // Only this viewer's own frame speaks for its document.
     if (event.source !== frame.current?.contentWindow) return;
     // A newly mounted document may have missed the last scroll message during navigation.
-    if (previewScrollTop !== undefined && event.data?.type === "rakazo-page:height") {
+    if (previewScrollTop !== undefined && event.data?.type === "stewie-page:height") {
       sendPreviewScroll(frame.current, previewScrollTop);
     }
     onFrameMessage?.(

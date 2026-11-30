@@ -1,7 +1,7 @@
-import type { BackgroundJob, JobPublisher } from "@rakazo/adapter-kit";
-import { stuckWorkStatusMessages } from "@rakazo/core";
-import { deferred, flush } from "@rakazo/core/test-async";
-import type { Pool, PrismaClient, ThreadEvents } from "@rakazo/db";
+import type { BackgroundJob, JobPublisher } from "@stewie/adapter-kit";
+import { stuckWorkStatusMessages } from "@stewie/core";
+import { deferred, flush } from "@stewie/core/test-async";
+import type { Pool, PrismaClient, ThreadEvents } from "@stewie/db";
 import { describe, expect, it, vi } from "vitest";
 import { returnBotMessageOutcome } from "../../messaging/bot-messages.js";
 import { returnHelperOutcome } from "../../tasks/background-helpers.js";

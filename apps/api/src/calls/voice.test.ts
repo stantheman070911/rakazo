@@ -1,10 +1,10 @@
-import { VoiceAccountError } from "@rakazo/adapter-kit";
-import * as adapters from "@rakazo/adapters";
-import { VoiceProviderRefusedError } from "@rakazo/adapters";
-import type { Actor } from "@rakazo/contracts";
-import type { PrismaClient } from "@rakazo/db";
-import * as db from "@rakazo/db";
-import { createLogger, createTestSink, installLogger } from "@rakazo/logging";
+import { VoiceAccountError } from "@stewie/adapter-kit";
+import * as adapters from "@stewie/adapters";
+import { VoiceProviderRefusedError } from "@stewie/adapters";
+import type { Actor } from "@stewie/contracts";
+import type { PrismaClient } from "@stewie/db";
+import * as db from "@stewie/db";
+import { createLogger, createTestSink, installLogger } from "@stewie/logging";
 import { Hono } from "hono";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { isVoiceProviderFailure } from "../voice/http-errors.js";
@@ -611,7 +611,7 @@ describe("synthesizeVoice", () => {
     [undefined, 403],
   ] as const)("answers %s from the provider with HTTP %i and a warning", async (code, status) => {
     const sink = createTestSink();
-    installLogger(createLogger({ service: "rakazo-api", sinks: [sink] }));
+    installLogger(createLogger({ service: "stewie-api", sinks: [sink] }));
     const synthesize = vi
       .fn()
       .mockRejectedValue(
@@ -658,7 +658,7 @@ describe("synthesizeVoice", () => {
       code,
     });
     expect(sink.events.map((event) => event.level)).toEqual(["warn"]);
-    installLogger(createLogger({ service: "rakazo-api", level: "off", sinks: [] }));
+    installLogger(createLogger({ service: "stewie-api", level: "off", sinks: [] }));
   });
 });
 
@@ -729,7 +729,7 @@ describe("voiceCredentialPlaintext", () => {
   });
 
   it("rejects a public server address as a bad request", () => {
-    vi.stubEnv("RAKAZO_OPENAI_COMPAT_ALLOW_PUBLIC", "0");
+    vi.stubEnv("STEWIE_OPENAI_COMPAT_ALLOW_PUBLIC", "0");
     try {
       expect(() =>
         voiceCredentialPlaintext({

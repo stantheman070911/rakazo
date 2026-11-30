@@ -1,6 +1,6 @@
-import type { ComputerRef } from "@rakazo/adapter-kit";
-import { encodeLoginSecret } from "@rakazo/contracts";
-import { installAuditEventStore } from "@rakazo/db";
+import type { ComputerRef } from "@stewie/adapter-kit";
+import { encodeLoginSecret } from "@stewie/contracts";
+import { installAuditEventStore } from "@stewie/db";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type * as ComputerLifecycleModule from "../../computers/computer-lifecycle.js";
 import { fakeAuditLog, fakeDatabase } from "../../secrets/bot-secrets.test-support.js";

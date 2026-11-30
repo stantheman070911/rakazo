@@ -1,7 +1,7 @@
-import type { InboundEmail } from "@rakazo/adapters";
-import { INBOUND_EMAIL_MAX_BYTES } from "@rakazo/adapters";
-import { AttachmentValidationError } from "@rakazo/core";
-import { SpaceDeletionInProgressError } from "@rakazo/db";
+import type { InboundEmail } from "@stewie/adapters";
+import { INBOUND_EMAIL_MAX_BYTES } from "@stewie/adapters";
+import { AttachmentValidationError } from "@stewie/core";
+import { SpaceDeletionInProgressError } from "@stewie/db";
 import { Hono } from "hono";
 import { describe, expect, it, vi } from "vitest";
 import type { EmailInboundDeps } from "./email-inbound.js";

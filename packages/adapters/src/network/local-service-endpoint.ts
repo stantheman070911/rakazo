@@ -7,7 +7,7 @@ import {
   isLocalhostOrLoopbackIp,
   isNonPublicAddress,
   normalizeHost,
-} from "@rakazo/contracts";
+} from "@stewie/contracts";
 import type { SafeRemoteFetch } from "../mcp/remote-mcp.js";
 import {
   createPrivateNetworkFetch,

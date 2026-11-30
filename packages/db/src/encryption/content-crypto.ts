@@ -1,5 +1,5 @@
 import { createCipheriv, createDecipheriv, createHmac, hkdfSync, randomBytes } from "node:crypto";
-import { isRecord } from "@rakazo/core";
+import { isRecord } from "@stewie/core";
 
 /**
  * Versioned content ciphertext: `rkz1:<space key id>:<base64url(iv | ciphertext | tag)>`.
@@ -13,6 +13,7 @@ export const SEALED_FIELD = "$sealed";
 
 const IV_BYTES = 12;
 const TAG_BYTES = 16;
+// Cryptographic labels keep the project's original name: changing one makes stored data unreadable.
 const AAD_VERSION = "rakazo/content/v1";
 
 export interface DataKey {

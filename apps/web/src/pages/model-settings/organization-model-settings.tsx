@@ -1,10 +1,10 @@
 import { useLingui } from "@lingui/react/macro";
-import type { OrganizationModelConnectInput } from "@rakazo/contracts";
+import type { OrganizationModelConnectInput } from "@stewie/contracts";
 import {
   OPENAI_COMPATIBLE_PROVIDER_ID,
   ORGANIZATION_MODEL_API_KEY_MIN_LENGTH,
   organizationModelProviders,
-} from "@rakazo/contracts";
+} from "@stewie/contracts";
 import {
   Button,
   DropdownMenu,
@@ -16,7 +16,7 @@ import {
   FieldLabel,
   Input,
   OptionSelect,
-} from "@rakazo/ui-web";
+} from "@stewie/ui-web";
 import { useQuery } from "@tanstack/react-query";
 import { useId, useState } from "react";
 import { ConfirmDialog } from "../../components/ConfirmDialog";

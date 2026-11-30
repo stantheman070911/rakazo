@@ -1,5 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Button, Label, Popover, PopoverContent, PopoverTrigger, Textarea } from "@rakazo/ui-web";
+import { Button, Label, Popover, PopoverContent, PopoverTrigger, Textarea } from "@stewie/ui-web";
 import { useEffect, useRef, useState } from "react";
 import { rpc } from "../../lib/query/rpc";
 import { errorText } from "../../lib/query/user-error";

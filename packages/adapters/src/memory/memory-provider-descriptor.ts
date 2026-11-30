@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
-import type { SemanticMemoryProvider } from "@rakazo/adapter-kit";
-import type { MemoryProviderDescriptor, ProviderSettingsField } from "@rakazo/contracts";
+import type { SemanticMemoryProvider } from "@stewie/adapter-kit";
+import type { MemoryProviderDescriptor, ProviderSettingsField } from "@stewie/contracts";
 
 /** One memory provider: everything the factory, Settings and tests read about it. */
 export interface MemoryProviderDefinition {

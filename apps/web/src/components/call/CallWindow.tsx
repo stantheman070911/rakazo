@@ -1,6 +1,6 @@
-import { Dialog, DialogContent } from "@rakazo/ui-web/components/ui/dialog";
-import { useIsMobile } from "@rakazo/ui-web/hooks/use-mobile";
-import { cn } from "@rakazo/ui-web/lib/utils";
+import { Dialog, DialogContent } from "@stewie/ui-web/components/ui/dialog";
+import { useIsMobile } from "@stewie/ui-web/hooks/use-mobile";
+import { cn } from "@stewie/ui-web/lib/utils";
 import type { KeyboardEventHandler, ReactNode } from "react";
 import { useRef } from "react";
 

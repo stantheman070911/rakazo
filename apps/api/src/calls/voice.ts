@@ -1,6 +1,6 @@
 import { ORPCError } from "@orpc/server";
-import type { AdapterContext, SecretStore } from "@rakazo/adapter-kit";
-import { SecretStoreUnavailableError, VoiceAccountError } from "@rakazo/adapter-kit";
+import type { AdapterContext, SecretStore } from "@stewie/adapter-kit";
+import { SecretStoreUnavailableError, VoiceAccountError } from "@stewie/adapter-kit";
 import {
   createVoiceProvider,
   isModelConnectionVoiceSecret,
@@ -16,11 +16,11 @@ import {
   serializeOpenAiCompatibleVoiceSecret,
   VoiceProviderUnavailableError,
   voiceCatalogEntry,
-} from "@rakazo/adapters";
-import type { Actor, SettingsScope, VoiceCredential, VoiceStatus } from "@rakazo/contracts";
-import { ConnectionSetupError, SettingsScopeSchema } from "@rakazo/contracts";
-import { ClientError, speakable, toUtterances } from "@rakazo/core";
-import type { PrismaClient } from "@rakazo/db";
+} from "@stewie/adapters";
+import type { Actor, SettingsScope, VoiceCredential, VoiceStatus } from "@stewie/contracts";
+import { ConnectionSetupError, SettingsScopeSchema } from "@stewie/contracts";
+import { ClientError, speakable, toUtterances } from "@stewie/core";
+import type { PrismaClient } from "@stewie/db";
 import {
   deleteUnreferencedCredentialSecret,
   findDefaultVoiceCredential,
@@ -38,9 +38,9 @@ import {
   selectVoicePreference,
   voicePreferenceTarget,
   withTransactionRetry,
-} from "@rakazo/db";
-import { bestEffort, getLogger } from "@rakazo/logging";
-import { markExpectedFailure } from "@rakazo/logging/hono";
+} from "@stewie/db";
+import { bestEffort, getLogger } from "@stewie/logging";
+import { markExpectedFailure } from "@stewie/logging/hono";
 import type { Context, Hono } from "hono";
 import type { isTrustedOrigin } from "../auth/trusted-origins.js";
 import { readBoundedBody } from "../http/http-body.js";

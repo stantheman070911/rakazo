@@ -1,8 +1,8 @@
-import type { AgentRunRequest, AgentRuntime } from "@rakazo/adapter-kit";
-import { estimateTextTokens } from "@rakazo/adapters";
-import type { Actor, MeetingTurn } from "@rakazo/contracts";
-import { MISSING_MODEL_RUN_ERROR } from "@rakazo/core";
-import type { PrismaClient } from "@rakazo/db";
+import type { AgentRunRequest, AgentRuntime } from "@stewie/adapter-kit";
+import { estimateTextTokens } from "@stewie/adapters";
+import type { Actor, MeetingTurn } from "@stewie/contracts";
+import { MISSING_MODEL_RUN_ERROR } from "@stewie/core";
+import type { PrismaClient } from "@stewie/db";
 import { describe, expect, it, vi } from "vitest";
 import { createMeetingAnswers } from "./meeting-answers.js";
 

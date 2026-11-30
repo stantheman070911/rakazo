@@ -1,5 +1,5 @@
-import { AppLocaleSchema } from "@rakazo/contracts";
-import { matchUiLocale } from "@rakazo/core";
+import { AppLocaleSchema } from "@stewie/contracts";
+import { matchUiLocale } from "@stewie/core";
 
 export type AppLocale = (typeof AppLocaleSchema.options)[number];
 

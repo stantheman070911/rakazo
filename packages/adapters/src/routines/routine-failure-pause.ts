@@ -1,6 +1,6 @@
-import { isServerRunError, normalizeRunError } from "@rakazo/core";
-import type { Prisma, PrismaClient, ThreadEvents } from "@rakazo/db";
-import { bestEffort, getLogger } from "@rakazo/logging";
+import { isServerRunError, normalizeRunError } from "@stewie/core";
+import type { Prisma, PrismaClient, ThreadEvents } from "@stewie/db";
+import { bestEffort, getLogger } from "@stewie/logging";
 import type { RoutineRunRef } from "./routine-backoff.js";
 import { routineGroupThreadId } from "./routine-thread.js";
 import { postRoutineWatchMessage } from "./routine-watch.js";

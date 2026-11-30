@@ -4,8 +4,8 @@ import type {
   Connection,
   ConnectionCatalogItem,
   McpSourcePreset,
-} from "@rakazo/contracts";
-import type { CatalogConnectionTarget } from "@rakazo/core";
+} from "@stewie/contracts";
+import type { CatalogConnectionTarget } from "@stewie/core";
 import {
   catalogConnectionBegin,
   catalogItemAccounts,
@@ -14,9 +14,9 @@ import {
   connectCatalogItem,
   connectedAppMarks,
   isCatalogItemConnected,
-} from "@rakazo/core";
-import { fetchFresh, writeSaved } from "@rakazo/core/query";
-import { bestEffort } from "@rakazo/logging/best-effort";
+} from "@stewie/core";
+import { fetchFresh, writeSaved } from "@stewie/core/query";
+import { bestEffort } from "@stewie/logging/best-effort";
 import { queryOptions, skipToken, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { optionalCatalogFeedProbe } from "../../lib/integrations/optional-catalog-feed";
@@ -184,7 +184,7 @@ export function usePluginConnections({
         const result = await connectCatalogItem(item, connections, {
           begin: catalogConnectionBegin(item, target, client.connections),
           complete: (input) => client.connections.complete(input),
-          openUrl: (url) => window.open(url, "rakazo-plugin-connect", "noopener,noreferrer"),
+          openUrl: (url) => window.open(url, "stewie-plugin-connect", "noopener,noreferrer"),
           signal: controller.signal,
         });
         if (result.status === "connected" && activeBotId)

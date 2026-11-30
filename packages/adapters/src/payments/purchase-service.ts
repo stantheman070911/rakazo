@@ -8,18 +8,18 @@ import type {
   PurchaseCredentialKind,
   PurchaseSnapshot,
   PurchaseStatus,
-} from "@rakazo/adapter-kit";
+} from "@stewie/adapter-kit";
 import {
   PaymentWalletDisconnected,
   PaymentWalletRequestRejected,
   purchasePollJob,
-} from "@rakazo/adapter-kit";
-import type { PurchaseCardField } from "@rakazo/contracts";
-import { PurchaseIdInput, PurchaseRequestInput } from "@rakazo/contracts";
-import { deadlineSignal, withAbort } from "@rakazo/core";
-import type { Purchase } from "@rakazo/db";
-import { recordPayment, releasePayment } from "@rakazo/db";
-import { getLogger } from "@rakazo/logging";
+} from "@stewie/adapter-kit";
+import type { PurchaseCardField } from "@stewie/contracts";
+import { PurchaseIdInput, PurchaseRequestInput } from "@stewie/contracts";
+import { deadlineSignal, withAbort } from "@stewie/core";
+import type { Purchase } from "@stewie/db";
+import { recordPayment, releasePayment } from "@stewie/db";
+import { getLogger } from "@stewie/logging";
 import { releaseUnpaidPurchase, spendingRefusalError } from "../billing/spending-gate.js";
 import { cardRedactionForms } from "../secrets/bot-secrets.js";
 import {

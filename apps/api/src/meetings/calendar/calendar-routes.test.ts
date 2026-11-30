@@ -1,8 +1,8 @@
-import type { MeetingCalendarService } from "@rakazo/adapters";
+import type { MeetingCalendarService } from "@stewie/adapters";
 import {
   MEETING_CALENDAR_CALLBACK_PATH,
   MOBILE_MEETING_CALENDAR_CALLBACK_URL,
-} from "@rakazo/contracts";
+} from "@stewie/contracts";
 import { Hono } from "hono";
 import { describe, expect, it } from "vitest";
 import { mountMeetingCalendarHttp } from "./calendar-routes.js";

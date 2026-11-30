@@ -1,13 +1,13 @@
-import { SecretStoreUnavailableError } from "@rakazo/adapter-kit";
-import type { MessageBlock } from "@rakazo/contracts";
-import { ATTACHMENT_MAX_BYTES } from "@rakazo/contracts";
+import { SecretStoreUnavailableError } from "@stewie/adapter-kit";
+import type { MessageBlock } from "@stewie/contracts";
+import { ATTACHMENT_MAX_BYTES } from "@stewie/contracts";
 import {
   inferAttachmentMimeType,
   isBackgroundRunTrigger,
   messageBlockForArtifact,
-} from "@rakazo/core";
-import type { Artifact, Prisma } from "@rakazo/db";
-import { getLogger } from "@rakazo/logging";
+} from "@stewie/core";
+import type { Artifact, Prisma } from "@stewie/db";
+import { getLogger } from "@stewie/logging";
 import { resolveBotWorkspacePath } from "../../computers/screens/computer-support.js";
 import {
   generateMediaFromTool,

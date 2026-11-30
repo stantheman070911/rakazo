@@ -1,4 +1,4 @@
-import type { SpendingLimit } from "@rakazo/contracts";
+import type { SpendingLimit } from "@stewie/contracts";
 
 type PaymentRow = {
   operationKey: string;

@@ -1,16 +1,17 @@
 // Import just the classifier: monitoring loads before the app, ahead of the full core barrel.
+
+import type * as SentryReact from "@sentry/react";
 import {
   isAbandonedRequest,
   isConnectionFailure,
   isServerUnreachable,
-} from "@rakazo/core/user-error";
-import type { ClientOperation, MonitoringConfig } from "@rakazo/logging/monitoring";
+} from "@stewie/core/user-error";
+import type { ClientOperation, MonitoringConfig } from "@stewie/logging/monitoring";
 import {
   createClientErrorReporter,
   isMonitoringUserId,
   sanitizeMonitoringEvent,
-} from "@rakazo/logging/monitoring";
-import type * as SentryReact from "@sentry/react";
+} from "@stewie/logging/monitoring";
 import type { ErrorInfo } from "react";
 import { importChunk, recoveringByReload } from "./preload-recovery";
 

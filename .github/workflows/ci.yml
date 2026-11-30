@@ -28,7 +28,7 @@ jobs:
       - run: pnpm db:generate
         env:
           # Read by `prisma generate` and the build; nothing connects.
-          DATABASE_URL: postgres://rakazo:rakazo@127.0.0.1:5433/rakazo
+          DATABASE_URL: postgres://stewie:stewie@127.0.0.1:5433/stewie
       - run: pnpm checks
       - run: pnpm lint
       - run: pnpm check
@@ -39,7 +39,7 @@ jobs:
       - name: Production build and startup budget
         run: pnpm build && node scripts/checks/bundle-size.mjs
         env:
-          DATABASE_URL: postgres://rakazo:rakazo@127.0.0.1:5433/rakazo
+          DATABASE_URL: postgres://stewie:stewie@127.0.0.1:5433/stewie
           BETTER_AUTH_SECRET: ci-build-auth-secret-at-least-32-characters
           ENCRYPTION_KEY: ci-build-encryption-key-at-least-32-characters
 
@@ -59,7 +59,7 @@ jobs:
       - run: pnpm db:generate
         env:
           # Read by `prisma generate` and the build; nothing connects.
-          DATABASE_URL: postgres://rakazo:rakazo@127.0.0.1:5433/rakazo
+          DATABASE_URL: postgres://stewie:stewie@127.0.0.1:5433/stewie
       - name: Install age for the encrypted backup round trip
         run: |
           curl -fsSL -o "$RUNNER_TEMP/age.tar.gz" \
@@ -88,5 +88,5 @@ jobs:
       - run: pnpm db:generate
         env:
           # Read by `prisma generate` and the build; nothing connects.
-          DATABASE_URL: postgres://rakazo:rakazo@127.0.0.1:5433/rakazo
+          DATABASE_URL: postgres://stewie:stewie@127.0.0.1:5433/stewie
       - run: pnpm test:integration --shard=${{ matrix.shard }}/4

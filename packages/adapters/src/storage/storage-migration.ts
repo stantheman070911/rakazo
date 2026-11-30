@@ -1,6 +1,6 @@
-import type { AdapterContext, ArtifactStore } from "@rakazo/adapter-kit";
-import type { PrismaClient } from "@rakazo/db";
-import { runAsSystem } from "@rakazo/db";
+import type { AdapterContext, ArtifactStore } from "@stewie/adapter-kit";
+import type { PrismaClient } from "@stewie/db";
+import { runAsSystem } from "@stewie/db";
 import { MEETING_TRANSCRIPT_STORAGE_PREFIX } from "../meetings/meeting-transcript.js";
 import type { LocalArtifactStore } from "./artifacts.js";
 

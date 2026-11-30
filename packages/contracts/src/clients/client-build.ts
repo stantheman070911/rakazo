@@ -5,9 +5,9 @@
  */
 
 /** Request header: `web/20261022093015`. */
-export const CLIENT_BUILD_HEADER = "x-rakazo-client-build";
+export const CLIENT_BUILD_HEADER = "x-stewie-client-build";
 /** Response header: the web build deployed beside the API. */
-export const SERVER_BUILD_HEADER = "x-rakazo-build";
+export const SERVER_BUILD_HEADER = "x-stewie-build";
 /** Error code sent with HTTP 426 when the server no longer supports the client's build. */
 export const CLIENT_UPDATE_REQUIRED = "CLIENT_UPDATE_REQUIRED";
 export const CLIENT_UPDATE_REQUIRED_STATUS = 426;
@@ -53,7 +53,7 @@ export function parseMinimumClientBuilds(value: string | undefined): MinimumClie
     if (!trimmed) continue;
     const [kind, build, ...rest] = trimmed.split("=").map((part) => part.trim());
     if (rest.length || !CLIENT_KINDS.includes(kind as ClientKind) || !isBuildId(build)) {
-      throw new Error(`Invalid RAKAZO_MIN_CLIENT_BUILD entry "${trimmed}": use web=YYYYMMDDHHMMSS`);
+      throw new Error(`Invalid STEWIE_MIN_CLIENT_BUILD entry "${trimmed}": use web=YYYYMMDDHHMMSS`);
     }
     minimums[kind as ClientKind] = build;
   }

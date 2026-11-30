@@ -4,15 +4,15 @@ import type {
   BrowserProvider,
   ConnectorCall,
   ConnectorTool,
-} from "@rakazo/adapter-kit";
-import { MemoryRevisionConflictError } from "@rakazo/adapter-kit";
-import type { ModelRoleSettings, ReplyMode, SpendingLimit } from "@rakazo/contracts";
-import { BOT_INSTRUCTIONS_MAX_LENGTH } from "@rakazo/contracts";
-import type { ActionApprovalRule } from "@rakazo/core";
-import { inboundRoutineBlock } from "@rakazo/core";
-import { approvalEffectKey, toolEffectIdempotencyKey } from "@rakazo/core/node/approval-effect-key";
-import type { PrismaClient } from "@rakazo/db";
-import { createPendingSteeringRun, sendUserMessage } from "@rakazo/db";
+} from "@stewie/adapter-kit";
+import { MemoryRevisionConflictError } from "@stewie/adapter-kit";
+import type { ModelRoleSettings, ReplyMode, SpendingLimit } from "@stewie/contracts";
+import { BOT_INSTRUCTIONS_MAX_LENGTH } from "@stewie/contracts";
+import type { ActionApprovalRule } from "@stewie/core";
+import { inboundRoutineBlock } from "@stewie/core";
+import { approvalEffectKey, toolEffectIdempotencyKey } from "@stewie/core/node/approval-effect-key";
+import type { PrismaClient } from "@stewie/db";
+import { createPendingSteeringRun, sendUserMessage } from "@stewie/db";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DENIED_ACTION_ERROR, isApprovalPausedResult } from "../../approvals/approval-effect.js";
 import { fakeSpendingPrisma } from "../../billing/fake-spending.js";
@@ -3649,13 +3649,17 @@ describe("outbound destinations", () => {
     f.setCalls([
       {
         name: "web_fetch",
-        args: { url: "https://rakazo.com/docs/routines.md" },
+        args: {
+          url: "https://raw.githubusercontent.com/stantheman070911/stewie/main/docs/routines.md",
+        },
         executionId: "call-1",
       },
-      { name: "web_fetch", args: { url: "https://rakazo.com/?q=secret" }, executionId: "call-2" },
+      { name: "web_fetch", args: { url: "https://example.com/?q=secret" }, executionId: "call-2" },
     ]);
     await f.run();
-    expect(f.fetchedUrls).toEqual(["https://rakazo.com/docs/routines.md"]);
+    expect(f.fetchedUrls).toEqual([
+      "https://raw.githubusercontent.com/stantheman070911/stewie/main/docs/routines.md",
+    ]);
     expect(isApprovalPausedResult(f.results[1])).toBe(true);
   });
 
@@ -4339,8 +4343,8 @@ describe("selected approval decision model execution", () => {
 });
 
 it("tries a connected approval backup when the deployment checker is unavailable", async () => {
-  vi.stubEnv("RAKAZO_AUTO_REVIEW_PROVIDER", "missing-provider");
-  vi.stubEnv("RAKAZO_AUTO_REVIEW_MODEL", "missing-model");
+  vi.stubEnv("STEWIE_AUTO_REVIEW_PROVIDER", "missing-provider");
+  vi.stubEnv("STEWIE_AUTO_REVIEW_MODEL", "missing-model");
   const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(
     new Response(
       JSON.stringify({
@@ -4396,8 +4400,8 @@ it("asks instead of using deployment credentials after a selected approval conne
 
 it("uses the OpenRouter environment key for a decision checker on another deployment provider", async () => {
   vi.stubEnv("PI_DEFAULT_PROVIDER", "anthropic");
-  vi.stubEnv("RAKAZO_AUTO_REVIEW_PROVIDER", "openrouter");
-  vi.stubEnv("RAKAZO_AUTO_REVIEW_MODEL", "typesafe/jev-1.14");
+  vi.stubEnv("STEWIE_AUTO_REVIEW_PROVIDER", "openrouter");
+  vi.stubEnv("STEWIE_AUTO_REVIEW_MODEL", "typesafe/jev-1.14");
   vi.stubEnv("OPENROUTER_API_KEY", "fake-environment-review-key");
   const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(
     new Response(

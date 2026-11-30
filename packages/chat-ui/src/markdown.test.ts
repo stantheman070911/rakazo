@@ -1,4 +1,4 @@
-import { expectLinearTime } from "@rakazo/contracts/test-timing";
+import { expectLinearTime } from "@stewie/contracts/test-timing";
 import { describe, expect, it } from "vitest";
 import {
   closeUnterminatedFence,
@@ -339,8 +339,8 @@ describe("link icons", () => {
 
 describe("withMentions", () => {
   const planner = { id: "bot-1", name: "Planner" };
-  const link = "[Planner](rakazo-mention:bot-1)";
-  const added = "[Planner](rakazo-mention:bot-1#added)";
+  const link = "[Planner](stewie-mention:bot-1)";
+  const added = "[Planner](stewie-mention:bot-1#added)";
 
   it("links the first appearance of the name across the message", () => {
     expect(
@@ -382,10 +382,10 @@ describe("withMentions", () => {
   });
 
   it.each([
-    "``[Planner](rakazo-mention:bot-1) `literal` ``",
-    "`[Planner](rakazo-mention:bot-1)\nexample`",
-    "````md\n```\n[Planner](rakazo-mention:bot-1)\n```\n````",
-    "~~~~md\n~~~\n[Planner](rakazo-mention:bot-1)\n~~~\n~~~~",
+    "``[Planner](stewie-mention:bot-1) `literal` ``",
+    "`[Planner](stewie-mention:bot-1)\nexample`",
+    "````md\n```\n[Planner](stewie-mention:bot-1)\n```\n````",
+    "~~~~md\n~~~\n[Planner](stewie-mention:bot-1)\n~~~\n~~~~",
   ])("does not strip model mention links inside code: %s", (code) => {
     expect(withMentions([`${code}\n\nPlanner is ready.`], [planner])).toEqual([
       `${code}\n\n${link} is ready.`,
@@ -393,12 +393,12 @@ describe("withMentions", () => {
   });
 
   it("preserves literal mention syntax in an ordinary link's code label", () => {
-    const text = "[`[Planner](rakazo-mention:bot-1)`](https://example.com)";
+    const text = "[`[Planner](stewie-mention:bot-1)`](https://example.com)";
     expect(withMentions([text], [planner])).toEqual([`${added} ${text}`]);
   });
 
   it("strips a model mention wrapper while preserving inline code in its label", () => {
-    expect(withMentions(["[Use `Planner`](rakazo-mention:bot-1) is ready."], [planner])).toEqual([
+    expect(withMentions(["[Use `Planner`](stewie-mention:bot-1) is ready."], [planner])).toEqual([
       `${added} Use \`Planner\` is ready.`,
     ]);
   });
@@ -417,21 +417,21 @@ describe("withMentions", () => {
   });
 
   it("keeps a mention link already in the text as its name", () => {
-    expect(withMentions(["[Planner](rakazo-mention:bot-1) is ready."], [planner])).toEqual([
+    expect(withMentions(["[Planner](stewie-mention:bot-1) is ready."], [planner])).toEqual([
       `${link} is ready.`,
     ]);
-    const code = "`[Planner](rakazo-mention:bot-1)`\n\n```\n[Planner](rakazo-mention:bot-1)\n```";
+    const code = "`[Planner](stewie-mention:bot-1)`\n\n```\n[Planner](stewie-mention:bot-1)\n```";
     expect(withMentions([code], [planner])).toEqual([`${added} ${code}`]);
   });
 
   it("escapes markdown in the name and encodes the id", () => {
     expect(withMentions(["hi"], [{ id: "a/b", name: "[x]_y" }])).toEqual([
-      "[\\[x\\]\\_y](rakazo-mention:a%2Fb#added) hi",
+      "[\\[x\\]\\_y](stewie-mention:a%2Fb#added) hi",
     ]);
-    expect(markdownMentionId("rakazo-mention:a%2Fb")).toBe("a/b");
-    expect(markdownMentionId("rakazo-mention:a%2Fb#added")).toBe("a/b");
-    expect(markdownMentionAdded("rakazo-mention:a%2Fb#added")).toBe(true);
-    expect(markdownMentionAdded("rakazo-mention:a%2Fb")).toBe(false);
+    expect(markdownMentionId("stewie-mention:a%2Fb")).toBe("a/b");
+    expect(markdownMentionId("stewie-mention:a%2Fb#added")).toBe("a/b");
+    expect(markdownMentionAdded("stewie-mention:a%2Fb#added")).toBe(true);
+    expect(markdownMentionAdded("stewie-mention:a%2Fb")).toBe(false);
     expect(markdownMentionId("https://example.test")).toBeUndefined();
   });
 

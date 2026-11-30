@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>Rakazo computer</title>
+    <title>Stewie computer</title>
     <style>
       html,
       body,
@@ -188,12 +188,12 @@
         root.classList.add("noVNC_connected");
       });
       rfb.addEventListener("securityfailure", (event) => {
-        root.setAttribute("data-rakazo-screen-error", event.detail?.reason ?? "");
+        root.setAttribute("data-stewie-screen-error", event.detail?.reason ?? "");
       });
       rfb.addEventListener("disconnect", (event) => {
         root.classList.remove("noVNC_connecting", "noVNC_connected");
-        if (!event.detail?.clean && !root.hasAttribute("data-rakazo-screen-error")) {
-          root.setAttribute("data-rakazo-screen-error", "");
+        if (!event.detail?.clean && !root.hasAttribute("data-stewie-screen-error")) {
+          root.setAttribute("data-stewie-screen-error", "");
         }
       });
       rfb.viewOnly = flag("view_only");

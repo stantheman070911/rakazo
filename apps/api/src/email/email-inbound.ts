@@ -1,20 +1,20 @@
 import { createHash } from "node:crypto";
-import type { MessagingInboundAttachment } from "@rakazo/adapter-kit";
-import type { InboundEmail } from "@rakazo/adapters";
-import { INBOUND_EMAIL_MAX_BYTES, readInboundEmail } from "@rakazo/adapters";
-import type { RoutineEmailSenders } from "@rakazo/contracts";
-import { ATTACHMENT_MAX_COUNT } from "@rakazo/contracts";
-import { AttachmentValidationError, sanitizeMessagingLabel } from "@rakazo/core";
-import { hasValidBearerToken } from "@rakazo/core/node/secrets-guard";
-import type { EmailAttachment, ThreadEvents } from "@rakazo/db";
+import type { MessagingInboundAttachment } from "@stewie/adapter-kit";
+import type { InboundEmail } from "@stewie/adapters";
+import { INBOUND_EMAIL_MAX_BYTES, readInboundEmail } from "@stewie/adapters";
+import type { RoutineEmailSenders } from "@stewie/contracts";
+import { ATTACHMENT_MAX_COUNT } from "@stewie/contracts";
+import { AttachmentValidationError, sanitizeMessagingLabel } from "@stewie/core";
+import { hasValidBearerToken } from "@stewie/core/node/secrets-guard";
+import type { EmailAttachment, ThreadEvents } from "@stewie/db";
 import {
   appendEventInTransaction,
   createThreadMessageInTransaction,
   isUniqueViolation,
   SpaceDeletionInProgressError,
   storedEmailAttachments,
-} from "@rakazo/db";
-import { getLogger } from "@rakazo/logging";
+} from "@stewie/db";
+import { getLogger } from "@stewie/logging";
 import type { Hono } from "hono";
 import { cancelBody, readBoundedBytes } from "../http/http-body.js";
 import {

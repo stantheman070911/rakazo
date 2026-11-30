@@ -5,9 +5,9 @@ import {
   wallClock,
   zonedDateTime,
   zonedEndDateTime,
-} from "@rakazo/core";
-import type { PrismaClient, ThreadEvents } from "@rakazo/db";
-import { bestEffort } from "@rakazo/logging";
+} from "@stewie/core";
+import type { PrismaClient, ThreadEvents } from "@stewie/db";
+import { bestEffort } from "@stewie/logging";
 import { postRoutineNotice } from "./routine-notice.js";
 
 type RoutineTiming = { crons: string[]; watch: unknown };

@@ -1,5 +1,5 @@
-import { SandboxRateLimitError } from "@rakazo/adapter-kit";
-import { parseRetryAfter } from "@rakazo/core";
+import { SandboxRateLimitError } from "@stewie/adapter-kit";
+import { parseRetryAfter } from "@stewie/core";
 
 const daytonaSdk = () => import("@daytona/sdk");
 

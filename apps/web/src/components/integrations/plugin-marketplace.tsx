@@ -1,13 +1,13 @@
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
-import { useLinkFavicon } from "@rakazo/chat-ui/web";
+import { useLinkFavicon } from "@stewie/chat-ui/web";
 import type {
   CapabilityInstall,
   McpServer,
   PluginMarketplaceEntry,
   PluginPart,
   PluginPreview,
-} from "@rakazo/contracts";
-import { mcpServerConnection, mcpServerNeedsSignIn, PluginPreviewSchema } from "@rakazo/contracts";
+} from "@stewie/contracts";
+import { mcpServerConnection, mcpServerNeedsSignIn, PluginPreviewSchema } from "@stewie/contracts";
 import {
   activeOrganizationForSpace,
   canShareWithOrganization,
@@ -16,8 +16,8 @@ import {
   pluginInstallScope,
   pluginSite,
   selectPluginInstall,
-} from "@rakazo/core";
-import { Button, Checkbox, Field, FieldLabel, Spinner } from "@rakazo/ui-web";
+} from "@stewie/core";
+import { Button, Checkbox, Field, FieldLabel, Spinner } from "@stewie/ui-web";
 import { ArrowUpRight, Check, ChevronLeft, FileText, Plug } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { connectMcpOauth } from "../../lib/integrations/mcp-connect";

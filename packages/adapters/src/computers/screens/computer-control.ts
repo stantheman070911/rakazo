@@ -1,9 +1,9 @@
-import type { AdapterContext, JobPublisher, SandboxProvider } from "@rakazo/adapter-kit";
-import { computerControlExpireJob, computerControlExpireJobKey } from "@rakazo/adapter-kit";
-import { COMPUTER_CONTROL_LEASE_MS } from "@rakazo/core";
-import type { PrismaClient, ThreadEvents } from "@rakazo/db";
-import { recordComputerRunEnd } from "@rakazo/db";
-import { getLogger } from "@rakazo/logging";
+import type { AdapterContext, JobPublisher, SandboxProvider } from "@stewie/adapter-kit";
+import { computerControlExpireJob, computerControlExpireJobKey } from "@stewie/adapter-kit";
+import { COMPUTER_CONTROL_LEASE_MS } from "@stewie/core";
+import type { PrismaClient, ThreadEvents } from "@stewie/db";
+import { recordComputerRunEnd } from "@stewie/db";
+import { getLogger } from "@stewie/logging";
 import { wakeRun } from "../../runs/wakeups/wake-run.js";
 import { isSandboxGoneError } from "../sandbox/sandbox-errors.js";
 import { toComputerRef } from "./computer-support.js";
@@ -14,7 +14,7 @@ export {
   hasActiveComputerControl,
   holdsUserControl,
   userControlHeldBy,
-} from "@rakazo/db";
+} from "@stewie/db";
 
 export const CONTROL_LEASE_MS = COMPUTER_CONTROL_LEASE_MS;
 

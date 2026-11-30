@@ -1,9 +1,9 @@
-import { botMessageAllowsSilence, userTurnMessageForRun } from "@rakazo/core";
+import { botMessageAllowsSilence, userTurnMessageForRun } from "@stewie/core";
 import {
   isPartialReplyClientNonce,
   loadCurrentRunImageMessages,
   storedMessageBlocks,
-} from "@rakazo/db";
+} from "@stewie/db";
 import { loadAgentMemoryContext } from "../../memory/memory-context.js";
 import { latestEndedDate } from "../../memory/memory-expiry.js";
 import { reportRecallFailure } from "../../memory/memory-failures.js";

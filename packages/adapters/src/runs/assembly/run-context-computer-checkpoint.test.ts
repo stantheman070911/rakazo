@@ -1,7 +1,7 @@
-import type { ConnectorTool } from "@rakazo/adapter-kit";
-import { toolEffectIdempotencyKey } from "@rakazo/core/node/approval-effect-key";
-import type { PrismaClient } from "@rakazo/db";
-import { loadRunTurnState, retireIntroTurnCheckpoint } from "@rakazo/db";
+import type { ConnectorTool } from "@stewie/adapter-kit";
+import { toolEffectIdempotencyKey } from "@stewie/core/node/approval-effect-key";
+import type { PrismaClient } from "@stewie/db";
+import { loadRunTurnState, retireIntroTurnCheckpoint } from "@stewie/db";
 import { expect, it, vi } from "vitest";
 import { namedAgentTools } from "../../runtime/pi/tools/pi-runtime-tools.js";
 import { PausedTurnToolsUnavailableError } from "../lifecycle/run-lifecycle.js";

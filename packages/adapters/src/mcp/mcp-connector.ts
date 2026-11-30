@@ -18,19 +18,19 @@ import type {
   ConnectorProvider,
   ConnectorTool,
   SecretStore,
-} from "@rakazo/adapter-kit";
-import { SecretStoreUnavailableError } from "@rakazo/adapter-kit";
-import type { McpOAuthEnvField } from "@rakazo/contracts";
+} from "@stewie/adapter-kit";
+import { SecretStoreUnavailableError } from "@stewie/adapter-kit";
+import type { McpOAuthEnvField } from "@stewie/contracts";
 import {
   isLocalhostOrLoopbackIp,
   mcpOAuthEnvReferences,
   resolveMcpOAuthEnv,
   resolveMcpOAuthFileTemplate,
-} from "@rakazo/contracts";
-import type { McpServer, PrismaClient, ThreadEvents } from "@rakazo/db";
-import { personalOrOrganizationItemIn, serverSecretIn } from "@rakazo/db";
-import { getLogger } from "@rakazo/logging";
-import { sanitizedError } from "@rakazo/logging/monitoring";
+} from "@stewie/contracts";
+import type { McpServer, PrismaClient, ThreadEvents } from "@stewie/db";
+import { personalOrOrganizationItemIn, serverSecretIn } from "@stewie/db";
+import { getLogger } from "@stewie/logging";
+import { sanitizedError } from "@stewie/logging/monitoring";
 import { catalogToolPrefix } from "../approvals/approval-effect.js";
 import {
   combineSignals,
@@ -1204,7 +1204,7 @@ export class McpConnector implements ConnectorProvider {
     credentialDir?: string;
     launchSecrets?: string[];
   }> {
-    let session = new McpSession({ name: `rakazo-${server.slug}`, elicitation: true });
+    let session = new McpSession({ name: `stewie-${server.slug}`, elicitation: true });
     let credentialDir: string | undefined;
     const launchSecrets: string[] = [];
     // Hoisted so a throw after the secret is decoded can still hand the material out.
@@ -1351,7 +1351,7 @@ export class McpConnector implements ConnectorProvider {
           // One private directory per launched process. A file path replaces an env value of
           // the same name; the API rejects such overlaps, so this is only a safe fallback.
           credentialDir = await mkdtemp(
-            join(this.options.credentialTempRoot ?? tmpdir(), "rakazo-mcp-"),
+            join(this.options.credentialTempRoot ?? tmpdir(), "stewie-mcp-"),
           );
           const dir = credentialDir;
           const previousOnClose = session.client.onclose;
@@ -1420,7 +1420,7 @@ export class McpConnector implements ConnectorProvider {
           if (!authProvider || !isRejectedTokenError(error)) throw error;
           await authProvider.replaceRejectedToken();
           await closeMcpResource(() => session.close());
-          session = new McpSession({ name: `rakazo-${server.slug}`, elicitation: true });
+          session = new McpSession({ name: `stewie-${server.slug}`, elicitation: true });
           await connect();
         }
       }

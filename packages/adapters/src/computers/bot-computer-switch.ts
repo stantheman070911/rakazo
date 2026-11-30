@@ -1,15 +1,15 @@
-import type { AgentHomeStore, SandboxProvider } from "@rakazo/adapter-kit";
-import { createAdapterContext } from "@rakazo/adapter-kit";
-import type { Actor, Bot, ComputerMode } from "@rakazo/contracts";
-import { ACTIVE_RUN_STATUSES, ClientError, computerUsingRuns } from "@rakazo/core";
-import type { createRepos, PrismaClient, ThreadEvents } from "@rakazo/db";
+import type { AgentHomeStore, SandboxProvider } from "@stewie/adapter-kit";
+import { createAdapterContext } from "@stewie/adapter-kit";
+import type { Actor, Bot, ComputerMode } from "@stewie/contracts";
+import { ACTIVE_RUN_STATUSES, ClientError, computerUsingRuns } from "@stewie/core";
+import type { createRepos, PrismaClient, ThreadEvents } from "@stewie/db";
 import {
   expireComputerExecutionLeases,
   hasActiveComputerControl,
   IsolationError,
   isRecordNotFound,
   recordComputerRunEnd,
-} from "@rakazo/db";
+} from "@stewie/db";
 import { toComputerRef } from "./computer-lifecycle.js";
 import { checkpointAndStopComputer } from "./computer-workspace.js";
 import { endTeachingWithLease } from "./screens/computer-control.js";

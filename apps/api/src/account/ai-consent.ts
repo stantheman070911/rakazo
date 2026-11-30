@@ -10,16 +10,16 @@ import {
   selectConfiguredModel,
   selectedOrganizationModelConnection,
   toStringRecord,
-} from "@rakazo/adapters";
+} from "@stewie/adapters";
 import type {
   Actor,
   AiConsentQuery,
   AiConsentStatus,
   AiRecipient,
   SettingsScope,
-} from "@rakazo/contracts";
-import { AI_DISCLOSURE_VERSION, AI_PRIVACY_URL } from "@rakazo/contracts";
-import { ClientError } from "@rakazo/core";
+} from "@stewie/contracts";
+import { AI_DISCLOSURE_VERSION, AI_PRIVACY_URL } from "@stewie/contracts";
+import { ClientError } from "@stewie/core";
 import {
   findDefaultVoiceCredential,
   findModelCredential,
@@ -28,7 +28,7 @@ import {
   listVoicePreferences,
   modelRoleTarget,
   voicePreferenceTarget,
-} from "@rakazo/db";
+} from "@stewie/db";
 import { includedVoice, voiceCredentialServer } from "../calls/voice.js";
 import { getPageRevisionRecipient } from "../content/page-revisions.js";
 import type { RouterDeps } from "../router.js";

@@ -6,7 +6,7 @@ import type {
   PageImages,
   PageSectionAnchor,
   PageState,
-} from "@rakazo/contracts";
+} from "@stewie/contracts";
 import {
   ensureAiDataConsent,
   newClientId,
@@ -14,8 +14,8 @@ import {
   pageReply,
   pageReplyText,
   pageViewerDocument,
-} from "@rakazo/core";
-import { bestEffort } from "@rakazo/logging/best-effort";
+} from "@stewie/core";
+import { bestEffort } from "@stewie/logging/best-effort";
 import type { QueryKey } from "@tanstack/react-query";
 import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import {

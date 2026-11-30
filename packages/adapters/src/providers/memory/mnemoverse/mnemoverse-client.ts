@@ -1,5 +1,5 @@
-import { deadlineSignal, sliceWellFormed, withAbort } from "@rakazo/core";
-import { bestEffort } from "@rakazo/logging";
+import { deadlineSignal, sliceWellFormed, withAbort } from "@stewie/core";
+import { bestEffort } from "@stewie/logging";
 import { readBodyCapped } from "../../../web/web-ssrf.js";
 
 export const MNEMOVERSE_BASE_URL = "https://core.mnemoverse.com/api/v1";

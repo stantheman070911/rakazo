@@ -48,8 +48,8 @@ const NOT_PASSED: Record<string, string> = {
   VITEST: "set by the test runner",
   OWNER_EMAIL: "bootstrap-owner CLI input, passed on its own command line",
   OWNER_PASSWORD: "bootstrap-owner CLI input, passed on its own command line",
-  RAKAZO_ALLOW_DEV_SECRETS: "development-only escape hatch for placeholder secrets",
-  RAKAZO_CLAUDE_CODE_SETUP_TOKEN:
+  STEWIE_ALLOW_DEV_SECRETS: "development-only escape hatch for placeholder secrets",
+  STEWIE_CLAUDE_CODE_SETUP_TOKEN:
     "the Claude Code CLI runs only from a source checkout; the images do not include it",
   EMAIL_EMULATOR: "ignored when NODE_ENV=production",
   BILLING_EMULATOR: "ignored when NODE_ENV=production",
@@ -62,8 +62,8 @@ const NOT_PASSED: Record<string, string> = {
   GIT_SHA: "baked into the image at build time; a pass-through entry would unset it",
   CLOUDFLARE_ACCOUNT_ID: "written into Pi's environment from stored gateway settings",
   CLOUDFLARE_GATEWAY_ID: "written into Pi's environment from stored gateway settings",
-  RAKAZO_COMPUTER_PROXY_CONFIG: "built by the API and passed only to the computer prepare command",
-  RAKAZO_DEPLOYED_MIGRATIONS: "passed only to the migration CLI by the production deploy script",
+  STEWIE_COMPUTER_PROXY_CONFIG: "built by the API and passed only to the computer prepare command",
+  STEWIE_DEPLOYED_MIGRATIONS: "passed only to the migration CLI by the production deploy script",
   PROTECTED_BROWSER_IMAGE: PROTECTED_BROWSER_HOST,
   PROTECTED_BROWSER_SECCOMP_PROFILE: PROTECTED_BROWSER_HOST,
   LOCAL_VM_CLI: LOCAL_VM,
@@ -100,8 +100,8 @@ const INDIRECT = {
     "SANDBOX_SUPERVISOR_TOKEN",
     "MEETING_SIGNING_KEY",
     // pi-local-provider.ts reads these through a small helper.
-    "RAKAZO_LOCAL_CONTEXT_WINDOW",
-    "RAKAZO_LOCAL_MAX_TOKENS",
+    "STEWIE_LOCAL_CONTEXT_WINDOW",
+    "STEWIE_LOCAL_MAX_TOKENS",
     // The OTLP exporter reads its standard settings itself.
     "OTEL_EXPORTER_OTLP_HEADERS",
     "OTEL_EXPORTER_OTLP_TRACES_ENDPOINT",

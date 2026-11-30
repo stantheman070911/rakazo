@@ -1,8 +1,8 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import type { ComputerUpdate } from "@rakazo/contracts";
-import { COMPUTER_UPDATE_STAGES } from "@rakazo/contracts";
-import { computerUpdateNeedsAttention, computerUpdateStages } from "@rakazo/core";
-import { Button, cn, Dialog, DialogContent, DialogTitle, Spinner } from "@rakazo/ui-web";
+import type { ComputerUpdate } from "@stewie/contracts";
+import { COMPUTER_UPDATE_STAGES } from "@stewie/contracts";
+import { computerUpdateNeedsAttention, computerUpdateStages } from "@stewie/core";
+import { Button, cn, Dialog, DialogContent, DialogTitle, Spinner } from "@stewie/ui-web";
 import { CheckCircle2, Circle, CircleAlert } from "lucide-react";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { computerUpdates } from "../../lib/computers/computer-updates";

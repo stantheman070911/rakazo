@@ -1,8 +1,8 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import type { BillingStatus, ByokInterval, ByokTier } from "@rakazo/contracts";
-import { paymentOverdue } from "@rakazo/contracts";
-import { formatBillingPrice } from "@rakazo/i18n/billing";
-import { Button } from "@rakazo/ui-web";
+import type { BillingStatus, ByokInterval, ByokTier } from "@stewie/contracts";
+import { paymentOverdue } from "@stewie/contracts";
+import { formatBillingPrice } from "@stewie/i18n/billing";
+import { Button } from "@stewie/ui-web";
 import { Check } from "lucide-react";
 import { useState } from "react";
 import { AccountMenu } from "../../components/account/AccountMenu";

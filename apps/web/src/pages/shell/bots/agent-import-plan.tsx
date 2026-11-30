@@ -5,15 +5,15 @@ import type {
   AgentImportSkipReason,
   AgentImportStatus,
   AgentImportWarning,
-} from "@rakazo/contracts";
-import { BOT_NAME_MAX_LENGTH } from "@rakazo/contracts";
-import { looksLikeCredential } from "@rakazo/core";
-import { Checkbox, Input, Label, OptionSelect } from "@rakazo/ui-web";
+} from "@stewie/contracts";
+import { BOT_NAME_MAX_LENGTH } from "@stewie/contracts";
+import { looksLikeCredential } from "@stewie/core";
+import { Checkbox, Input, Label, OptionSelect } from "@stewie/ui-web";
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
-} from "@rakazo/ui-web/components/ui/collapsible";
+} from "@stewie/ui-web/components/ui/collapsible";
 import { ChevronDown } from "lucide-react";
 import type { ReactNode } from "react";
 import { useImportStatusText } from "./import-status";
@@ -130,10 +130,10 @@ export function AgentImportPlanReview({
   };
   const skipReason = (reason: AgentImportSkipReason) =>
     ({
-      runtime: t`Not used by Rakazo`,
+      runtime: t`Not used by Stewie`,
       invalid_skill: t`Not a valid skill`,
       builtin: t`Built-in`,
-      unsupported: t`Not supported in Rakazo`,
+      unsupported: t`Not supported in Stewie`,
       connected: t`Already connected`,
       invalid_file: t`Could not read these files`,
       default: defaultNote,

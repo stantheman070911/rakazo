@@ -2,12 +2,12 @@ import { generateKeyPairSync } from "node:crypto";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { createLogger, createTestSink, installLogger } from "@rakazo/logging";
+import { createLogger, createTestSink, installLogger } from "@stewie/logging";
 import { afterEach, describe, expect, it } from "vitest";
 import { loadEnv, parseExtraAuthOrigins, withEnvOverrides } from "./env.js";
 
 const base = {
-  DATABASE_URL: "postgres://rakazo:rakazo@127.0.0.1:5433/rakazo",
+  DATABASE_URL: "postgres://stewie:stewie@127.0.0.1:5433/stewie",
   NODE_ENV: "test",
 };
 
@@ -109,12 +109,12 @@ describe("loadEnv", () => {
     expect(
       loadEnv({
         ...base,
-        RAKAZO_NAV_LINKS: '[{"id":"clients","label":"Clients","path":"/ext/clients/"}]',
+        STEWIE_NAV_LINKS: '[{"id":"clients","label":"Clients","path":"/ext/clients/"}]',
       }).navLinks,
     ).toEqual([{ id: "clients", label: "Clients", path: "/ext/clients/", trusted: false }]);
     expect(() =>
-      loadEnv({ ...base, RAKAZO_NAV_LINKS: '[{"id":"x","label":"X","path":"/api/me"}]' }),
-    ).toThrow("RAKAZO_NAV_LINKS");
+      loadEnv({ ...base, STEWIE_NAV_LINKS: '[{"id":"x","label":"X","path":"/api/me"}]' }),
+    ).toThrow("STEWIE_NAV_LINKS");
   });
   it("keeps Crisp chat off unless a valid website ID is set", () => {
     expect(loadEnv(base).crispWebsiteId).toBeNull();
@@ -297,16 +297,16 @@ describe("loadEnv", () => {
   it("exposes a deployed git revision when GIT_SHA is set", () => {
     expect(loadEnv(base).gitSha).toBeUndefined();
     expect(loadEnv({ ...base, GIT_SHA: "  3c6e209  " }).gitSha).toBe("3c6e209");
-    expect(loadEnv({ ...base, RAKAZO_GIT_SHA: "abc1234" }).gitSha).toBe("abc1234");
+    expect(loadEnv({ ...base, STEWIE_GIT_SHA: "abc1234" }).gitSha).toBe("abc1234");
   });
 
   it("loads per-client minimum builds and refuses a malformed one", () => {
     expect(loadEnv(base).minimumClientBuilds).toEqual({});
     expect(
-      loadEnv({ ...base, RAKAZO_MIN_CLIENT_BUILD: "web=20261022093015" }).minimumClientBuilds,
+      loadEnv({ ...base, STEWIE_MIN_CLIENT_BUILD: "web=20261022093015" }).minimumClientBuilds,
     ).toEqual({ web: "20261022093015" });
-    expect(() => loadEnv({ ...base, RAKAZO_MIN_CLIENT_BUILD: "latest" })).toThrow(
-      /RAKAZO_MIN_CLIENT_BUILD/,
+    expect(() => loadEnv({ ...base, STEWIE_MIN_CLIENT_BUILD: "latest" })).toThrow(
+      /STEWIE_MIN_CLIENT_BUILD/,
     );
   });
 
@@ -315,12 +315,12 @@ describe("loadEnv", () => {
       loadEnv({
         ...base,
         SMTP_URL: " smtps://user:secret@smtp.example.test:465 ",
-        EMAIL_FROM: " Rakazo <no-reply@example.test> ",
+        EMAIL_FROM: " Stewie <no-reply@example.test> ",
         EMAIL_EMULATOR: "true",
       }),
     ).toMatchObject({
       smtpUrl: "smtps://user:secret@smtp.example.test:465",
-      emailFrom: "Rakazo <no-reply@example.test>",
+      emailFrom: "Stewie <no-reply@example.test>",
       emailEmulator: true,
     });
     expect(
@@ -416,11 +416,11 @@ describe("OIDC environment", () => {
     );
   });
   it("refuses an Auto Review confidence floor it can't read at startup", () => {
-    expect(() => loadEnv({ ...base, RAKAZO_AUTO_REVIEW_MIN_CONFIDENCE: "90" })).toThrow(
-      "RAKAZO_AUTO_REVIEW_MIN_CONFIDENCE must be a number from 0 to 1",
+    expect(() => loadEnv({ ...base, STEWIE_AUTO_REVIEW_MIN_CONFIDENCE: "90" })).toThrow(
+      "STEWIE_AUTO_REVIEW_MIN_CONFIDENCE must be a number from 0 to 1",
     );
-    expect(() => loadEnv({ ...base, RAKAZO_AUTO_REVIEW_MIN_CONFIDENCE: "0.9" })).not.toThrow();
-    expect(() => loadEnv({ ...base, RAKAZO_AUTO_REVIEW_MIN_CONFIDENCE: "" })).not.toThrow();
+    expect(() => loadEnv({ ...base, STEWIE_AUTO_REVIEW_MIN_CONFIDENCE: "0.9" })).not.toThrow();
+    expect(() => loadEnv({ ...base, STEWIE_AUTO_REVIEW_MIN_CONFIDENCE: "" })).not.toThrow();
   });
   it("refuses a SIGNUPS_ENABLED value it can't read", () => {
     for (const value of ["false", "FALSE", " true ", "0", "1", ""]) {
@@ -432,20 +432,20 @@ describe("OIDC environment", () => {
       );
     }
   });
-  it("refuses a RAKAZO_LIVE_MODEL_CATALOG value it can't read at startup", () => {
+  it("refuses a STEWIE_LIVE_MODEL_CATALOG value it can't read at startup", () => {
     for (const value of ["off", "false", "0", "no", "on", ""]) {
-      expect(() => loadEnv({ ...base, RAKAZO_LIVE_MODEL_CATALOG: value })).not.toThrow();
+      expect(() => loadEnv({ ...base, STEWIE_LIVE_MODEL_CATALOG: value })).not.toThrow();
     }
-    expect(() => loadEnv({ ...base, RAKAZO_LIVE_MODEL_CATALOG: "disabled" })).toThrow(
-      "RAKAZO_LIVE_MODEL_CATALOG must be on or off",
+    expect(() => loadEnv({ ...base, STEWIE_LIVE_MODEL_CATALOG: "disabled" })).toThrow(
+      "STEWIE_LIVE_MODEL_CATALOG must be on or off",
     );
   });
-  it("refuses a RAKAZO_OPENAI_COMPAT_ALLOW_PUBLIC value it can't read", () => {
+  it("refuses a STEWIE_OPENAI_COMPAT_ALLOW_PUBLIC value it can't read", () => {
     for (const value of ["", "0", "false", "1", "TRUE"]) {
-      expect(() => loadEnv({ ...base, RAKAZO_OPENAI_COMPAT_ALLOW_PUBLIC: value })).not.toThrow();
+      expect(() => loadEnv({ ...base, STEWIE_OPENAI_COMPAT_ALLOW_PUBLIC: value })).not.toThrow();
     }
-    expect(() => loadEnv({ ...base, RAKAZO_OPENAI_COMPAT_ALLOW_PUBLIC: "no" })).toThrow(
-      "RAKAZO_OPENAI_COMPAT_ALLOW_PUBLIC must be true or false",
+    expect(() => loadEnv({ ...base, STEWIE_OPENAI_COMPAT_ALLOW_PUBLIC: "no" })).toThrow(
+      "STEWIE_OPENAI_COMPAT_ALLOW_PUBLIC must be true or false",
     );
   });
   it("defaults to SSO with no policy bypass", () => {
@@ -499,7 +499,7 @@ describe("social sign-in environment", () => {
   });
 
   it("reads the Apple private key from a file", () => {
-    const dir = mkdtempSync(join(tmpdir(), "rakazo-apple-"));
+    const dir = mkdtempSync(join(tmpdir(), "stewie-apple-"));
     const file = join(dir, "key.p8");
     try {
       writeFileSync(file, privateKey);
@@ -614,7 +614,7 @@ describe("directory provisioning environment", () => {
   );
 });
 
-describe("RAKAZO_EXTRA_AUTH_ORIGINS", () => {
+describe("STEWIE_EXTRA_AUTH_ORIGINS", () => {
   it("is empty when unset or blank", () => {
     expect(loadEnv(base).extraAuthOrigins).toEqual([]);
     expect(parseExtraAuthOrigins(" , ")).toEqual([]);
@@ -636,7 +636,7 @@ describe("RAKAZO_EXTRA_AUTH_ORIGINS", () => {
   it("drops invalid entries", () => {
     expect(
       parseExtraAuthOrigins(
-        "http://example.com,ftp://host,rakazo://,not a url,https://host/path,https://u:p@host,*",
+        "http://example.com,ftp://host,stewie://,not a url,https://host/path,https://u:p@host,*",
       ),
     ).toEqual([]);
   });
@@ -644,12 +644,12 @@ describe("RAKAZO_EXTRA_AUTH_ORIGINS", () => {
 
 describe("SANDBOX_COMMAND_TIMEOUT_MS", () => {
   afterEach(() => {
-    installLogger(createLogger({ service: "rakazo-api", level: "off", sinks: [] }));
+    installLogger(createLogger({ service: "stewie-api", level: "off", sinks: [] }));
   });
 
   it("warns at startup when the value is above the maximum", () => {
     const sink = createTestSink();
-    installLogger(createLogger({ service: "rakazo-api", sinks: [sink] }));
+    installLogger(createLogger({ service: "stewie-api", sinks: [sink] }));
     loadEnv({ ...base, SANDBOX_COMMAND_TIMEOUT_MS: "7200000" });
     expect(sink.events).toHaveLength(1);
     expect(sink.events[0]).toMatchObject({ level: "warn", maximumMs: 3_600_000 });
@@ -657,7 +657,7 @@ describe("SANDBOX_COMMAND_TIMEOUT_MS", () => {
 
   it.each([undefined, "300000", "3600000", "0", "invalid"])("stays quiet for %s", (value) => {
     const sink = createTestSink();
-    installLogger(createLogger({ service: "rakazo-api", sinks: [sink] }));
+    installLogger(createLogger({ service: "stewie-api", sinks: [sink] }));
     loadEnv({ ...base, SANDBOX_COMMAND_TIMEOUT_MS: value });
     expect(sink.events).toEqual([]);
   });

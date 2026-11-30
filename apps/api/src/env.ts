@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
-import type { WorkspaceExportLimits } from "@rakazo/adapter-kit";
-import type { MessagingEnvironmentValues, SandboxProviderOptions } from "@rakazo/adapters";
+import type { WorkspaceExportLimits } from "@stewie/adapter-kit";
+import type { MessagingEnvironmentValues, SandboxProviderOptions } from "@stewie/adapters";
 import {
   absoluteHttpOrigin,
   autoReviewMinConfidence,
@@ -17,36 +17,36 @@ import {
   secretStoreOptionsFromEnv,
   webOriginFromEnv,
   workspaceSaveLimits,
-} from "@rakazo/adapters";
-import type { OidcConfig, SocialAuthConfig } from "@rakazo/auth";
-import { oidcAuthorizationParams, socialAuthFromFields } from "@rakazo/auth";
-import type { LabFeature, MinimumClientBuilds, NavLink } from "@rakazo/contracts";
-import { isPrivateNetworkHost, parseMinimumClientBuilds, parseNavLinks } from "@rakazo/contracts";
-import { parseCrispWebsiteId } from "@rakazo/contracts/content-security-policy";
+} from "@stewie/adapters";
+import type { OidcConfig, SocialAuthConfig } from "@stewie/auth";
+import { oidcAuthorizationParams, socialAuthFromFields } from "@stewie/auth";
+import type { LabFeature, MinimumClientBuilds, NavLink } from "@stewie/contracts";
+import { isPrivateNetworkHost, parseMinimumClientBuilds, parseNavLinks } from "@stewie/contracts";
+import { parseCrispWebsiteId } from "@stewie/contracts/content-security-policy";
 import {
   attachmentCountFromEnv,
   phoneCallSettings,
   SIGNUPS_ENABLED_VALUES,
   uploadSizeFromEnv,
-} from "@rakazo/core";
+} from "@stewie/core";
 import {
   MAX_SANDBOX_COMMAND_TIMEOUT_MS,
   sandboxCommandTimeoutExceedsMax,
-} from "@rakazo/core/node/sandbox-command";
+} from "@stewie/core/node/sandbox-command";
 import {
   resolveAuthSecret,
   resolveContentEncryption,
   resolveEncryptionKey,
   resolveScreenProxySecret,
   resolveSupervisorToken,
-} from "@rakazo/core/node/secrets-guard";
-import { getLogger, monitoringPseudonymSecret } from "@rakazo/logging";
+} from "@stewie/core/node/secrets-guard";
+import { getLogger, monitoringPseudonymSecret } from "@stewie/logging";
 import type { CreditCode } from "./billing/credit-codes.js";
 import { parseCreditCodes } from "./billing/credit-codes.js";
 import type { DeploymentVoice } from "./voice/deployment-config.js";
 import { deploymentVoiceFromEnv } from "./voice/deployment-config.js";
 
-export { resolveCloudAgentProvider, resolveSandboxProvider } from "@rakazo/adapters";
+export { resolveCloudAgentProvider, resolveSandboxProvider } from "@stewie/adapters";
 
 export interface AppEnv extends MessagingEnvironmentValues {
   deploymentVoice?: DeploymentVoice;
@@ -64,7 +64,7 @@ export interface AppEnv extends MessagingEnvironmentValues {
   authSecret: string;
   authUrl: string;
   webOrigin: string;
-  /** Extra browser origins trusted for sign-in and CORS, from `RAKAZO_EXTRA_AUTH_ORIGINS`. */
+  /** Extra browser origins trusted for sign-in and CORS, from `STEWIE_EXTRA_AUTH_ORIGINS`. */
   extraAuthOrigins: string[];
   privacyPolicyUrl?: string;
   apiUrl: string;
@@ -85,10 +85,10 @@ export interface AppEnv extends MessagingEnvironmentValues {
   deploymentLabs: LabFeature[];
   /** COMPUTER_SETTINGS_ENABLED=true lets Settings choose where computers run. Default off. */
   computerSettingsEnabled: boolean;
-  /** Operator menu links that frame a same-origin page (RAKAZO_NAV_LINKS). */
+  /** Operator menu links that frame a same-origin page (STEWIE_NAV_LINKS). */
   navLinks?: NavLink[];
   /** Verified accounts that review plugin submissions, add stdio MCP servers, and grant access
-   * (RAKAZO_ADMIN_EMAILS), lowercased. */
+   * (STEWIE_ADMIN_EMAILS), lowercased. */
   adminEmails: string[];
   /** Codes an account owner redeems once for free credits (CREDIT_CODES), keyed by code. */
   creditCodes: Map<string, CreditCode>;
@@ -163,7 +163,7 @@ export interface AppEnv extends MessagingEnvironmentValues {
   mcpAllowPrivateEndpoint: boolean;
   port: number;
   gitSha: string | undefined;
-  /** Oldest client build per kind the API still serves (RAKAZO_MIN_CLIENT_BUILD). */
+  /** Oldest client build per kind the API still serves (STEWIE_MIN_CLIENT_BUILD). */
   minimumClientBuilds?: MinimumClientBuilds;
   /** Browser error reporting, served to the web app at runtime. The DSN is public by design. */
   browserMonitoring:
@@ -273,7 +273,7 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
     authSecret,
     authUrl: absoluteHttpOrigin(source.BETTER_AUTH_URL, webOrigin, "BETTER_AUTH_URL"),
     webOrigin,
-    extraAuthOrigins: parseExtraAuthOrigins(source.RAKAZO_EXTRA_AUTH_ORIGINS),
+    extraAuthOrigins: parseExtraAuthOrigins(source.STEWIE_EXTRA_AUTH_ORIGINS),
     privacyPolicyUrl: optional(source.PRIVACY_POLICY_URL),
     ...messagingEnvFromProcess(source),
     apiUrl: source.API_URL ?? "http://127.0.0.1:3100",
@@ -292,8 +292,8 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
     piSessionRecording: source.PI_SESSION_RECORDING === "true",
     deploymentLabs: deploymentLabsFromEnv(source),
     computerSettingsEnabled: source.COMPUTER_SETTINGS_ENABLED === "true",
-    navLinks: parseNavLinks(source.RAKAZO_NAV_LINKS),
-    adminEmails: list(source.RAKAZO_ADMIN_EMAILS).map((email) => email.toLowerCase()),
+    navLinks: parseNavLinks(source.STEWIE_NAV_LINKS),
+    adminEmails: list(source.STEWIE_ADMIN_EMAILS).map((email) => email.toLowerCase()),
     creditCodes: parseCreditCodes(source.CREDIT_CODES),
     ...phoneCallSettings(source),
     maxUploadSizeBytes: uploadSizeFromEnv(source),
@@ -348,7 +348,7 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
     slackClientId: optional(source.SLACK_CLIENT_ID),
     slackClientSecret: optional(source.SLACK_CLIENT_SECRET),
     messagingOpenSignup: source.MESSAGING_OPEN_SIGNUP === "true",
-    teamChatBotId: optional(source.TEAM_CHAT_BOT_ID) ?? optional(source.SLACK_RAKAZO_BOT_ID),
+    teamChatBotId: optional(source.TEAM_CHAT_BOT_ID) ?? optional(source.SLACK_STEWIE_BOT_ID),
     teamChatJudgeProvider: optional(source.TEAM_CHAT_JUDGE_PROVIDER),
     teamChatJudgeModel: optional(source.TEAM_CHAT_JUDGE_MODEL),
     defaultProvider: deploymentModel.provider,
@@ -362,8 +362,8 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
     mcpStdio: mcpStdioOptionsFromEnv(source),
     mcpAllowPrivateEndpoint: source.MCP_ALLOW_PRIVATE_ENDPOINT === "true",
     port: Number(source.API_PORT ?? 3100),
-    gitSha: optional(source.GIT_SHA) ?? optional(source.RAKAZO_GIT_SHA),
-    minimumClientBuilds: parseMinimumClientBuilds(source.RAKAZO_MIN_CLIENT_BUILD),
+    gitSha: optional(source.GIT_SHA) ?? optional(source.STEWIE_GIT_SHA),
+    minimumClientBuilds: parseMinimumClientBuilds(source.STEWIE_MIN_CLIENT_BUILD),
     browserMonitoring: browserMonitoringFromEnv(source),
     crispWebsiteId: parseCrispWebsiteId(source.CRISP_WEBSITE_ID),
   };
@@ -388,7 +388,7 @@ export function parseExtraAuthOrigins(value: string | undefined): string[] {
       origins.add(url.origin);
     } catch {
       // The entry is not logged: it may carry credentials.
-      getLogger().warn("ignoring invalid RAKAZO_EXTRA_AUTH_ORIGINS entry");
+      getLogger().warn("ignoring invalid STEWIE_EXTRA_AUTH_ORIGINS entry");
     }
   }
   return [...origins];

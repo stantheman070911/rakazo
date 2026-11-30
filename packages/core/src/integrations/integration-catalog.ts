@@ -4,13 +4,13 @@ import type {
   IntegrationCatalogSurface,
   McpServer,
   McpSourcePreset,
-} from "@rakazo/contracts";
+} from "@stewie/contracts";
 import {
   CATALOG_SEARCH_QUERY_MAX_LENGTH,
   CATALOG_SEARCH_QUERY_MIN_LENGTH,
   isLoopbackHost,
   McpRemoteEndpointSchema,
-} from "@rakazo/contracts";
+} from "@stewie/contracts";
 
 type SourcePreset = McpSourcePreset & {
   /** Web origins the service accepts sign-in from, besides this machine. Omitted: any. */
@@ -33,6 +33,7 @@ export const MCP_SOURCE_PRESETS: SourcePreset[] = [
     name: "Postiz",
     url: "https://api.postiz.com/mcp-oauth-dynamic",
     signIn: true,
+    // Postiz allows sign-in only from upstream Rakazo's hosted app.
     signInOrigins: ["https://app.rakazo.com"],
   },
   // A self-hosted Executor serves the same endpoint at its own origin, so the URL stays editable.

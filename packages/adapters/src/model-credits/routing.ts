@@ -1,9 +1,9 @@
-import type { SecretStore } from "@rakazo/adapter-kit";
-import { SecretStoreUnavailableError } from "@rakazo/adapter-kit";
-import { ClientError } from "@rakazo/core";
-import type { PrismaClient } from "@rakazo/db";
-import { runAsSystem } from "@rakazo/db";
-import { getLogger } from "@rakazo/logging";
+import type { SecretStore } from "@stewie/adapter-kit";
+import { SecretStoreUnavailableError } from "@stewie/adapter-kit";
+import { ClientError } from "@stewie/core";
+import type { PrismaClient } from "@stewie/db";
+import { runAsSystem } from "@stewie/db";
+import { getLogger } from "@stewie/logging";
 import { modelProviderDefinition } from "../models/model-provider-registry.js";
 import { parseModelSecret, secretValuesToRedact } from "../models/model-secret.js";
 import { connectionModelSettings } from "../models/model-settings.js";

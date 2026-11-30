@@ -3,8 +3,8 @@ import {
   connectedBackupOptions,
   modelConnectionNames,
   providerDisplayName,
-} from "@rakazo/contracts";
-import { botModelState, connectedModelChoices } from "@rakazo/core";
+} from "@stewie/contracts";
+import { botModelState, connectedModelChoices } from "@stewie/core";
 import { afterEach, expect, it } from "vitest";
 import { localizeModelEntry } from "./model-provider";
 

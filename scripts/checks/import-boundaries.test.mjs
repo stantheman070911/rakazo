@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const ALLOWLIST_FILE = "scripts/checks/import-boundaries.allowlist.json";
 const SOURCE_FILE = /\.(?:[cm]?[jt]sx?|astro)$/;
-const SCOPE = "@rakazo/";
+const SCOPE = "@stewie/";
 
 const LEAF_PACKAGES = ["packages/contracts", "packages/logging", "packages/ui-tokens"];
 const CORE = "packages/core";
@@ -33,7 +33,7 @@ const TESTKIT_MAY_IMPORT = ["apps/api", "infra/sandboxes/supervisor"];
 const SERVER_DIRS = ["apps/web/server"];
 const BROWSER_CODE = ["apps/web/src", "packages/chat-ui", "packages/page-kit", "packages/ui-web"];
 // Core's Node-only modules, kept out of its main barrel.
-const SERVER_SUBPATH = /^@rakazo\/core\/node(?:\/|$)/;
+const SERVER_SUBPATH = /^@stewie\/core\/node(?:\/|$)/;
 // Each provider implementation lives in providers/<family>/<provider id>/ and stands alone.
 const PROVIDER_FOLDER = /^packages\/adapters\/src\/providers\/[^/]+\/[^/]+\//;
 
@@ -80,7 +80,7 @@ const RULES = {
   },
   server: {
     title: "UI packages and client apps never import server packages",
-    fix: "Client code reaches this through the API: add it in apps/api and call it over RPC, with shared types in @rakazo/contracts.",
+    fix: "Client code reaches this through the API: add it in apps/api and call it over RPC, with shared types in @stewie/contracts.",
   },
   vendor: {
     title: "a provider's folder never imports another provider's folder",
@@ -441,7 +441,7 @@ test("resolves specifiers to packages and reports each rule", () => {
         scoped("db"),
         scoped("core"),
         "../../../packages/contracts/src/index.ts",
-        "@rakazo-other/unrelated",
+        "@stewie-other/unrelated",
       ],
     },
     { file: "apps/web/e2e/seed.spec.ts", specifiers: [scoped("db")] },
@@ -473,21 +473,21 @@ test("resolves specifiers to packages and reports each rule", () => {
       .map((violation) => `${violation.rule}: ${entry(violation)}`)
       .sort(),
     [
-      "app: packages/db/src/index.ts -> @rakazo/api",
-      "app: packages/testkit/src/browser.ts -> @rakazo/web",
+      "app: packages/db/src/index.ts -> @stewie/api",
+      "app: packages/testkit/src/browser.ts -> @stewie/web",
       "app: packages/testkit/src/index.ts -> ../../../apps/api/src/app.ts",
-      "core: packages/core/src/index.ts -> @rakazo/db",
-      "exports: apps/web/src/app.tsx -> @rakazo/ui-web/src/internal",
-      "leaf: packages/contracts/src/index.ts -> @rakazo/core",
+      "core: packages/core/src/index.ts -> @stewie/db",
+      "exports: apps/web/src/app.tsx -> @stewie/ui-web/src/internal",
+      "leaf: packages/contracts/src/index.ts -> @stewie/core",
       "relative: apps/web/src/app.tsx -> ../../../packages/contracts/src/index.ts",
       "relative: packages/testkit/src/index.ts -> ../../../apps/api/src/app.ts",
       "relative: scripts/build.mjs -> ../packages/core/src/index.ts",
       "runtime: apps/web/src/page.tsx -> ../server/proxy.js",
-      "runtime: apps/web/src/page.tsx -> @rakazo/core/node/screen",
-      "server: apps/web/src/app.tsx -> @rakazo/db",
-      "testkit: apps/api/src/index.ts -> @rakazo/testkit",
-      "undeclared: apps/web/package.json -> @rakazo/core",
-      "unused: packages/ui-web/package.json -> @rakazo/contracts",
+      "runtime: apps/web/src/page.tsx -> @stewie/core/node/screen",
+      "server: apps/web/src/app.tsx -> @stewie/db",
+      "testkit: apps/api/src/index.ts -> @stewie/testkit",
+      "undeclared: apps/web/package.json -> @stewie/core",
+      "unused: packages/ui-web/package.json -> @stewie/contracts",
       "vendor: packages/adapters/src/providers/computer/one/one-sandbox.ts -> ../two/two-sandbox.js",
     ],
   );

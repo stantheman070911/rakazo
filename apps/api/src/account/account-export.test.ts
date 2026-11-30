@@ -1,15 +1,15 @@
-import { ObjectStorageUnavailableError } from "@rakazo/adapters";
-import type { AccountExportRecord } from "@rakazo/contracts";
+import { ObjectStorageUnavailableError } from "@stewie/adapters";
+import type { AccountExportRecord } from "@stewie/contracts";
 import {
   ACCOUNT_EXPORT_MAX_HOME_FILE_BYTES,
   AccountExportManifestSchema,
   AccountExportRecordSchema,
   accountExportPaths,
-} from "@rakazo/contracts";
-import { deferred, flush } from "@rakazo/core/test-async";
-import type { AccountExportSource } from "@rakazo/db";
-import { currentDbContext } from "@rakazo/db";
-import { getLogger } from "@rakazo/logging";
+} from "@stewie/contracts";
+import { deferred, flush } from "@stewie/core/test-async";
+import type { AccountExportSource } from "@stewie/db";
+import { currentDbContext } from "@stewie/db";
+import { getLogger } from "@stewie/logging";
 import { Unzip, UnzipInflate } from "fflate";
 import { Hono } from "hono";
 import { describe, expect, it, vi } from "vitest";
@@ -49,7 +49,7 @@ const botRecord = (id: string): Extract<AccountExportRecord, { type: "bot" }> =>
   description: "",
   instructions: "Be brief",
   color: "blue",
-  avatarSet: "rakazo",
+  avatarSet: "stewie",
   notifyOnFinish: true,
   pinned: false,
   position: 0,

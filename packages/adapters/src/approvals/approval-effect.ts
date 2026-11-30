@@ -1,8 +1,8 @@
-import type { AgentToolExecutionResult } from "@rakazo/adapter-kit";
-import { ModelOutputError } from "@rakazo/adapter-kit";
-import { FLEET_WRITE_TOOL_NAMES } from "@rakazo/contracts";
-import { APPROVED_ACTION_NOT_RUN_ERROR } from "@rakazo/core";
-import { APPROVAL_EXPIRED_RESULT } from "@rakazo/db";
+import type { AgentToolExecutionResult } from "@stewie/adapter-kit";
+import { ModelOutputError } from "@stewie/adapter-kit";
+import { FLEET_WRITE_TOOL_NAMES } from "@stewie/contracts";
+import { APPROVED_ACTION_NOT_RUN_ERROR } from "@stewie/core";
+import { APPROVAL_EXPIRED_RESULT } from "@stewie/db";
 import { argumentGiven } from "../bots/update-bot-patch.js";
 
 export type ApprovalPausedToolResult = AgentToolExecutionResult & { terminate: true };

@@ -5,9 +5,9 @@ import {
   LocalArtifactStore,
   migrateLocalArtifacts,
   unwrapEnvFromKeyManager,
-} from "@rakazo/adapters";
-import { loadRootEnv } from "@rakazo/core/node/load-root-env";
-import { createDb } from "@rakazo/db";
+} from "@stewie/adapters";
+import { loadRootEnv } from "@stewie/core/node/load-root-env";
+import { createDb } from "@stewie/db";
 
 loadRootEnv();
 await unwrapEnvFromKeyManager();
@@ -21,7 +21,7 @@ if (positionals.length !== 1 || positionals[0] !== "artifacts")
   );
 if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is required");
 const { prisma, pool, contentKeys } = createDb(process.env.DATABASE_URL, {
-  applicationName: "rakazo-storage-migration",
+  applicationName: "stewie-storage-migration",
   keyProvider: contentKeyProviderFromEnv(),
 });
 const dataDir = process.env.DATA_DIR ?? "./data";

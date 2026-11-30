@@ -1,8 +1,8 @@
 import { mkdtemp, rm } from "node:fs/promises";
 import path from "node:path";
-import type { AdapterContext } from "@rakazo/adapter-kit";
-import type * as Db from "@rakazo/db";
-import type { PrismaClient, ThreadEvents } from "@rakazo/db";
+import type { AdapterContext } from "@stewie/adapter-kit";
+import type * as Db from "@stewie/db";
+import type { PrismaClient, ThreadEvents } from "@stewie/db";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DockerSandboxProvider } from "../providers/computer/docker/docker-sandbox.js";
 import { InMemoryJobQueue } from "../runs/wakeups/wakeup.js";
@@ -10,7 +10,7 @@ import { LocalAgentHomeStore } from "../storage/home.js";
 import { ComputerBusyError, provisionComputer } from "./computer-lifecycle.js";
 
 // The plan's size is read from billing, which these Prisma doubles do not model.
-vi.mock("@rakazo/db", async (importOriginal) => ({
+vi.mock("@stewie/db", async (importOriginal) => ({
   ...(await importOriginal<typeof Db>()),
   planComputerSize: vi.fn(async () => "standard"),
 }));
@@ -133,8 +133,8 @@ describe("running Docker computer reuse", () => {
             expect.objectContaining({
               method: "GET",
               headers: expect.objectContaining({
-                "x-rakazo-bot-id": "bot",
-                "x-rakazo-space-id": "space",
+                "x-stewie-bot-id": "bot",
+                "x-stewie-space-id": "space",
               }),
             }),
           );

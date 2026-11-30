@@ -1,4 +1,4 @@
-import { createAuth } from "@rakazo/auth";
+import { createAuth } from "@stewie/auth";
 import { describe, expect, it } from "vitest";
 import { isTrustedOrigin, trustedRequestOrigins } from "./trusted-origins.js";
 
@@ -48,7 +48,7 @@ describe("CORS origins", () => {
     for (const origin of [
       "http://localhost:8081",
       "http://127.0.0.1:19006",
-      "rakazo://sign-in",
+      "stewie://sign-in",
       "http://127.0.0.1:9",
       "http://localhost:45173",
       "http://[::1]:9",
@@ -131,7 +131,7 @@ describe("auth callback origins", () => {
   it("trusts the web origin and neither the app scheme nor an Expo host", async () => {
     expect(await trusted("https://app.example.test/sign-in")).toBe(true);
     for (const url of [
-      "rakazo://sign-in",
+      "stewie://sign-in",
       "http://localhost:8081/sign-in",
       "exp://attacker.example.test:19000/--/verification-lure",
       "exp://192.168.1.20:8081",

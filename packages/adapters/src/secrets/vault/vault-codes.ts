@@ -1,9 +1,9 @@
 import { createHmac } from "node:crypto";
-import type { SecretStore } from "@rakazo/adapter-kit";
-import { resolveEncryptionKey } from "@rakazo/core/node/secrets-guard";
-import type { Prisma, PrismaClient } from "@rakazo/db";
-import { runCodeKind, runCodeSpentKind, withTransactionRetry } from "@rakazo/db";
-import { getLogger } from "@rakazo/logging";
+import type { SecretStore } from "@stewie/adapter-kit";
+import { resolveEncryptionKey } from "@stewie/core/node/secrets-guard";
+import type { Prisma, PrismaClient } from "@stewie/db";
+import { runCodeKind, runCodeSpentKind, withTransactionRetry } from "@stewie/db";
+import { getLogger } from "@stewie/logging";
 import { z } from "zod";
 import { NOT_HTTPS_CODE } from "../bot-secret-destination.js";
 import type { BotSecretScope } from "./vault-access.js";

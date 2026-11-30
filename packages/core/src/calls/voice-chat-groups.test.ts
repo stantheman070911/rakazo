@@ -1,4 +1,4 @@
-import type { ThreadMessage } from "@rakazo/contracts";
+import type { ThreadMessage } from "@stewie/contracts";
 import { describe, expect, it } from "vitest";
 import { groupVoiceChats, voiceChatDuration, voiceChatSummary } from "./voice-chat-groups.js";
 

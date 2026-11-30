@@ -5,9 +5,9 @@ import type {
   IntegrationCatalogResult,
   IntegrationCatalogSurface,
   McpSourcePreset,
-} from "@rakazo/contracts";
-import { MCP_OAUTH_CLIENT_REQUIRED, mcpServerConnection } from "@rakazo/contracts";
-import type { connectedAppMarks } from "@rakazo/core";
+} from "@stewie/contracts";
+import { MCP_OAUTH_CLIENT_REQUIRED, mcpServerConnection } from "@stewie/contracts";
+import type { connectedAppMarks } from "@stewie/core";
 import {
   addedMcpEndpoints,
   CONNECTION_CATALOG_PAGE_SIZE,
@@ -18,7 +18,7 @@ import {
   installedPluginSelection,
   managedAppFor,
   organizationOfSpace,
-} from "@rakazo/core";
+} from "@stewie/core";
 import {
   Button,
   Dialog,
@@ -32,7 +32,7 @@ import {
   DropdownMenuTrigger,
   Input,
   Spinner,
-} from "@rakazo/ui-web";
+} from "@stewie/ui-web";
 import { ChevronDown, ChevronRight, LayoutTemplate, X } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 import { IntegrationSetup } from "../../components/integrations/IntegrationSetup";

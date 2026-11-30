@@ -1,6 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
-import { pageWebAppUrl } from "@rakazo/contracts";
-import { Button } from "@rakazo/ui-web";
+import { pageWebAppUrl } from "@stewie/contracts";
+import { Button } from "@stewie/ui-web";
 import { MonitorDown } from "lucide-react";
 import { selectedSpaceId } from "../../lib/query/rpc";
 import { useBoundSpaceId } from "../../lib/query/space-rpc";
@@ -8,7 +8,7 @@ import { isStandalone } from "../../pwa/standalone";
 
 /**
  * A browser installs the page as its own app from the page opened on its own, which this opens in
- * a new window. Rakazo installed as an app keeps that window as one of its own, where the browser
+ * a new window. Stewie installed as an app keeps that window as one of its own, where the browser
  * offers no install.
  */
 export function PageAppButton({ page, className }: { page: { id: string }; className?: string }) {

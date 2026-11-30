@@ -1,5 +1,5 @@
 import { ORPCError } from "@orpc/server";
-import type { SavedDeploymentModel } from "@rakazo/adapters";
+import type { SavedDeploymentModel } from "@stewie/adapters";
 import {
   adminDeploymentModel,
   deploymentModelRole,
@@ -9,8 +9,8 @@ import {
   mcpStdioAvailable,
   resolveMemberMainModel,
   selectConfiguredModel,
-} from "@rakazo/adapters";
-import type { Actor, Me } from "@rakazo/contracts";
+} from "@stewie/adapters";
+import type { Actor, Me } from "@stewie/contracts";
 import {
   AccountChatPreferencesSchema,
   attachmentMaxBytes,
@@ -20,13 +20,13 @@ import {
   modelCreditsUsd,
   resolveBotAvatarSet,
   resolveLabs,
-} from "@rakazo/contracts";
-import { chatPreferencesSelect } from "@rakazo/db";
+} from "@stewie/contracts";
+import { chatPreferencesSelect } from "@stewie/db";
 import { isAdmin } from "../auth/admins.js";
 import { effectiveSandboxProvider } from "../computers/computer-provider-config.js";
 import type { RouterDeps } from "../router.js";
 
-export { createAdapterContext as computerContext } from "@rakazo/adapter-kit";
+export { createAdapterContext as computerContext } from "@stewie/adapter-kit";
 
 function hostCredentials(active: boolean, provider: string) {
   return active

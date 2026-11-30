@@ -4,7 +4,7 @@ import type {
   ComputerRef,
   JobPublisher,
   SandboxProvider,
-} from "@rakazo/adapter-kit";
+} from "@stewie/adapter-kit";
 import {
   computerSleepJob,
   isSandboxProviderOutage,
@@ -15,10 +15,10 @@ import {
   SandboxUnresponsiveError,
   WorkspaceSaveFailedError,
   WorkspaceTooLargeError,
-} from "@rakazo/adapter-kit";
-import { COMPUTER_ALLOWANCE_USED_ERROR } from "@rakazo/contracts";
-import { withAbort } from "@rakazo/core";
-import type { PrismaClient, ThreadEvents } from "@rakazo/db";
+} from "@stewie/adapter-kit";
+import { COMPUTER_ALLOWANCE_USED_ERROR } from "@stewie/contracts";
+import { withAbort } from "@stewie/core";
+import type { PrismaClient, ThreadEvents } from "@stewie/db";
 import {
   appendEventInTransaction,
   createGroupRepos,
@@ -27,8 +27,8 @@ import {
   recordComputerRunEnd,
   recordComputerRunSeen,
   THREAD_LOCK_TRANSACTION_OPTIONS,
-} from "@rakazo/db";
-import { getLogger } from "@rakazo/logging";
+} from "@stewie/db";
+import { getLogger } from "@stewie/logging";
 import { activeCodingAgent } from "../cloud-agents/coding-agent-activity.js";
 import { HomeSaveConflictError } from "../storage/home-object-store.js";
 import { diskUpdate, measureComputerDisk } from "./computer-disk.js";
@@ -74,8 +74,8 @@ type SleepHold =
   | "coding_agent"
   | "suspension_claim_unavailable"
   | "suspension_claim_changed";
-const BACKGROUND_WORK_MARKER_PREFIX = "/tmp/rakazo-background-";
-const BACKGROUND_WORK_IDLE_SENTINEL = "rakazo-background-idle";
+const BACKGROUND_WORK_MARKER_PREFIX = "/tmp/stewie-background-";
+const BACKGROUND_WORK_IDLE_SENTINEL = "stewie-background-idle";
 
 export const BACKGROUND_WORK_LAUNCH = [
   `marker="${BACKGROUND_WORK_MARKER_PREFIX}$1-$2-$3"`,
@@ -175,7 +175,7 @@ export const CANCEL_COMPUTER_RUN_WORK = [
   "  fi",
   "  exit 0",
   'elif [ "$(uname -s 2>/dev/null)" = "Darwin" ] && command -v lsof >/dev/null 2>&1; then',
-  `  pkill -TERM -f "rakazo-background-launch $computerId $runId " 2>/dev/null || true`,
+  `  pkill -TERM -f "stewie-background-launch $computerId $runId " 2>/dev/null || true`,
   '  for marker in "$prefix"*; do',
   '    [ -e "$marker" ] || continue',
   '    for pid in $(lsof -t -- "$marker" 2>/dev/null); do',
@@ -186,7 +186,7 @@ export const CANCEL_COMPUTER_RUN_WORK = [
   "  exit 0",
   "fi",
   "sleep 0.2",
-  `pkill -KILL -f "rakazo-background-launch $computerId $runId " 2>/dev/null || true`,
+  `pkill -KILL -f "stewie-background-launch $computerId $runId " 2>/dev/null || true`,
   'if [ "$(uname -s 2>/dev/null)" = "Darwin" ] && command -v lsof >/dev/null 2>&1; then',
   '  for marker in "$prefix"*; do',
   '    [ -e "$marker" ] || continue',
@@ -235,7 +235,7 @@ export const CANCEL_PRIMARY_BROWSER_WORK = [
 ].join("; ");
 
 export function cancelComputerRunWorkArgv(computerId: string, runId: string): string[] {
-  return ["bash", "-c", CANCEL_COMPUTER_RUN_WORK, "rakazo-cancel-run-work", computerId, runId];
+  return ["bash", "-c", CANCEL_COMPUTER_RUN_WORK, "stewie-cancel-run-work", computerId, runId];
 }
 
 export async function cancelComputerRunWork(
@@ -1167,7 +1167,7 @@ export async function probeBackgroundWork(
   for await (const event of sandbox.execute(
     computer,
     {
-      argv: ["bash", "-c", BACKGROUND_WORK_PROBE, "rakazo-background-probe", computerId],
+      argv: ["bash", "-c", BACKGROUND_WORK_PROBE, "stewie-background-probe", computerId],
       timeoutMs: 10_000,
     },
     context,

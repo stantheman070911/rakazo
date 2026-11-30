@@ -1,5 +1,5 @@
-import type { MessageBlock } from "@rakazo/contracts";
-import type { ToolStepOutcome } from "@rakazo/core";
+import type { MessageBlock } from "@stewie/contracts";
+import type { ToolStepOutcome } from "@stewie/core";
 import {
   appendTextSegment,
   appendToolCallSegment,
@@ -11,9 +11,9 @@ import {
   redactSecrets,
   redactSecretsAfter,
   withToolStepOutcomes,
-} from "@rakazo/core";
-import type { Run } from "@rakazo/db";
-import { storedMessageBlocks } from "@rakazo/db";
+} from "@stewie/core";
+import type { Run } from "@stewie/db";
+import { storedMessageBlocks } from "@stewie/db";
 import { IMAGE_RETURNING_COMPUTER_TOOLS } from "../../models/model-vision.js";
 import type { ReplyState, RunContext } from "../assembly/run-context.js";
 import { publishMessage } from "../assembly/run-messages.js";

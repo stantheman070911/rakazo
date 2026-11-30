@@ -1,8 +1,8 @@
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
-import { PAGE_RUNTIME_PATH } from "@rakazo/core";
-import { buildPageRuntime } from "@rakazo/page-kit/runtime-build";
+import { PAGE_RUNTIME_PATH } from "@stewie/core";
+import { buildPageRuntime } from "@stewie/page-kit/runtime-build";
 import type { Hono } from "hono";
 
 /**
@@ -39,12 +39,12 @@ const loadDiagramScript = cachedScript(async () => {
 // Built with the server bundle, so no compiler runs in production; development builds it once per
 // process. Revalidated on every use, so a page never renders with a kit older than the server that
 // checked it.
-declare const __RAKAZO_PAGE_RUNTIME__: string;
+declare const __STEWIE_PAGE_RUNTIME__: string;
 
 const loadPageRuntime = cachedScript(async () => {
   const runtime =
-    typeof __RAKAZO_PAGE_RUNTIME__ === "string"
-      ? __RAKAZO_PAGE_RUNTIME__
+    typeof __STEWIE_PAGE_RUNTIME__ === "string"
+      ? __STEWIE_PAGE_RUNTIME__
       : await buildPageRuntime();
   const body = new TextEncoder().encode(runtime);
   const hash = createHash("sha256").update(body).digest("base64url").slice(0, 22);

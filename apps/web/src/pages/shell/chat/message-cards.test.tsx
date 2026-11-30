@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { deferred } from "@rakazo/core/test-async";
+import { deferred } from "@stewie/core/test-async";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { act } from "react";
@@ -126,7 +126,7 @@ it("cancels once the popup is closed and the app has focus again", async () => {
   await vi.advanceTimersByTimeAsync(500);
   expect(window.open).toHaveBeenCalledWith(
     "https://identity.example.test/authorize",
-    "rakazo-mcp-oauth:session",
+    "stewie-mcp-oauth:session",
     "popup,width=560,height=720",
   );
   await expect(flow).resolves.toBe("cancelled");
@@ -272,7 +272,7 @@ it("links OAuth failures in chat to the shared recovery guide without approving 
     );
     await act(async () => host.querySelector("button")?.click());
     expect(host.querySelector('[role="alert"] a')?.getAttribute("href")).toBe(
-      "https://rakazo.com/docs/troubleshooting/#mcp-oauth-redirect-mismatch",
+      "https://github.com/stantheman070911/stewie/blob/main/docs/troubleshooting.md#mcp-oauth-redirect-mismatch",
     );
     expect(calls.approve.mock.calls).toHaveLength(approvalsBefore);
     expect(host.querySelector("button")?.disabled).toBe(false);

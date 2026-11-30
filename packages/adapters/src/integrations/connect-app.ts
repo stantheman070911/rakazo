@@ -1,13 +1,13 @@
-import type { AdapterContext, ManagedConnectorProvider } from "@rakazo/adapter-kit";
-import { appConnectCard, matchAppCatalog, matchesAppConnection } from "@rakazo/core";
-import type { PrismaClient, ThreadEvents } from "@rakazo/db";
+import type { AdapterContext, ManagedConnectorProvider } from "@stewie/adapter-kit";
+import { appConnectCard, matchAppCatalog, matchesAppConnection } from "@stewie/core";
+import type { PrismaClient, ThreadEvents } from "@stewie/db";
 import {
   appendEventInTransaction,
   createThreadMessageInTransaction,
   storedMessageBlocks,
   THREAD_LOCK_TRANSACTION_OPTIONS,
-} from "@rakazo/db";
-import { bestEffort } from "@rakazo/logging";
+} from "@stewie/db";
+import { bestEffort } from "@stewie/logging";
 import { loadOrganizationReconnectCheck } from "./connection-context.js";
 import { DEFAULT_CONNECTOR_ID } from "./connector-registry.js";
 

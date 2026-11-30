@@ -1,6 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import type { IntegrationCatalogSurface, McpSourcePreset } from "@rakazo/contracts";
-import { Button, Field, FieldDescription, FieldLabel, Input, OptionSelect } from "@rakazo/ui-web";
+import type { IntegrationCatalogSurface, McpSourcePreset } from "@stewie/contracts";
+import { Button, Field, FieldDescription, FieldLabel, Input, OptionSelect } from "@stewie/ui-web";
 import { useState } from "react";
 import { ViewTitle } from "./parts";
 
@@ -179,7 +179,7 @@ export function SourceFormView({
             />
             {unreviewed ? (
               <FieldDescription>
-                <Trans>Not reviewed by Rakazo. Only add it if you trust this address.</Trans>
+                <Trans>Not reviewed by Stewie. Only add it if you trust this address.</Trans>
               </FieldDescription>
             ) : null}
           </Field>

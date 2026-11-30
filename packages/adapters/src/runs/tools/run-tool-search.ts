@@ -1,4 +1,4 @@
-import type { ToolSearchHit, ToolSearchRequest } from "@rakazo/adapter-kit";
+import type { ToolSearchHit, ToolSearchRequest } from "@stewie/adapter-kit";
 import { appCatalogSource } from "../../tools/tool-search/app-catalog-source.js";
 import { connectorCatalogSource } from "../../tools/tool-search/connector-catalog-source.js";
 import { paidServiceSource } from "../../tools/tool-search/paid-service-source.js";

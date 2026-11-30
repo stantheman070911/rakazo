@@ -8,7 +8,7 @@
 #
 # The base file alone keeps the remote-provider (E2B) topology. Adding this file
 # flips the default SANDBOX_PROVIDER to docker and adds the in-stack supervisor,
-# matching docker-compose.images.yml. List both files in RAKAZO_COMPOSE_FILE so
+# matching docker-compose.images.yml. List both files in STEWIE_COMPOSE_FILE so
 # the backup and deploy scripts use the same stack.
 
 services:
@@ -16,7 +16,7 @@ services:
   # computers from. pull_policy build means Compose builds it and a registry is
   # never contacted for the `local` tag.
   computer:
-    image: ${RAKAZO_COMPUTER_IMAGE:-rakazo/computer}:${RAKAZO_COMPUTER_IMAGE_TAG:-local}
+    image: ${STEWIE_COMPUTER_IMAGE:-stewie/computer}:${STEWIE_COMPUTER_IMAGE_TAG:-local}
     build:
       context: ../sandboxes/computer
     pull_policy: build
@@ -57,14 +57,14 @@ services:
   # container with the project, which is how it finds the `web` screen proxy to
   # join each bot network.
   supervisor:
-    image: ${RAKAZO_IMAGE:-ghcr.io/elie222/rakazo/app}:${RAKAZO_IMAGE_TAG:-local}
+    image: ${STEWIE_IMAGE:-ghcr.io/stantheman070911/stewie/app}:${STEWIE_IMAGE_TAG:-local}
     build:
       context: ../..
       dockerfile: infra/compose/Dockerfile
       args:
         GIT_SHA: ${GIT_SHA:-}
     restart: unless-stopped
-    command: ["pnpm", "--filter", "@rakazo/sandbox-supervisor", "start"]
+    command: ["pnpm", "--filter", "@stewie/sandbox-supervisor", "start"]
     init: true
     user: root
     security_opt:
@@ -83,10 +83,10 @@ services:
       SUPERVISOR_HOST: "0.0.0.0"
       SUPERVISOR_PORT: "7091"
       DOCKER_SOCKET: /var/run/docker.sock
-      RAKAZO_COMPUTER_IMAGE: ${RAKAZO_COMPUTER_IMAGE:-rakazo/computer}:${RAKAZO_COMPUTER_IMAGE_TAG:-local}
-      RAKAZO_COMPUTER_MEMORY: ${RAKAZO_COMPUTER_MEMORY:-2g}
-      RAKAZO_COMPUTER_CPUS: ${RAKAZO_COMPUTER_CPUS:-2}
-      RAKAZO_COMPUTER_PIDS_LIMIT: ${RAKAZO_COMPUTER_PIDS_LIMIT:-2048}
+      STEWIE_COMPUTER_IMAGE: ${STEWIE_COMPUTER_IMAGE:-stewie/computer}:${STEWIE_COMPUTER_IMAGE_TAG:-local}
+      STEWIE_COMPUTER_MEMORY: ${STEWIE_COMPUTER_MEMORY:-2g}
+      STEWIE_COMPUTER_CPUS: ${STEWIE_COMPUTER_CPUS:-2}
+      STEWIE_COMPUTER_PIDS_LIMIT: ${STEWIE_COMPUTER_PIDS_LIMIT:-2048}
       SANDBOX_COMMAND_TIMEOUT_MS: ${SANDBOX_COMMAND_TIMEOUT_MS:-300000}
       SANDBOX_TEAM_SCREEN_LIMIT: ${SANDBOX_TEAM_SCREEN_LIMIT:-0}
       SANDBOX_MAX_COMPUTERS_PER_SPACE: ${SANDBOX_MAX_COMPUTERS_PER_SPACE:-0}

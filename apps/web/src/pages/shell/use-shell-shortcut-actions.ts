@@ -1,6 +1,6 @@
-import type { Bot, BotSection } from "@rakazo/contracts";
-import { chatSnoozed, groupBotsForSidebar } from "@rakazo/core";
-import { bestEffort } from "@rakazo/logging/best-effort";
+import type { Bot, BotSection } from "@stewie/contracts";
+import { chatSnoozed, groupBotsForSidebar } from "@stewie/core";
+import { bestEffort } from "@stewie/logging/best-effort";
 import type { Dispatch, SetStateAction } from "react";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { hasOpenDialog } from "../../lib/platform/has-open-dialog";

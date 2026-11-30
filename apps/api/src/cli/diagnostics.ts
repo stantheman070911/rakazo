@@ -2,10 +2,10 @@
 
 import { readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { contentKeyProviderFromEnv, unwrapEnvFromKeyManager } from "@rakazo/adapters";
-import type { PrismaClient } from "@rakazo/db";
-import { createDb, runAsSystem } from "@rakazo/db";
-import { bestEffort } from "@rakazo/logging";
+import { contentKeyProviderFromEnv, unwrapEnvFromKeyManager } from "@stewie/adapters";
+import type { PrismaClient } from "@stewie/db";
+import { createDb, runAsSystem } from "@stewie/db";
+import { bestEffort } from "@stewie/logging";
 import type { AppEnv } from "../env.js";
 import { loadEnv } from "../env.js";
 import type { DiagnosticsInput } from "../telemetry/diagnostics.js";

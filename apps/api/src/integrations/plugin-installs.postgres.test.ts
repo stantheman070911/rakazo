@@ -5,11 +5,11 @@ import {
   previewPluginInstall,
   skillReadFromTool,
   withSecretPersistence,
-} from "@rakazo/adapters";
-import type { Actor } from "@rakazo/contracts";
-import { buildSkillMd } from "@rakazo/core";
-import type { PrismaClient } from "@rakazo/db";
-import { createDb, runAsSystem, runAsTenant } from "@rakazo/db";
+} from "@stewie/adapters";
+import type { Actor } from "@stewie/contracts";
+import { buildSkillMd } from "@stewie/core";
+import type { PrismaClient } from "@stewie/db";
+import { createDb, runAsSystem, runAsTenant } from "@stewie/db";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { createAgentSkillsService } from "../bots/agent-skills.js";
 import type { RouterDeps } from "../router.js";

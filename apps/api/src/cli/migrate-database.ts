@@ -5,15 +5,15 @@ import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { migrateJobQueue, unwrapEnvFromKeyManager } from "@rakazo/adapters";
-import { loadRootEnv } from "@rakazo/core/node/load-root-env";
+import { migrateJobQueue, unwrapEnvFromKeyManager } from "@stewie/adapters";
+import { loadRootEnv } from "@stewie/core/node/load-root-env";
 import {
   databaseUrls,
   deployMigrations,
   provisionRuntimeRole,
   RUNTIME_ROLE,
   SINGLE_DATABASE_URL_WARNING,
-} from "@rakazo/db";
+} from "@stewie/db";
 
 loadRootEnv();
 await unwrapEnvFromKeyManager();
@@ -23,10 +23,10 @@ const urls = databaseUrls(process.env);
 const sourceDbPackageDir = fileURLToPath(new URL("../../../../packages/db/", import.meta.url));
 await deployMigrations({
   migrationUrl: urls.migrationUrl,
-  previousMigrations: process.env.RAKAZO_DEPLOYED_MIGRATIONS?.split(","),
+  previousMigrations: process.env.STEWIE_DEPLOYED_MIGRATIONS?.split(","),
   dbPackageDir: existsSync(path.join(sourceDbPackageDir, "prisma", "migrations"))
     ? sourceDbPackageDir
-    : execFileSync("pnpm", ["--filter", "@rakazo/db", "exec", "pwd"], {
+    : execFileSync("pnpm", ["--filter", "@stewie/db", "exec", "pwd"], {
         encoding: "utf8",
       }).trim(),
 });

@@ -1,5 +1,5 @@
 export const message =
-  "Web app code may not import the @rakazo/logging root: it pulls in Node-only modules that the browser cannot bundle. Import the subpath you need, such as @rakazo/logging/best-effort or @rakazo/logging/monitoring.";
+  "Web app code may not import the @stewie/logging root: it pulls in Node-only modules that the browser cannot bundle. Import the subpath you need, such as @stewie/logging/best-effort or @stewie/logging/monitoring.";
 
 export const include = [
   "apps/web/src/**/*.{ts,tsx}",
@@ -9,4 +9,4 @@ export const include = [
   "packages/ui-web/src/**/*.{ts,tsx}",
 ];
 
-export const pattern = /(?:from|import\s*\(?)\s*["']@rakazo\/logging["']/g;
+export const pattern = /(?:from|import\s*\(?)\s*["']@stewie\/logging["']/g;

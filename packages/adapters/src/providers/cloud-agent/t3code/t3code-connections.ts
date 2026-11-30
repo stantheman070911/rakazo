@@ -1,8 +1,8 @@
-import type { AdapterContext, ConnectorTool } from "@rakazo/adapter-kit";
-import { CloudAgentRequestRejected } from "@rakazo/adapter-kit";
-import type { McpServer, PrismaClient } from "@rakazo/db";
-import { personalOrOrganizationItemIn } from "@rakazo/db";
-import { getLogger } from "@rakazo/logging";
+import type { AdapterContext, ConnectorTool } from "@stewie/adapter-kit";
+import { CloudAgentRequestRejected } from "@stewie/adapter-kit";
+import type { McpServer, PrismaClient } from "@stewie/db";
+import { personalOrOrganizationItemIn } from "@stewie/db";
+import { getLogger } from "@stewie/logging";
 import type {
   CloudAgentActor,
   CloudAgentConnection,

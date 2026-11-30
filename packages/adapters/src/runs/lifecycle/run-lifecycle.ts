@@ -3,8 +3,8 @@ import {
   SandboxRateLimitError,
   SandboxUnavailableError,
   SandboxUnresponsiveError,
-} from "@rakazo/adapter-kit";
-import type { RunStatus } from "@rakazo/contracts";
+} from "@stewie/adapter-kit";
+import type { RunStatus } from "@stewie/contracts";
 import {
   assertTransition,
   BACKGROUND_HELPER_TRIGGER,
@@ -15,11 +15,11 @@ import {
   redactSecrets,
   truncatePlainText,
   userRunError,
-} from "@rakazo/core";
-import type { Prisma, PrismaClient } from "@rakazo/db";
-import { databaseOutage, retryWhileDatabaseUnavailable, spaceTakesWork } from "@rakazo/db";
-import { bestEffort, getLogger } from "@rakazo/logging";
-import { sanitizedError } from "@rakazo/logging/monitoring";
+} from "@stewie/core";
+import type { Prisma, PrismaClient } from "@stewie/db";
+import { databaseOutage, retryWhileDatabaseUnavailable, spaceTakesWork } from "@stewie/db";
+import { bestEffort, getLogger } from "@stewie/logging";
+import { sanitizedError } from "@stewie/logging/monitoring";
 import { sleepDeferReason } from "../../computers/computer-idle.js";
 import type { ComputerExecutionLease } from "../../computers/computer-lifecycle.js";
 import {
@@ -520,7 +520,7 @@ export async function retryRunSetup(
   );
   const reportedSetupError = sanitizedError(setupError, (text) => redactSecrets(text, runSecrets));
   // An outage at the computer provider or the key manager, or a paused turn's tool going
-  // offline, is retried like any setup failure, but is not a Rakazo bug to report.
+  // offline, is retried like any setup failure, but is not a Stewie bug to report.
   const providerOutage =
     setupError instanceof SandboxUnavailableError ||
     setupError instanceof SandboxRateLimitError ||

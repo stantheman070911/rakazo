@@ -25,7 +25,7 @@ describe("secrets-guard", () => {
     expect(resolveAuthSecret({ NODE_ENV: "production", VITEST: "true" })).toBe(
       DEV_AUTH_SECRET_PLACEHOLDER,
     );
-    expect(resolveAuthSecret({ NODE_ENV: "production", RAKAZO_ALLOW_DEV_SECRETS: "1" })).toBe(
+    expect(resolveAuthSecret({ NODE_ENV: "production", STEWIE_ALLOW_DEV_SECRETS: "1" })).toBe(
       DEV_AUTH_SECRET_PLACEHOLDER,
     );
   });
@@ -241,7 +241,7 @@ describe("resolveContentEncryption", () => {
     expect(resolveContentEncryption({ NODE_ENV: "test" })).toBe(true);
     expect(resolveContentEncryption({ NODE_ENV: "development" })).toBe(false);
     expect(
-      resolveContentEncryption({ NODE_ENV: "production", RAKAZO_ALLOW_DEV_SECRETS: "1" }),
+      resolveContentEncryption({ NODE_ENV: "production", STEWIE_ALLOW_DEV_SECRETS: "1" }),
     ).toBe(false);
   });
 

@@ -1,8 +1,8 @@
-import type { TransactionalEmailProvider } from "@rakazo/adapter-kit";
-import { sandboxKindsWhere } from "@rakazo/adapters";
-import type { HomeDeletionReason } from "@rakazo/auth";
-import { emailLocale, homeDeletionEmail } from "@rakazo/auth";
-import type { PrismaClient } from "@rakazo/db";
+import type { TransactionalEmailProvider } from "@stewie/adapter-kit";
+import { sandboxKindsWhere } from "@stewie/adapters";
+import type { HomeDeletionReason } from "@stewie/auth";
+import { emailLocale, homeDeletionEmail } from "@stewie/auth";
+import type { PrismaClient } from "@stewie/db";
 import {
   assertLeaseHeld,
   hasModelAccess,
@@ -11,8 +11,8 @@ import {
   Prisma,
   runAsSystem,
   withLease,
-} from "@rakazo/db";
-import { getLogger } from "@rakazo/logging";
+} from "@stewie/db";
+import { getLogger } from "@stewie/logging";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const PLAN_ENDED_DAYS = 30;

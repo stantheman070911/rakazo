@@ -1,26 +1,26 @@
-import type { JobPublisher } from "@rakazo/adapter-kit";
+import type { JobPublisher } from "@stewie/adapter-kit";
 import {
   routineJobKey,
   routineRetryJob,
   routineWakeupJob,
   runContinueJob,
   TransientModelError,
-} from "@rakazo/adapter-kit";
-import { ROUTINE_WATCH_DEFAULT_MINUTES } from "@rakazo/contracts";
+} from "@stewie/adapter-kit";
+import { ROUTINE_WATCH_DEFAULT_MINUTES } from "@stewie/contracts";
 import {
   ACTIVE_RUN_STATUSES,
   displayName,
   expandSkillReferencesInPrompt,
   isOneShotRoutineCrons,
   nextRoutineRunDateAcross,
-} from "@rakazo/core";
+} from "@stewie/core";
 import {
   accountDeactivated,
   isUniqueViolation,
   SpaceDeletionInProgressError,
   spaceTakesWork,
-} from "@rakazo/db";
-import { getLogger } from "@rakazo/logging";
+} from "@stewie/db";
+import { getLogger } from "@stewie/logging";
 import { protectedComputerLifecycleRefusal } from "../../computers/shared-desktop-guard.js";
 import { routineRunModelPin } from "../../models/model-selection.js";
 import { findPendingRoutineTick, routineTimerNonce } from "../../routines/routine-coalescing.js";

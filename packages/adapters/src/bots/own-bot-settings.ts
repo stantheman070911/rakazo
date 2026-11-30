@@ -1,9 +1,9 @@
-import type { AdapterContext, SecretStore } from "@rakazo/adapter-kit";
-import { VoiceAccountError } from "@rakazo/adapter-kit";
-import type { Actor, BotSettingsValues, VoiceInfo } from "@rakazo/contracts";
-import { ThinkingLevelSchema } from "@rakazo/contracts";
-import type { PrismaClient } from "@rakazo/db";
-import { findDefaultVoiceCredential } from "@rakazo/db";
+import type { AdapterContext, SecretStore } from "@stewie/adapter-kit";
+import { VoiceAccountError } from "@stewie/adapter-kit";
+import type { Actor, BotSettingsValues, VoiceInfo } from "@stewie/contracts";
+import { ThinkingLevelSchema } from "@stewie/contracts";
+import type { PrismaClient } from "@stewie/db";
+import { findDefaultVoiceCredential } from "@stewie/db";
 import {
   connectedModelChoices,
   echoedQuery,

@@ -1,6 +1,6 @@
 import { i18n } from "@lingui/core";
-import type { BillingStatus } from "@rakazo/contracts";
-import { billingDate, formatMinorAmount } from "@rakazo/core";
+import type { BillingStatus } from "@stewie/contracts";
+import { billingDate, formatMinorAmount } from "@stewie/core";
 
 /**
  * Prices and billing dates both apps show, kept here so they read the same on each. Static

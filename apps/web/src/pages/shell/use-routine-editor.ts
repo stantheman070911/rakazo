@@ -1,7 +1,7 @@
 import { useLingui } from "@lingui/react/macro";
-import { useTimeout } from "@rakazo/chat-ui/hooks";
-import type { Bot, Routine, ThinkingLevel, ThreadSnapshot } from "@rakazo/contracts";
-import { isIdentityConfirmationRequired } from "@rakazo/contracts";
+import { useTimeout } from "@stewie/chat-ui/hooks";
+import type { Bot, Routine, ThinkingLevel, ThreadSnapshot } from "@stewie/contracts";
+import { isIdentityConfirmationRequired } from "@stewie/contracts";
 import {
   cronFromPreset,
   localTimezone,
@@ -9,7 +9,7 @@ import {
   routineCopy,
   routineDraftEndsAt,
   routineEndUpdate,
-} from "@rakazo/core";
+} from "@stewie/core";
 import type { ComponentProps, Dispatch, RefObject, SetStateAction } from "react";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { REVEAL_MS } from "../../components/vault/VaultItemDetail";

@@ -2,7 +2,7 @@ import type { ChildProcess } from "node:child_process";
 import { lstatSync, mkdirSync, mkdtempSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { getLogger } from "@rakazo/logging";
+import { getLogger } from "@stewie/logging";
 
 /**
  * What a signed-in CLI needs to find its own sign-in, reach the network and run; nothing else.

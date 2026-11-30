@@ -6,8 +6,8 @@ import {
   COMPUTER_RECOVERY_REQUIRED_ERROR,
   COMPUTER_START_FAILED_ERROR,
   COMPUTER_UNRESPONSIVE_ERROR,
-} from "@rakazo/contracts";
-import { expectLinearTime } from "@rakazo/contracts/test-timing";
+} from "@stewie/contracts";
+import { expectLinearTime } from "@stewie/contracts/test-timing";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   APPROVED_ACTION_NOT_RUN_ERROR,
@@ -530,7 +530,7 @@ describe("normalizeRunError", () => {
       });
     });
 
-    it("keeps the advice when Rakazo credits run out", () => {
+    it("keeps the advice when Stewie credits run out", () => {
       expect(normalizeRunError(MODEL_CREDITS_EXHAUSTED_ERROR)).toEqual({
         summary: MODEL_CREDITS_EXHAUSTED_ERROR,
         details: MODEL_CREDITS_EXHAUSTED_ERROR,

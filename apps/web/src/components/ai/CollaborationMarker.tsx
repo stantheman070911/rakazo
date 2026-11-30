@@ -1,7 +1,7 @@
-import type { BotAvatarSet } from "@rakazo/contracts";
-import { splitPeerLabel } from "@rakazo/core";
-import type { GroupAvatarMember } from "@rakazo/ui-web";
-import { BotAvatar, GroupAvatar } from "@rakazo/ui-web";
+import type { BotAvatarSet } from "@stewie/contracts";
+import { splitPeerLabel } from "@stewie/core";
+import type { GroupAvatarMember } from "@stewie/ui-web";
+import { BotAvatar, GroupAvatar } from "@stewie/ui-web";
 
 export function CollaborationMarker({
   color,

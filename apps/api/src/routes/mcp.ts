@@ -5,11 +5,11 @@ import {
   persistPreparedSecret,
   recordMcpServerHealth,
   wakeRun,
-} from "@rakazo/adapters";
-import type { Actor } from "@rakazo/contracts";
-import { MCP_OAUTH_REDIRECT_MISMATCH, McpServerConfigInput } from "@rakazo/contracts";
-import { ClientError, customMcpServerInput } from "@rakazo/core";
-import type { Prisma } from "@rakazo/db";
+} from "@stewie/adapters";
+import type { Actor } from "@stewie/contracts";
+import { MCP_OAUTH_REDIRECT_MISMATCH, McpServerConfigInput } from "@stewie/contracts";
+import { ClientError, customMcpServerInput } from "@stewie/core";
+import type { Prisma } from "@stewie/db";
 import {
   AVAILABILITY_SELECT,
   assertNameFreeWhereAvailable,
@@ -23,8 +23,8 @@ import {
   personalOrOrganizationItemIn,
   serverSecretIn,
   serverSecretOwner,
-} from "@rakazo/db";
-import { getLogger } from "@rakazo/logging";
+} from "@stewie/db";
+import { getLogger } from "@stewie/logging";
 import {
   checkMcpSignInCard,
   queueMcpConnectedRun,

@@ -1,5 +1,5 @@
-import type { AgentToolCompletion, ConnectorTool } from "@rakazo/adapter-kit";
-import { deferred } from "@rakazo/core/test-async";
+import type { AgentToolCompletion, ConnectorTool } from "@stewie/adapter-kit";
+import { deferred } from "@stewie/core/test-async";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { builtinAgentTools } from "../../../tools/builtin.tool-definition.js";
 
@@ -955,7 +955,7 @@ describe("Pi connector tool dispatch", () => {
     else process.env.MAX_TOOL_CALLS_PER_TURN = previousMaxToolCalls;
   });
 
-  it.each([undefined, "", ".", "/home/rakazo", "subdir"])(
+  it.each([undefined, "", ".", "/home/stewie", "subdir"])(
     "preserves executor-owned shell cwd defaults (%j)",
     async (cwd) => {
       const command = "printf WORKSPACE_OK > roundtrip.txt";

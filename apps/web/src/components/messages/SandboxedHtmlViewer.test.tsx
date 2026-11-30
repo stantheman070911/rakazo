@@ -2,7 +2,7 @@
 
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { HTML_VIEWER_PATH } from "@rakazo/contracts/content-security-policy";
+import { HTML_VIEWER_PATH } from "@stewie/contracts/content-security-policy";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
@@ -71,7 +71,7 @@ it("posts the guarded preview once the shell loads, and again on change or reloa
   );
   expect(document).toContain('<meta name="referrer" content="no-referrer">');
   expect(document).toContain("https://example.invalid/pixel.png");
-  expect(document).not.toContain("rakazo-page:scroll-preview");
+  expect(document).not.toContain("stewie-page:scroll-preview");
 
   await view.rerender("<p>Next</p>");
   expect(view.postMessage.mock.lastCall?.[0]).toContain("<p>Next</p>");
@@ -85,14 +85,14 @@ it("scrolls a Page card without replacing its sandboxed document", async () => {
   const html = "<p>Long Page</p>";
   const view = await render(html, 0);
   await view.load();
-  expect(view.postMessage.mock.lastCall?.[0]).toContain("rakazo-page:scroll-preview");
+  expect(view.postMessage.mock.lastCall?.[0]).toContain("stewie-page:scroll-preview");
   view.postMessage.mockClear();
 
   await view.rerender(html, 120);
-  const scroll = { type: "rakazo-page:scroll-preview", top: 120 };
+  const scroll = { type: "stewie-page:scroll-preview", top: 120 };
   expect(view.postMessage.mock.calls).toEqual([[scroll, "*"]]);
 
-  const height = { type: "rakazo-page:height", height: 400 };
+  const height = { type: "stewie-page:height", height: 400 };
   await act(async () => {
     window.dispatchEvent(new MessageEvent("message", { source: window, data: height }));
     window.dispatchEvent(
@@ -156,10 +156,10 @@ it("renders only string messages from the embedding app", () => {
   shellFrame.send(shellFrame.parent, "<p>Hello</p>");
   // The gesture guard goes first, ahead of anything the page runs.
   expect(shellFrame.preview.srcdoc).toMatch(
-    /^<script>[^<]*rakazo-page:gesture[^<]*<\/script><p>Hello<\/p>$/,
+    /^<script>[^<]*stewie-page:gesture[^<]*<\/script><p>Hello<\/p>$/,
   );
 
-  const scroll = { type: "rakazo-page:scroll-preview", top: 120 };
+  const scroll = { type: "stewie-page:scroll-preview", top: 120 };
   shellFrame.send({}, scroll);
   shellFrame.send(shellFrame.preview.contentWindow, scroll);
   shellFrame.send(shellFrame.parent, { ...scroll, top: -1 });
@@ -194,8 +194,8 @@ it("vouches for one click or key the guard saw, never a forged, stale or inactiv
   listener?.({ source: parent, data: "<p>Page</p>" });
   const key = /key = "([^"]+)"/.exec(preview.srcdoc)?.[1];
   const page = (data: object) => listener?.({ source: preview.contentWindow, data });
-  const gesture = (value = key) => page({ type: "rakazo-page:gesture", key: value });
-  const copy = (id: string) => page({ type: "rakazo-page:copy", id, text: id });
+  const gesture = (value = key) => page({ type: "stewie-page:gesture", key: value });
+  const copy = (id: string) => page({ type: "stewie-page:copy", id, text: id });
 
   copy("on load");
   gesture("forged");
@@ -203,7 +203,7 @@ it("vouches for one click or key the guard saw, never a forged, stale or inactiv
   gesture();
   copy("first");
   copy("same click");
-  const dimensions = { type: "rakazo-page:height", height: 300, scrollHeight: 900 };
+  const dimensions = { type: "stewie-page:height", height: 300, scrollHeight: 900 };
   listener?.({ source: {}, data: dimensions });
   page({ ...dimensions, stray: "ignored" });
   page({ ...dimensions, height: 400, scrollHeight: Infinity });
@@ -233,9 +233,9 @@ it("vouches for one click or key the guard saw, never a forged, stale or inactiv
     null,
     `${key}:3`,
   ]);
-  expect(posted.filter(({ type }) => type === "rakazo-page:height")).toEqual([
+  expect(posted.filter(({ type }) => type === "stewie-page:height")).toEqual([
     dimensions,
-    { type: "rakazo-page:height", height: 400 },
+    { type: "stewie-page:height", height: 400 },
   ]);
   vi.unstubAllGlobals();
   vi.restoreAllMocks();

@@ -1,14 +1,14 @@
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import { ChatMarkdown } from "@rakazo/chat-ui/web";
-import type { ComputerReleaseReason, MessageBlock } from "@rakazo/contracts";
+import { ChatMarkdown } from "@stewie/chat-ui/web";
+import type { ComputerReleaseReason, MessageBlock } from "@stewie/contracts";
 import {
   plainTextFromMarkdown,
   TAKEOVER_COMPUTER_DONE_STATE,
   TAKEOVER_COMPUTER_PENDING_STATE,
   TAKEOVER_COMPUTER_SKIPPED_STATE,
-} from "@rakazo/core";
-import { Button } from "@rakazo/ui-web";
+} from "@stewie/core";
+import { Button } from "@stewie/ui-web";
 import { useQuery } from "@tanstack/react-query";
 import { Laptop, Monitor } from "lucide-react";
 import type { ReactNode } from "react";

@@ -1,8 +1,8 @@
 import { Plural, Trans } from "@lingui/react/macro";
-import type { CapabilityInstall, ConnectionCatalogItem, McpServer } from "@rakazo/contracts";
-import { mcpServerNeedsSignIn } from "@rakazo/contracts";
-import { catalogItemKey } from "@rakazo/core";
-import { Button } from "@rakazo/ui-web";
+import type { CapabilityInstall, ConnectionCatalogItem, McpServer } from "@stewie/contracts";
+import { mcpServerNeedsSignIn } from "@stewie/contracts";
+import { catalogItemKey } from "@stewie/core";
+import { Button } from "@stewie/ui-web";
 import { useId } from "react";
 import type { PluginSelection } from "../../components/integrations/plugin-marketplace";
 import {

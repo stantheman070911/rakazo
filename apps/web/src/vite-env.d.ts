@@ -2,7 +2,7 @@
 
 interface ImportMetaEnv {
   /** Build id (`YYYYMMDDHHMMSS`) of a production build; empty on the dev server. */
-  readonly RAKAZO_BUILD?: string;
+  readonly STEWIE_BUILD?: string;
 }
 
 interface ImportMeta {

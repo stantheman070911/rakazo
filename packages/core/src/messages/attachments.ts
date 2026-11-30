@@ -1,4 +1,4 @@
-import type { AttachmentMimeType, HistoryToolStep, MessageBlock } from "@rakazo/contracts";
+import type { AttachmentMimeType, HistoryToolStep, MessageBlock } from "@stewie/contracts";
 import {
   AGENT_IMPORT_ASK_ACTION_ID,
   ATTACHMENT_COUNT_CEILING,
@@ -6,7 +6,7 @@ import {
   attachmentSizeLabel,
   isAllowedAttachmentMimeType,
   isAttachmentImageMimeType,
-} from "@rakazo/contracts";
+} from "@stewie/contracts";
 import { askOptionLetter, isQuestionAskBlock } from "../asks/ask-kind.js";
 import { sliceWellFormed } from "../primitives/utf8.js";
 import { isApprovalAskBlock, isSecretAskBlock } from "../runs/action-approval.js";

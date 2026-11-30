@@ -1,5 +1,5 @@
-import type { Actor, RunActivityRow, RunStatus, RunTrigger } from "@rakazo/contracts";
-import { MessageBlock } from "@rakazo/contracts";
+import type { Actor, RunActivityRow, RunStatus, RunTrigger } from "@stewie/contracts";
+import { MessageBlock } from "@stewie/contracts";
 import {
   ACTIVE_RUN_STATUSES,
   BACKGROUND_HELPER_TRIGGER,
@@ -8,9 +8,9 @@ import {
   displayName,
   HELPER_RESULT_TRIGGER,
   truncatePlainText,
-} from "@rakazo/core";
-import type { PrismaClient } from "@rakazo/db";
-import { Prisma } from "@rakazo/db";
+} from "@stewie/core";
+import type { PrismaClient } from "@stewie/db";
+import { Prisma } from "@stewie/db";
 
 const RECENT_LIMIT = 20;
 // Background ticket work belongs on the board, not in the activity list. A background helper and

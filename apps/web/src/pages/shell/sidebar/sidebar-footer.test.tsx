@@ -31,7 +31,7 @@ async function render(
   onBoard?: () => void,
   logos?: Array<{ name: string; logo?: string }>,
 ) {
-  const email = "account@rakazo.test";
+  const email = "account@stewie.test";
   await act(async () =>
     root.render(
       <SidebarFooter
@@ -167,7 +167,7 @@ async function renderOrganizations(
       <SidebarFooter
         name="Demo User"
         initials="DU"
-        email="account@rakazo.test"
+        email="account@stewie.test"
         open
         onOpenChange={() => {}}
         onIntegrations={() => {}}

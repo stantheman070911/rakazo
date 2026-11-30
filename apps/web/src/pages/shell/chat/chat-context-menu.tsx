@@ -1,6 +1,6 @@
-import type { Bot, BotSection, Group } from "@rakazo/contracts";
-import { chatSnoozed } from "@rakazo/core";
-import { ContextMenu } from "@rakazo/ui-web";
+import type { Bot, BotSection, Group } from "@stewie/contracts";
+import { chatSnoozed } from "@stewie/core";
+import { ContextMenu } from "@stewie/ui-web";
 import type { ComponentProps, Dispatch, ReactNode, SetStateAction } from "react";
 import { Suspense, useCallback, useEffect, useState } from "react";
 import { lazyOverlay } from "../../../components/ErrorBoundary";

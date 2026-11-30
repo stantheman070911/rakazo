@@ -2,10 +2,10 @@ import { randomBytes } from "node:crypto";
 import { mkdir, mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import type { AdapterContext, SandboxProvider } from "@rakazo/adapter-kit";
-import { SandboxDamagedError } from "@rakazo/adapter-kit";
-import type * as Db from "@rakazo/db";
-import type { PrismaClient, ThreadEvents } from "@rakazo/db";
+import type { AdapterContext, SandboxProvider } from "@stewie/adapter-kit";
+import { SandboxDamagedError } from "@stewie/adapter-kit";
+import type * as Db from "@stewie/db";
+import type { PrismaClient, ThreadEvents } from "@stewie/db";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { FakeSandboxProvider } from "../providers/computer/fake/fake-sandbox.js";
 import { InMemoryJobQueue } from "../runs/wakeups/wakeup.js";
@@ -21,7 +21,7 @@ import {
 } from "./computer-lifecycle.js";
 
 // The plan's size is read from billing, which these Prisma doubles do not model.
-vi.mock("@rakazo/db", async (importOriginal) => ({
+vi.mock("@stewie/db", async (importOriginal) => ({
   ...(await importOriginal<typeof Db>()),
   planComputerSize: vi.fn(async () => "standard"),
 }));
@@ -40,7 +40,7 @@ afterEach(async () => {
 });
 
 async function fixture() {
-  const root = await mkdtemp(path.join(tmpdir(), "rakazo-recovery-"));
+  const root = await mkdtemp(path.join(tmpdir(), "stewie-recovery-"));
   roots.push(root);
   const sandbox: SandboxProvider = new FakeSandboxProvider();
   const home = new LocalAgentHomeStore(path.join(root, "homes"));

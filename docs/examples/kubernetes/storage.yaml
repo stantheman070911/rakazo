@@ -2,10 +2,10 @@
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: rakazo-database
+  name: stewie-database
   labels:
-    rakazo.example/phase: foundation
-  namespace: rakazo
+    stewie.example/phase: foundation
+  namespace: stewie
 spec:
   accessModes:
     - ReadWriteOnce
@@ -17,10 +17,10 @@ spec:
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: rakazo-data
+  name: stewie-data
   labels:
-    rakazo.example/phase: foundation
-  namespace: rakazo
+    stewie.example/phase: foundation
+  namespace: stewie
 spec:
   accessModes:
     - ReadWriteOnce
@@ -32,10 +32,10 @@ spec:
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: rakazo-web-assets
+  name: stewie-web-assets
   labels:
-    rakazo.example/phase: foundation
-  namespace: rakazo
+    stewie.example/phase: foundation
+  namespace: stewie
 spec:
   accessModes:
     - ReadWriteOnce

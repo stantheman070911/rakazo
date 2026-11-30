@@ -7,8 +7,8 @@ import type {
   BrowserSnapshotResult,
   ComputerRef,
   SandboxProvider,
-} from "@rakazo/adapter-kit";
-import { FakeBrowserProvider, pageBrowserSessionKey } from "@rakazo/adapters";
+} from "@stewie/adapter-kit";
+import { FakeBrowserProvider, pageBrowserSessionKey } from "@stewie/adapters";
 
 export const CONTACTS_CSV =
   "name,email\nAlex Example,alex@example.test\nSam Example,sam@example.test\n";

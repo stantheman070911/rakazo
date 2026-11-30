@@ -5,16 +5,16 @@ import type {
   ByokTier,
   HeldCreditAmount,
   MODEL_CREDIT_AMOUNTS,
-} from "@rakazo/contracts";
+} from "@stewie/contracts";
 import {
   ByokIntervalSchema,
   byokYearlySavingsPercent,
   creditAmountChoices,
   HeldCreditAmountSchema,
-} from "@rakazo/contracts";
-import { tierPriceCents } from "@rakazo/core";
-import { formatBillingAmount, formatBillingPrice, formatMonthlyPrice } from "@rakazo/i18n/billing";
-import { tierComputerSummary } from "@rakazo/i18n/computer-usage";
+} from "@stewie/contracts";
+import { tierPriceCents } from "@stewie/core";
+import { formatBillingAmount, formatBillingPrice, formatMonthlyPrice } from "@stewie/i18n/billing";
+import { tierComputerSummary } from "@stewie/i18n/computer-usage";
 import {
   Select,
   SelectContent,
@@ -24,7 +24,7 @@ import {
   SelectValue,
   ToggleGroup,
   ToggleGroupItem,
-} from "@rakazo/ui-web";
+} from "@stewie/ui-web";
 
 export type CreditAmount = (typeof MODEL_CREDIT_AMOUNTS)[number];
 

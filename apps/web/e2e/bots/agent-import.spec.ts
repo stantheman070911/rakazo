@@ -2,7 +2,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
-import type { Bot, MemoryDocument, Routine } from "@rakazo/contracts";
+import type { Bot, MemoryDocument, Routine } from "@stewie/contracts";
 import {
   activeBotId,
   captureScreenshot,
@@ -118,7 +118,7 @@ test("imports an OpenClaw folder and another assistant's document as new bots", 
   context,
 }, testInfo) => {
   const stamp = Date.now();
-  await signup(page, `agent-import-${stamp}@rakazo.test`, "password12", "Import User");
+  await signup(page, `agent-import-${stamp}@stewie.test`, "password12", "Import User");
   await completeOnboarding(page);
   await page.goto("/app");
   await page.waitForURL(/\/app\/[^/]+$/);
@@ -201,7 +201,7 @@ test("imports an OpenClaw folder and another assistant's document as new bots", 
   await expect(mcp.getByRole("checkbox", { name: "docs" })).toBeChecked();
   await expect(mcp.getByText("Credentials: Authorization", { exact: true })).toBeVisible();
   await expect(mcp.getByRole("checkbox", { name: "files" })).toBeDisabled();
-  await expect(mcp.getByText("Not supported in Rakazo", { exact: true })).toBeVisible();
+  await expect(mcp.getByText("Not supported in Stewie", { exact: true })).toBeVisible();
   await captureScreenshot(page, testInfo, "agent-import-compatibility");
   // Choices made before the opt-in survive it, in both directions.
   const nameBox = homePreview.getByRole("textbox", { name: "Name" });
@@ -294,8 +294,8 @@ test("imports an OpenClaw folder and another assistant's document as new bots", 
   }
   await preview.getByRole("button", { name: "Not imported", exact: true }).click();
   await expect(preview.getByTestId("agent-import-skipped").getByRole("listitem")).toHaveText([
-    /IDENTITY\.md: Emoji\s*Not used by Rakazo/,
-    /TOOLS\.md\s*Not used by Rakazo/,
+    /IDENTITY\.md: Emoji\s*Not used by Stewie/,
+    /TOOLS\.md\s*Not used by Stewie/,
   ]);
   // IDENTITY.md names and describes the bot; it is not part of its instructions.
   await expect(preview.getByRole("textbox", { name: "Name" })).toHaveValue("Pebble");
@@ -373,14 +373,14 @@ test("an import and its MCP server stay in their tab's Space when another tab sw
   page,
 }, testInfo) => {
   const stamp = Date.now();
-  await signup(page, `agent-import-space-${stamp}@rakazo.test`, "password12", "Import Space");
+  await signup(page, `agent-import-space-${stamp}@stewie.test`, "password12", "Import Space");
   await completeOnboarding(page);
 
   const home = await rpc<{ id: string }>(page, "spaces/create", { name: "Import Home" });
   const other = await rpc<{ id: string }>(page, "spaces/create", { name: "Import Other" });
   const inSpace = async <T>(spaceId: string, procedure: string, json: unknown) => {
     const response = await page.request.post(`/rpc/${procedure}`, {
-      headers: { "x-rakazo-space-id": spaceId },
+      headers: { "x-stewie-space-id": spaceId },
       data: { json },
     });
     expect(response.ok()).toBe(true);
@@ -390,7 +390,7 @@ test("an import and its MCP server stay in their tab's Space when another tab sw
   const scout = await inSpace<Bot>(home.id, "bots/create", { ...newBot, name: "Scout" });
   const otherBot = await inSpace<Bot>(other.id, "bots/create", { ...newBot, name: "Other" });
 
-  await page.evaluate((id) => localStorage.setItem("rakazo:space-id", id), home.id);
+  await page.evaluate((id) => localStorage.setItem("stewie:space-id", id), home.id);
   await page.goto(`/app/${scout.id}`);
   await expect(page.getByPlaceholder("Message Scout")).toBeVisible();
   await page.getByTestId("create-menu-trigger").click();
@@ -407,7 +407,7 @@ test("an import and its MCP server stay in their tab's Space when another tab sw
   await preview.getByRole("textbox", { name: "Name" }).fill("Atlas");
 
   const otherTab = await page.context().newPage();
-  await otherTab.addInitScript((id) => localStorage.setItem("rakazo:space-id", id), other.id);
+  await otherTab.addInitScript((id) => localStorage.setItem("stewie:space-id", id), other.id);
   await otherTab.goto(`/app/${otherBot.id}`);
   await expect(otherTab.getByPlaceholder("Message Other")).toBeVisible();
 
@@ -480,7 +480,7 @@ function grokReply(...bots: object[]) {
 
 test("imports a Grok Bot export as a new bot", async ({ page }, testInfo) => {
   const stamp = Date.now();
-  await signup(page, `grok-import-${stamp}@rakazo.test`, "password12", "Grok User");
+  await signup(page, `grok-import-${stamp}@stewie.test`, "password12", "Grok User");
   await completeOnboarding(page);
   await page.goto("/app");
   await page.waitForURL(/\/app\/[^/]+$/);
@@ -550,7 +550,7 @@ test("imports a Grok Bot export as a new bot", async ({ page }, testInfo) => {
 
 test("imports every Bot in a Grok Bot export at once", async ({ page }) => {
   const stamp = Date.now();
-  await signup(page, `grok-import-many-${stamp}@rakazo.test`, "password12", "Grok User");
+  await signup(page, `grok-import-many-${stamp}@stewie.test`, "password12", "Grok User");
   await completeOnboarding(page);
   await page.goto("/app");
   await page.waitForURL(/\/app\/[^/]+$/);

@@ -1,7 +1,7 @@
-import type { SandboxProvider, SecretStore } from "@rakazo/adapter-kit";
-import type { PrismaClient } from "@rakazo/db";
-import { draftRecordingsOfLease, runAsSystem } from "@rakazo/db";
-import { getLogger } from "@rakazo/logging";
+import type { SandboxProvider, SecretStore } from "@stewie/adapter-kit";
+import type { PrismaClient } from "@stewie/db";
+import { draftRecordingsOfLease, runAsSystem } from "@stewie/db";
+import { getLogger } from "@stewie/logging";
 import { computerProviderDescriptor } from "../computer-provider-registry.js";
 import { computerSignInClient } from "../sign-in/computer-sign-in.js";
 import { computerSignInToken } from "../sign-in/computer-sign-in-token.js";

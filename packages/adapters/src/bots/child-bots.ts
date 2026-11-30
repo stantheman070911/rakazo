@@ -6,16 +6,16 @@ import type {
   JobPublisher,
   SandboxProvider,
   SecretStore,
-} from "@rakazo/adapter-kit";
-import { isSandboxProviderOutage, routineJobKey, runJobKey } from "@rakazo/adapter-kit";
-import type { Actor, Bot, ComputerMode } from "@rakazo/contracts";
+} from "@stewie/adapter-kit";
+import { isSandboxProviderOutage, routineJobKey, runJobKey } from "@stewie/adapter-kit";
+import type { Actor, Bot, ComputerMode } from "@stewie/contracts";
 import {
   BOT_DESCRIPTION_MAX_LENGTH,
   BOT_INSTRUCTIONS_MAX_LENGTH,
   GROUP_MEMBER_MIN,
-} from "@rakazo/contracts";
-import { ACTIVE_RUN_STATUSES, retry } from "@rakazo/core";
-import type { Prisma, PrismaClient, ThreadEvents } from "@rakazo/db";
+} from "@stewie/contracts";
+import { ACTIVE_RUN_STATUSES, retry } from "@stewie/core";
+import type { Prisma, PrismaClient, ThreadEvents } from "@stewie/db";
 import {
   cancelRunsInTransaction,
   clearEndedRunState,
@@ -31,8 +31,8 @@ import {
   THREAD_LOCK_TRANSACTION_OPTIONS,
   teamComputerUserId,
   withTransactionRetry,
-} from "@rakazo/db";
-import { getLogger } from "@rakazo/logging";
+} from "@stewie/db";
+import { getLogger } from "@stewie/logging";
 import {
   checkpointAndStopComputer,
   isTeamBotFolderName,

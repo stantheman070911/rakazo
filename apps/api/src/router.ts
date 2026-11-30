@@ -10,7 +10,7 @@ import type {
   SandboxProvider,
   SecretStore,
   TransactionalEmailProvider,
-} from "@rakazo/adapter-kit";
+} from "@stewie/adapter-kit";
 import type {
   CloudAgentConnection,
   CodexLiveCatalog,
@@ -38,11 +38,11 @@ import type {
   TicketChangeNotifier,
   UserCloudAgents,
   verifyModelServesAgents,
-} from "@rakazo/adapters";
-import { computerProviderRegistry, computerSignInClient } from "@rakazo/adapters";
-import type { Auth } from "@rakazo/auth";
-import type { LabFeature, ModelCredential, NavLink } from "@rakazo/contracts";
-import type { BoardEvents, PrismaClient, ThreadEvents } from "@rakazo/db";
+} from "@stewie/adapters";
+import { computerProviderRegistry, computerSignInClient } from "@stewie/adapters";
+import type { Auth } from "@stewie/auth";
+import type { LabFeature, ModelCredential, NavLink } from "@stewie/contracts";
+import type { BoardEvents, PrismaClient, ThreadEvents } from "@stewie/db";
 import type { BillingService } from "./billing/billing.js";
 import type { CreditCode } from "./billing/credit-codes.js";
 import { apiKeysRoutes } from "./bot-access/api-key-routes.js";

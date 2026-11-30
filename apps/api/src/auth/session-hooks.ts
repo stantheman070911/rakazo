@@ -1,8 +1,8 @@
-import { removePiUserSessions } from "@rakazo/adapters";
-import type { AuthEnv } from "@rakazo/auth";
-import type { ThreadEvents } from "@rakazo/db";
-import { fullMembershipOrganizationIds } from "@rakazo/db";
-import { bestEffort } from "@rakazo/logging";
+import { removePiUserSessions } from "@stewie/adapters";
+import type { AuthEnv } from "@stewie/auth";
+import type { ThreadEvents } from "@stewie/db";
+import { fullMembershipOrganizationIds } from "@stewie/db";
+import { bestEffort } from "@stewie/logging";
 import { deleteAccountContent } from "../account/account-deletion.js";
 import type { BillingService } from "../billing/billing.js";
 import type { SpaceDeletionDeps } from "../spaces/space-deletion.js";

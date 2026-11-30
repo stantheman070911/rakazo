@@ -6,9 +6,9 @@ import {
   isCloudMetadataAddress,
   isLocalhostOrLoopbackIp,
   isNonPublicAddress,
-} from "@rakazo/contracts";
-import { cancelResponseBody } from "@rakazo/core";
-import { bestEffort } from "@rakazo/logging";
+} from "@stewie/contracts";
+import { cancelResponseBody } from "@stewie/core";
+import { bestEffort } from "@stewie/logging";
 import { Agent } from "undici";
 import {
   combineSignals,
@@ -350,7 +350,7 @@ async function withSerenityClient<T>(
       return assertNotRateLimited(response);
     },
   });
-  const client = createMcpClient({ name: "rakazo", version: "0.1.0" }, { capabilities: {} });
+  const client = createMcpClient({ name: "stewie", version: "0.1.0" }, { capabilities: {} });
   try {
     await client.connect(transport, { signal: requestSignal, timeout: SERENITY_TIMEOUT_MS });
     // A server or proxy may echo the bearer token it received; never hand it to the model.

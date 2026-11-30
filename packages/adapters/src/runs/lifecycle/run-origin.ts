@@ -1,6 +1,6 @@
-import { BACKGROUND_HELPER_TRIGGER, HELPER_RESULT_TRIGGER } from "@rakazo/core";
-import type { PrismaClient, Run } from "@rakazo/db";
-import { storedMessageBlocks } from "@rakazo/db";
+import { BACKGROUND_HELPER_TRIGGER, HELPER_RESULT_TRIGGER } from "@stewie/core";
+import type { PrismaClient, Run } from "@stewie/db";
+import { storedMessageBlocks } from "@stewie/db";
 
 type RunOrigin = Pick<
   Run,

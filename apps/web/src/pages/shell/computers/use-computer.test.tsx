@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 
-import { COMPUTER_ALLOWANCE_USED_ERROR } from "@rakazo/contracts";
-import { SCREEN_RECONNECT_STABLE_MS } from "@rakazo/core";
-import { deferred } from "@rakazo/core/test-async";
+import { COMPUTER_ALLOWANCE_USED_ERROR } from "@stewie/contracts";
+import { SCREEN_RECONNECT_STABLE_MS } from "@stewie/core";
+import { deferred } from "@stewie/core/test-async";
 import type { ComponentProps, ReactNode } from "react";
 import { act } from "react";
 import type { Root } from "react-dom/client";
@@ -16,7 +16,7 @@ vi.mock("@lingui/react/macro", () => ({
     t: (parts: TemplateStringsArray, ...values: unknown[]) => String.raw(parts, ...values),
   }),
 }));
-vi.mock("@rakazo/ui-web", () => ({
+vi.mock("@stewie/ui-web", () => ({
   Button: (props: ComponentProps<"button">) => <button type="button" {...props} />,
   Spinner: () => null,
 }));
@@ -77,11 +77,11 @@ async function read() {
   });
 }
 
-async function report(rakazoScreen: string) {
+async function report(stewieScreen: string) {
   const frame = container.querySelector("iframe");
   await act(async () => {
     window.dispatchEvent(
-      new MessageEvent("message", { data: { rakazoScreen }, source: frame?.contentWindow }),
+      new MessageEvent("message", { data: { stewieScreen }, source: frame?.contentWindow }),
     );
   });
 }
@@ -555,10 +555,10 @@ it("keeps a newer read's answer when the hung reconnect read runs out of time", 
 const proxied = (policy: "view" | "control", token: string) =>
   `/novnc/session/${policy}/9999999999999.${token}/embed.html`;
 
-async function reportFrom(frame: HTMLIFrameElement, rakazoScreen: string) {
+async function reportFrom(frame: HTMLIFrameElement, stewieScreen: string) {
   await act(async () => {
     window.dispatchEvent(
-      new MessageEvent("message", { data: { rakazoScreen }, source: frame.contentWindow }),
+      new MessageEvent("message", { data: { stewieScreen }, source: frame.contentWindow }),
     );
   });
 }

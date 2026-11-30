@@ -1,15 +1,15 @@
 import { createHash, randomBytes } from "node:crypto";
-import type { JobPublisher } from "@rakazo/adapter-kit";
-import type { Actor, PageAbility, PageAppInstall } from "@rakazo/contracts";
+import type { JobPublisher } from "@stewie/adapter-kit";
+import type { Actor, PageAbility, PageAppInstall } from "@stewie/contracts";
 import {
   knownPageAbilities,
   PAGE_APP_TOKEN,
   PAGE_APP_TOKEN_PREFIX,
   PageIconColorSchema,
-} from "@rakazo/contracts";
-import { ClientError } from "@rakazo/core";
-import type { PrismaClient } from "@rakazo/db";
-import { IsolationError, requireMembership, runAsSystem } from "@rakazo/db";
+} from "@stewie/contracts";
+import { ClientError } from "@stewie/core";
+import type { PrismaClient } from "@stewie/db";
+import { IsolationError, requireMembership, runAsSystem } from "@stewie/db";
 import { actorFromMembership } from "../auth/request-session.js";
 
 /** Enough for every device someone keeps; a runaway client stops here. */

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import type { CapabilityInstall, McpServer } from "@rakazo/contracts";
+import type { CapabilityInstall, McpServer } from "@stewie/contracts";
 import type { ComponentProps, ReactNode } from "react";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
@@ -35,7 +35,7 @@ vi.mock("../../lib/query/rpc", () => ({
   },
 }));
 vi.mock("../../lib/integrations/mcp-connect", () => ({ connectMcpOauth: api.connect }));
-vi.mock("@rakazo/chat-ui/web", () => ({
+vi.mock("@stewie/chat-ui/web", () => ({
   useLinkFavicon: (site: string) => {
     api.favicon(site);
     return { icon: null, unusable: () => undefined };
@@ -48,7 +48,7 @@ vi.mock("@lingui/react/macro", () => ({
   Trans: ({ children }: { children: ReactNode }) => children,
   Plural: ({ value, other }: { value: number; other: string }) => other.replace("#", `${value}`),
 }));
-vi.mock("@rakazo/ui-web", () => {
+vi.mock("@stewie/ui-web", () => {
   const Container = ({ children, summary }: { children?: ReactNode; summary?: ReactNode }) => (
     <div>
       {summary}
@@ -233,7 +233,7 @@ describe("plugin detail", () => {
     await click("Sign in");
     const alert = container.querySelector('[role="alert"]');
     expect(alert?.querySelector("a")?.getAttribute("href")).toBe(
-      "https://rakazo.com/docs/troubleshooting/#mcp-oauth-redirect-mismatch",
+      "https://github.com/stantheman070911/stewie/blob/main/docs/troubleshooting.md#mcp-oauth-redirect-mismatch",
     );
     api.connect.mockRejectedValue(new Error("Could not sign in"));
     await click("Sign in");

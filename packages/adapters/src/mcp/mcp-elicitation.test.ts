@@ -7,9 +7,9 @@ import {
   ElicitResultSchema,
   ListToolsRequestSchema,
 } from "@modelcontextprotocol/sdk/types.js";
-import type { ToolAsk } from "@rakazo/adapter-kit";
-import type { ToolQuestion, ToolQuestionAnswer } from "@rakazo/contracts";
-import { deferred } from "@rakazo/core/test-async";
+import type { ToolAsk } from "@stewie/adapter-kit";
+import type { ToolQuestion, ToolQuestionAnswer } from "@stewie/contracts";
+import { deferred } from "@stewie/core/test-async";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   MCP_CALL_ROUNDS_MAX,

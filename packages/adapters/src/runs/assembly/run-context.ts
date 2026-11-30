@@ -9,23 +9,23 @@ import type {
   SandboxProvider,
   SemanticMemoryProvider,
   WebProvider,
-} from "@rakazo/adapter-kit";
+} from "@stewie/adapter-kit";
 import type {
   AttachmentImageMimeType,
   ComputerMode,
   MessageBlock,
   ReplyMode,
   ToolStepCall,
-} from "@rakazo/contracts";
-import type { ToolStepOutcome } from "@rakazo/core";
-import { createStreamingRedactor, toolResultTaintsRun } from "@rakazo/core";
+} from "@stewie/contracts";
+import type { ToolStepOutcome } from "@stewie/core";
+import { createStreamingRedactor, toolResultTaintsRun } from "@stewie/core";
 import {
   isToolEffectIdempotencyKey,
   toolEffectIdempotencyKey,
-} from "@rakazo/core/node/approval-effect-key";
-import type { Bot, Computer, effectiveMemoryScope, Run, Task, Thread } from "@rakazo/db";
-import { dropRunTurnCheckpoint, saveRunTurnCheckpoint } from "@rakazo/db";
-import { getLogger } from "@rakazo/logging";
+} from "@stewie/core/node/approval-effect-key";
+import type { Bot, Computer, effectiveMemoryScope, Run, Task, Thread } from "@stewie/db";
+import { dropRunTurnCheckpoint, saveRunTurnCheckpoint } from "@stewie/db";
+import { getLogger } from "@stewie/logging";
 import type {
   ApprovalPausedToolResult,
   ApprovedEffectReplayQueue,

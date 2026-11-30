@@ -1,7 +1,7 @@
 import { i18n } from "@lingui/core";
 import { I18nProvider } from "@lingui/react";
 import { useLingui } from "@lingui/react/macro";
-import { InputRevealLabelsProvider, KitLabelsProvider } from "@rakazo/ui-web";
+import { InputRevealLabelsProvider, KitLabelsProvider } from "@stewie/ui-web";
 import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
 import { bootstrapI18n } from "../lib/locale/i18n";
@@ -24,7 +24,7 @@ export function I18nBootstrap({ children }: { children: ReactNode }) {
     return (
       <div
         className="grid h-full place-items-center text-muted-foreground/80"
-        data-rakazo-app-state="i18n-pending"
+        data-stewie-app-state="i18n-pending"
       />
     );
   }

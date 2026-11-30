@@ -10,7 +10,7 @@ import {
   RunJobPublisher,
   RunStarter,
   SpaceMemoryProviderResolver,
-} from "@rakazo/adapters";
+} from "@stewie/adapters";
 import {
   assertNoOwnedOrganizationWithMembers,
   clearAccountIdentity,
@@ -20,7 +20,7 @@ import {
   personalOrganizationIds,
   recordAuditEvent,
   recordSecurityEvent,
-} from "@rakazo/db";
+} from "@stewie/db";
 import { accountDeletionHooks } from "../../auth/session-hooks.js";
 import { createBillingService } from "../../billing/billing.js";
 import { adminEmail, findAdminAccount } from "./account-target.js";

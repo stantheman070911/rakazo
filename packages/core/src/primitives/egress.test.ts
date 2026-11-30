@@ -1,4 +1,4 @@
-import { expectLinearTime } from "@rakazo/contracts/test-timing";
+import { expectLinearTime } from "@stewie/contracts/test-timing";
 import { describe, expect, it } from "vitest";
 import {
   hostSite,

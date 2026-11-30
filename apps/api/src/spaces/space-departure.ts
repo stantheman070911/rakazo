@@ -1,8 +1,8 @@
-import type { JobPublisher, SandboxProvider } from "@rakazo/adapter-kit";
-import type { MeetingCalendarService, MeetingService } from "@rakazo/adapters";
-import { expireComputerControl, stopCancelledGroupRuns, wakeRun } from "@rakazo/adapters";
-import type { PrismaClient, SpaceDeparture, ThreadEvents } from "@rakazo/db";
-import { bestEffort, getLogger } from "@rakazo/logging";
+import type { JobPublisher, SandboxProvider } from "@stewie/adapter-kit";
+import type { MeetingCalendarService, MeetingService } from "@stewie/adapters";
+import { expireComputerControl, stopCancelledGroupRuns, wakeRun } from "@stewie/adapters";
+import type { PrismaClient, SpaceDeparture, ThreadEvents } from "@stewie/db";
+import { bestEffort, getLogger } from "@stewie/logging";
 
 /**
  * After someone leaves a Space, is removed, or deletes their account: tell clients their runs

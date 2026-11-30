@@ -6,14 +6,14 @@ import type {
   ArtifactPut,
   ArtifactStore,
   ObjectStorage,
-} from "@rakazo/adapter-kit";
-import type { PrismaClient } from "@rakazo/db";
+} from "@stewie/adapter-kit";
+import type { PrismaClient } from "@stewie/db";
 import {
   ContentDecryptionError,
   contentEncryptionOf,
   openArtifact,
   sealArtifact,
-} from "@rakazo/db";
+} from "@stewie/db";
 import {
   MEETING_TRANSCRIPT_STORAGE_PREFIX,
   meetingTranscriptText,

@@ -1,5 +1,5 @@
-import { MemoryRevisionConflictError } from "@rakazo/adapter-kit";
-import { HistoryReadInputSchema, HistorySearchInputSchema } from "@rakazo/contracts";
+import { MemoryRevisionConflictError } from "@stewie/adapter-kit";
+import { HistoryReadInputSchema, HistorySearchInputSchema } from "@stewie/contracts";
 import { describe, expect, it, vi } from "vitest";
 import { memoryTools, withoutBlankFields } from "./run-tools-memory.js";
 

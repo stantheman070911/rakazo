@@ -1,8 +1,8 @@
-import type { ProductAnalytics } from "@rakazo/adapter-kit";
-import { BillingEmulator } from "@rakazo/adapters";
-import type { Actor, AnalyticsEvent, AnalyticsPersonProperties } from "@rakazo/contracts";
-import type { PrismaClient } from "@rakazo/db";
-import { billingAccountForOrganization, createBillingAccount, createDb } from "@rakazo/db";
+import type { ProductAnalytics } from "@stewie/adapter-kit";
+import { BillingEmulator } from "@stewie/adapters";
+import type { Actor, AnalyticsEvent, AnalyticsPersonProperties } from "@stewie/contracts";
+import type { PrismaClient } from "@stewie/db";
+import { billingAccountForOrganization, createBillingAccount, createDb } from "@stewie/db";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   BILLING_RETURN_PATH,
@@ -24,10 +24,10 @@ describePostgres("billing service (PostgreSQL)", () => {
   const owner: Actor = {
     userId: ownerId,
     spaceId,
-    email: `${ownerId}@rakazo.test`,
+    email: `${ownerId}@stewie.test`,
     isDeploymentOwner: false,
   };
-  const member: Actor = { ...owner, userId: memberId, email: `${memberId}@rakazo.test` };
+  const member: Actor = { ...owner, userId: memberId, email: `${memberId}@stewie.test` };
   const emulator = new BillingEmulator();
   const events: Array<[string, AnalyticsEvent]> = [];
   const people: Array<[string, AnalyticsPersonProperties]> = [];
@@ -51,7 +51,7 @@ describePostgres("billing service (PostgreSQL)", () => {
     const createdAt = new Date();
     for (const id of [ownerId, memberId]) {
       await prisma.user.create({
-        data: { id, name: id, email: `${id}@rakazo.test`, emailVerified: false },
+        data: { id, name: id, email: `${id}@stewie.test`, emailVerified: false },
       });
     }
     await prisma.organization.create({
@@ -153,7 +153,7 @@ describePostgres("billing service (PostgreSQL)", () => {
     // A member joined, and the recount after it never ran.
     const joinedId = `${memberId}-unrecounted`;
     await prisma.user.create({
-      data: { id: joinedId, name: "Late", email: `${joinedId}@rakazo.test`, emailVerified: false },
+      data: { id: joinedId, name: "Late", email: `${joinedId}@stewie.test`, emailVerified: false },
     });
     await prisma.member.create({
       data: {
@@ -329,7 +329,7 @@ describePostgres("billing service (PostgreSQL)", () => {
       data: {
         id: inviteeId,
         name: "Invitee",
-        email: `${inviteeId}@rakazo.test`,
+        email: `${inviteeId}@stewie.test`,
         emailVerified: true,
       },
     });
@@ -348,7 +348,7 @@ describePostgres("billing service (PostgreSQL)", () => {
       const actor = {
         ...owner,
         userId: inviteeId,
-        email: `${inviteeId}@rakazo.test`,
+        email: `${inviteeId}@stewie.test`,
         spaceId: invited,
       };
       await billing.claimReferral(actor, `ref-${suffix}`);

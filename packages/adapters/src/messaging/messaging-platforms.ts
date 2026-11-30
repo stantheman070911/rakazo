@@ -1,6 +1,6 @@
-import type { MessagingOutbound } from "@rakazo/adapter-kit";
-import { isVitestRuntime } from "@rakazo/core/node/test-runtime";
-import { getLogger } from "@rakazo/logging";
+import type { MessagingOutbound } from "@stewie/adapter-kit";
+import { isVitestRuntime } from "@stewie/core/node/test-runtime";
+import { getLogger } from "@stewie/logging";
 import { parseMarkdown } from "chat";
 import { inboundOrigin } from "../ingress/ingress-factory.js";
 import { larkMessaging } from "../providers/messaging/lark/lark-messaging.js";

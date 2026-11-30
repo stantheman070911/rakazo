@@ -1,5 +1,5 @@
-import type { AdapterContext, JobPublisher } from "@rakazo/adapter-kit";
-import type { Actor, Group } from "@rakazo/contracts";
+import type { AdapterContext, JobPublisher } from "@stewie/adapter-kit";
+import type { Actor, Group } from "@stewie/contracts";
 import {
   BOT_INSTRUCTIONS_MAX_LENGTH,
   BotSectionName,
@@ -13,14 +13,14 @@ import {
   ThinkingLevelSchema,
   TimeZoneSchema,
   UpdateGroupInput,
-} from "@rakazo/contracts";
+} from "@stewie/contracts";
 import {
   CARD_TITLE_ESCAPED_CHARACTERS,
   messagingProviderNamed,
   ONCE_ROUTINE_CRON,
   redactSecrets,
-} from "@rakazo/core";
-import type { Prisma, PrismaClient, ThreadEvents } from "@rakazo/db";
+} from "@stewie/core";
+import type { Prisma, PrismaClient, ThreadEvents } from "@stewie/db";
 import {
   commitBotUpdate,
   createGroupRepos,
@@ -30,8 +30,8 @@ import {
   isRecordNotFound,
   SpaceDeletionInProgressError,
   storedMessageBlocks,
-} from "@rakazo/db";
-import { getLogger } from "@rakazo/logging";
+} from "@stewie/db";
+import { getLogger } from "@stewie/logging";
 import type { FleetCardSummary } from "../approvals/approval-ask.js";
 import { approvalDetailLength, MAX_APPROVAL_SUMMARY_LENGTH } from "../approvals/approval-ask.js";
 import { attachedImageArtifactIds, resolveUpdateBotAvatar } from "../bots/bot-avatar.js";

@@ -1,5 +1,5 @@
-import type { MessagingInboundMessage, TeamChatInboundMessage } from "@rakazo/adapter-kit";
-import { SpaceDeletionInProgressError } from "@rakazo/db";
+import type { MessagingInboundMessage, TeamChatInboundMessage } from "@stewie/adapter-kit";
+import { SpaceDeletionInProgressError } from "@stewie/db";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type * as Inbound from "./messaging-inbound.js";
 import type { MessagingInboundDeps } from "./messaging-inbound.js";

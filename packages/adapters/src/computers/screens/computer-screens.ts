@@ -1,4 +1,4 @@
-import type { AdapterContext } from "@rakazo/adapter-kit";
+import type { AdapterContext } from "@stewie/adapter-kit";
 
 /** How the page browser helper's own failures begin, which the failure log reads. */
 export const PAGE_BROWSER_TIMED_OUT = "Page browser timed out";

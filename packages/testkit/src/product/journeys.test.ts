@@ -1,7 +1,7 @@
 import { existsSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { runJobKey } from "@rakazo/adapter-kit";
+import { runJobKey } from "@stewie/adapter-kit";
 import {
   ComposioConnector,
   createJobReconciler,
@@ -17,26 +17,26 @@ import {
   returnHelperOutcome,
   startBackgroundHelper,
   toComputerRef,
-} from "@rakazo/adapters";
-import type { createApp } from "@rakazo/api/app";
-import type { MessageBlock, ThreadSnapshot } from "@rakazo/contracts";
+} from "@stewie/adapters";
+import type { createApp } from "@stewie/api/app";
+import type { MessageBlock, ThreadSnapshot } from "@stewie/contracts";
 import {
   ACTIVE_RUN_STATUSES,
   answerableAskMessageIds,
   ONCE_ROUTINE_CRON,
   settleRunSubagents,
   stuckWorkStatusMessages,
-} from "@rakazo/core";
-import { openScreenCapability } from "@rakazo/core/node/screen-capability";
-import { resolveScreenProxySecret } from "@rakazo/core/node/secrets-guard";
-import { deferred } from "@rakazo/core/test-async";
+} from "@stewie/core";
+import { openScreenCapability } from "@stewie/core/node/screen-capability";
+import { resolveScreenProxySecret } from "@stewie/core/node/secrets-guard";
+import { deferred } from "@stewie/core/test-async";
 import {
   appendEvent,
   createThreadEvents,
   createThreadMessage,
   RunHistoryWriteError,
   runAsSystem,
-} from "@rakazo/db";
+} from "@stewie/db";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { BotIntroHarness } from "../discard-bot-intro.js";
 import { discardBotIntroFromCreate } from "../discard-bot-intro.js";
@@ -63,7 +63,7 @@ describeJourneys("required product journeys", () => {
   let jobs: Awaited<ReturnType<typeof createApp>>["jobs"];
   let sandbox: Awaited<ReturnType<typeof createApp>>["sandbox"];
   const stamp = Date.now();
-  const dataDir = mkdtempSync(path.join(tmpdir(), "rakazo-journey-"));
+  const dataDir = mkdtempSync(path.join(tmpdir(), "stewie-journey-"));
 
   /** Runs every action without a card, for journeys about something other than approvals. */
   async function runWithoutAsking(cookie: string) {
@@ -149,7 +149,7 @@ describeJourneys("required product journeys", () => {
   }
 
   beforeAll(async () => {
-    const { createApp } = await import("@rakazo/api/app");
+    const { createApp } = await import("@stewie/api/app");
     const handles = await createApp({
       modelConnectionFetch: createModelConnectionFixtureFetch(listPiCatalog()),
       databaseUrl: process.env.DATABASE_URL!,
@@ -174,8 +174,8 @@ describeJourneys("required product journeys", () => {
   });
 
   it("computer updates preserve the workspace and reserve the shared computer until completion", async () => {
-    const cookie = await signup(app, `maintenance-${stamp}@rakazo.test`, "Maintenance");
-    const outsider = await signup(app, `maintenance-other-${stamp}@rakazo.test`, "Other workspace");
+    const cookie = await signup(app, `maintenance-${stamp}@stewie.test`, "Maintenance");
+    const outsider = await signup(app, `maintenance-other-${stamp}@stewie.test`, "Other workspace");
     const bot = await rpc<Bot>(app, cookie, "bots/create", {
       name: "Writer",
       title: "Writer",
@@ -273,7 +273,7 @@ describeJourneys("required product journeys", () => {
   });
 
   it("switching computers answers not found when the bot is removed mid-switch", async () => {
-    const cookie = await signup(app, `switch-removed-${stamp}@rakazo.test`, "Switch removed");
+    const cookie = await signup(app, `switch-removed-${stamp}@stewie.test`, "Switch removed");
     const bot = await rpc<Bot>(app, cookie, "bots/create", {
       name: "Mover",
       title: "",
@@ -314,7 +314,7 @@ describeJourneys("required product journeys", () => {
   });
 
   it("updating a computer the user has taken over hands control back first", async () => {
-    const cookie = await signup(app, `maintenance-control-${stamp}@rakazo.test`, "Maintenance");
+    const cookie = await signup(app, `maintenance-control-${stamp}@stewie.test`, "Maintenance");
     const bot = await rpc<Bot>(app, cookie, "bots/create", {
       name: "Shell user",
       title: "Shell user",
@@ -344,7 +344,7 @@ describeJourneys("required product journeys", () => {
   });
 
   it("recovering a computer the user has taken over hands control back first", async () => {
-    const cookie = await signup(app, `maintenance-recover-${stamp}@rakazo.test`, "Maintenance");
+    const cookie = await signup(app, `maintenance-recover-${stamp}@stewie.test`, "Maintenance");
     const bot = await rpc<Bot>(app, cookie, "bots/create", {
       name: "Shell user",
       title: "Shell user",
@@ -373,7 +373,7 @@ describeJourneys("required product journeys", () => {
   });
 
   it("resetting a computer the user has taken over hands control back first", async () => {
-    const cookie = await signup(app, `maintenance-reset-${stamp}@rakazo.test`, "Maintenance");
+    const cookie = await signup(app, `maintenance-reset-${stamp}@stewie.test`, "Maintenance");
     const bot = await rpc<Bot>(app, cookie, "bots/create", {
       name: "Shell user",
       title: "Shell user",
@@ -397,7 +397,7 @@ describeJourneys("required product journeys", () => {
   });
 
   it("maintenance leaves a run waiting on control", async () => {
-    const cookie = await signup(app, `maintenance-waiting-${stamp}@rakazo.test`, "Maintenance");
+    const cookie = await signup(app, `maintenance-waiting-${stamp}@stewie.test`, "Maintenance");
     const bot = await rpc<Bot>(app, cookie, "bots/create", {
       name: "Chief",
       title: "",
@@ -446,8 +446,8 @@ describeJourneys("required product journeys", () => {
   });
 
   it("1+2: users are isolated and workspace bots share the Team Computer", async () => {
-    const ada = await signup(app, `ada-j-${stamp}@rakazo.test`, "Ada Journey");
-    const bob = await signup(app, `bob-j-${stamp}@rakazo.test`, "Bob Journey");
+    const ada = await signup(app, `ada-j-${stamp}@stewie.test`, "Ada Journey");
+    const bob = await signup(app, `bob-j-${stamp}@stewie.test`, "Bob Journey");
 
     const adaMe = await rpc<Me>(app, ada, "me");
     const bobMe = await rpc<Me>(app, bob, "me");
@@ -629,7 +629,7 @@ describeJourneys("required product journeys", () => {
   });
 
   it("guards memory edits by revision while preserving legacy clients", async () => {
-    const cookie = await signup(app, `memory-revision-${stamp}@rakazo.test`, "Memory revisions");
+    const cookie = await signup(app, `memory-revision-${stamp}@stewie.test`, "Memory revisions");
     const bot = await rpc<Bot>(app, cookie, "bots/create", {
       name: "Keeper",
       title: "Memory",
@@ -670,7 +670,7 @@ describeJourneys("required product journeys", () => {
   });
 
   it("keeps saved memory from triggering scripted run commands", async () => {
-    const cookie = await signup(app, `memory-scripted-${stamp}@rakazo.test`, "Memory fixture");
+    const cookie = await signup(app, `memory-scripted-${stamp}@stewie.test`, "Memory fixture");
     const bot = await rpc<Bot>(app, cookie, "bots/create", {
       name: "Keeper",
       title: "Memory",
@@ -688,7 +688,7 @@ describeJourneys("required product journeys", () => {
   });
 
   it("clears a conversation without removing the bot, computer, memory, or routines", async () => {
-    const cookie = await signup(app, `clear-j-${stamp}@rakazo.test`, "Clear Journey");
+    const cookie = await signup(app, `clear-j-${stamp}@stewie.test`, "Clear Journey");
     const bot = await rpc<Bot>(app, cookie, "bots/create", {
       name: "Keeper",
       title: "Keeps its setup",
@@ -826,7 +826,7 @@ describeJourneys("required product journeys", () => {
   });
 
   it("2b: two Team bots send at once on distinct screens", async () => {
-    const cookie = await signup(app, `parallel-j-${stamp}@rakazo.test`, "Parallel");
+    const cookie = await signup(app, `parallel-j-${stamp}@stewie.test`, "Parallel");
     const writer = await rpc<Bot>(app, cookie, "bots/create", {
       name: "Writer",
       title: "",
@@ -880,7 +880,7 @@ describeJourneys("required product journeys", () => {
   });
 
   it("3: disconnect and reconnect from a cursor reconstructs the thread", async () => {
-    const cookie = await signup(app, `cursor-j-${stamp}@rakazo.test`, "Cursor");
+    const cookie = await signup(app, `cursor-j-${stamp}@stewie.test`, "Cursor");
     const bot = await rpc<Bot>(app, cookie, "bots/create", {
       name: "Chief",
       title: "",
@@ -904,7 +904,7 @@ describeJourneys("required product journeys", () => {
   });
 
   it("4: takeover login then resume without exposing credentials", async () => {
-    const cookie = await signup(app, `takeover-j-${stamp}@rakazo.test`, "Takeover");
+    const cookie = await signup(app, `takeover-j-${stamp}@stewie.test`, "Takeover");
     const bot = await rpc<Bot>(app, cookie, "bots/create", {
       name: "Chief",
       title: "",
@@ -947,7 +947,7 @@ describeJourneys("required product journeys", () => {
   });
 
   it("4d: skipping takeover resumes without treating login as done", async () => {
-    const cookie = await signup(app, `takeover-skip-j-${stamp}@rakazo.test`, "Skip Takeover");
+    const cookie = await signup(app, `takeover-skip-j-${stamp}@stewie.test`, "Skip Takeover");
     const bot = await rpc<Bot>(app, cookie, "bots/create", {
       name: "Chief",
       title: "",
@@ -988,7 +988,7 @@ describeJourneys("required product journeys", () => {
   });
 
   it("4e: deleting a group with a run waiting on takeover frees its bot's computer", async () => {
-    const cookie = await signup(app, `takeover-group-delete-${stamp}@rakazo.test`, "Group Delete");
+    const cookie = await signup(app, `takeover-group-delete-${stamp}@stewie.test`, "Group Delete");
     const createBot = (name: string) =>
       rpc<Bot>(app, cookie, "bots/create", {
         name,
@@ -1034,7 +1034,7 @@ describeJourneys("required product journeys", () => {
   });
 
   it("4b: control lapses when the page stops checking in, and the bot keeps waiting", async () => {
-    const cookie = await signup(app, `takeover-expiry-j-${stamp}@rakazo.test`, "Expiry");
+    const cookie = await signup(app, `takeover-expiry-j-${stamp}@stewie.test`, "Expiry");
     const bot = await rpc<Bot>(app, cookie, "bots/create", {
       name: "Chief",
       title: "",
@@ -1117,7 +1117,7 @@ describeJourneys("required product journeys", () => {
   });
 
   it("4c: a takeover authorizes input only on the controlled bot screen", async () => {
-    const cookie = await signup(app, `takeover-scope-j-${stamp}@rakazo.test`, "Takeover Scope");
+    const cookie = await signup(app, `takeover-scope-j-${stamp}@stewie.test`, "Takeover Scope");
     const writer = await rpc<Bot>(app, cookie, "bots/create", {
       name: "Writer",
       title: "",
@@ -1150,7 +1150,7 @@ describeJourneys("required product journeys", () => {
   it("4d: a stale Team release cannot clear a newer bot takeover", async () => {
     const cookie = await signup(
       app,
-      `takeover-release-fence-j-${stamp}@rakazo.test`,
+      `takeover-release-fence-j-${stamp}@stewie.test`,
       "Release Fence",
     );
     const writer = await rpc<Bot>(app, cookie, "bots/create", {
@@ -1299,7 +1299,7 @@ describeJourneys("required product journeys", () => {
   it("4e: concurrent Team takeovers never return another bot's lease", async () => {
     const cookie = await signup(
       app,
-      `takeover-owner-race-j-${stamp}@rakazo.test`,
+      `takeover-owner-race-j-${stamp}@stewie.test`,
       "Takeover Owner Race",
     );
     const writer = await rpc<Bot>(app, cookie, "bots/create", {
@@ -1369,7 +1369,7 @@ describeJourneys("required product journeys", () => {
   });
 
   it("5: a routine wakes the bot and posts into the existing thread", async () => {
-    const cookie = await signup(app, `routine-j-${stamp}@rakazo.test`, "Routine");
+    const cookie = await signup(app, `routine-j-${stamp}@stewie.test`, "Routine");
     const bot = await rpc<Bot>(app, cookie, "bots/create", {
       name: "Chief",
       title: "",
@@ -1452,7 +1452,7 @@ describeJourneys("required product journeys", () => {
   });
 
   it("5b: tool-created schedules wake in the creating group or 1:1 thread", async () => {
-    const cookie = await signup(app, `schedule-dest-j-${stamp}@rakazo.test`, "Schedule Dest");
+    const cookie = await signup(app, `schedule-dest-j-${stamp}@stewie.test`, "Schedule Dest");
     const me = await rpc<Me>(app, cookie, "me");
     const bot = await rpc<Bot>(app, cookie, "bots/create", {
       name: "Scheduler",
@@ -1581,7 +1581,7 @@ describeJourneys("required product journeys", () => {
   });
 
   it("allocates event and message cursors atomically under concurrent writes", async () => {
-    const cookie = await signup(app, `sequence-j-${stamp}@rakazo.test`, "Sequence");
+    const cookie = await signup(app, `sequence-j-${stamp}@stewie.test`, "Sequence");
     const actor = await rpc<Me>(app, cookie, "me");
     const bot = await rpc<Bot>(app, cookie, "bots/create", {
       name: "Sequencer",
@@ -1643,7 +1643,7 @@ describeJourneys("required product journeys", () => {
   });
 
   it("7: destination write is independently inspectable and credentials stay out of the thread", async () => {
-    const cookie = await signup(app, `dest-j-${stamp}@rakazo.test`, "Dest");
+    const cookie = await signup(app, `dest-j-${stamp}@stewie.test`, "Dest");
     const bot = await rpc<Bot>(app, cookie, "bots/create", {
       name: "Chief",
       title: "",
@@ -1667,7 +1667,7 @@ describeJourneys("required product journeys", () => {
   });
 
   it("keeps the zero data retention choice across a key replacement until it is turned off", async () => {
-    const cookie = await signup(app, `zdr-j-${stamp}@rakazo.test`, "Retention");
+    const cookie = await signup(app, `zdr-j-${stamp}@stewie.test`, "Retention");
     const connect = (extra: Record<string, unknown>) =>
       rpc<{ id: string; zeroDataRetention?: boolean }>(app, cookie, "models/connect", {
         provider: "openrouter",
@@ -1701,7 +1701,7 @@ describeJourneys("required product journeys", () => {
   });
 
   it("8: retrying a completed effect does not duplicate the destination write", async () => {
-    const cookie = await signup(app, `crash-j-${stamp}@rakazo.test`, "Crash");
+    const cookie = await signup(app, `crash-j-${stamp}@stewie.test`, "Crash");
     await runWithoutAsking(cookie);
     const bot = await rpc<Bot>(app, cookie, "bots/create", {
       name: "Chief",
@@ -1734,7 +1734,7 @@ describeJourneys("required product journeys", () => {
   });
 
   it("9: export includes memory and the bot's own files but not secrets or browser sessions", async () => {
-    const cookie = await signup(app, `export-j-${stamp}@rakazo.test`, "Export");
+    const cookie = await signup(app, `export-j-${stamp}@stewie.test`, "Export");
     const bot = await rpc<Bot>(app, cookie, "bots/create", {
       name: "Chief",
       title: "",
@@ -1781,8 +1781,8 @@ describeJourneys("required product journeys", () => {
   });
 
   it("10: bots can be archived safely and deleted with or without their memories", async () => {
-    const ada = await signup(app, `delete-j-${stamp}@rakazo.test`, "Delete Ada");
-    const bob = await signup(app, `delete-bob-j-${stamp}@rakazo.test`, "Delete Bob");
+    const ada = await signup(app, `delete-j-${stamp}@stewie.test`, "Delete Ada");
+    const bob = await signup(app, `delete-bob-j-${stamp}@stewie.test`, "Delete Bob");
     const keep = await rpc<Bot>(app, ada, "bots/create", {
       name: "Keep",
       title: "",
@@ -1893,7 +1893,7 @@ describeJourneys("required product journeys", () => {
   });
 
   it("11: deleting an account removes the user and personal workspace data", async () => {
-    const email = `account-delete-j-${stamp}@rakazo.test`;
+    const email = `account-delete-j-${stamp}@stewie.test`;
     const cookie = await signup(app, email, "Delete Account");
     const me = await rpc<Me>(app, cookie, "me");
     const bot = await rpc<Bot>(app, cookie, "bots/create", {
@@ -1922,7 +1922,7 @@ describeJourneys("required product journeys", () => {
   });
 
   it("12: a bot can spawn a regular bot and must confirm the name to delete it", async () => {
-    const cookie = await signup(app, `spawn-j-${stamp}@rakazo.test`, "Spawn");
+    const cookie = await signup(app, `spawn-j-${stamp}@stewie.test`, "Spawn");
     await runWithoutAsking(cookie);
     const parent = await rpc<Bot>(app, cookie, "bots/create", {
       name: "Chief",
@@ -1977,7 +1977,7 @@ describeJourneys("required product journeys", () => {
   });
 
   it("duplicating a bot uses the new-bot management default", async () => {
-    const cookie = await signup(app, `bot-management-dup-j-${stamp}@rakazo.test`, "Bot Manager");
+    const cookie = await signup(app, `bot-management-dup-j-${stamp}@stewie.test`, "Bot Manager");
     const source = await rpc<Bot>(app, cookie, "bots/create", {
       name: "Chief",
       title: "",
@@ -1996,7 +1996,7 @@ describeJourneys("required product journeys", () => {
   });
 
   it("a bot_message run cannot rewrite a child's instructions without the owner", async () => {
-    const cookie = await signup(app, `bot-management-trust-j-${stamp}@rakazo.test`, "Bot Manager");
+    const cookie = await signup(app, `bot-management-trust-j-${stamp}@stewie.test`, "Bot Manager");
     const parent = await rpc<Bot>(app, cookie, "bots/create", {
       name: "Chief",
       title: "",
@@ -2048,7 +2048,7 @@ describeJourneys("required product journeys", () => {
   });
 
   it("12b: a bot can silence and resume its own finish notifications", async () => {
-    const cookie = await signup(app, `notify-finish-j-${stamp}@rakazo.test`, "Notify");
+    const cookie = await signup(app, `notify-finish-j-${stamp}@stewie.test`, "Notify");
     const bot = await rpc<Bot>(app, cookie, "bots/create", {
       name: "Chief",
       title: "",
@@ -2071,7 +2071,7 @@ describeJourneys("required product journeys", () => {
   });
 
   it("13: a subagent shows up in the parent thread without creating a bot", async () => {
-    const cookie = await signup(app, `subagent-j-${stamp}@rakazo.test`, "Subagent");
+    const cookie = await signup(app, `subagent-j-${stamp}@stewie.test`, "Subagent");
     const bot = await rpc<Bot>(app, cookie, "bots/create", {
       name: "Chief",
       title: "",
@@ -2087,7 +2087,7 @@ describeJourneys("required product journeys", () => {
 
   async function newChief(label: string) {
     const slug = label.toLowerCase().replaceAll(" ", "-");
-    const cookie = await signup(app, `${slug}-j-${stamp}@rakazo.test`, label);
+    const cookie = await signup(app, `${slug}-j-${stamp}@stewie.test`, label);
     const bot = await rpc<Bot>(app, cookie, "bots/create", {
       name: "Chief",
       title: "",
@@ -2450,7 +2450,7 @@ describeJourneys("required product journeys", () => {
 
   it("13e: a subagent asks in the parent chat and executes only after its owner approves", async () => {
     const { cookie, bot, chat } = await newChief("Helper Approval");
-    await startHelper(cookie, bot.id, "fetch https://helper-approval.rakazo.test/venues");
+    await startHelper(cookie, bot.id, "fetch https://helper-approval.stewie.test/venues");
     const helper = await waitForHelper(bot.id, "waiting_input");
     const snapshot = await rpc<ThreadSnapshot>(app, cookie, "threads/get", { botId: bot.id });
     const approval = snapshot.messages.find(
@@ -2515,7 +2515,7 @@ describeJourneys("required product journeys", () => {
 
   it("13e2: Stop dismisses a subagent's pending approval without executing it", async () => {
     const { cookie, bot } = await newChief("Helper Stop Approval");
-    await startHelper(cookie, bot.id, "fetch https://helper-stop.rakazo.test/venues");
+    await startHelper(cookie, bot.id, "fetch https://helper-stop.stewie.test/venues");
     const helper = await waitForHelper(bot.id, "waiting_input");
     const snapshot = await rpc<Snap>(app, cookie, "threads/get", { botId: bot.id });
     const approval = snapshot.messages.find((message) => message.runId === helper.id);
@@ -2659,7 +2659,7 @@ describeJourneys("required product journeys", () => {
   });
 
   it("13i: a group chat delegates and receives the result in that group", async () => {
-    const cookie = await signup(app, `background-group-j-${stamp}@rakazo.test`, "Background Group");
+    const cookie = await signup(app, `background-group-j-${stamp}@stewie.test`, "Background Group");
     const [bot, peer] = await Promise.all(
       ["Chief", "Peer"].map((name) =>
         rpc<Bot>(app, cookie, "bots/create", {
@@ -2717,7 +2717,7 @@ describeJourneys("required product journeys", () => {
       app,
       cookie,
       group.id,
-      "@Chief delegate to a helper: fetch https://group-approval.rakazo.test/notes",
+      "@Chief delegate to a helper: fetch https://group-approval.stewie.test/notes",
       bot!.id,
     );
     const waiting = await waitForHelper(bot!.id, "waiting_input", groupThread.id);
@@ -2819,7 +2819,7 @@ describeJourneys("required product journeys", () => {
   );
 
   it("15: ask, answer, stop, follow-up, and clientNonce stay consistent", async () => {
-    const cookie = await signup(app, `ask-j-${stamp}@rakazo.test`, "Ask");
+    const cookie = await signup(app, `ask-j-${stamp}@stewie.test`, "Ask");
     const bot = await rpc<Bot>(app, cookie, "bots/create", {
       name: "Chief",
       title: "",
@@ -2923,7 +2923,7 @@ describeJourneys("required product journeys", () => {
   });
 
   it("15b: a free-text chat message answers a waiting ask", async () => {
-    const cookie = await signup(app, `ask-freetext-j-${stamp}@rakazo.test`, "Ask Free");
+    const cookie = await signup(app, `ask-freetext-j-${stamp}@stewie.test`, "Ask Free");
     const bot = await rpc<Bot>(app, cookie, "bots/create", {
       name: "Chief",
       title: "",
@@ -2975,7 +2975,7 @@ describeJourneys("required product journeys", () => {
   });
 
   it("15c: a bare stop message ends the work like Stop, and is an ordinary message when idle", async () => {
-    const cookie = await signup(app, `stop-msg-j-${stamp}@rakazo.test`, "Stop Ada");
+    const cookie = await signup(app, `stop-msg-j-${stamp}@stewie.test`, "Stop Ada");
     const bot = await rpc<Bot>(app, cookie, "bots/create", {
       name: "Chief",
       title: "",
@@ -3062,8 +3062,8 @@ describeJourneys("required product journeys", () => {
   });
 
   it("16: routine test-run and plugin connect/revoke", async () => {
-    const ada = await signup(app, `plug-j-${stamp}@rakazo.test`, "Plug Ada");
-    const bob = await signup(app, `plug-bob-j-${stamp}@rakazo.test`, "Plug Bob");
+    const ada = await signup(app, `plug-j-${stamp}@stewie.test`, "Plug Ada");
+    const bob = await signup(app, `plug-bob-j-${stamp}@stewie.test`, "Plug Bob");
     const bot = await rpc<Bot>(app, ada, "bots/create", {
       name: "Chief",
       title: "",
@@ -3122,7 +3122,7 @@ describeJourneys("required product journeys", () => {
   });
 
   it("54: group chats share one transcript with mentions and handoffs", async () => {
-    const ada = await signup(app, `ada-g-${stamp}@rakazo.test`, "Ada Groups");
+    const ada = await signup(app, `ada-g-${stamp}@stewie.test`, "Ada Groups");
     const adaMe = await rpc<Me>(app, ada, "me");
     const botA = await rpc<Bot>(app, ada, "bots/create", {
       name: "BotA",
@@ -3557,7 +3557,7 @@ describeJourneys("required product journeys", () => {
   });
 
   it("17: teach a task end to end", async () => {
-    const cookie = await signup(app, `teach-j-${stamp}@rakazo.test`, "Teach Ada");
+    const cookie = await signup(app, `teach-j-${stamp}@stewie.test`, "Teach Ada");
     const bot = await rpc<Bot>(app, cookie, "bots/create", {
       name: "Teacher",
       title: "",
@@ -3648,7 +3648,7 @@ describeJourneys("required product journeys", () => {
     const previousTtl = process.env.TEACH_RECORDING_TTL_MS;
     process.env.TEACH_RECORDING_TTL_MS = "1000";
     try {
-      const cookie = await signup(app, `teach-exp-j-${stamp}@rakazo.test`, "Teach Exp Ada");
+      const cookie = await signup(app, `teach-exp-j-${stamp}@stewie.test`, "Teach Exp Ada");
       const bot = await rpc<Bot>(app, cookie, "bots/create", {
         name: "Timer",
         title: "",
@@ -3674,7 +3674,7 @@ describeJourneys("required product journeys", () => {
   });
 
   it("18b: closing the screen mid-teaching hands back control and saves the recording", async () => {
-    const cookie = await signup(app, `teach-close-j-${stamp}@rakazo.test`, "Teach Close");
+    const cookie = await signup(app, `teach-close-j-${stamp}@stewie.test`, "Teach Close");
     const bot = await rpc<Bot>(app, cookie, "bots/create", {
       name: "Closer",
       title: "",
@@ -3704,7 +3704,7 @@ describeJourneys("required product journeys", () => {
   });
 
   it("18d: stopping the computer mid-teaching ends control and saves the recording", async () => {
-    const cookie = await signup(app, `teach-stop-j-${stamp}@rakazo.test`, "Teach Stop");
+    const cookie = await signup(app, `teach-stop-j-${stamp}@stewie.test`, "Teach Stop");
     const bot = await rpc<Bot>(app, cookie, "bots/create", {
       name: "Stopper",
       title: "",
@@ -3728,7 +3728,7 @@ describeJourneys("required product journeys", () => {
   });
 
   it("18c: a stale lease's expiry leaves a recording bound to another lease alone", async () => {
-    const cookie = await signup(app, `teach-stale-j-${stamp}@rakazo.test`, "Teach Stale");
+    const cookie = await signup(app, `teach-stale-j-${stamp}@stewie.test`, "Teach Stale");
     const writer = await rpc<Bot>(app, cookie, "bots/create", {
       name: "Writer",
       title: "",
@@ -3783,7 +3783,7 @@ describeJourneys("required product journeys", () => {
   });
 
   it("19: in Ask mode, destination writes pause for approval before side effects", async () => {
-    const cookie = await signup(app, `approval-j-${stamp}@rakazo.test`, "Approval");
+    const cookie = await signup(app, `approval-j-${stamp}@stewie.test`, "Approval");
     const bot = await rpc<Bot>(app, cookie, "bots/create", {
       name: "Chief",
       title: "",
@@ -3846,7 +3846,7 @@ describeJourneys("required product journeys", () => {
   });
 
   it("19b: stopping a run with an open approval card settles its effect", async () => {
-    const cookie = await signup(app, `approval-stop-j-${stamp}@rakazo.test`, "ApprovalStop");
+    const cookie = await signup(app, `approval-stop-j-${stamp}@stewie.test`, "ApprovalStop");
     const bot = await rpc<Bot>(app, cookie, "bots/create", {
       name: "Chief",
       title: "",
@@ -3876,7 +3876,7 @@ describeJourneys("required product journeys", () => {
   });
 
   it("20: always allow runs a tool without a card, and a block refuses it in every mode", async () => {
-    const cookie = await signup(app, `always-j-${stamp}@rakazo.test`, "Always");
+    const cookie = await signup(app, `always-j-${stamp}@stewie.test`, "Always");
     const bot = await rpc<Bot>(app, cookie, "bots/create", {
       name: "Chief",
       title: "",
@@ -3927,7 +3927,7 @@ describeJourneys("required product journeys", () => {
   });
 
   it("20b: allowing a tool replaces its block, and the other way around", async () => {
-    const cookie = await signup(app, `always-replaces-j-${stamp}@rakazo.test`, "Always Replaces");
+    const cookie = await signup(app, `always-replaces-j-${stamp}@stewie.test`, "Always Replaces");
     const bot = await rpc<Bot>(app, cookie, "bots/create", {
       name: "Chief",
       title: "",
@@ -3958,7 +3958,7 @@ describeJourneys("required product journeys", () => {
   });
 
   it("20c: allow and block saved at once leave one rule per match", async () => {
-    const cookie = await signup(app, `rule-race-j-${stamp}@rakazo.test`, "Rule Race");
+    const cookie = await signup(app, `rule-race-j-${stamp}@stewie.test`, "Rule Race");
     const values = Array.from({ length: 8 }, (_, index) => `race.tool.${index}`);
     await Promise.all(
       values.flatMap((matchValue) =>
@@ -3972,7 +3972,7 @@ describeJourneys("required product journeys", () => {
   });
 
   it("20d: replacing a rule leaves tools with similar names alone", async () => {
-    const cookie = await signup(app, `rule-literal-j-${stamp}@rakazo.test`, "Rule Literal");
+    const cookie = await signup(app, `rule-literal-j-${stamp}@stewie.test`, "Rule Literal");
     await rpc(app, cookie, "approvalRules/set", {
       effect: "always_allow",
       matchKind: "tool",
@@ -3995,7 +3995,7 @@ describeJourneys("required product journeys", () => {
   });
 
   it("20e: always allowing a paid request's site stops asking for that site, and only that site", async () => {
-    const cookie = await signup(app, `always-site-j-${stamp}@rakazo.test`, "Always Site");
+    const cookie = await signup(app, `always-site-j-${stamp}@stewie.test`, "Always Site");
     const bot = await rpc<Bot>(app, cookie, "bots/create", {
       name: "Chief",
       title: "",
@@ -4041,7 +4041,7 @@ describeJourneys("required product journeys", () => {
   });
 
   it("21: in Ask mode, routine destination writes pause on the same approval card", async () => {
-    const cookie = await signup(app, `routine-approval-j-${stamp}@rakazo.test`, "Routine Approval");
+    const cookie = await signup(app, `routine-approval-j-${stamp}@stewie.test`, "Routine Approval");
     const bot = await rpc<Bot>(app, cookie, "bots/create", {
       name: "Chief",
       title: "",
@@ -4080,7 +4080,7 @@ describeJourneys("required product journeys", () => {
   });
 
   it("22: a routine schedule with any malformed or mixed one-shot cron is rejected", async () => {
-    const cookie = await signup(app, `routine-crons-j-${stamp}@rakazo.test`, "Routine Crons");
+    const cookie = await signup(app, `routine-crons-j-${stamp}@stewie.test`, "Routine Crons");
     const bot = await rpc<Bot>(app, cookie, "bots/create", {
       name: "Scheduler",
       title: "",
@@ -4111,7 +4111,7 @@ describeJourneys("required product journeys", () => {
   });
 
   it("routine timezone writes reject invalid zones without changing persisted schedules", async () => {
-    const cookie = await signup(app, `routine-zones-j-${stamp}@rakazo.test`, "Routine Zones");
+    const cookie = await signup(app, `routine-zones-j-${stamp}@stewie.test`, "Routine Zones");
     const bot = await rpc<Bot>(app, cookie, "bots/create", { name: "Scheduler" });
     const input = {
       botId: bot.id,
@@ -4167,7 +4167,7 @@ describeJourneys("required product journeys", () => {
   });
 
   it("23: never-run one-shot templates can be armed with a future runAt", async () => {
-    const cookie = await signup(app, `once-arm-j-${stamp}@rakazo.test`, "Once Arm");
+    const cookie = await signup(app, `once-arm-j-${stamp}@stewie.test`, "Once Arm");
     const me = await rpc<Me>(app, cookie, "me");
     const bot = await rpc<Bot>(app, cookie, "bots/create", {
       name: "Once Bot",
@@ -4253,7 +4253,7 @@ describeJourneys("required product journeys", () => {
   });
 
   it("24: chat creates a space only after explicit approval", async () => {
-    const cookie = await signup(app, `space-chat-j-${stamp}@rakazo.test`, "Space Chat");
+    const cookie = await signup(app, `space-chat-j-${stamp}@stewie.test`, "Space Chat");
     const me = await rpc<Me>(app, cookie, "me");
     const bot = await rpc<Bot>(app, cookie, "bots/create", {
       name: "Chief",
@@ -4321,7 +4321,7 @@ describeJourneys("required product journeys", () => {
     async function fleetOwner(label: string) {
       const cookie = await signup(
         app,
-        `bot-management-${label}-${stamp}@rakazo.test`,
+        `bot-management-${label}-${stamp}@stewie.test`,
         "Bot Manager",
       );
       const me = await rpc<Me>(app, cookie, "me");
@@ -4636,7 +4636,7 @@ describeJourneys("required product journeys", () => {
       const { cookie, me, chief } = await fleetOwner("organize");
       const outsider = await signup(
         app,
-        `bot-management-organize-other-${stamp}@rakazo.test`,
+        `bot-management-organize-other-${stamp}@stewie.test`,
         "Other",
       );
       const outsiderMe = await rpc<Me>(app, outsider, "me");

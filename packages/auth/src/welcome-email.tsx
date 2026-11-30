@@ -1,5 +1,5 @@
 /** @jsxRuntime automatic */
-import type { TransactionalEmail } from "@rakazo/adapter-kit";
+import type { TransactionalEmail } from "@stewie/adapter-kit";
 import { Link, Text } from "react-email";
 import { emailText, greeting, linkStyle, message, withNodes } from "./email.js";
 import { emailCopy } from "./email-copy/deployment-copy.js";
@@ -38,7 +38,7 @@ export function welcomeEmail(
       <Text style={{ marginTop: 0 }}>
         {withNodes(copy("star"), {
           star: (
-            <Link href="https://github.com/elie222/rakazo" style={linkStyle}>
+            <Link href="https://github.com/stantheman070911/stewie" style={linkStyle}>
               {copy("starLink")}
             </Link>
           ),
@@ -48,6 +48,9 @@ export function welcomeEmail(
       <Text>{copy("signature")}</Text>
     </>,
     unsubscribeUrl,
-    { src: "https://rakazo.com/email/welcome.jpg", alt: "Rakazo" },
+    {
+      src: "https://raw.githubusercontent.com/stantheman070911/stewie/main/packages/ui-tokens/assets/Stewie.icon/Assets/orange-bot.png",
+      alt: "Stewie",
+    },
   );
 }

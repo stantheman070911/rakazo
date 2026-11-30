@@ -17,7 +17,7 @@ control-sizes: [xs, sm, default, lg, xl]
 radius: [sm, md, lg, xl, 2xl] # all derived from --radius
 ---
 
-# Rakazo design
+# Stewie design
 
 Read this before changing UI. Code is the source of truth for values; fix this file when they disagree.
 
@@ -29,7 +29,7 @@ Read this before changing UI. Code is the source of truth for values; fix this f
 
 ## Colour and surfaces
 
-`packages/ui-tokens/src/index.ts` defines every palette; `pnpm --filter @rakazo/ui-tokens generate` renders `tokens.css`, and `styles.css` exposes each token as a Tailwind colour (`bg-card`, `text-muted-foreground`). Opacity modifiers (`bg-input/50`) are fine. `pageKitPalette` is for bot-built pages only, never app chrome.
+`packages/ui-tokens/src/index.ts` defines every palette; `pnpm --filter @stewie/ui-tokens generate` renders `tokens.css`, and `styles.css` exposes each token as a Tailwind colour (`bg-card`, `text-muted-foreground`). Opacity modifiers (`bg-input/50`) are fine. `pageKitPalette` is for bot-built pages only, never app chrome.
 
 Dark is the default (`:root`); light applies under `[data-theme="light"]`, and `dark:` matches `[data-theme="dark"]`.
 

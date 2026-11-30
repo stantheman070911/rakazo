@@ -1,5 +1,5 @@
-import type { ModelCatalogEntry, UsageBreakdown } from "@rakazo/contracts";
-import { canonicalPiProviderId } from "@rakazo/contracts";
+import type { ModelCatalogEntry, UsageBreakdown } from "@stewie/contracts";
+import { canonicalPiProviderId } from "@stewie/contracts";
 
 type ModelIdentity = UsageBreakdown["modelOptions"][number];
 type CatalogName = Pick<ModelCatalogEntry, "provider" | "id" | "label" | "providerName">;

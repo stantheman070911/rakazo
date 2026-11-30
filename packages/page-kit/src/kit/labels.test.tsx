@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { AppLocaleSchema } from "@rakazo/contracts";
+import { AppLocaleSchema } from "@stewie/contracts";
 import type { ReactElement } from "react";
 import { act, useState } from "react";
 import { createRoot } from "react-dom/client";

@@ -1,12 +1,12 @@
-import type { MeetingCalendarService } from "@rakazo/adapters";
-import type { DirectoryAccountChange } from "@rakazo/auth";
-import type { PrismaClient, SpaceDeparture, ThreadEvents } from "@rakazo/db";
+import type { MeetingCalendarService } from "@stewie/adapters";
+import type { DirectoryAccountChange } from "@stewie/auth";
+import type { PrismaClient, SpaceDeparture, ThreadEvents } from "@stewie/db";
 import {
   cancelDeactivatedAccountRuns,
   leaveInvitedSpaces,
   recordSecurityEvent,
   runAsSystem,
-} from "@rakazo/db";
+} from "@stewie/db";
 
 export interface AccountStatusDeps {
   prisma: PrismaClient;

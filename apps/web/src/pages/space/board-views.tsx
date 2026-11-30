@@ -1,7 +1,7 @@
 import { Trans } from "@lingui/react/macro";
-import type { Bot, Ticket, TicketPriority, TicketStatus } from "@rakazo/contracts";
-import { TICKET_STATUSES } from "@rakazo/contracts";
-import { Badge, Button } from "@rakazo/ui-web";
+import type { Bot, Ticket, TicketPriority, TicketStatus } from "@stewie/contracts";
+import { TICKET_STATUSES } from "@stewie/contracts";
+import { Badge, Button } from "@stewie/ui-web";
 import {
   Table,
   TableBody,
@@ -9,13 +9,13 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@rakazo/ui-web/components/ui/table";
+} from "@stewie/ui-web/components/ui/table";
 import type { ReactNode } from "react";
 import { useState } from "react";
 import { useTicketPriorityLabels } from "./ticket-priority";
 import { useTicketStatusLabels } from "./ticket-status";
 
-const TICKET_DRAG_TYPE = "application/x-rakazo-ticket";
+const TICKET_DRAG_TYPE = "application/x-stewie-ticket";
 
 const badgeColors = {
   success: { surface: "bg-success/10", dot: "bg-success" },

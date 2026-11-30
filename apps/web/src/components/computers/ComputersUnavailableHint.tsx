@@ -1,6 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { useTimeout } from "@rakazo/chat-ui/hooks";
-import { Button, buttonVariants, Spinner } from "@rakazo/ui-web";
+import { useTimeout } from "@stewie/chat-ui/hooks";
+import { Button, buttonVariants, Spinner } from "@stewie/ui-web";
 import { useEffect, useRef, useState } from "react";
 import type { SandboxAvailabilityPhase } from "../../lib/computers/computer-sandbox";
 import {
@@ -128,7 +128,7 @@ export function ComputersUnavailableHint({
           ) : null}
           <a
             className={buttonVariants({ variant: "ghost", size: "sm" })}
-            href="https://github.com/elie222/rakazo/blob/main/docs/self-host-sandbox-providers.md"
+            href="https://github.com/stantheman070911/stewie/blob/main/docs/self-host-sandbox-providers.md"
             target="_blank"
             rel="noreferrer"
           >

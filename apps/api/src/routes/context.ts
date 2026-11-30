@@ -1,6 +1,6 @@
 import { implement, ORPCError } from "@orpc/server";
-import { SecretStoreUnavailableError } from "@rakazo/adapter-kit";
-import type { CatalogReads } from "@rakazo/adapters";
+import { SecretStoreUnavailableError } from "@stewie/adapter-kit";
+import type { CatalogReads } from "@stewie/adapters";
 import {
   adminDeploymentModel,
   applyCodexLiveCatalog,
@@ -40,23 +40,23 @@ import {
   validateConnectedModelChoice,
   validateCreditOfferingChoice,
   withLiveModelSettings,
-} from "@rakazo/adapters";
+} from "@stewie/adapters";
 import type {
   Actor,
   ModelCatalogEntry,
   ModelRole,
   ModelRoleChoice,
   ModelRoleView,
-} from "@rakazo/contracts";
+} from "@stewie/contracts";
 import {
   appContract,
   canonicalPiProviderId,
   hasLab,
   modelSupportsRole,
   OPENAI_COMPATIBLE_PROVIDER_ID,
-} from "@rakazo/contracts";
-import { createGroupRepos, createRepos, recordSecurityEvent, runAsTenant } from "@rakazo/db";
-import { bestEffort } from "@rakazo/logging";
+} from "@stewie/contracts";
+import { createGroupRepos, createRepos, recordSecurityEvent, runAsTenant } from "@stewie/db";
+import { bestEffort } from "@stewie/logging";
 import { procedureSecurityEvent } from "../auth/security-audit.js";
 import { createAgentImportServices } from "../bots/agent-import-services.js";
 import { createAgentSkillsService } from "../bots/agent-skills.js";
@@ -303,7 +303,7 @@ export function createRouterContext(deps: RouterDeps) {
           ? {
               ...entry,
               managed: true,
-              billing: runsOnHostedCredits(auth, entry) ? "Uses Rakazo credits" : entry.billing,
+              billing: runsOnHostedCredits(auth, entry) ? "Uses Stewie credits" : entry.billing,
             }
           : entry,
       );

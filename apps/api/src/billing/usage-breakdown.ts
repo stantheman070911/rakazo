@@ -1,8 +1,8 @@
-import type { Actor, UsageBreakdown, UsageBreakdownInput } from "@rakazo/contracts";
-import { MediaModelRoleSchema } from "@rakazo/contracts";
-import { validTimezoneOrUtc, wallClock, zonedDateTime } from "@rakazo/core";
-import type { PrismaClient } from "@rakazo/db";
-import { Prisma } from "@rakazo/db";
+import type { Actor, UsageBreakdown, UsageBreakdownInput } from "@stewie/contracts";
+import { MediaModelRoleSchema } from "@stewie/contracts";
+import { validTimezoneOrUtc, wallClock, zonedDateTime } from "@stewie/core";
+import type { PrismaClient } from "@stewie/db";
+import { Prisma } from "@stewie/db";
 
 /** Images and videos made on a member's own key. They count no tokens, so token totals skip them. */
 export const MEDIA_OPERATION_KINDS = [...MediaModelRoleSchema.options];

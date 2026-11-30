@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process";
 import path from "node:path";
-import { browserProfilePathForScreen } from "@rakazo/core/node/desktop-runtime";
+import { browserProfilePathForScreen } from "@stewie/core/node/desktop-runtime";
 import { describe, expect, it } from "vitest";
 import { containerActionStep } from "./supervisor-logic.js";
 
@@ -105,7 +105,7 @@ describe.each([undefined, profile])(
             ((action.kind === "launch" || action.kind === "focus") &&
               action.application === "chromium"))
         ) {
-          expect(argv[2]).toBe(`RAKAZO_BROWSER_PROFILE=${browserProfile}`);
+          expect(argv[2]).toBe(`STEWIE_BROWSER_PROFILE=${browserProfile}`);
         }
         expect(check(argv), JSON.stringify(action)).toEqual({
           allowed: true,
@@ -124,58 +124,58 @@ describe.each([undefined, profile])(
 
 describe("controller argv restrictions", () => {
   const unauthorized = [
-    ["env", `DISPLAY=${display}`, `RAKAZO_BROWSER_PROFILE=${profile}`],
-    ["env", `DISPLAY=${display}`, "RAKAZO_BROWSER_PROFILE=", "rakazo-browser"],
-    ["env", `DISPLAY=${display}`, `RAKAZO_BROWSER_PROFILE=${profile}a`, "rakazo-browser"],
+    ["env", `DISPLAY=${display}`, `STEWIE_BROWSER_PROFILE=${profile}`],
+    ["env", `DISPLAY=${display}`, "STEWIE_BROWSER_PROFILE=", "stewie-browser"],
+    ["env", `DISPLAY=${display}`, `STEWIE_BROWSER_PROFILE=${profile}a`, "stewie-browser"],
     [
       "env",
       `DISPLAY=${display}`,
-      `RAKAZO_BROWSER_PROFILE=${profile.toUpperCase()}`,
-      "rakazo-browser",
+      `STEWIE_BROWSER_PROFILE=${profile.toUpperCase()}`,
+      "stewie-browser",
     ],
-    ["env", `DISPLAY=${display}`, `RAKAZO_BROWSER_PROFILE=${profile}`, "xterm"],
+    ["env", `DISPLAY=${display}`, `STEWIE_BROWSER_PROFILE=${profile}`, "xterm"],
     [
       "env",
       `DISPLAY=${display}`,
-      `RAKAZO_BROWSER_PROFILE=${profile}`,
+      `STEWIE_BROWSER_PROFILE=${profile}`,
       "/usr/bin/xdg-open",
       "https://example.com",
     ],
-    ["env", `DISPLAY=${display}`, `RAKAZO_BROWSER_PROFILE=${profile}`, "xdg-open"],
+    ["env", `DISPLAY=${display}`, `STEWIE_BROWSER_PROFILE=${profile}`, "xdg-open"],
     [
       "env",
       `DISPLAY=${display}`,
-      `RAKAZO_BROWSER_PROFILE=${profile}`,
-      "rakazo-browser",
+      `STEWIE_BROWSER_PROFILE=${profile}`,
+      "stewie-browser",
       "one",
       "two",
     ],
-    ["env", "DISPLAY=:8", `RAKAZO_BROWSER_PROFILE=${profile}`, "rakazo-browser"],
+    ["env", "DISPLAY=:8", `STEWIE_BROWSER_PROFILE=${profile}`, "stewie-browser"],
     ["env", "DISPLAY=:8", "xdg-open", "https://example.com"],
-    ["env", `DISPLAY=${display}`, "rakazo-focus-or-launch"],
-    ["env", `DISPLAY=${display}`, "rakazo-focus-or-launch", "sh"],
-    ["env", `DISPLAY=${display}`, "rakazo-focus-or-launch", "rakazo-focus-or-launch"],
-    ["env", `DISPLAY=${display}`, "rakazo-focus-or-launch", "/usr/bin/xterm"],
-    ["env", `DISPLAY=${display}`, "rakazo-focus-or-launch", "xterm", "one", "two"],
+    ["env", `DISPLAY=${display}`, "stewie-focus-or-launch"],
+    ["env", `DISPLAY=${display}`, "stewie-focus-or-launch", "sh"],
+    ["env", `DISPLAY=${display}`, "stewie-focus-or-launch", "stewie-focus-or-launch"],
+    ["env", `DISPLAY=${display}`, "stewie-focus-or-launch", "/usr/bin/xterm"],
+    ["env", `DISPLAY=${display}`, "stewie-focus-or-launch", "xterm", "one", "two"],
     [
       "env",
       `DISPLAY=${display}`,
-      `RAKAZO_BROWSER_PROFILE=${profile}`,
-      "rakazo-focus-or-launch",
+      `STEWIE_BROWSER_PROFILE=${profile}`,
+      "stewie-focus-or-launch",
       "xterm",
     ],
-    ["env", "DISPLAY=:8", "rakazo-focus-or-launch", "xterm"],
+    ["env", "DISPLAY=:8", "stewie-focus-or-launch", "xterm"],
     ["env", `DISPLAY=${display}`, "LD_PRELOAD=/tmp/unsafe", "xdg-open", "https://example.com"],
-    ["env", `DISPLAY=${display}`, "RAKAZO_BROWSER_PROFILE=/tmp/unsafe", "rakazo-browser"],
-    ["env", `DISPLAY=${display}`, `RAKAZO_BROWSER_PROFILE=${profile}/../other`, "rakazo-browser"],
-    ["env", `DISPLAY=${display}`, `RAKAZO_BROWSER_PROFILE=${profile}`, "sh", "-c", "true"],
-    ["env", `DISPLAY=${display}`, `RAKAZO_BROWSER_PROFILE=${profile}`, "xdotool", "key", "Return"],
+    ["env", `DISPLAY=${display}`, "STEWIE_BROWSER_PROFILE=/tmp/unsafe", "stewie-browser"],
+    ["env", `DISPLAY=${display}`, `STEWIE_BROWSER_PROFILE=${profile}/../other`, "stewie-browser"],
+    ["env", `DISPLAY=${display}`, `STEWIE_BROWSER_PROFILE=${profile}`, "sh", "-c", "true"],
+    ["env", `DISPLAY=${display}`, `STEWIE_BROWSER_PROFILE=${profile}`, "xdotool", "key", "Return"],
     [
       "env",
       `DISPLAY=${display}`,
-      `RAKAZO_BROWSER_PROFILE=${profile}`,
-      `RAKAZO_BROWSER_PROFILE=${profile}`,
-      "rakazo-browser",
+      `STEWIE_BROWSER_PROFILE=${profile}`,
+      `STEWIE_BROWSER_PROFILE=${profile}`,
+      "stewie-browser",
     ],
   ].map(register);
 

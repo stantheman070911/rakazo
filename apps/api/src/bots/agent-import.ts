@@ -1,13 +1,13 @@
 import { createHash } from "node:crypto";
 import { ORPCError } from "@orpc/server";
-import type { SecretStore } from "@rakazo/adapter-kit";
-import type { AgentImportSettings, ImportedMcpServer } from "@rakazo/adapters";
+import type { SecretStore } from "@stewie/adapter-kit";
+import type { AgentImportSettings, ImportedMcpServer } from "@stewie/adapters";
 import {
   BUILTIN_AGENT_SKILLS,
   isCatalogModelChoice,
   readAgentImportSettings,
   readGrokBotImportSettings,
-} from "@rakazo/adapters";
+} from "@stewie/adapters";
 import type {
   Actor,
   AgentImportCreateInput,
@@ -26,15 +26,15 @@ import type {
   CreateRoutineInput as CreateRoutineInputType,
   McpServerConfigInput,
   MessageBlock,
-} from "@rakazo/contracts";
+} from "@stewie/contracts";
 import {
   BOT_DESCRIPTION_MAX_LENGTH,
   BOT_INSTRUCTIONS_MAX_LENGTH,
   CreateRoutineInput,
   isValidTimeZone,
   MEMORY_INDEX_PATH,
-} from "@rakazo/contracts";
-import type { RoutineTriggersAvailable, SkillFiles } from "@rakazo/core";
+} from "@stewie/contracts";
+import type { RoutineTriggersAvailable, SkillFiles } from "@stewie/core";
 import {
   agentImportLeftoverMessages,
   agentImportSelection,
@@ -49,8 +49,8 @@ import {
   readGrokBotExportJson,
   renameRoutineSkillMentions,
   resolveAgentImportNames,
-} from "@rakazo/core";
-import type { McpServer as McpServerRow, Prisma, PrismaClient, Routine } from "@rakazo/db";
+} from "@stewie/core";
+import type { McpServer as McpServerRow, Prisma, PrismaClient, Routine } from "@stewie/db";
 import {
   appendEventInTransaction,
   availableInSpace,
@@ -59,8 +59,8 @@ import {
   JsonColumnMismatchError,
   readJsonColumn,
   reportJsonColumnOnce,
-} from "@rakazo/db";
-import { getLogger } from "@rakazo/logging";
+} from "@stewie/db";
+import { getLogger } from "@stewie/logging";
 import { z } from "zod";
 
 type Reader = Pick<Prisma.TransactionClient, "memoryDocument" | "agentSkill" | "mcpServer">;

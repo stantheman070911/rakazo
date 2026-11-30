@@ -1,7 +1,7 @@
-import type { ConnectorCall, ConnectorTool } from "@rakazo/adapter-kit";
-import { BOT_INSTRUCTIONS_MAX_LENGTH, BotSecretAuth, OneTimeCodeTarget } from "@rakazo/contracts";
-import { approvalCardExpires, redactSecrets } from "@rakazo/core";
-import { runLoginKind } from "@rakazo/db";
+import type { ConnectorCall, ConnectorTool } from "@stewie/adapter-kit";
+import { BOT_INSTRUCTIONS_MAX_LENGTH, BotSecretAuth, OneTimeCodeTarget } from "@stewie/contracts";
+import { approvalCardExpires, redactSecrets } from "@stewie/core";
+import { runLoginKind } from "@stewie/db";
 import type { FleetCardSummary } from "../../approvals/approval-ask.js";
 import type { TerminatingToolResult } from "../../approvals/approval-effect.js";
 import {

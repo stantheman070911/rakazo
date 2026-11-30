@@ -1,7 +1,7 @@
-import type { AgentRunRequest } from "@rakazo/adapter-kit";
-import type { MessageBlock } from "@rakazo/contracts";
-import { APP_CONNECTION_FOLLOW_UP_NONCE_PREFIX } from "@rakazo/core";
-import { personalOrOrganizationItemIn } from "@rakazo/db";
+import type { AgentRunRequest } from "@stewie/adapter-kit";
+import type { MessageBlock } from "@stewie/contracts";
+import { APP_CONNECTION_FOLLOW_UP_NONCE_PREFIX } from "@stewie/core";
+import { personalOrOrganizationItemIn } from "@stewie/db";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type * as ComputerLifecycleModule from "../../computers/computer-lifecycle.js";
 import { toHistory } from "../../runtime/pi/pi-runtime-history.js";
@@ -290,7 +290,7 @@ describe("message authors in the prompt", () => {
     expect(toHistory(request.history, request.prompt, request.sourceMessageId)).toContainEqual(
       expect.objectContaining({
         role: "user",
-        rakazoMessageId: "current",
+        stewieMessageId: "current",
         content: "Book the table",
       }),
     );

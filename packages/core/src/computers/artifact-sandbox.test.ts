@@ -11,20 +11,20 @@ import {
 
 describe("pageStateRequest", () => {
   it("passes on values a page can save and nothing else", () => {
-    expect(pageStateRequest({ type: "rakazo-page:state", values: { note: "Charger" } })).toEqual({
+    expect(pageStateRequest({ type: "stewie-page:state", values: { note: "Charger" } })).toEqual({
       note: "Charger",
     });
-    expect(pageStateRequest({ type: "rakazo-page:state", values: {} })).toBeNull();
-    expect(pageStateRequest({ type: "rakazo-page:state", values: { "bad key": 1 } })).toBeNull();
+    expect(pageStateRequest({ type: "stewie-page:state", values: {} })).toBeNull();
+    expect(pageStateRequest({ type: "stewie-page:state", values: { "bad key": 1 } })).toBeNull();
     expect(
       pageStateRequest({
-        type: "rakazo-page:state",
+        type: "stewie-page:state",
         values: { note: "kept", huge: "x".repeat(70_000), deep: [[[[[[[1]]]]]]] },
       }),
     ).toEqual({ note: "kept" });
     const halves = { a: "x".repeat(40_000), b: "y".repeat(40_000) };
-    expect(pageStateRequest({ type: "rakazo-page:state", values: halves })).toBeNull();
-    expect(pageStateRequest({ type: "rakazo-page:copy", values: { note: "x" } })).toBeNull();
+    expect(pageStateRequest({ type: "stewie-page:state", values: halves })).toBeNull();
+    expect(pageStateRequest({ type: "stewie-page:copy", values: { note: "x" } })).toBeNull();
   });
 });
 
@@ -46,20 +46,20 @@ describe("pageViewerDocument", () => {
     const code =
       'const App = () => React.createElement(Text, null, "</script><script>steal()</script><!--");';
     const html = pageViewerDocument({
-      runtime: "window.RakazoPage={mount(){}};",
+      runtime: "window.StewiePage={mount(){}};",
       code,
       theme: "light",
       errorTitle: "Couldn't show",
     });
     const boot = html.slice(
-      html.indexOf("RakazoPage.mount(") + "RakazoPage.mount(".length,
+      html.indexOf("StewiePage.mount(") + "StewiePage.mount(".length,
       -"</script></body></html>".length - 1,
     );
     expect(html.match(/<\/script>/g)).toHaveLength(2);
     expect(html).not.toContain("<!--");
     expect(JSON.parse(boot)).toEqual({ code, theme: "light", errorTitle: "Couldn't show" });
     const ja = pageViewerDocument({ ...base, lang: "ja" });
-    expect(JSON.parse(ja.match(/RakazoPage\.mount\((.*)\)<\/script>/)![1]!).lang).toBe("ja");
+    expect(JSON.parse(ja.match(/StewiePage\.mount\((.*)\)<\/script>/)![1]!).lang).toBe("ja");
     // The reader's language is not the content's, so it never becomes the frame's lang or dir.
     expect(ja).toContain("<html><head>");
   });
@@ -86,7 +86,7 @@ describe("pageReplyText", () => {
 
 describe("pageAskRequest", () => {
   it("passes a page's question, trimmed, up to the ask limit and nothing else", () => {
-    const ask = { type: "rakazo-page:ask", id: "ask-1", text: "  Next step? " };
+    const ask = { type: "stewie-page:ask", id: "ask-1", text: "  Next step? " };
     expect(pageAskRequest(ask)).toEqual({ id: "ask-1", text: "Next step?" });
     expect(pageAskRequest({ ...ask, text: "x".repeat(2000) })?.text).toHaveLength(2000);
     for (const unusable of [
@@ -95,8 +95,8 @@ describe("pageAskRequest", () => {
       { ...ask, text: 7 },
       { ...ask, id: "" },
       { ...ask, id: "i".repeat(65) },
-      { ...ask, type: "rakazo-page:reply" },
-      "rakazo-page:ask",
+      { ...ask, type: "stewie-page:reply" },
+      "stewie-page:ask",
     ])
       expect(pageAskRequest(unusable)).toBeNull();
   });
@@ -104,7 +104,7 @@ describe("pageAskRequest", () => {
 
 describe("pageCopyRequest", () => {
   it("passes a page's text to copy and nothing else, up to the cap", () => {
-    const copy = { type: "rakazo-page:copy", id: "c1", text: "yes" };
+    const copy = { type: "stewie-page:copy", id: "c1", text: "yes" };
     expect(pageCopyRequest(copy)).toEqual({ id: "c1", text: "yes" });
     const longest = "x".repeat(PAGE_COPY_MAX_LENGTH);
     expect(pageCopyRequest({ ...copy, text: longest })).toEqual({ id: "c1", text: longest });
@@ -113,14 +113,14 @@ describe("pageCopyRequest", () => {
     expect(pageCopyRequest({ ...copy, text: 7 })).toBeNull();
     expect(pageCopyRequest({ ...copy, id: "" })).toBeNull();
     expect(pageCopyRequest({ ...copy, id: "i".repeat(65) })).toBeNull();
-    expect(pageCopyRequest({ ...copy, type: "rakazo-page:paste" })).toBeNull();
-    expect(pageCopyRequest("rakazo-page:copy")).toBeNull();
+    expect(pageCopyRequest({ ...copy, type: "stewie-page:paste" })).toBeNull();
+    expect(pageCopyRequest("stewie-page:copy")).toBeNull();
   });
 });
 
 describe("pageLinkRequest", () => {
   it("opens only web and mail links a page asks for", () => {
-    const ask = (url: unknown, type = "rakazo-page:open-link") => ({ type, url });
+    const ask = (url: unknown, type = "stewie-page:open-link") => ({ type, url });
     expect(pageLinkRequest(ask("https://example.com/a?b=1"))).toBe("https://example.com/a?b=1");
     expect(pageLinkRequest(ask("http://example.com"))).toBe("http://example.com/");
     expect(pageLinkRequest(ask("mailto:rj@example.com"))).toBe("mailto:rj@example.com");
@@ -129,7 +129,7 @@ describe("pageLinkRequest", () => {
       "JavaScript:alert(1)",
       "data:text/html,<b>x</b>",
       "file:///etc/passwd",
-      "rakazo://settings",
+      "stewie://settings",
       "intent://x#Intent;end",
       "/relative",
       `https://example.com/${"a".repeat(5000)}`,
@@ -137,7 +137,7 @@ describe("pageLinkRequest", () => {
     ]) {
       expect(pageLinkRequest(ask(refused))).toBeNull();
     }
-    expect(pageLinkRequest(ask("https://example.com", "rakazo-page:other"))).toBeNull();
+    expect(pageLinkRequest(ask("https://example.com", "stewie-page:other"))).toBeNull();
     expect(pageLinkRequest(null)).toBeNull();
   });
 });

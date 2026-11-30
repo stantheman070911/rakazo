@@ -9,7 +9,7 @@ import net from "node:net";
 import path from "node:path";
 import type { Duplex } from "node:stream";
 import tls from "node:tls";
-import { wuyingScreenPolicy } from "@rakazo/adapters/wuying-screen-policy";
+import { wuyingScreenPolicy } from "@stewie/adapters/wuying-screen-policy";
 import {
   appContentSecurityPolicy,
   COMPUTER_SCREEN_RUNTIME_PATH,
@@ -17,13 +17,13 @@ import {
   contentSecurityPolicyFor,
   parseContentSecuritySources,
   parseCrispWebsiteId,
-} from "@rakazo/contracts/content-security-policy";
+} from "@stewie/contracts/content-security-policy";
 import {
   safeScreenProxyResponseHeaders,
   stripSensitiveHandshakeHeaders,
-} from "@rakazo/core/node/screen-proxy-response";
-import { resolveScreenProxySecret } from "@rakazo/core/node/secrets-guard";
-import type { Logger } from "@rakazo/logging";
+} from "@stewie/core/node/screen-proxy-response";
+import { resolveScreenProxySecret } from "@stewie/core/node/secrets-guard";
+import type { Logger } from "@stewie/logging";
 import { ASSET_ARCHIVE_DIR, archiveAssets } from "./asset-archive.js";
 import { indexPageMiddleware, publicOrigin, withAbsoluteSocialImage } from "./index-page.js";
 import { instanceThemeMiddleware, withInstanceThemeLink } from "./instance-theme.js";
@@ -449,13 +449,13 @@ export function attachNovncProxy(server: WebServerHost, settings: WebServerSetti
 
 /** The web server's environment, read once. Invalid CSP origins throw, so it refuses to start. */
 export function webServerSettings(read: (name: string) => string | undefined, log: Logger) {
-  const themeFile = read("RAKAZO_THEME");
+  const themeFile = read("STEWIE_THEME");
   return {
     log,
     api: read("API_PROXY_TARGET") ?? "http://127.0.0.1:3100",
     allowedHosts: [
-      read("RAKAZO_HOST") ?? "localhost",
-      ...(read("RAKAZO_ALLOWED_HOSTS") ?? "")
+      read("STEWIE_HOST") ?? "localhost",
+      ...(read("STEWIE_ALLOWED_HOSTS") ?? "")
         .split(",")
         .map((entry) => entry.trim())
         .filter(Boolean),
@@ -467,21 +467,21 @@ export function webServerSettings(read: (name: string) => string | undefined, lo
         SANDBOX_SUPERVISOR_TOKEN: read("SANDBOX_SUPERVISOR_TOKEN"),
         BETTER_AUTH_SECRET: read("BETTER_AUTH_SECRET"),
       }),
-    performanceAssetDelayMs: Number(read("RAKAZO_PERFORMANCE_ASSET_DELAY_MS") ?? 0),
+    performanceAssetDelayMs: Number(read("STEWIE_PERFORMANCE_ASSET_DELAY_MS") ?? 0),
     instanceTheme:
       themeFile &&
       instanceThemeMiddleware(themeFile, (reason) =>
         log.warn("web.instance_theme_ignored", { reason }),
       ),
-    publicOrigin: publicOrigin(read("RAKAZO_HOST")),
+    publicOrigin: publicOrigin(read("STEWIE_HOST")),
     appPolicy: appContentSecurityPolicy({
       scriptSrc: parseContentSecuritySources(
-        "RAKAZO_CSP_SCRIPT_SRC",
-        read("RAKAZO_CSP_SCRIPT_SRC"),
+        "STEWIE_CSP_SCRIPT_SRC",
+        read("STEWIE_CSP_SCRIPT_SRC"),
       ),
       connectSrc: parseContentSecuritySources(
-        "RAKAZO_CSP_CONNECT_SRC",
-        read("RAKAZO_CSP_CONNECT_SRC"),
+        "STEWIE_CSP_CONNECT_SRC",
+        read("STEWIE_CSP_CONNECT_SRC"),
       ),
       crisp: parseCrispWebsiteId(read("CRISP_WEBSITE_ID")) !== null,
     }),
@@ -524,7 +524,7 @@ export function attachPreviewMiddleware(
     settings.log.warn("web.asset_archive_failed", { "error.code": socketErrorCode(error) });
   }
   middlewares.use(missingAssetMiddleware(site.assetsDir, site.assetsUrl, archive));
-  // Without RAKAZO_THEME the page never links the theme, so the default deploy is unchanged.
+  // Without STEWIE_THEME the page never links the theme, so the default deploy is unchanged.
   if (settings.instanceTheme) middlewares.use(settings.instanceTheme);
   const delayMs = settings.performanceAssetDelayMs;
   if (Number.isFinite(delayMs) && delayMs > 0) {
@@ -543,7 +543,7 @@ export function attachPreviewMiddleware(
     if (!instanceTheme && !publicOrigin) return;
     middlewares.use(
       indexPageMiddleware(site.outDir, (html) => {
-        // Without RAKAZO_THEME the page never links the theme, so the default deploy is unchanged.
+        // Without STEWIE_THEME the page never links the theme, so the default deploy is unchanged.
         const themed = instanceTheme ? withInstanceThemeLink(html) : html;
         return publicOrigin ? withAbsoluteSocialImage(themed, publicOrigin) : themed;
       }),

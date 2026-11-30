@@ -1,6 +1,6 @@
-import type { JobPublisher, NotificationProvider } from "@rakazo/adapter-kit";
-import { STUCK_WORK_NOTICE, stuckWorkStatusMessage } from "@rakazo/core";
-import type { PrismaClient, ThreadEvents } from "@rakazo/db";
+import type { JobPublisher, NotificationProvider } from "@stewie/adapter-kit";
+import { STUCK_WORK_NOTICE, stuckWorkStatusMessage } from "@stewie/core";
+import type { PrismaClient, ThreadEvents } from "@stewie/db";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createJobReconciler } from "../wakeups/job-reconciler.js";
 import {

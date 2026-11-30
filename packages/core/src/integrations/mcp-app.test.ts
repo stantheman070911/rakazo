@@ -8,7 +8,7 @@ import {
 } from "./mcp-app.js";
 
 describe("MCP app domains", () => {
-  it("keeps public https origins and drops what could reach the person's network or Rakazo", () => {
+  it("keeps public https origins and drops what could reach the person's network or Stewie", () => {
     expect(
       mcpAppDomains(
         [
@@ -25,14 +25,14 @@ describe("MCP app domains", () => {
           "https://[::1]",
           "https://intranet",
           "https://cdn.example.com/path",
-          "https://app.rakazo.example",
-          "https://*.rakazo.example",
+          "https://app.stewie.example",
+          "https://*.stewie.example",
           "javascript:alert(1)",
           "'unsafe-eval'",
           42,
         ],
         "resource",
-        ["app.rakazo.example"],
+        ["app.stewie.example"],
       ),
     ).toEqual([
       "https://api.weather.example",
@@ -124,7 +124,7 @@ describe("MCP app host", () => {
         id: 1,
         result: {
           protocolVersion: "2026-01-26",
-          hostInfo: { name: "rakazo", version: "1.0.0" },
+          hostInfo: { name: "stewie", version: "1.0.0" },
           hostCapabilities: {
             openLinks: {},
             message: { text: {} },

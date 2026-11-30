@@ -53,7 +53,7 @@ describe("worker error reporting configuration", () => {
 
 describe("production images and Docker access", () => {
   it("uses the official registry namespace and digest-pins third-party runtime images", () => {
-    expect(compose.services.api?.image).toContain("ghcr.io/elie222/rakazo/app");
+    expect(compose.services.api?.image).toContain("ghcr.io/stantheman070911/stewie/app");
     expect(compose.services.postgres?.image).toMatch(
       /^\$\{POSTGRES_IMAGE:-postgres:18@sha256:edb0c08dc33befd0262ab3b5cf1c4f3f8cfd8b09e88c05b45adee29d6761ddb6\}$/,
     );
@@ -106,7 +106,7 @@ describe("the point-in-time recovery sidecar", () => {
       "PITR_SECRET_ACCESS_KEY",
       "TINI_KILL_PROCESS_GROUP",
     ]);
-    expect(pitr.environment?.PGUSER).toBe("rakazo_pitr");
+    expect(pitr.environment?.PGUSER).toBe("stewie_pitr");
     expect(pitr.environment?.PGPASSWORD).toBe(interpolated("PITR_DATABASE_PASSWORD"));
     expect(pitr.env_file).toBeUndefined();
     expect(pitr.ports).toBeUndefined();
@@ -118,7 +118,7 @@ describe("the point-in-time recovery sidecar", () => {
     for (const file of ["Dockerfile.pitr", "pitr-agent.sh", "apt-security.sh"]) {
       hash.update(readFileSync(path.join(composeDir, file)));
     }
-    expect(pitr.image).toBe(`rakazo-pitr:${hash.digest("hex").slice(0, 16)}`);
+    expect(pitr.image).toBe(`stewie-pitr:${hash.digest("hex").slice(0, 16)}`);
   });
 
   it("runs the apt security helper smoke, including the copy equality check", () => {

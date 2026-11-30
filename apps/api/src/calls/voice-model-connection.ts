@@ -5,11 +5,11 @@ import {
   modelProviderAllowlist,
   parseModelConnectionVoiceSecret,
   voiceCatalogEntry,
-} from "@rakazo/adapters";
-import type { Actor, VoiceCatalogEntry } from "@rakazo/contracts";
-import { connectionDisplayName } from "@rakazo/contracts";
-import { modelCredentialProviderFilter, newestModelCredentialOrder } from "@rakazo/db";
-import { getLogger } from "@rakazo/logging";
+} from "@stewie/adapters";
+import type { Actor, VoiceCatalogEntry } from "@stewie/contracts";
+import { connectionDisplayName } from "@stewie/contracts";
+import { modelCredentialProviderFilter, newestModelCredentialOrder } from "@stewie/db";
+import { getLogger } from "@stewie/logging";
 import type { VoiceDeps } from "./voice.js";
 
 /**

@@ -1,0 +1,9 @@
+# Optional drop-in: /etc/systemd/system/stewie-backup.service.d/alerts.conf
+[Unit]
+OnFailure=stewie-backup-alert.service
+
+[Service]
+ExecStartPost=-/usr/local/sbin/stewie-host-alert backup-failure ""
+ReadWritePaths=/var/lib/stewie/alerts
+StateDirectory=stewie/alerts
+StateDirectoryMode=0700

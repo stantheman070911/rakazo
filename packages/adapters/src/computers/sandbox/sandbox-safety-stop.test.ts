@@ -1,6 +1,6 @@
-import type { AgentHomeStore, JobPublisher } from "@rakazo/adapter-kit";
-import { COMPUTER_RECOVERY_REQUIRED_ERROR } from "@rakazo/contracts";
-import type { PrismaClient, ThreadEvents } from "@rakazo/db";
+import type { AgentHomeStore, JobPublisher } from "@stewie/adapter-kit";
+import { COMPUTER_RECOVERY_REQUIRED_ERROR } from "@stewie/contracts";
+import type { PrismaClient, ThreadEvents } from "@stewie/db";
 import { DesktopSandbox, SandboxNotFoundError } from "novita-sandbox";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {

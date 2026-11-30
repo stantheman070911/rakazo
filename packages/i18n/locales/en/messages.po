@@ -6,7 +6,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "X-Generator: @lingui/cli\n"
 "Language: en\n"
-"Project-Id-Version: rakazo-web\n"
+"Project-Id-Version: stewie-web\n"
 "Report-Msgid-Bugs-To: \n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
@@ -1992,8 +1992,8 @@ msgstr "Choose folder"
 
 #: apps/web/src/components/billing/CreditChoice.tsx
 #: apps/web/src/components/billing/SubscriptionGate.tsx
-msgid "Choose how to use Rakazo"
-msgstr "Choose how to use Rakazo"
+msgid "Choose how to use Stewie"
+msgstr "Choose how to use Stewie"
 
 #: apps/web/src/pages/shell/bots/agent-import.tsx
 msgid "Choose your {home} folder, or a backup of it."
@@ -2375,8 +2375,8 @@ msgstr "Connect this model's provider first."
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/run-error.ts
-msgid "Connect your own API key in Models or choose Rakazo credits in Billing."
-msgstr "Connect your own API key in Models or choose Rakazo credits in Billing."
+msgid "Connect your own API key in Models or choose Stewie credits in Billing."
+msgstr "Connect your own API key in Models or choose Stewie credits in Billing."
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/plugin-catalog.ts
@@ -4015,8 +4015,8 @@ msgid "Ends {day}"
 msgstr "Ends {day}"
 
 #: apps/web/src/pages/shell/composer/github-star-prompt.tsx
-msgid "Enjoying Rakazo?"
-msgstr "Enjoying Rakazo?"
+msgid "Enjoying Stewie?"
+msgstr "Enjoying Stewie?"
 
 #: packages/i18n/src/user-error.ts
 msgid "Enter a password"
@@ -4580,8 +4580,8 @@ msgid "How to check"
 msgstr "How to check"
 
 #: apps/web/src/components/account/SignupSurvey.tsx
-msgid "How will you use Rakazo?"
-msgstr "How will you use Rakazo?"
+msgid "How will you use Stewie?"
+msgstr "How will you use Stewie?"
 
 #: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
 msgid "HTTPS URL"
@@ -6060,8 +6060,8 @@ msgid "Not in {organizationName}. They'll only see this Space."
 msgstr "Not in {organizationName}. They'll only see this Space."
 
 #: apps/web/src/pages/shell/bots/import-status.ts
-msgid "Not in Rakazo's catalog"
-msgstr "Not in Rakazo's catalog"
+msgid "Not in Stewie's catalog"
+msgstr "Not in Stewie's catalog"
 
 #: apps/web/src/pages/plugins/plugin-browse.tsx
 msgid "Not in the plugin catalog"
@@ -6078,8 +6078,8 @@ msgid "Not on an HTTPS site"
 msgstr "Not on an HTTPS site"
 
 #: apps/web/src/pages/plugins/source-form.tsx
-msgid "Not reviewed by Rakazo. Only add it if you trust this address."
-msgstr "Not reviewed by Rakazo. Only add it if you trust this address."
+msgid "Not reviewed by Stewie. Only add it if you trust this address."
+msgstr "Not reviewed by Stewie. Only add it if you trust this address."
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/vault.ts
@@ -6088,12 +6088,12 @@ msgstr "Not saved"
 
 #: apps/web/src/pages/shell/bots/agent-import-plan.tsx
 #: apps/web/src/pages/shell/bots/import-status.ts
-msgid "Not supported in Rakazo"
-msgstr "Not supported in Rakazo"
+msgid "Not supported in Stewie"
+msgstr "Not supported in Stewie"
 
 #: apps/web/src/pages/shell/bots/agent-import-plan.tsx
-msgid "Not used by Rakazo"
-msgstr "Not used by Rakazo"
+msgid "Not used by Stewie"
+msgstr "Not used by Stewie"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/plugin-catalog.ts
@@ -6258,17 +6258,17 @@ msgstr "Open link"
 msgid "Open navigation"
 msgstr "Open navigation"
 
+#: apps/web/src/components/models/SubscriptionSignInSteps.tsx
+msgid "Open settings"
+msgstr "Open settings"
+
 #: apps/web/src/components/pages/PublicPageShell.tsx
 #: apps/web/src/pages/auth/Invite.tsx
 #: apps/web/src/pages/auth/JoinOrganization.tsx
 #: apps/web/src/pages/auth/Redeem.tsx
 #: apps/web/src/pages/SharedPage.tsx
-msgid "Open Rakazo"
-msgstr "Open Rakazo"
-
-#: apps/web/src/components/models/SubscriptionSignInSteps.tsx
-msgid "Open settings"
-msgstr "Open settings"
+msgid "Open Stewie"
+msgstr "Open Stewie"
 
 #: apps/web/src/pages/shell/chat/use-read-aloud.ts
 msgid "Open Voice settings"
@@ -6759,20 +6759,6 @@ msgstr "Queued"
 msgid "Quote selection"
 msgstr "Quote selection"
 
-#: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
-#: apps/web/src/pages/shell/bots/avatar-studio-popover.tsx
-msgid "Rakazo"
-msgstr "Rakazo"
-
-#: apps/web/src/pages/model-settings/ModelRoleSettings.tsx
-#: apps/web/src/pages/onboarding/use-onboarding-model.ts
-msgid "Rakazo credits"
-msgstr "Rakazo credits"
-
-#: apps/web/src/components/models/ProviderSettingsForm.tsx
-msgid "rakazo-shared and IDs starting with bot- are reserved for Rakazo."
-msgstr "rakazo-shared and IDs starting with bot- are reserved for Rakazo."
-
 #: apps/web/src/pages/shell/chat/message-hover-actions.tsx
 msgid "React"
 msgstr "React"
@@ -6822,8 +6808,8 @@ msgid "Recall from banks"
 msgstr "Recall from banks"
 
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
-msgid "Recall from this peer; save to Rakazo’s own peers."
-msgstr "Recall from this peer; save to Rakazo’s own peers."
+msgid "Recall from this peer; save to Stewie’s own peers."
+msgstr "Recall from this peer; save to Stewie’s own peers."
 
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
 msgid "Recall only"
@@ -7351,8 +7337,8 @@ msgstr "Return to call with {0}"
 
 #: apps/web/src/pages/integrations/ConnectionCallback.tsx
 #: apps/web/src/pages/integrations/McpOAuthCallback.tsx
-msgid "Return to Rakazo"
-msgstr "Return to Rakazo"
+msgid "Return to Stewie"
+msgstr "Return to Stewie"
 
 #. placeholder {0}: bot.name
 #: apps/web/src/pages/shell/bots/grok-bot-picker.tsx
@@ -8025,8 +8011,8 @@ msgid "Sign in to {0} again"
 msgstr "Sign in to {0} again"
 
 #: apps/web/src/pages/auth/Auth.tsx
-msgid "Sign in to Rakazo"
-msgstr "Sign in to Rakazo"
+msgid "Sign in to Stewie"
+msgstr "Sign in to Stewie"
 
 #: packages/i18n/src/user-error.ts
 msgid "Sign in to your account, then link this provider in settings"
@@ -8325,6 +8311,20 @@ msgstr "Status"
 msgid "Steps"
 msgstr "Steps"
 
+#: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
+#: apps/web/src/pages/shell/bots/avatar-studio-popover.tsx
+msgid "Stewie"
+msgstr "Stewie"
+
+#: apps/web/src/pages/model-settings/ModelRoleSettings.tsx
+#: apps/web/src/pages/onboarding/use-onboarding-model.ts
+msgid "Stewie credits"
+msgstr "Stewie credits"
+
+#: apps/web/src/components/models/ProviderSettingsForm.tsx
+msgid "stewie-shared and IDs starting with bot- are reserved for Stewie."
+msgstr "stewie-shared and IDs starting with bot- are reserved for Stewie."
+
 #: apps/web/src/components/messages/SubagentCard.tsx
 #: apps/web/src/pages/routines/RoutineList.tsx
 #: apps/web/src/pages/shell/composer/composer-parts.tsx
@@ -8517,8 +8517,8 @@ msgid "Testing"
 msgstr "Testing"
 
 #: apps/web/src/components/billing/CreditChoice.tsx
-msgid "Thanks for being an early user. Running Rakazo in the cloud has real costs, so it's now paid. It's still free if you <0>self-host</0>."
-msgstr "Thanks for being an early user. Running Rakazo in the cloud has real costs, so it's now paid. It's still free if you <0>self-host</0>."
+msgid "Thanks for being an early user. Running Stewie in the cloud has real costs, so it's now paid. It's still free if you <0>self-host</0>."
+msgstr "Thanks for being an early user. Running Stewie in the cloud has real costs, so it's now paid. It's still free if you <0>self-host</0>."
 
 #: apps/web/src/components/BotEmailAddressField.tsx
 msgid "That address isn't available"
@@ -8622,8 +8622,8 @@ msgid "The sign-in token expired or was revoked. Connect that model provider aga
 msgstr "The sign-in token expired or was revoked. Connect that model provider again."
 
 #: apps/web/src/pages/shell/meetings/meeting-transcript.tsx
-msgid "The transcript will be removed from Rakazo."
-msgstr "The transcript will be removed from Rakazo."
+msgid "The transcript will be removed from Stewie."
+msgstr "The transcript will be removed from Stewie."
 
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "The unused difference is credited to your next invoice."
@@ -8733,8 +8733,8 @@ msgid "This draft isn't available"
 msgstr "This draft isn't available"
 
 #: apps/web/src/lib/bots/agent-import-errors.ts
-msgid "This export is newer than Rakazo can read. Update Rakazo and try again."
-msgstr "This export is newer than Rakazo can read. Update Rakazo and try again."
+msgid "This export is newer than Stewie can read. Update Stewie and try again."
+msgstr "This export is newer than Stewie can read. Update Stewie and try again."
 
 #: apps/web/src/lib/bots/agent-import-errors.ts
 msgid "This export is too large to import."
@@ -8852,8 +8852,8 @@ msgid "This server did not request browser authorization."
 msgstr "This server did not request browser authorization."
 
 #: apps/web/src/pages/routines/routine-editor/mcp-event-fields.tsx
-msgid "This server has no events Rakazo can watch"
-msgstr "This server has no events Rakazo can watch"
+msgid "This server has no events Stewie can watch"
+msgstr "This server has no events Stewie can watch"
 
 #: apps/web/src/pages/integrations/McpServersOverlay.tsx
 msgid "This server is already connected. Disconnect it first to authorize again."
@@ -8879,8 +8879,8 @@ msgid "This Space keeps its own vault. Its bots save and use items there, not he
 msgstr "This Space keeps its own vault. Its bots save and use items there, not here: open the Space's settings, then Vault."
 
 #: apps/web/src/pages/model-settings/connection-controls.tsx
-msgid "This subscription sign-in is not available in Rakazo yet. Use a deployment credential or choose another provider."
-msgstr "This subscription sign-in is not available in Rakazo yet. Use a deployment credential or choose another provider."
+msgid "This subscription sign-in is not available in Stewie yet. Use a deployment credential or choose another provider."
+msgstr "This subscription sign-in is not available in Stewie yet. Use a deployment credential or choose another provider."
 
 #: apps/web/src/components/bot-templates/bot-templates-dialog.tsx
 msgid "This template was just updated. Check it again."
@@ -9314,13 +9314,13 @@ msgstr "Use my subscription or API key"
 msgid "Use Protected input for passwords."
 msgstr "Use Protected input for passwords."
 
-#: apps/web/src/components/billing/ModelCredits.tsx
-msgid "Use Rakazo credits"
-msgstr "Use Rakazo credits"
-
 #: apps/web/src/pages/model-settings/organization-model-settings.tsx
 msgid "Use saved main model"
 msgstr "Use saved main model"
+
+#: apps/web/src/components/billing/ModelCredits.tsx
+msgid "Use Stewie credits"
+msgstr "Use Stewie credits"
 
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
 msgid "Use up to 512 letters, digits, _ or -."
@@ -9524,8 +9524,8 @@ msgid "Welcome back"
 msgstr "Welcome back"
 
 #: apps/web/src/components/account/SignupSurvey.tsx
-msgid "Welcome to Rakazo"
-msgstr "Welcome to Rakazo"
+msgid "Welcome to Stewie"
+msgstr "Welcome to Stewie"
 
 #: apps/web/src/pages/shell/create-delete-dialogs.tsx
 msgid "What about its memories?"
@@ -9536,8 +9536,8 @@ msgid "What can this space use?"
 msgstr "What can this space use?"
 
 #: apps/web/src/components/account/SignupSurvey.tsx
-msgid "What do you most want Rakazo to help with?"
-msgstr "What do you most want Rakazo to help with?"
+msgid "What do you most want Stewie to help with?"
+msgstr "What do you most want Stewie to help with?"
 
 #: apps/web/src/pages/shell/chat/message-cards.tsx
 msgid "What do you want me on first?"

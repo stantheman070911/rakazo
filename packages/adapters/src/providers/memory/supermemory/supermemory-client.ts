@@ -1,5 +1,5 @@
-import { ResponseTooLargeError, readResponseWithin, sliceWellFormed } from "@rakazo/core";
-import { bestEffort } from "@rakazo/logging";
+import { ResponseTooLargeError, readResponseWithin, sliceWellFormed } from "@stewie/core";
+import { bestEffort } from "@stewie/logging";
 import type { LocalServiceConnection } from "../../../network/local-service-endpoint.js";
 import { fetchLocalService, parseServiceBaseUrl } from "../../../network/local-service-endpoint.js";
 

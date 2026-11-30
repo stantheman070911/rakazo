@@ -1,8 +1,8 @@
-import type { Auth } from "@rakazo/auth";
-import type { Actor } from "@rakazo/contracts";
-import type { PrismaClient } from "@rakazo/db";
-import { IsolationError, requireMembership } from "@rakazo/db";
-import { enrichLogContext } from "@rakazo/logging";
+import type { Auth } from "@stewie/auth";
+import type { Actor } from "@stewie/contracts";
+import type { PrismaClient } from "@stewie/db";
+import { IsolationError, requireMembership } from "@stewie/db";
+import { enrichLogContext } from "@stewie/logging";
 import type { MiddlewareHandler } from "hono";
 
 /**
@@ -52,7 +52,7 @@ export function requestSessions({ auth, prisma }: { auth: Auth; prisma: PrismaCl
   const requestSession = async (
     request: Request,
     disableRefresh = false,
-    spaceId = request.headers.get("x-rakazo-space-id"),
+    spaceId = request.headers.get("x-stewie-space-id"),
   ) => {
     // The bearer plugin turns a signed `Authorization: Bearer` into the session cookie.
     const session = await readSession(request, disableRefresh);

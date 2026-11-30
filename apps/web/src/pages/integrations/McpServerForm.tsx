@@ -1,11 +1,11 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import type { Bot, McpServer, McpTransport } from "@rakazo/contracts";
+import type { Bot, McpServer, McpTransport } from "@stewie/contracts";
 import {
   deriveMcpSlug,
   mcpHeaderEditValid,
   mcpOAuthClientInput,
   mcpServerHeaders,
-} from "@rakazo/core";
+} from "@stewie/core";
 import {
   Button,
   Checkbox,
@@ -22,8 +22,8 @@ import {
   TabsTrigger,
   Textarea,
   Toggle,
-} from "@rakazo/ui-web";
-import { Disclosure } from "@rakazo/ui-web/components/ui/disclosure";
+} from "@stewie/ui-web";
+import { Disclosure } from "@stewie/ui-web/components/ui/disclosure";
 import { ChevronLeft, X } from "lucide-react";
 import type { Dispatch, RefObject, SetStateAction } from "react";
 import type { AgentAccess } from "../../components/integrations/agent-access";
@@ -55,7 +55,7 @@ export type McpServerDraft = {
   envRows: EnvRow[];
 };
 
-/** How an env value asks Rakazo to inject the granted OAuth access token. */
+/** How an env value asks Stewie to inject the granted OAuth access token. */
 const oauthEnvReference = "{{oauth.access_token}}";
 
 let nextEnvRowId = 0;

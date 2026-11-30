@@ -1,6 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import type { AgentSkillCatalogEntry, Bot, Group, ThreadSnapshot } from "@rakazo/contracts";
-import { channelMessageSender, otherAuthor } from "@rakazo/core";
+import type { AgentSkillCatalogEntry, Bot, Group, ThreadSnapshot } from "@stewie/contracts";
+import { channelMessageSender, otherAuthor } from "@stewie/core";
 import type { ComponentProps } from "react";
 import type { ArtifactTarget } from "../../../lib/pages/artifact-open";
 import type { Panel } from "../right-panel-state";

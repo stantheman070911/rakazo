@@ -1,4 +1,4 @@
-import type { Routine, RoutineEmailSenders } from "@rakazo/contracts";
+import type { Routine, RoutineEmailSenders } from "@stewie/contracts";
 import { isEndOfZonedDay, wallClock, zonedDateTime, zonedEndDateTime } from "../primitives/time.js";
 import type { CronPreset } from "./schedule.js";
 import { isOneShotRoutineCrons, presetFromCron } from "./schedule.js";

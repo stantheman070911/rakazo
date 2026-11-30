@@ -1,13 +1,13 @@
-import type { AgentRunRequest, SecretStore } from "@rakazo/adapter-kit";
+import type { AgentRunRequest, SecretStore } from "@stewie/adapter-kit";
 import type {
   ModelRole,
   ModelRoleChoice,
   ModelRoleSettings,
   SettingsScope,
-} from "@rakazo/contracts";
-import { backupChoiceKey, modelRoleConnectionId, usableModelId } from "@rakazo/contracts";
-import type { PrismaClient } from "@rakazo/db";
-import { appliedModelRole, organizationModelConnectionIn, runAsSystem } from "@rakazo/db";
+} from "@stewie/contracts";
+import { backupChoiceKey, modelRoleConnectionId, usableModelId } from "@stewie/contracts";
+import type { PrismaClient } from "@stewie/db";
+import { appliedModelRole, organizationModelConnectionIn, runAsSystem } from "@stewie/db";
 import { resolveAutoReviewChecker } from "../approvals/auto-review.js";
 import { approvedModelCreditOffering, modelCreditOfferings } from "../model-credits/offerings.js";
 import type { SavedDeploymentModel } from "./deployment-model.js";

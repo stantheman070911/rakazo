@@ -1,8 +1,8 @@
-import type { SecretStore } from "@rakazo/adapter-kit";
-import type { BotSecretDestination } from "@rakazo/contracts";
-import { commandVariableName, commandVariableProblem } from "@rakazo/contracts";
-import { mapConcurrent } from "@rakazo/core";
-import type { Prisma, PrismaClient } from "@rakazo/db";
+import type { SecretStore } from "@stewie/adapter-kit";
+import type { BotSecretDestination } from "@stewie/contracts";
+import { commandVariableName, commandVariableProblem } from "@stewie/contracts";
+import { mapConcurrent } from "@stewie/core";
+import type { Prisma, PrismaClient } from "@stewie/db";
 import { isCommandCredential } from "../bot-secret-destination.js";
 import type { BotSecretScope, VaultItemUse } from "./vault-access.js";
 import {

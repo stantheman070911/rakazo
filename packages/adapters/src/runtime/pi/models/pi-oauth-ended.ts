@@ -1,8 +1,8 @@
 import type {
   AnalyticsModelSignInEndReason,
   AnalyticsModelSignInErrorClass,
-} from "@rakazo/contracts";
-import { MODEL_SIGN_IN_EXPIRED_ERROR } from "@rakazo/contracts";
+} from "@stewie/contracts";
+import { MODEL_SIGN_IN_EXPIRED_ERROR } from "@stewie/contracts";
 
 /** Kept with a sign-in whose steps are measured: the app it began in and which try it is. */
 export type PiOAuthMeasure = { surface?: string; attempt: number };

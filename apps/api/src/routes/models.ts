@@ -3,8 +3,8 @@ import {
   isSignInRetryRequest,
   isTransientModelError,
   SecretStoreUnavailableError,
-} from "@rakazo/adapter-kit";
-import type { CatalogReads, PiOAuthPersist } from "@rakazo/adapters";
+} from "@stewie/adapter-kit";
+import type { CatalogReads, PiOAuthPersist } from "@stewie/adapters";
 import {
   assertModelProviderAllowed,
   compatibleEndpointPreset,
@@ -24,17 +24,17 @@ import {
   storedOpenAiCompatibleProbeKey,
   subscriptionSignInChoice,
   UNAVAILABLE_MODEL_FOR_AUTH_MESSAGE,
-} from "@rakazo/adapters";
-import type { Actor, ModelCredential, ThinkingLevel } from "@rakazo/contracts";
+} from "@stewie/adapters";
+import type { Actor, ModelCredential, ThinkingLevel } from "@stewie/contracts";
 import {
   backupChoiceKey,
   ConnectionSetupError,
   canonicalPiProviderId,
   OPENAI_COMPATIBLE_PROVIDER_ID,
   usableModelId,
-} from "@rakazo/contracts";
-import { ClientError, clampCatalogThinkingLevel } from "@rakazo/core";
-import type { PrismaClient } from "@rakazo/db";
+} from "@stewie/contracts";
+import { ClientError, clampCatalogThinkingLevel } from "@stewie/core";
+import type { PrismaClient } from "@stewie/db";
 import {
   appliedModelRole,
   defaultModelCredentialCandidates,
@@ -50,9 +50,9 @@ import {
   updateModelRole,
   withTransactionRetry,
   writeModelRole,
-} from "@rakazo/db";
-import { getLogger } from "@rakazo/logging";
-import { markExpectedFailure } from "@rakazo/logging/hono";
+} from "@stewie/db";
+import { getLogger } from "@stewie/logging";
+import { markExpectedFailure } from "@stewie/logging/hono";
 import {
   assertCompatibleDefaultChange,
   disconnectedModelChoices,

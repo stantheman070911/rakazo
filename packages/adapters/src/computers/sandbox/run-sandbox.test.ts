@@ -1,5 +1,5 @@
-import type { ComputerRef } from "@rakazo/adapter-kit";
-import type { PrismaClient } from "@rakazo/db";
+import type { ComputerRef } from "@stewie/adapter-kit";
+import type { PrismaClient } from "@stewie/db";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DockerSandboxProvider } from "../../providers/computer/docker/docker-sandbox.js";
 import { ComputerBrowserProvider } from "../screens/computer-browser.js";

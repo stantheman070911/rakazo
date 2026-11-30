@@ -1,5 +1,5 @@
-import type { SecretStore } from "@rakazo/adapter-kit";
-import type { LoginField, LoginSecretValue, PurchaseCardField } from "@rakazo/contracts";
+import type { SecretStore } from "@stewie/adapter-kit";
+import type { LoginField, LoginSecretValue, PurchaseCardField } from "@stewie/contracts";
 import {
   authenticatorKey,
   BotSecretAuth,
@@ -9,9 +9,9 @@ import {
   decodeLoginSecret,
   OneTimeCodeTarget,
   sameLoginFieldLabel,
-} from "@rakazo/contracts";
-import type { PrismaClient } from "@rakazo/db";
-import { runLoginKind } from "@rakazo/db";
+} from "@stewie/contracts";
+import type { PrismaClient } from "@stewie/db";
+import { runLoginKind } from "@stewie/db";
 import { z } from "zod";
 import {
   isCommandCredential,

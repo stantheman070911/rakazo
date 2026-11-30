@@ -1,5 +1,5 @@
-import type { ListSearchOptions } from "@rakazo/core";
-import { listSearch } from "@rakazo/core";
+import type { ListSearchOptions } from "@stewie/core";
+import { listSearch } from "@stewie/core";
 import { useEffect, useEffectEvent, useState } from "react";
 
 /**

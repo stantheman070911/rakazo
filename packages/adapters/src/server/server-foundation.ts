@@ -3,9 +3,9 @@ import type {
   ProductAnalytics,
   RealtimeFanout,
   SecretStore,
-} from "@rakazo/adapter-kit";
-import { resolveMeetingSigningKey } from "@rakazo/core/node/secrets-guard";
-import type { PrismaClient, ThreadEvents } from "@rakazo/db";
+} from "@stewie/adapter-kit";
+import { resolveMeetingSigningKey } from "@stewie/core/node/secrets-guard";
+import type { PrismaClient, ThreadEvents } from "@stewie/db";
 import {
   createThreadEvents,
   describeRowSecurity,
@@ -14,8 +14,8 @@ import {
   rowSecurityWarning,
   timeZoneWarning,
   verifyContentKeys,
-} from "@rakazo/db";
-import { bestEffort, getLogger } from "@rakazo/logging";
+} from "@stewie/db";
+import { bestEffort, getLogger } from "@stewie/logging";
 import { createProductAnalytics } from "../analytics/product-analytics.js";
 import { meetingCalendarScope } from "../meetings/calendar/calendar-notifications.js";
 import { MeetingCalendarService } from "../meetings/calendar/calendar-service.js";

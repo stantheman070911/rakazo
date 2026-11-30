@@ -1,8 +1,8 @@
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import type { UsageBreakdown, UsageBreakdownInput, UsageSummary } from "@rakazo/contracts";
-import type { PrismaClient } from "@rakazo/db";
+import type { UsageBreakdown, UsageBreakdownInput, UsageSummary } from "@stewie/contracts";
+import type { PrismaClient } from "@stewie/db";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { sessionCookieHeader } from "../index.js";
 import { asSystem } from "../system-db.js";
@@ -23,10 +23,10 @@ describeBreakdown("usage.breakdown", () => {
   let prisma: PrismaClient;
   let stop: () => Promise<void>;
   const stamp = Date.now();
-  const dataDir = mkdtempSync(path.join(tmpdir(), "rakazo-usage-breakdown-"));
+  const dataDir = mkdtempSync(path.join(tmpdir(), "stewie-usage-breakdown-"));
 
   beforeAll(async () => {
-    const { createApp } = await import("@rakazo/api/app");
+    const { createApp } = await import("@stewie/api/app");
     const handles = await createApp({
       databaseUrl: process.env.DATABASE_URL!,
       dataDir,
@@ -48,7 +48,7 @@ describeBreakdown("usage.breakdown", () => {
   afterEach(() => vi.useRealTimers());
 
   it("attributes usage to bots, counts a run once across its subagents and honours every filter", async () => {
-    const cookie = await signup(app, `usage-breakdown-${stamp}@rakazo.test`, "Breakdown");
+    const cookie = await signup(app, `usage-breakdown-${stamp}@stewie.test`, "Breakdown");
     const create = (name: string) =>
       rpc<{ id: string }>(app, cookie, "bots/create", {
         name,
@@ -113,7 +113,7 @@ describeBreakdown("usage.breakdown", () => {
     });
     await rpc(app, cookie, "bots/remove", { botId: gone.id, deleteMemories: false });
 
-    const other = await signup(app, `usage-breakdown-other-${stamp}@rakazo.test`, "Other");
+    const other = await signup(app, `usage-breakdown-other-${stamp}@stewie.test`, "Other");
     const otherBot = await rpc<{ id: string }>(app, other, "bots/create", {
       name: "Elsewhere",
       title: "",
@@ -307,7 +307,7 @@ describeBreakdown("usage.breakdown", () => {
   }, 150000);
 
   it("splits usage by the routine that started each run", async () => {
-    const cookie = await signup(app, `usage-breakdown-routine-${stamp}@rakazo.test`, "Routines");
+    const cookie = await signup(app, `usage-breakdown-routine-${stamp}@stewie.test`, "Routines");
     const bot = await rpc<{ id: string }>(app, cookie, "bots/create", {
       name: "Brief",
       title: "",
@@ -398,7 +398,7 @@ describeBreakdown("usage.breakdown", () => {
   });
 
   it("counts own-key media in cost and models without making token totals unknown", async () => {
-    const cookie = await signup(app, `usage-media-${stamp}@rakazo.test`, "Media");
+    const cookie = await signup(app, `usage-media-${stamp}@stewie.test`, "Media");
     const bot = await rpc<{ id: string }>(app, cookie, "bots/create", {
       name: "Painter",
       title: "",
@@ -454,7 +454,7 @@ describeBreakdown("usage.breakdown", () => {
   ])("cuts today and day buckets at midnight in %s", async (timezone, hours) => {
     vi.setSystemTime(new Date("2026-01-31T09:59:30.000Z"));
     const offset = hours * 60 * 60 * 1000;
-    const cookie = await signup(app, `usage-breakdown-tz-${stamp}-${hours}@rakazo.test`, "Zoned");
+    const cookie = await signup(app, `usage-breakdown-tz-${stamp}-${hours}@stewie.test`, "Zoned");
     const bot = await rpc<{ id: string }>(app, cookie, "bots/create", {
       name: "Zoned",
       title: "",

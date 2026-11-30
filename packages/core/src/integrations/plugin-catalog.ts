@@ -3,8 +3,8 @@ import type {
   ConnectionCatalogItem,
   PluginMarketplaceEntry,
   PluginPart,
-} from "@rakazo/contracts";
-import { PluginPartSchema } from "@rakazo/contracts";
+} from "@stewie/contracts";
+import { PluginPartSchema } from "@stewie/contracts";
 import { catalogItemKey } from "./connection-catalog.js";
 
 export const PLUGIN_CATEGORIES = [

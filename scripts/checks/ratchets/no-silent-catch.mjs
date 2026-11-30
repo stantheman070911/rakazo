@@ -1,5 +1,5 @@
 export const message =
-  'Do not discard a rejection silently. When the failure really is ignorable, use bestEffort("<what was attempted>", promise) from @rakazo/logging (@rakazo/logging/best-effort in web code), which logs it; if the caller needs to know it failed, handle or propagate the error.';
+  'Do not discard a rejection silently. When the failure really is ignorable, use bestEffort("<what was attempted>", promise) from @stewie/logging (@stewie/logging/best-effort in web code), which logs it; if the caller needs to know it failed, handle or propagate the error.';
 
 export const include = [
   "{packages/{adapters,db,auth,memory},apps/{api,worker},infra/sandboxes/supervisor}/src/**/*.{ts,tsx,mts,js,mjs,cjs}",

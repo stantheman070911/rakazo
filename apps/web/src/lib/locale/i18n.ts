@@ -10,7 +10,7 @@ export async function bootstrapI18n(): Promise<void> {
   let messages: CatalogMessages = {};
   try {
     ({ messages } = await importChunk(
-      () => import("@rakazo/i18n/locales/en/messages.po") as Promise<{ messages: CatalogMessages }>,
+      () => import("@stewie/i18n/locales/en/messages.po") as Promise<{ messages: CatalogMessages }>,
     ));
   } catch {
     // Start with an empty catalog rather than not at all.

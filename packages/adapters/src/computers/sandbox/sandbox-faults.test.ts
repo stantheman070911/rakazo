@@ -1,4 +1,4 @@
-import type { PortableFile, SandboxProvider, StreamedPortableFile } from "@rakazo/adapter-kit";
+import type { PortableFile, SandboxProvider, StreamedPortableFile } from "@stewie/adapter-kit";
 import { beforeEach, describe, expect, it } from "vitest";
 import {
   fakeBoatProvider as fakeBoat,

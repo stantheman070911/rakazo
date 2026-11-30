@@ -7,7 +7,7 @@ import type {
   VoiceInfo,
   VoiceModelInfo,
   VoiceStatus,
-} from "@rakazo/contracts";
+} from "@stewie/contracts";
 import {
   DEFAULT_COMPATIBLE_STT_MODEL,
   DEFAULT_COMPATIBLE_TTS_MODEL,
@@ -16,9 +16,9 @@ import {
   remainingVoiceDraftEdits,
   savedVoiceTranscriptionVocabulary,
   voiceConnectionForm,
-} from "@rakazo/contracts";
-import { fetchFresh } from "@rakazo/core/query";
-import { bestEffort } from "@rakazo/logging/best-effort";
+} from "@stewie/contracts";
+import { fetchFresh } from "@stewie/core/query";
+import { bestEffort } from "@stewie/logging/best-effort";
 import {
   Button,
   Dialog,
@@ -32,7 +32,7 @@ import {
   OptionSelect,
   Spinner,
   Switch,
-} from "@rakazo/ui-web";
+} from "@stewie/ui-web";
 import { useQueryClient } from "@tanstack/react-query";
 import { Play, XIcon } from "lucide-react";
 import { useEffect, useId, useMemo, useRef, useState } from "react";

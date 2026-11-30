@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 
 export function NotFoundPage() {
   return (
-    <div className="flex min-h-full flex-col bg-background" data-rakazo-surface="not-found">
+    <div className="flex min-h-full flex-col bg-background" data-stewie-surface="not-found">
       <div className="h-12 shrink-0" aria-hidden="true" />
       <main className="flex flex-1 flex-col items-center justify-center gap-8 px-5 pb-[90px] text-center">
         <div className="flex size-20 items-center justify-center gap-3 rounded-full bg-primary sm:size-24">

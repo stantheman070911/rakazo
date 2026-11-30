@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
-import type { AuditEvent } from "@rakazo/contracts";
-import { deferred, flush } from "@rakazo/core/test-async";
+import type { AuditEvent } from "@stewie/contracts";
+import { deferred, flush } from "@stewie/core/test-async";
 import type { ReactNode } from "react";
 import { act, useState } from "react";
 import type { Root } from "react-dom/client";
@@ -31,7 +31,7 @@ vi.mock("../../lib/query/rpc", () => ({
   rpc: { audit: { events: api.events }, organizations: {} },
   selectedSpaceId: () => "space-1",
   withSpaceHeaders: (_init: unknown, spaceId: string | null = "space-1") =>
-    new Headers(spaceId ? { "x-rakazo-space-id": spaceId } : {}),
+    new Headers(spaceId ? { "x-stewie-space-id": spaceId } : {}),
   clearSpaceSelection: vi.fn(),
   selectSpace: vi.fn(),
   recheckSessionOnUnauthorized: api.recheckSession,
@@ -258,7 +258,7 @@ it("exports the log with the Space header", async () => {
     async () =>
       new Response("{}\n", {
         headers: {
-          "content-disposition": 'attachment; filename="rakazo-audit-log-2026-01-01.jsonl"',
+          "content-disposition": 'attachment; filename="stewie-audit-log-2026-01-01.jsonl"',
         },
       }),
   );
@@ -276,7 +276,7 @@ it("exports the log with the Space header", async () => {
 
   const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
   expect(url).toBe("/api/audit-events/export");
-  expect(new Headers(init.headers).get("x-rakazo-space-id")).toBe("space-1");
+  expect(new Headers(init.headers).get("x-stewie-space-id")).toBe("space-1");
   vi.unstubAllGlobals();
   click.mockRestore();
 });
@@ -339,7 +339,7 @@ it("reads and exports through the organization's own Space, not the one selected
   await act(async () => exportButton.click());
   await vi.waitFor(() => expect(anchorClick).toHaveBeenCalled());
   const [, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
-  expect(new Headers(init.headers).get("x-rakazo-space-id")).toBe("space-own");
+  expect(new Headers(init.headers).get("x-stewie-space-id")).toBe("space-own");
   vi.unstubAllGlobals();
   anchorClick.mockRestore();
 });

@@ -1,5 +1,5 @@
-import type { ToolSearchHit, ToolSearchRequest } from "@rakazo/adapter-kit";
-import { bestEffort } from "@rakazo/logging";
+import type { ToolSearchHit, ToolSearchRequest } from "@stewie/adapter-kit";
+import { bestEffort } from "@stewie/logging";
 import { catalogEntryScore } from "../lazy-tool-catalog.js";
 
 /** Where find_tool looks beyond the tools a run lists: connected tools, apps, paid services. */

@@ -7,7 +7,7 @@ import {
   speechLocaleTag,
   VOICE_RESPONSE_TIMEOUT_MS,
   withAbort,
-} from "@rakazo/core";
+} from "@stewie/core";
 import { browserLocale } from "../locale/ui-locale.js";
 import { selectedSpaceId, withSpaceHeaders } from "../query/rpc.js";
 import { errorText, voiceAccountErrorText } from "../query/user-error.js";

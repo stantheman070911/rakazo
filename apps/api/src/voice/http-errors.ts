@@ -1,12 +1,12 @@
 import { ORPCError } from "@orpc/server";
-import { VoiceAccountError } from "@rakazo/adapter-kit";
-import { NoVoiceConfigured, VoiceProviderRefusedError } from "@rakazo/adapters";
-import type { VoiceAccountErrorCode } from "@rakazo/contracts";
-import { ConnectionSetupError } from "@rakazo/contracts";
-import { ClientError } from "@rakazo/core";
-import { IsolationError } from "@rakazo/db";
-import { getLogContext, getLogger } from "@rakazo/logging";
-import { markExpectedFailure } from "@rakazo/logging/hono";
+import { VoiceAccountError } from "@stewie/adapter-kit";
+import { NoVoiceConfigured, VoiceProviderRefusedError } from "@stewie/adapters";
+import type { VoiceAccountErrorCode } from "@stewie/contracts";
+import { ConnectionSetupError } from "@stewie/contracts";
+import { ClientError } from "@stewie/core";
+import { IsolationError } from "@stewie/db";
+import { getLogContext, getLogger } from "@stewie/logging";
+import { markExpectedFailure } from "@stewie/logging/hono";
 import type { Context } from "hono";
 import { clientErrorStatus } from "../client-error-status.js";
 

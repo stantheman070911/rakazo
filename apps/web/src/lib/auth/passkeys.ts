@@ -1,6 +1,6 @@
 import { t } from "@lingui/core/macro";
-import { hostMatchesPasskeyRpId } from "@rakazo/core";
 import { WebAuthnAbortService } from "@simplewebauthn/browser";
+import { hostMatchesPasskeyRpId } from "@stewie/core";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { authErrorText } from "../query/user-error";
 import { fetchAuthCapabilities } from "./auth-capabilities";

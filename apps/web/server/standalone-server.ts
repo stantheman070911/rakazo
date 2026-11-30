@@ -8,7 +8,7 @@ import https from "node:https";
 import path from "node:path";
 import { pipeline } from "node:stream/promises";
 import { pathToFileURL } from "node:url";
-import { createServiceLogger } from "@rakazo/logging";
+import { createServiceLogger } from "@stewie/logging";
 import { forwardsToApi, hostAllowed } from "./api-proxy.js";
 import { appendForwardedFor } from "./forwarded-for.js";
 import { CONTENT_TYPES } from "./missing-asset.js";
@@ -135,7 +135,7 @@ function forwardRequests(api: string): Middleware {
 export function createWebServer(root: string, env: NodeJS.ProcessEnv): http.Server {
   const settings = webServerSettings(
     (name) => env[name],
-    createServiceLogger({ service: "rakazo-web" }),
+    createServiceLogger({ service: "stewie-web" }),
   );
   const dist = path.join(root, "dist");
   const chain: Middleware[] = [];

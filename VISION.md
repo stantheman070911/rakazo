@@ -1,6 +1,6 @@
 # Vision
 
-Rakazo lets people own AI teammates that persist, use computers, and finish work beyond a single chat, without giving up their choice of models, infrastructure, or where their data lives. It owns one thing: the durable home where each teammate's identity, conversation, memory, routines and computer stay available over time.
+Stewie lets people own AI teammates that persist, use computers, and finish work beyond a single chat, without giving up their choice of models, infrastructure, or where their data lives. It owns one thing: the durable home where each teammate's identity, conversation, memory, routines and computer stay available over time.
 
 ## Persistent teammates, not disposable chats
 
@@ -28,4 +28,4 @@ Spaces are authorization boundaries: chats, files, memory, computers and integra
 
 ## Scope
 
-Rakazo is not a model provider, a hosted-only service, a general VM manager, a visual workflow builder or a CI system, and it does not isolate data a user deliberately sends to a trusted host or third party. [PRODUCT.md](PRODUCT.md) defines behavior by capability. A change fits when it strengthens persistent useful work, ownership, safe autonomy or calm interaction without weakening a boundary; resist one that adds lock-in, exposes internal machinery as user burden, weakens isolation, or adds capability without a durable place in a bot's work.
+Stewie is not a model provider, a hosted-only service, a general VM manager, a visual workflow builder or a CI system, and it does not isolate data a user deliberately sends to a trusted host or third party. [PRODUCT.md](PRODUCT.md) defines behavior by capability. A change fits when it strengthens persistent useful work, ownership, safe autonomy or calm interaction without weakening a boundary; resist one that adds lock-in, exposes internal machinery as user burden, weakens isolation, or adds capability without a durable place in a bot's work.

@@ -1,5 +1,5 @@
-import { routineWakeupJob } from "@rakazo/adapter-kit";
-import { ONCE_ROUTINE_CRON } from "@rakazo/core";
+import { routineWakeupJob } from "@stewie/adapter-kit";
+import { ONCE_ROUTINE_CRON } from "@stewie/core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   ROUTINE_CHAT_TRIGGER_NOTE,

@@ -1,9 +1,9 @@
 import { useLingui } from "@lingui/react/macro";
-import type { Bot, ThinkingLevel } from "@rakazo/contracts";
-import { botModelPick, botModelState, modelOptionKey } from "@rakazo/core";
-import { localizeModelEntry } from "@rakazo/i18n/model-provider";
-import { thinkingLevelLabel } from "@rakazo/i18n/thinking-level";
-import { Command, CommandGroup, CommandItem, CommandList, Kbd, toast } from "@rakazo/ui-web";
+import type { Bot, ThinkingLevel } from "@stewie/contracts";
+import { botModelPick, botModelState, modelOptionKey } from "@stewie/core";
+import { localizeModelEntry } from "@stewie/i18n/model-provider";
+import { thinkingLevelLabel } from "@stewie/i18n/thinking-level";
+import { Command, CommandGroup, CommandItem, CommandList, Kbd, toast } from "@stewie/ui-web";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 import { useSave, useSpaceQueries } from "../../../lib/query/query";

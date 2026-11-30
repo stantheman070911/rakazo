@@ -1,8 +1,8 @@
 import { createHash, timingSafeEqual } from "node:crypto";
-import { hasActiveComputerControl } from "@rakazo/adapters";
-import { openScreenCapability, SCREEN_TARGET_ENDPOINT } from "@rakazo/core/node/screen-capability";
-import type { PrismaClient } from "@rakazo/db";
-import { runAsSystem } from "@rakazo/db";
+import { hasActiveComputerControl } from "@stewie/adapters";
+import { openScreenCapability, SCREEN_TARGET_ENDPOINT } from "@stewie/core/node/screen-capability";
+import type { PrismaClient } from "@stewie/db";
+import { runAsSystem } from "@stewie/db";
 import type { Hono } from "hono";
 import { requestBodyLimit } from "../http/request-body-limit.js";
 

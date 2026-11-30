@@ -1,16 +1,16 @@
-import type { JobPublisher, SecretStore } from "@rakazo/adapter-kit";
-import { SecretStoreUnavailableError } from "@rakazo/adapter-kit";
-import type { InboundSource } from "@rakazo/adapters";
+import type { JobPublisher, SecretStore } from "@stewie/adapter-kit";
+import { SecretStoreUnavailableError } from "@stewie/adapter-kit";
+import type { InboundSource } from "@stewie/adapters";
 import {
   inboundDeliveryClientNonce,
   inboundRoutineModelPin,
   isPermanentDecryptFailure,
   wakeRun,
-} from "@rakazo/adapters";
-import type { MessageBlock } from "@rakazo/contracts";
-import { inboundRoutineBlock } from "@rakazo/core";
-import type { PrismaClient, SendUserMessageInput } from "@rakazo/db";
-import { accountDeactivated, SpaceDeletionInProgressError } from "@rakazo/db";
+} from "@stewie/adapters";
+import type { MessageBlock } from "@stewie/contracts";
+import { inboundRoutineBlock } from "@stewie/core";
+import type { PrismaClient, SendUserMessageInput } from "@stewie/db";
+import { accountDeactivated, SpaceDeletionInProgressError } from "@stewie/db";
 import type { Context } from "hono";
 
 export const WEBHOOK_MAX_BODY_BYTES = 64 * 1024;

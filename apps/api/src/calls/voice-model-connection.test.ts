@@ -1,8 +1,8 @@
-import { VoiceAccountError } from "@rakazo/adapter-kit";
-import * as adapters from "@rakazo/adapters";
-import type { Actor } from "@rakazo/contracts";
-import * as db from "@rakazo/db";
-import { createLogger, createTestSink, installLogger } from "@rakazo/logging";
+import { VoiceAccountError } from "@stewie/adapter-kit";
+import * as adapters from "@stewie/adapters";
+import type { Actor } from "@stewie/contracts";
+import * as db from "@stewie/db";
+import { createLogger, createTestSink, installLogger } from "@stewie/logging";
 import { Hono } from "hono";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { VoiceDeps } from "./voice.js";
@@ -260,7 +260,7 @@ describe("accountVoiceCatalog", () => {
   });
 
   it("offers neither connections nor a sign-in for a model provider the deployment refuses", async () => {
-    vi.stubEnv("RAKAZO_MODEL_PROVIDER_ALLOWLIST", "openrouter");
+    vi.stubEnv("STEWIE_MODEL_PROVIDER_ALLOWLIST", "openrouter");
     for (const credentials of [[], [xaiModelCredential]]) {
       const xai = (await catalogFor(credentials)).find((entry) => entry.id === "xai");
       expect(xai).toBeDefined();

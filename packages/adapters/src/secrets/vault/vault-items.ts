@@ -1,10 +1,10 @@
-import type { SecretStore } from "@rakazo/adapter-kit";
+import type { SecretStore } from "@stewie/adapter-kit";
 import type {
   CardSecretValue,
   LoginSecretValue,
   VaultPolicy,
   VaultPreview,
-} from "@rakazo/contracts";
+} from "@stewie/contracts";
 import {
   BotSecretAuth,
   cardExpiry,
@@ -13,10 +13,10 @@ import {
   decodeCardSecret,
   decodeContactSecret,
   decodeLoginSecret,
-} from "@rakazo/contracts";
-import { mapConcurrent } from "@rakazo/core";
-import type { PrismaClient } from "@rakazo/db";
-import { getLogger } from "@rakazo/logging";
+} from "@stewie/contracts";
+import { mapConcurrent } from "@stewie/core";
+import type { PrismaClient } from "@stewie/db";
+import { getLogger } from "@stewie/logging";
 import {
   botSecretToolView,
   canonicalSecretValue,

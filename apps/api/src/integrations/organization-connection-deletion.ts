@@ -1,4 +1,4 @@
-import { connectionCleanupJob } from "@rakazo/adapter-kit";
+import { connectionCleanupJob } from "@stewie/adapter-kit";
 import {
   CONNECTION_CLEANUP_BACKUP_MS,
   connectionProviderWhere,
@@ -8,10 +8,10 @@ import {
   providerScopeKey,
   readHostedSignIn,
   retryConnectionCleanup,
-} from "@rakazo/adapters";
-import type { HeldLease } from "@rakazo/db";
-import { assertLeaseHeld } from "@rakazo/db";
-import { bestEffort } from "@rakazo/logging";
+} from "@stewie/adapters";
+import type { HeldLease } from "@stewie/db";
+import { assertLeaseHeld } from "@stewie/db";
+import { bestEffort } from "@stewie/logging";
 import type { RouterDeps } from "../router.js";
 
 export async function cleanOrganizationConnections(

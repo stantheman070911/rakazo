@@ -1,11 +1,11 @@
-import type { ConnectorTool, ToolBatch } from "@rakazo/adapter-kit";
-import type { AskReceipt, MessageBlock, RoutineUpdateApproval } from "@rakazo/contracts";
+import type { ConnectorTool, ToolBatch } from "@stewie/adapter-kit";
+import type { AskReceipt, MessageBlock, RoutineUpdateApproval } from "@stewie/contracts";
 import {
   BOT_INSTRUCTIONS_MAX_LENGTH,
   draftBatchEntry,
   OutgoingDraft,
   TEAM_CHAT_RULES_MAX_LENGTH,
-} from "@rakazo/contracts";
+} from "@stewie/contracts";
 import {
   batchActions,
   CARD_TITLE_ESCAPED_CHARACTERS,
@@ -16,8 +16,8 @@ import {
   sanitizeMessagingLabel,
   sliceWellFormed,
   toolAllowsStandingApproval,
-} from "@rakazo/core";
-import { urlSite } from "@rakazo/core/egress";
+} from "@stewie/core";
+import { urlSite } from "@stewie/core/egress";
 
 export const MAX_APPROVAL_SUMMARY_LENGTH = 500;
 export const MAX_APPROVAL_DETAIL_LENGTH = 4_000;

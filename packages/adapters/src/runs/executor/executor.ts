@@ -1,7 +1,7 @@
-import { DEFAULT_CONTEXT_STRATEGY } from "@rakazo/adapter-kit";
-import type { ThreadEvents } from "@rakazo/db";
-import { retryWhileDatabaseUnavailable } from "@rakazo/db";
-import { bestEffort } from "@rakazo/logging";
+import { DEFAULT_CONTEXT_STRATEGY } from "@stewie/adapter-kit";
+import type { ThreadEvents } from "@stewie/db";
+import { retryWhileDatabaseUnavailable } from "@stewie/db";
+import { bestEffort } from "@stewie/logging";
 import { createBrowserProvider } from "../../browser/browser-provider-factory.js";
 import { createMediaGenerationProvider } from "../../media/media-generation-factory.js";
 import { createPaidServiceProvider } from "../../payments/paid-services-factory.js";

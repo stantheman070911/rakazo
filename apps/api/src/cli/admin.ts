@@ -5,14 +5,14 @@ import {
   PostgresRealtimeFanout,
   unwrapEnvFromKeyManager,
   withSecretPersistence,
-} from "@rakazo/adapters";
-import { ClientError } from "@rakazo/core";
+} from "@stewie/adapters";
+import { ClientError } from "@stewie/core";
 import {
   createDb,
   installAuditEventStore,
   installSecurityEventStore,
   runAsSystem,
-} from "@rakazo/db";
+} from "@stewie/db";
 import { loadEnv } from "../env.js";
 import { AdminCommandError } from "./admin/admin-command.js";
 import { ADMIN_USAGE, formatAdminResult, parseAdminArgs } from "./admin/commands.js";

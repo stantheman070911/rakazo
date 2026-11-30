@@ -1,10 +1,10 @@
-import type { AgentRunRequest } from "@rakazo/adapter-kit";
-import { isModelCredentialRejected } from "@rakazo/adapter-kit";
-import type { ModelRoleChoice } from "@rakazo/contracts";
-import { creditOfferingFromConnectionId, modelRoleConnectionId } from "@rakazo/contracts";
-import { MISSING_MODEL_RUN_ERROR, MODEL_ACCESS_REQUIRED_RUN_ERROR } from "@rakazo/core";
-import { memberHasModelAccess } from "@rakazo/db";
-import { getLogger } from "@rakazo/logging";
+import type { AgentRunRequest } from "@stewie/adapter-kit";
+import { isModelCredentialRejected } from "@stewie/adapter-kit";
+import type { ModelRoleChoice } from "@stewie/contracts";
+import { creditOfferingFromConnectionId, modelRoleConnectionId } from "@stewie/contracts";
+import { MISSING_MODEL_RUN_ERROR, MODEL_ACCESS_REQUIRED_RUN_ERROR } from "@stewie/core";
+import { memberHasModelAccess } from "@stewie/db";
+import { getLogger } from "@stewie/logging";
 import { HostedModelCreditsRequiredError } from "../../models/credits/model-credit-observer.js";
 import type { SavedDeploymentModel } from "../../models/deployment-model.js";
 import type { DeploymentModelDefaults } from "../../models/model-roles.js";

@@ -1,9 +1,9 @@
-import type { AgentRunModel } from "@rakazo/adapter-kit";
-import { isModelCredentialRejected } from "@rakazo/adapter-kit";
-import { modelRoleConnectionId } from "@rakazo/contracts";
-import type { PrismaClient } from "@rakazo/db";
-import { appliedModelRole } from "@rakazo/db";
-import { getLogger } from "@rakazo/logging";
+import type { AgentRunModel } from "@stewie/adapter-kit";
+import { isModelCredentialRejected } from "@stewie/adapter-kit";
+import { modelRoleConnectionId } from "@stewie/contracts";
+import type { PrismaClient } from "@stewie/db";
+import { appliedModelRole } from "@stewie/db";
+import { getLogger } from "@stewie/logging";
 import { PINNED_PROVIDER_NOT_CONNECTED } from "../models/model-selection.js";
 import { isTerminalModelSetupError } from "../runs/turn/run-model.js";
 import { restoreTurnCheckpoint } from "../runs/turn/turn-checkpoint.js";

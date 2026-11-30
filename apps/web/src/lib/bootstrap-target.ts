@@ -1,5 +1,5 @@
-import type { AppBootstrap } from "@rakazo/contracts";
-import { isReservedAppSegment } from "@rakazo/core";
+import type { AppBootstrap } from "@stewie/contracts";
+import { isReservedAppSegment } from "@stewie/core";
 
 export function initialBootstrapTarget(path: string) {
   const pathname = path.split(/[?#]/)[0] ?? "";

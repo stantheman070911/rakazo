@@ -1,6 +1,6 @@
-import type { EffectiveApprovalTarget, SettingsScope } from "@rakazo/contracts";
-import { APPROVAL_RULES_CHANGED } from "@rakazo/contracts";
-import { ClientError, toolAllowsStandingApproval } from "@rakazo/core";
+import type { EffectiveApprovalTarget, SettingsScope } from "@stewie/contracts";
+import { APPROVAL_RULES_CHANGED } from "@stewie/contracts";
+import { ClientError, toolAllowsStandingApproval } from "@stewie/core";
 import type { PrismaClient } from "../database/client.js";
 import { Prisma } from "../database/client.js";
 import { lockSpaceSettings, settingsTarget } from "../spaces/space-settings.js";

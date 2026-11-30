@@ -3,14 +3,14 @@ import type {
   JobQueueOrder,
   MessagingInboundMessage,
   SandboxProvider,
-} from "@rakazo/adapter-kit";
+} from "@stewie/adapter-kit";
 import {
   MESSAGING_INBOUND_SETTLE_MAX_ATTACHMENTS,
   messagingInboundSettleJobKey,
   messagingInboundSettleQueue,
   teamChatEngageJobKey,
-} from "@rakazo/adapter-kit";
-import type { MessagingDelivery, OutboundLane } from "@rakazo/adapters";
+} from "@stewie/adapter-kit";
+import type { MessagingDelivery, OutboundLane } from "@stewie/adapters";
 import {
   filesNotReceivedReply,
   inboundArrivalTime,
@@ -22,10 +22,10 @@ import {
   sealSettleText,
   stoppedSince,
   wakeRun,
-} from "@rakazo/adapters";
-import type { MessageBlock } from "@rakazo/contracts";
-import { ATTACHMENT_MAX_COUNT, isAttachmentAudioMimeType } from "@rakazo/contracts";
-import type { MessagingCommand } from "@rakazo/core";
+} from "@stewie/adapters";
+import type { MessageBlock } from "@stewie/contracts";
+import { ATTACHMENT_MAX_COUNT, isAttachmentAudioMimeType } from "@stewie/contracts";
+import type { MessagingCommand } from "@stewie/core";
 import {
   abortableDelay,
   displayName,
@@ -34,14 +34,14 @@ import {
   parseMessagingCommand,
   promptTextForAttachments,
   sanitizeMessagingLabel,
-} from "@rakazo/core";
+} from "@stewie/core";
 import type {
   MessagingIdentityRequest,
   Prisma,
   PrismaClient,
   ProvisionedMessagingIdentity,
   ThreadEvents,
-} from "@rakazo/db";
+} from "@stewie/db";
 import {
   accountDeactivated,
   createThreadMessage,
@@ -51,8 +51,8 @@ import {
   SendClaimLostError,
   SpaceDeletionInProgressError,
   THREAD_LOCK_TRANSACTION_OPTIONS,
-} from "@rakazo/db";
-import { bestEffort, getLogger } from "@rakazo/logging";
+} from "@stewie/db";
+import { bestEffort, getLogger } from "@stewie/logging";
 import {
   cancelThreadRuns,
   finishThreadStop,
@@ -1518,7 +1518,7 @@ async function handleChannelEvent(
           idempotencyKey: `intro:${channel.id}`,
           kind: "intro",
           threadId: channel.threadId,
-          body: "Hi. This line hosts Rakazo personal agents. Some people in this group haven't messaged it yet; send any message to this line first if you want your own agent here.",
+          body: "Hi. This line hosts Stewie personal agents. Some people in this group haven't messaged it yet; send any message to this line first if you want your own agent here.",
         },
       ]);
       await tx.messagingChannel.update({
@@ -1618,7 +1618,7 @@ async function queueInvite(
     idempotencyKey,
     kind: "dm",
     identityId: identity.id,
-    body: `"${name}" was linked to your Rakazo agent. Reply YES to let your agent join the conversation there, or NO to stay out.`,
+    body: `"${name}" was linked to your Stewie agent. Reply YES to let your agent join the conversation there, or NO to stay out.`,
   });
   return true;
 }

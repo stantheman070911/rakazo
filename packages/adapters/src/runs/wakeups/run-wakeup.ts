@@ -8,16 +8,16 @@ import type {
   JobWorkerHost,
   QueuedAhead,
   RealtimeFanout,
-} from "@rakazo/adapter-kit";
-import { dispatchBackgroundJob } from "@rakazo/adapter-kit";
-import type { DatabaseOutage, Prisma, PrismaClient } from "@rakazo/db";
+} from "@stewie/adapter-kit";
+import { dispatchBackgroundJob } from "@stewie/adapter-kit";
+import type { DatabaseOutage, Prisma, PrismaClient } from "@stewie/db";
 import {
   databaseOutage,
   endTakeoverWaits,
   isTooManyDatabaseConnections,
   runAsSystem,
-} from "@rakazo/db";
-import { getLogger, runCorrelatedJob } from "@rakazo/logging";
+} from "@stewie/db";
+import { getLogger, runCorrelatedJob } from "@stewie/logging";
 import type { Pool } from "pg";
 import { RunExecutionHost } from "../lifecycle/run-execution.js";
 import { findRunRecoveryBlockers } from "../lifecycle/run-recovery.js";

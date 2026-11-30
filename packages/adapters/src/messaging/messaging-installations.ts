@@ -4,11 +4,11 @@ import type {
   MessagingInstallationStore,
   MessagingInstallProvider,
   SecretStore,
-} from "@rakazo/adapter-kit";
-import { MessagingInstallRefusedError } from "@rakazo/adapter-kit";
-import type { Actor, MessagingInstallationSummary } from "@rakazo/contracts";
-import type { PrismaClient } from "@rakazo/db";
-import { IsolationError, isUniqueViolation, runAsSystem } from "@rakazo/db";
+} from "@stewie/adapter-kit";
+import { MessagingInstallRefusedError } from "@stewie/adapter-kit";
+import type { Actor, MessagingInstallationSummary } from "@stewie/contracts";
+import type { PrismaClient } from "@stewie/db";
+import { IsolationError, isUniqueViolation, runAsSystem } from "@stewie/db";
 import { credentialDigest } from "../secrets/credential-digest.js";
 import type { SecretCleanup, SecretCleanupDeps } from "../secrets/secret-cleanup.js";
 import {

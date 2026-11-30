@@ -5,7 +5,7 @@ import type {
   ConnectorTool,
   ManagedConnectorProvider,
   PaidService,
-} from "@rakazo/adapter-kit";
+} from "@stewie/adapter-kit";
 import { describe, expect, it, vi } from "vitest";
 import { selectBuiltinToolsForRun } from "../../runs/tools/run-tool-selection.js";
 import { findTools, partitionTools } from "../builtin-tool-bridge.js";

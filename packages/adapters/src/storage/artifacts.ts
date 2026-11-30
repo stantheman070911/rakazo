@@ -3,15 +3,15 @@ import { constants } from "node:fs";
 import type { FileHandle } from "node:fs/promises";
 import { mkdir, open, readdir, rename, rm, stat } from "node:fs/promises";
 import path from "node:path";
-import type { AdapterContext, ArtifactPut, ArtifactStore } from "@rakazo/adapter-kit";
-import type { ContentKeyRing } from "@rakazo/db";
+import type { AdapterContext, ArtifactPut, ArtifactStore } from "@stewie/adapter-kit";
+import type { ContentKeyRing } from "@stewie/db";
 import {
   artifactKeyId,
   ContentDecryptionError,
   isSealedArtifact,
   openArtifact,
   sealArtifact,
-} from "@rakazo/db";
+} from "@stewie/db";
 
 const O_NOFOLLOW = constants.O_NOFOLLOW ?? 0;
 const CREATE_FLAGS = constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL | O_NOFOLLOW;

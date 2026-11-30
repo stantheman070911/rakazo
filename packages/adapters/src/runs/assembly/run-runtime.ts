@@ -10,23 +10,23 @@ import type {
   MessagingSurface,
   SecretStore,
   WorkspaceExportLimits,
-} from "@rakazo/adapter-kit";
-import type { LabFeature } from "@rakazo/contracts";
+} from "@stewie/adapter-kit";
+import type { LabFeature } from "@stewie/contracts";
 import {
   attachmentCountFromEnv,
   availableChatApps,
   messagingProviderName,
   phoneCallSettings,
   uploadSizeFromEnv,
-} from "@rakazo/core";
-import { resolveEncryptionKey } from "@rakazo/core/node/secrets-guard";
-import type { PrismaClient, ThreadEvents } from "@rakazo/db";
+} from "@stewie/core";
+import { resolveEncryptionKey } from "@stewie/core/node/secrets-guard";
+import type { PrismaClient, ThreadEvents } from "@stewie/db";
 import {
   chatHistoryRetentionDays,
   createChatHistoryPruner,
   createSecurityEventPruner,
   securityEventRetentionDays,
-} from "@rakazo/db";
+} from "@stewie/db";
 import { cliModelRuntime } from "../../cli-models/runtime.js";
 import { reconcileCloudAgents } from "../../cloud-agents/cloud-agent-service.js";
 import { createIdleComputerSweeper } from "../../computers/computer-idle.js";

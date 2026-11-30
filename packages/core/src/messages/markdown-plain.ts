@@ -1,4 +1,4 @@
-import { decodeHtmlEntities } from "@rakazo/contracts";
+import { decodeHtmlEntities } from "@stewie/contracts";
 
 const PAYLOAD_MARK = "\uE000";
 /**

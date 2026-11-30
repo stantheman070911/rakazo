@@ -1,11 +1,11 @@
-import { taskCallbackRootKey } from "@rakazo/adapters";
-import type { Auth } from "@rakazo/auth";
-import { mcpOAuthConfig } from "@rakazo/auth/mcp-oauth-config";
-import type { PublicTask } from "@rakazo/contracts";
-import { CreateTaskInputSchema, TaskMessageInputSchema } from "@rakazo/contracts";
-import { ClientError } from "@rakazo/core";
-import type { PrismaClient } from "@rakazo/db";
-import { getLogger } from "@rakazo/logging";
+import { taskCallbackRootKey } from "@stewie/adapters";
+import type { Auth } from "@stewie/auth";
+import { mcpOAuthConfig } from "@stewie/auth/mcp-oauth-config";
+import type { PublicTask } from "@stewie/contracts";
+import { CreateTaskInputSchema, TaskMessageInputSchema } from "@stewie/contracts";
+import { ClientError } from "@stewie/core";
+import type { PrismaClient } from "@stewie/db";
+import { getLogger } from "@stewie/logging";
 import type { Context, Hono } from "hono";
 import type * as z from "zod";
 import { requestBodyLimit } from "../http/request-body-limit.js";
@@ -67,7 +67,7 @@ function withCaller(
       };
     }
     return c.json(answer.body, answer.status as 400, {
-      ...(answer.status === 401 ? { "www-authenticate": 'Bearer realm="rakazo"' } : {}),
+      ...(answer.status === 401 ? { "www-authenticate": 'Bearer realm="stewie"' } : {}),
       ...(answer.retryAfterSeconds ? { "retry-after": String(answer.retryAfterSeconds) } : {}),
     });
   };
@@ -159,7 +159,7 @@ export function mountPublicApiRoutes(app: Hono, access: BotAccess) {
       access.assertCanFollow(caller);
       const started = await access.createTask(caller, { bot: request.model, text });
       const created = Math.floor(Date.now() / 1000);
-      const headers = { "x-rakazo-task-id": started.task.id };
+      const headers = { "x-stewie-task-id": started.task.id };
       if (!request.stream) {
         // Past this, the answer so far is returned; the task goes on and the chat shows the rest.
         const task = await access.waitForTask(
@@ -265,7 +265,7 @@ export async function prepareMcpAuthorization(
 ) {
   const config = mcpOAuthConfig(webOrigin, authUrl);
   if (!config) return undefined;
-  const { mcpOAuthAccess, mcpOAuthPlugins } = await import("@rakazo/auth/mcp-oauth");
+  const { mcpOAuthAccess, mcpOAuthPlugins } = await import("@stewie/auth/mcp-oauth");
   return {
     plugins: mcpOAuthPlugins(config, prisma),
     access: (auth: Auth) => mcpOAuthAccess(auth, prisma, config),

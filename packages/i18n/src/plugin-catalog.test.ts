@@ -1,5 +1,5 @@
 import { i18n } from "@lingui/core";
-import { PLUGIN_CATEGORIES } from "@rakazo/core";
+import { PLUGIN_CATEGORIES } from "@stewie/core";
 import { expect, it } from "vitest";
 import { mcpServerStatusLabel, pluginCategoryLabel } from "./plugin-catalog";
 

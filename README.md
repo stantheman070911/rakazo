@@ -1,8 +1,8 @@
-# Rakazo (Lean Core)
+# Stewie
 
 Persistent AI teammates with their own memory, routines and computer, running on your own server with your own models.
 
-This is a trimmed fork of [Rakazo](https://github.com/elie222/rakazo) that keeps the load-bearing core: the web app, API, worker, Postgres and Docker computers. The mobile and desktop apps are removed; [AUDIT_REPORT.md](AUDIT_REPORT.md) tracks what is left to cut.
+Stewie is a trimmed fork of [Rakazo](https://github.com/elie222/rakazo) that keeps the load-bearing core: the web app, API, worker, Postgres and Docker computers. The mobile and desktop apps are removed; [AUDIT_REPORT.md](AUDIT_REPORT.md) tracks what is left to cut.
 
 ## Features
 

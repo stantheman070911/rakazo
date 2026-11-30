@@ -1,5 +1,5 @@
-import { AI_DISCLOSURE_VERSION } from "@rakazo/contracts";
-import { flush } from "@rakazo/core/test-async";
+import { AI_DISCLOSURE_VERSION } from "@stewie/contracts";
+import { flush } from "@stewie/core/test-async";
 import { afterEach, expect, it, vi } from "vitest";
 import {
   cancelVoiceConsent,

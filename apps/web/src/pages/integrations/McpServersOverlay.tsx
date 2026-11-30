@@ -1,14 +1,14 @@
 import { t } from "@lingui/core/macro";
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
-import type { BotMcpServer, McpServer } from "@rakazo/contracts";
-import { MCP_OAUTH_CLIENT_REQUIRED } from "@rakazo/contracts";
+import type { BotMcpServer, McpServer } from "@stewie/contracts";
+import { MCP_OAUTH_CLIENT_REQUIRED } from "@stewie/contracts";
 import {
   connectionSharingOrganization,
   isRetryableError,
   organizationOfSpace,
   sameMcpServerAccess,
-} from "@rakazo/core";
-import { fetchFresh, writeSaved } from "@rakazo/core/query";
+} from "@stewie/core";
+import { fetchFresh, writeSaved } from "@stewie/core/query";
 import {
   Button,
   Dialog,
@@ -22,7 +22,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
   toast,
-} from "@rakazo/ui-web";
+} from "@stewie/ui-web";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Ellipsis, Plus, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";

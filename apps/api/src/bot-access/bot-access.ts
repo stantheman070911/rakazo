@@ -1,20 +1,20 @@
 import { randomUUID } from "node:crypto";
 import { createRouterClient, ORPCError, onError } from "@orpc/server";
-import type { JobPublisher } from "@rakazo/adapter-kit";
-import { taskCallbackJob } from "@rakazo/adapter-kit";
+import type { JobPublisher } from "@stewie/adapter-kit";
+import { taskCallbackJob } from "@stewie/adapter-kit";
 import {
   apiKeyStillGrants,
   assertCallbackUrl,
   readPublicTask,
   taskCallbackSecret,
-} from "@rakazo/adapters";
-import type { Auth } from "@rakazo/auth";
-import type { McpOAuthGrant } from "@rakazo/auth/mcp-oauth";
-import type { Actor, PublicBot, PublicTask } from "@rakazo/contracts";
-import { taskSettled } from "@rakazo/contracts";
-import { ClientError, deadlineSignal } from "@rakazo/core";
-import type { PrismaClient } from "@rakazo/db";
-import { runAsSystem, runAsTenant } from "@rakazo/db";
+} from "@stewie/adapters";
+import type { Auth } from "@stewie/auth";
+import type { McpOAuthGrant } from "@stewie/auth/mcp-oauth";
+import type { Actor, PublicBot, PublicTask } from "@stewie/contracts";
+import { taskSettled } from "@stewie/contracts";
+import { ClientError, deadlineSignal } from "@stewie/core";
+import type { PrismaClient } from "@stewie/db";
+import { runAsSystem, runAsTenant } from "@stewie/db";
 import { clientErrorStatus } from "../client-error-status.js";
 import type { createRouter } from "../router.js";
 import { handleRpcError } from "../rpc-errors.js";

@@ -3,10 +3,10 @@ import type {
   ArtifactStore,
   ComputerRef,
   SandboxProvider,
-} from "@rakazo/adapter-kit";
-import type { MessageBlock } from "@rakazo/contracts";
-import { ATTACHMENT_MAX_COUNT } from "@rakazo/contracts";
-import type { PrismaClient } from "@rakazo/db";
+} from "@stewie/adapter-kit";
+import type { MessageBlock } from "@stewie/contracts";
+import { ATTACHMENT_MAX_COUNT } from "@stewie/contracts";
+import type { PrismaClient } from "@stewie/db";
 import { describe, expect, it, vi } from "vitest";
 import {
   attachWorkspaceFileToThread,

@@ -1,43 +1,43 @@
-# Rakazo CLI
+# Stewie CLI
 
-Chat with your [Rakazo](https://rakazo.com) bots and delegate tasks from a terminal or script.
+Chat with your [Stewie](https://github.com/stantheman070911/stewie) bots and delegate tasks from a terminal or script.
 
 ## Install
 
 Requires Node.js 24 or later.
 
 ```sh
-npm install --global @rakazo/cli
+npm install --global @stewie/cli
 ```
 
-## Connect to Rakazo
+## Connect to Stewie
 
-In Rakazo, open **Settings → API keys** and create a key. Run `rakazo login`
-and enter your Rakazo server URL and API key when prompted.
+In Stewie, open **Settings → API keys** and create a key. Run `stewie login`
+and enter your Stewie server URL and API key when prompted.
 
 ```sh
-rakazo login
-rakazo bots
+stewie login
+stewie bots
 ```
 
 ## Chat and delegate tasks
 
-Use a bot's exact name or the ID shown by `rakazo bots`. The examples use a bot
+Use a bot's exact name or the ID shown by `stewie bots`. The examples use a bot
 named `Research`.
 
 ```sh
-rakazo chat Research "Summarize this week's release notes"
-rakazo task create Research "Compare these three vendors and report back"
-rakazo task get TASK_ID
-rakazo task wait TASK_ID
-rakazo task send TASK_ID "Include pricing in the comparison"
+stewie chat Research "Summarize this week's release notes"
+stewie task create Research "Compare these three vendors and report back"
+stewie task get TASK_ID
+stewie task wait TASK_ID
+stewie task send TASK_ID "Include pricing in the comparison"
 ```
 
-Replace `TASK_ID` with the ID printed by `rakazo task create`. Add `--wait` to
+Replace `TASK_ID` with the ID printed by `stewie task create`. Add `--wait` to
 `task create` or `task send` to wait in the same command. Add `--json` to bot,
 chat, or task commands for machine-readable output. For scripts, set
-`RAKAZO_URL` and `RAKAZO_API_KEY` to override the saved login.
+`STEWIE_URL` and `STEWIE_API_KEY` to override the saved login.
 
-Run `rakazo --help` for command options. See the
-[Rakazo API documentation](https://github.com/elie222/rakazo/blob/main/docs/bot-api.md)
+Run `stewie --help` for command options. See the
+[Stewie API documentation](https://github.com/stantheman070911/stewie/blob/main/docs/bot-api.md)
 for more on authentication, tasks, and callbacks.

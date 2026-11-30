@@ -1,16 +1,16 @@
-import type { SecretStore } from "@rakazo/adapter-kit";
-import type { BotSecretDestination, LoginField } from "@rakazo/contracts";
+import type { SecretStore } from "@stewie/adapter-kit";
+import type { BotSecretDestination, LoginField } from "@stewie/contracts";
 import {
   authenticatorKey,
   BotSecretAuth,
   decodeCardSecret,
   decodeLoginSecret,
   ONE_TIME_CODE_MIN_LENGTH,
-} from "@rakazo/contracts";
-import { mapConcurrent } from "@rakazo/core";
-import type { PrismaClient } from "@rakazo/db";
-import { ContentDecryptionError, ciphertextKeyId } from "@rakazo/db";
-import { getLogger } from "@rakazo/logging";
+} from "@stewie/contracts";
+import { mapConcurrent } from "@stewie/core";
+import type { PrismaClient } from "@stewie/db";
+import { ContentDecryptionError, ciphertextKeyId } from "@stewie/db";
+import { getLogger } from "@stewie/logging";
 import { credentialHeader, percentEncoded } from "../bot-secret-destination.js";
 import type { BotSecretScope } from "./vault-access.js";
 import { VAULT_UNLOCK_CONCURRENCY, vaultFields, vaultRow } from "./vault-access.js";

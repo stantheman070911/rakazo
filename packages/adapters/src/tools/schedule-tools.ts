@@ -1,13 +1,13 @@
-import type { ConnectorProvider, JobPublisher, SecretStore } from "@rakazo/adapter-kit";
-import { routineJobKey, routineWakeupJob } from "@rakazo/adapter-kit";
-import type { ChatPreferencesPatch, RoutineWatch } from "@rakazo/contracts";
+import type { ConnectorProvider, JobPublisher, SecretStore } from "@stewie/adapter-kit";
+import { routineJobKey, routineWakeupJob } from "@stewie/adapter-kit";
+import type { ChatPreferencesPatch, RoutineWatch } from "@stewie/contracts";
 import {
   ROUTINE_NAME_MAX_LENGTH,
   ROUTINE_WATCH_MIN_MINUTES,
   RoutineEmailSendersSchema,
   RoutineWatchSchema,
   TimeZoneSchema,
-} from "@rakazo/contracts";
+} from "@stewie/contracts";
 import {
   cronFromPreset,
   isOneShotRoutineCron,
@@ -18,10 +18,10 @@ import {
   unevenInterval,
   wallClock,
   zonedDateTime,
-} from "@rakazo/core";
-import type { PrismaClient, ThreadEvents } from "@rakazo/db";
-import { Prisma, runAsSystemInTransaction } from "@rakazo/db";
-import { getLogger } from "@rakazo/logging";
+} from "@stewie/core";
+import type { PrismaClient, ThreadEvents } from "@stewie/db";
+import { Prisma, runAsSystemInTransaction } from "@stewie/db";
+import { getLogger } from "@stewie/logging";
 import {
   newRoutineEnd,
   routineEndError,

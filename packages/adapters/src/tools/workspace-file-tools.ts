@@ -1,11 +1,11 @@
 import path from "node:path";
-import type { AdapterContext, ComputerRef, SandboxProvider } from "@rakazo/adapter-kit";
-import { isSandboxProviderOutage, SandboxFileTooLargeError } from "@rakazo/adapter-kit";
-import type { ComputerMode } from "@rakazo/contracts";
-import { ATTACHMENT_MAX_BYTES } from "@rakazo/contracts";
-import { inferAttachmentMimeType, redactSecrets } from "@rakazo/core";
-import { PLOT_TOOL_GUIDE, searchChartCatalog } from "@rakazo/core/plot-catalog";
-import { getLogger } from "@rakazo/logging";
+import type { AdapterContext, ComputerRef, SandboxProvider } from "@stewie/adapter-kit";
+import { isSandboxProviderOutage, SandboxFileTooLargeError } from "@stewie/adapter-kit";
+import type { ComputerMode } from "@stewie/contracts";
+import { ATTACHMENT_MAX_BYTES } from "@stewie/contracts";
+import { inferAttachmentMimeType, redactSecrets } from "@stewie/core";
+import { PLOT_TOOL_GUIDE, searchChartCatalog } from "@stewie/core/plot-catalog";
+import { getLogger } from "@stewie/logging";
 import {
   displayBotWorkspacePath,
   resolveBotWorkspacePath,

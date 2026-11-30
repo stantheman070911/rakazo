@@ -1,4 +1,4 @@
-import type { PageComment, PageImages, PageReview, PageSectionAnchor } from "@rakazo/contracts";
+import type { PageComment, PageImages, PageReview, PageSectionAnchor } from "@stewie/contracts";
 import { newClientId } from "../primitives/client-id.js";
 
 type PageCommentDraft = Pick<PageComment, "version" | "body"> & PageSectionAnchor;

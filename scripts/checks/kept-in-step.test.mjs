@@ -30,9 +30,9 @@ test("the supervisor refuses a page browser request with the code adapters recog
 test("Kubernetes computers use the published Compose image repository", () => {
   const [image] = capture(
     "infra/compose/docker-compose.images.yml",
-    /^ {4}image: (\$\{RAKAZO_COMPUTER_IMAGE:-[^}]+\}:\$\{RAKAZO_COMPUTER_IMAGE_TAG:-[^}]+\})$/m,
+    /^ {4}image: (\$\{STEWIE_COMPUTER_IMAGE:-[^}]+\}:\$\{STEWIE_COMPUTER_IMAGE_TAG:-[^}]+\})$/m,
   )
-    .match(/:-([^}]+)\}:\$\{RAKAZO_COMPUTER_IMAGE_TAG:-([^}]+)\}/)
+    .match(/:-([^}]+)\}:\$\{STEWIE_COMPUTER_IMAGE_TAG:-([^}]+)\}/)
     .slice(1);
   assert.equal(
     // Source/main deployments retain their development channel; published installs use stable.

@@ -1,12 +1,12 @@
-import type { MemoryProviderDescriptor, ProviderSettingsField } from "@rakazo/contracts";
-import { MemoryProviderDescriptorSchema } from "@rakazo/contracts";
+import type { MemoryProviderDescriptor, ProviderSettingsField } from "@stewie/contracts";
+import { MemoryProviderDescriptorSchema } from "@stewie/contracts";
 import {
   initialSettingsValues,
   keepsSavedSecrets,
   settingsFormReady,
   settingsSubmission,
   visibleSettingsFields,
-} from "@rakazo/core";
+} from "@stewie/core";
 import { describe, expect, it } from "vitest";
 import { isReservedHonchoPeerId } from "../providers/memory/honcho/honcho-memory-provider.js";
 import {
@@ -255,12 +255,12 @@ describe("memory provider descriptors", () => {
     expect(editing.fill({ endpoint: "https://other.example.test/mcp" }).ready()).toBe(false);
   });
 
-  it("offers a user peer only inside a named workspace, and never one of Rakazo's own", () => {
+  it("offers a user peer only inside a named workspace, and never one of Stewie's own", () => {
     const connecting = form("honcho");
     expect(connecting.shown("apiKey")).toMatchObject({ label: "API key", placeholder: "hch-…" });
     expect(connecting.shown("workspaceId")).toMatchObject({
       label: "Workspace",
-      placeholder: "rakazo-<space>",
+      placeholder: "stewie-<space>",
       advanced: true,
     });
     expect(connecting.shown("userPeerId")).toBeUndefined();
@@ -268,15 +268,15 @@ describe("memory provider descriptors", () => {
     connecting.fill({ apiKey: "hch-test-key", workspaceId: "team-notes" });
     expect(connecting.shown("userPeerId")).toMatchObject({
       label: "User peer",
-      description: "Recall from this peer; save to Rakazo’s own peers.",
+      description: "Recall from this peer; save to Stewie’s own peers.",
     });
     expect(connecting.ready()).toBe(true);
 
-    for (const peer of ["bot-123", "rakazo-shared"]) {
+    for (const peer of ["bot-123", "stewie-shared"]) {
       expect(isReservedHonchoPeerId(peer)).toBe(true);
       expect(connecting.fill({ userPeerId: peer }).ready()).toBe(false);
       expect(() => assertMemoryProviderSettings("honcho", connecting.sends().settings)).toThrow(
-        "rakazo-shared and IDs starting with bot- are reserved for Rakazo.",
+        "stewie-shared and IDs starting with bot- are reserved for Stewie.",
       );
     }
     for (const value of ["has space", "slash/id", "a".repeat(513)]) {

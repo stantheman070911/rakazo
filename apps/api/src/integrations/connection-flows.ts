@@ -3,9 +3,9 @@ import type {
   AdapterContext,
   BackgroundJobPayloads,
   ManagedConnectorProvider,
-} from "@rakazo/adapter-kit";
-import { ConnectorAuthUnavailableError, connectionCleanupJob } from "@rakazo/adapter-kit";
-import type { ConnectionOwner } from "@rakazo/adapters";
+} from "@stewie/adapter-kit";
+import { ConnectorAuthUnavailableError, connectionCleanupJob } from "@stewie/adapter-kit";
+import type { ConnectionOwner } from "@stewie/adapters";
 import {
   advisoryLock,
   authorizationInUse,
@@ -24,19 +24,19 @@ import {
   providerScopeKey,
   readHostedSignIn,
   settleRevokedHostedSignIn,
-} from "@rakazo/adapters";
-import type { Actor } from "@rakazo/contracts";
-import { ClientError, connectionLabelFrom, matchFeaturedConnectorId } from "@rakazo/core";
-import { normalizedHttpUrl } from "@rakazo/core/egress";
-import type { Prisma } from "@rakazo/db";
+} from "@stewie/adapters";
+import type { Actor } from "@stewie/contracts";
+import { ClientError, connectionLabelFrom, matchFeaturedConnectorId } from "@stewie/core";
+import { normalizedHttpUrl } from "@stewie/core/egress";
+import type { Prisma } from "@stewie/db";
 import {
   IsolationError,
   lockOrganizationSpaces,
   ProviderTransactionBusyError,
   recordSecurityEvent,
   runAsSystem,
-} from "@rakazo/db";
-import { getLogger } from "@rakazo/logging";
+} from "@stewie/db";
+import { getLogger } from "@stewie/logging";
 import { connectionCreatedEvent } from "../auth/security-audit.js";
 import type { RouterDeps } from "../router.js";
 import {

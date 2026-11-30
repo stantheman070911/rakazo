@@ -1,28 +1,28 @@
-import type { ConnectorCatalogItem } from "@rakazo/adapter-kit";
+import type { ConnectorCatalogItem } from "@stewie/adapter-kit";
 import {
   connectedContext,
   isLazyCatalogControlRoute,
   loadOrganizationReconnectCheck,
   planLiveConnectionSync,
   sanitizeIntegrationError,
-} from "@rakazo/adapters";
-import type { Actor } from "@rakazo/contracts";
-import type { AppPermissionTool } from "@rakazo/core";
+} from "@stewie/adapters";
+import type { Actor } from "@stewie/contracts";
+import type { AppPermissionTool } from "@stewie/core";
 import {
   appToolApprovalKey,
   availableChatApps,
   deadlineSignal,
   isAvailableChatApp,
   withAbort,
-} from "@rakazo/core";
-import type { Prisma } from "@rakazo/db";
+} from "@stewie/core";
+import type { Prisma } from "@stewie/db";
 import {
   connectionIn,
   IsolationError,
   managedOrganizationId,
   recordSecurityEvent,
-} from "@rakazo/db";
-import { bestEffort, getLogger } from "@rakazo/logging";
+} from "@stewie/db";
+import { bestEffort, getLogger } from "@stewie/logging";
 import { connectionCreatedEvent } from "../auth/security-audit.js";
 import {
   completeConnection,

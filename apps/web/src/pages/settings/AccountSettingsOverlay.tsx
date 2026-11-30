@@ -4,7 +4,7 @@ import type {
   AccountSecurity,
   BotAvatarSet,
   SignInProvider,
-} from "@rakazo/contracts";
+} from "@stewie/contracts";
 import {
   accountDisplay,
   displayName,
@@ -12,7 +12,7 @@ import {
   MAX_PASSWORD_LENGTH,
   MIN_PASSWORD_LENGTH,
   sameTimeZone,
-} from "@rakazo/core";
+} from "@stewie/core";
 import {
   Button,
   Field,
@@ -23,7 +23,7 @@ import {
   Switch,
   ToggleGroup,
   ToggleGroupItem,
-} from "@rakazo/ui-web";
+} from "@stewie/ui-web";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useId, useState } from "react";
 import { AccountAccess, LinkSsoRow } from "../../components/account/AccountAccess";
@@ -331,8 +331,8 @@ export function GeneralSettingsPanels({
                   <ToggleGroupItem value="organic">
                     <Trans>Original</Trans>
                   </ToggleGroupItem>
-                  <ToggleGroupItem value="rakazo">
-                    <Trans>Rakazo</Trans>
+                  <ToggleGroupItem value="stewie">
+                    <Trans>Stewie</Trans>
                   </ToggleGroupItem>
                 </ToggleGroup>
                 {botStyleError ? (

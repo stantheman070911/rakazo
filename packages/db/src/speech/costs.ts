@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import type { VoiceUsage } from "@rakazo/adapter-kit";
-import { ClientError } from "@rakazo/core";
+import type { VoiceUsage } from "@stewie/adapter-kit";
+import { ClientError } from "@stewie/core";
 import { speechAllowancePlan } from "../billing/sandbox-allowance.js";
 import type { PrismaClient } from "../database/client.js";
 import { currentDbContext, runAsSystem } from "../database/row-security.js";

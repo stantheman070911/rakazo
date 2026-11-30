@@ -1,9 +1,9 @@
 import type { OAuthCredential } from "@earendil-works/pi-ai";
-import type { SecretStore } from "@rakazo/adapter-kit";
-import type { PlanLimits, PlanLimitWindow } from "@rakazo/contracts";
-import { readBoundedJsonResponse } from "@rakazo/core";
-import type { PrismaClient } from "@rakazo/db";
-import { bestEffort } from "@rakazo/logging";
+import type { SecretStore } from "@stewie/adapter-kit";
+import type { PlanLimits, PlanLimitWindow } from "@stewie/contracts";
+import { readBoundedJsonResponse } from "@stewie/core";
+import type { PrismaClient } from "@stewie/db";
+import { bestEffort } from "@stewie/logging";
 import {
   modelProviderAllowed,
   modelProviderAllowlist,
@@ -129,7 +129,7 @@ const READERS: Record<string, Reader> = {
         await getJson(fetchImpl, "https://chatgpt.com/backend-api/wham/usage", {
           authorization: `Bearer ${credential.access}`,
           "chatgpt-account-id": accountId,
-          originator: "rakazo",
+          originator: "stewie",
         }),
       );
     },

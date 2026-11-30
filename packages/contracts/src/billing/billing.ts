@@ -120,7 +120,7 @@ export function creditAmountChoices(current: HeldCreditAmount): HeldCreditAmount
 /** Where checkout returns: the mobile app's in-app browser instead of the web app. */
 export const BillingClientSchema = z.literal("mobile").optional();
 /** The deep link the API sends a mobile checkout back to; it closes the in-app browser. */
-export const MOBILE_BILLING_CALLBACK_URL = "rakazo://billing";
+export const MOBILE_BILLING_CALLBACK_URL = "stewie://billing";
 
 export const BILLING_CANCELLATION_REASONS = [
   "too_expensive",
@@ -134,7 +134,8 @@ export const BILLING_CANCELLATION_REASONS = [
 ] as const;
 export type BillingCancellationReason = (typeof BILLING_CANCELLATION_REASONS)[number];
 
-export const SELF_HOST_URL = "https://rakazo.com/docs/self-host";
+export const SELF_HOST_URL =
+  "https://github.com/stantheman070911/stewie/blob/main/docs/self-host.md";
 
 export const BillingStatusSchema = z.object({
   funding: z.enum(["byok", "credits"]).nullable().optional(),

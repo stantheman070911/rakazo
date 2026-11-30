@@ -2,11 +2,11 @@ import { randomBytes } from "node:crypto";
 import { mkdir, mkdtemp, readdir, readFile, rm, stat, utimes, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import type { PortableFile, SandboxProvider, StreamedPortableFile } from "@rakazo/adapter-kit";
-import { WorkspaceTooLargeError } from "@rakazo/adapter-kit";
-import { deferred } from "@rakazo/core/test-async";
-import type { PrismaClient, SpaceKeyRecord, SpaceKeyStore } from "@rakazo/db";
-import { ContentDecryptionError, ContentKeyRing, LocalKeyProvider } from "@rakazo/db";
+import type { PortableFile, SandboxProvider, StreamedPortableFile } from "@stewie/adapter-kit";
+import { WorkspaceTooLargeError } from "@stewie/adapter-kit";
+import { deferred } from "@stewie/core/test-async";
+import type { PrismaClient, SpaceKeyRecord, SpaceKeyStore } from "@stewie/db";
+import { ContentDecryptionError, ContentKeyRing, LocalKeyProvider } from "@stewie/db";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   checkpointComputerWorkspace,
@@ -185,7 +185,7 @@ function memoryRing() {
 }
 
 async function setup(homeKeys = ["bot-1"]) {
-  const root = await mkdtemp(path.join(tmpdir(), "rakazo-object-homes-"));
+  const root = await mkdtemp(path.join(tmpdir(), "stewie-object-homes-"));
   dirs.push(root);
   const rows: ComputerRow[] = homeKeys.map((homeKey, index) => ({
     id: `computer-${index + 1}`,
@@ -209,7 +209,7 @@ async function setup(homeKeys = ["bot-1"]) {
   const store = new ObjectAgentHomeStore(root, storage, records);
   /** Another API or worker host: same bucket and database, its own empty cache. */
   const otherHost = async () => {
-    const otherRoot = await mkdtemp(path.join(tmpdir(), "rakazo-object-homes-"));
+    const otherRoot = await mkdtemp(path.join(tmpdir(), "stewie-object-homes-"));
     dirs.push(otherRoot);
     return new ObjectAgentHomeStore(otherRoot, storage, records);
   };
@@ -223,7 +223,7 @@ function keptObjects(versions: readonly VersionRow[]) {
 
 /** A sandbox export staged for `commit`. */
 async function staged(files: Record<string, string>) {
-  const dir = await mkdtemp(path.join(tmpdir(), "rakazo-object-staging-"));
+  const dir = await mkdtemp(path.join(tmpdir(), "stewie-object-staging-"));
   dirs.push(dir);
   for (const [name, content] of Object.entries(files)) {
     await mkdir(path.dirname(path.join(dir, name)), { recursive: true });
@@ -1214,7 +1214,7 @@ describe("the local cache of object-backed homes", () => {
   });
 
   it("moves a local save into place instead of copying it", async () => {
-    const root = await mkdtemp(path.join(tmpdir(), "rakazo-local-homes-"));
+    const root = await mkdtemp(path.join(tmpdir(), "stewie-local-homes-"));
     dirs.push(root);
     const store = new LocalAgentHomeStore(root);
     const { sandbox } = remoteSandbox(async function* () {
@@ -1375,7 +1375,7 @@ describe("the local cache of object-backed homes", () => {
     const now = Date.now();
     const old = new Date(now - 60 * 60_000);
     const leftovers = [
-      path.join(root, "staging", "rakazo-workspace-dead"),
+      path.join(root, "staging", "stewie-workspace-dead"),
       path.join(root, "homes", ".bot-1.staging-dead"),
     ];
     for (const dir of leftovers) {

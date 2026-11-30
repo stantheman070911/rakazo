@@ -1,15 +1,15 @@
-import type { BackgroundJob, BackgroundJobPayloads } from "@rakazo/adapter-kit";
+import type { BackgroundJob, BackgroundJobPayloads } from "@stewie/adapter-kit";
 import {
   BillingEmulator,
   createLifecycleEmailSender,
   EmailEmulator,
   LIFECYCLE_EMAIL_GAP_MS,
-} from "@rakazo/adapters";
-import { writeEmailCopyDir } from "@rakazo/auth/test-email-copy";
-import type { Actor } from "@rakazo/contracts";
-import { LIFECYCLE_EMAIL_KINDS } from "@rakazo/contracts";
-import type { PrismaClient } from "@rakazo/db";
-import { asSystem, billingAccountForOrganization, claimProductEmail, createDb } from "@rakazo/db";
+} from "@stewie/adapters";
+import { writeEmailCopyDir } from "@stewie/auth/test-email-copy";
+import type { Actor } from "@stewie/contracts";
+import { LIFECYCLE_EMAIL_KINDS } from "@stewie/contracts";
+import type { PrismaClient } from "@stewie/db";
+import { asSystem, billingAccountForOrganization, claimProductEmail, createDb } from "@stewie/db";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createBillingService } from "../billing/billing.js";
 import {

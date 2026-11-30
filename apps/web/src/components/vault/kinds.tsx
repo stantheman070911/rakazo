@@ -1,9 +1,9 @@
 import { useLingui } from "@lingui/react/macro";
-import { useLinkFavicon } from "@rakazo/chat-ui/web";
-import type { BotSecretMetadata, VaultKind } from "@rakazo/contracts";
-import { vaultItemSubtitle } from "@rakazo/contracts";
-import { registrableDomain } from "@rakazo/core/egress";
-import { cn } from "@rakazo/ui-web";
+import { useLinkFavicon } from "@stewie/chat-ui/web";
+import type { BotSecretMetadata, VaultKind } from "@stewie/contracts";
+import { vaultItemSubtitle } from "@stewie/contracts";
+import { registrableDomain } from "@stewie/core/egress";
+import { cn } from "@stewie/ui-web";
 import type { LucideIcon } from "lucide-react";
 import { Braces, CreditCard, KeyRound, MapPin, SquareTerminal } from "lucide-react";
 

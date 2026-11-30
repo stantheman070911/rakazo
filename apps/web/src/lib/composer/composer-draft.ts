@@ -1,10 +1,10 @@
-import type { ComposerMentionBinding } from "@rakazo/core";
-import { createKeyedListeners, validateComposerMentionBindings } from "@rakazo/core";
+import type { ComposerMentionBinding } from "@stewie/core";
+import { createKeyedListeners, validateComposerMentionBindings } from "@stewie/core";
 
-export const COMPOSER_DRAFT_STORAGE_PREFIX = "rakazo.composerDraft.";
-const COMPOSER_BINDINGS_STORAGE_PREFIX = "rakazo.composerBindings.";
-const COMPOSER_NONCE_STORAGE_PREFIX = "rakazo.composerNonce.";
-const LEGACY_COMPOSER_SEND_STORAGE_PREFIX = "rakazo.composerSend.";
+export const COMPOSER_DRAFT_STORAGE_PREFIX = "stewie.composerDraft.";
+const COMPOSER_BINDINGS_STORAGE_PREFIX = "stewie.composerBindings.";
+const COMPOSER_NONCE_STORAGE_PREFIX = "stewie.composerNonce.";
+const LEGACY_COMPOSER_SEND_STORAGE_PREFIX = "stewie.composerSend.";
 
 // Older releases saved full send payloads. Remove them on upgrade, including chats
 // that are never opened again; only retry nonces are stored by this release.

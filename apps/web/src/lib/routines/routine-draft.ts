@@ -1,12 +1,12 @@
 import { t } from "@lingui/core/macro";
-import type { Routine, RoutineWatch, RoutineWatchInput } from "@rakazo/contracts";
+import type { Routine, RoutineWatch, RoutineWatchInput } from "@stewie/contracts";
 import {
   McpRoutineEventSchema,
   ROUTINE_WATCH_DEFAULT_MINUTES,
   RoutineWatchSchema,
-} from "@rakazo/contracts";
-import type { RoutineDraft } from "@rakazo/core";
-import { draftFromRoutine, emptyRoutineDraft, isOneShotRoutineCrons } from "@rakazo/core";
+} from "@stewie/contracts";
+import type { RoutineDraft } from "@stewie/core";
+import { draftFromRoutine, emptyRoutineDraft, isOneShotRoutineCrons } from "@stewie/core";
 import { modelOptionKey } from "../models/model-catalog";
 
 /** Core's `ROUTINE_DEFAULT_NAME` and `ROUTINE_DEFAULT_PROMPT`, translated. */

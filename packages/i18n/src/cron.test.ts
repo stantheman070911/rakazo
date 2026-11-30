@@ -1,5 +1,5 @@
 import { i18n } from "@lingui/core";
-import { formatCron } from "@rakazo/core";
+import { formatCron } from "@stewie/core";
 import { describe, expect, it } from "vitest";
 import { cronLabels } from "./cron";
 

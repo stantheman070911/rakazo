@@ -1,6 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
-import type { Bot, BotSection, Group, Me, Space } from "@rakazo/contracts";
-import { chatSnoozed } from "@rakazo/core";
+import type { Bot, BotSection, Group, Me, Space } from "@stewie/contracts";
+import { chatSnoozed } from "@stewie/core";
 import { useMemo, useState } from "react";
 import {
   readBotsSidebarCollapsed,

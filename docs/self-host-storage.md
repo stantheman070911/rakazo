@@ -29,7 +29,7 @@ need no shared directory.
 
 ## Content encryption
 
-Rakazo encrypts chat messages, thread events, compacted history summaries, memory documents and
+Stewie encrypts chat messages, thread events, compacted history summaries, memory documents and
 their revisions, and uploaded or generated files before they reach PostgreSQL or `DATA_DIR`.
 Names, ids, timestamps and other metadata stay readable. Credentials are always encrypted,
 whatever this setting says. Details and the threat model are in
@@ -40,7 +40,7 @@ whatever this setting says. Details and the threat model are in
 be read, by you or by anyone else. `install-images.sh` says so once, when it generates the key:
 
 ```text
-Back up ENCRYPTION_KEY from /path/to/rakazo/.env. Encrypted content cannot be recovered without it.
+Back up ENCRYPTION_KEY from /path/to/stewie/.env. Encrypted content cannot be recovered without it.
 ```
 
 It never prints the key. Store a copy somewhere other than the server and its backups.
@@ -50,7 +50,7 @@ It never prints the key. Store a copy somewhere other than the server and its ba
 | Install                                                                     | Unset means |
 | --------------------------------------------------------------------------- | ----------- |
 | Compose files, published images, Railway                                    | `on`        |
-| Source checkout with `NODE_ENV=development` or `RAKAZO_ALLOW_DEV_SECRETS=1` | `off`       |
+| Source checkout with `NODE_ENV=development` or `STEWIE_ALLOW_DEV_SECRETS=1` | `off`       |
 
 With `off`, new content and files are stored readable, so you can query your own database
 directly and a lost key cannot lose them. Content encrypted earlier still reads with the key, so
@@ -61,8 +61,8 @@ To switch on later, set `CONTENT_ENCRYPTION=on`, restart, then encrypt what was 
 it was off. From the published-images folder (other stacks use their own Compose file):
 
 ```bash
-docker compose -f docker-compose.images.yml exec api pnpm --filter @rakazo/api content-encryption migrate
-docker compose -f docker-compose.images.yml exec api pnpm --filter @rakazo/api content-encryption status
+docker compose -f docker-compose.images.yml exec api pnpm --filter @stewie/api content-encryption migrate
+docker compose -f docker-compose.images.yml exec api pnpm --filter @stewie/api content-encryption status
 ```
 
 Search works in both modes and while rows are mixed.
@@ -73,7 +73,7 @@ documents and revisions as JSON lines. It reads the whole database by default; n
 
 ```bash
 docker compose -f docker-compose.images.yml exec -T api \
-  pnpm -s --filter @rakazo/api content-encryption export --bot <bot id> > rakazo-export.jsonl
+  pnpm -s --filter @stewie/api content-encryption export --bot <bot id> > stewie-export.jsonl
 ```
 
 The export is plaintext: store it like the database itself. Files are not included; use
@@ -91,7 +91,7 @@ The same connection also stores new artifacts; see [shared storage migration](#s
 for migrating existing files and push registrations.
 
 ```env
-OBJECT_STORAGE_BUCKET=rakazo-homes
+OBJECT_STORAGE_BUCKET=stewie-homes
 OBJECT_STORAGE_ENDPOINT=https://storage.example.com
 OBJECT_STORAGE_REGION=us-east-1
 OBJECT_STORAGE_ACCESS_KEY_ID=replace-me
@@ -115,7 +115,7 @@ advice below, use the account's blob versioning and lifecycle management.
 
 ```env
 OBJECT_STORAGE_PROTOCOL=azure-blob
-OBJECT_STORAGE_BUCKET=rakazo-homes
+OBJECT_STORAGE_BUCKET=stewie-homes
 OBJECT_STORAGE_ACCESS_KEY_ID=mystorageaccount
 OBJECT_STORAGE_SECRET_ACCESS_KEY=replace-me
 ```
@@ -134,7 +134,7 @@ meaning — the storage account name — for every kind, and each kind adds its 
 
 ```env
 OBJECT_STORAGE_PROTOCOL=azure-blob
-OBJECT_STORAGE_BUCKET=rakazo-homes
+OBJECT_STORAGE_BUCKET=stewie-homes
 OBJECT_STORAGE_ACCESS_KEY_ID=mystorageaccount
 OBJECT_STORAGE_AUTH=client-secret
 OBJECT_STORAGE_TENANT=00000000-0000-0000-0000-000000000000
@@ -193,7 +193,7 @@ The worker also logs `computer.sleep_deferred` with reason `too_large` or `too_m
 leave out rebuildable caches, dependencies (`node_modules` and `.venv`), build output (`.next`
 and `.turbo`), logs and core dump files. These files stay on the running computer but are absent
 on a fresh restore.
-Docker, Kubernetes and Railway put tool caches under `/tmp/rakazo-cache`, outside the saved home.
+Docker, Kubernetes and Railway put tool caches under `/tmp/stewie-cache`, outside the saved home.
 Staging left by a killed process is removed at startup and by the worker within minutes.
 
 `WORKSPACE_SAVE_MAX_GB` sets the size limit in GiB. It defaults to `5` and accepts a positive
@@ -210,8 +210,8 @@ is mounted. It skips homes already stored, so it can be stopped and run again. E
 downloaded and checked before the home counts as moved. It never deletes local files.
 
 ```bash
-docker compose -f docker-compose.images.yml exec api pnpm --filter @rakazo/api home-storage migrate --dry-run
-docker compose -f docker-compose.images.yml exec api pnpm --filter @rakazo/api home-storage migrate
+docker compose -f docker-compose.images.yml exec api pnpm --filter @stewie/api home-storage migrate --dry-run
+docker compose -f docker-compose.images.yml exec api pnpm --filter @stewie/api home-storage migrate
 ```
 
 Homes listed as having no computer belong to bots that no longer exist; they are left alone.
@@ -242,7 +242,7 @@ node dist/cli/shared-storage.js artifacts --dry-run
 node dist/cli/shared-storage.js artifacts
 
 # Source checkout equivalents:
-pnpm --filter @rakazo/api shared-storage artifacts
+pnpm --filter @stewie/api shared-storage artifacts
 ```
 
 The artifact migration uploads and decrypts each file to verify it before conditionally

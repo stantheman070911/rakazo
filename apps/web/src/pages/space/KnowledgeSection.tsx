@@ -1,9 +1,9 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { ORPCError } from "@orpc/client";
-import type { AgentSkill, AgentSkillCatalogEntry, MemoryDocument } from "@rakazo/contracts";
-import { isDeletableMemoryDocument, isEmptyBotMemory } from "@rakazo/contracts";
-import { activeOrganizationForSpace, canShareWithOrganization } from "@rakazo/core";
-import { fetchFresh, writeSaved } from "@rakazo/core/query";
+import type { AgentSkill, AgentSkillCatalogEntry, MemoryDocument } from "@stewie/contracts";
+import { isDeletableMemoryDocument, isEmptyBotMemory } from "@stewie/contracts";
+import { activeOrganizationForSpace, canShareWithOrganization } from "@stewie/core";
+import { fetchFresh, writeSaved } from "@stewie/core/query";
 import {
   Badge,
   Button,
@@ -13,8 +13,8 @@ import {
   SectionHeading,
   Skeleton,
   Textarea,
-} from "@rakazo/ui-web";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@rakazo/ui-web/components/ui/tooltip";
+} from "@stewie/ui-web";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@stewie/ui-web/components/ui/tooltip";
 import { skipToken, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Download, Plus } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";

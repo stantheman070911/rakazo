@@ -1,4 +1,4 @@
-import { bestEffort } from "@rakazo/logging/best-effort";
+import { bestEffort } from "@stewie/logging/best-effort";
 import { useEffect } from "react";
 import { browserLocale } from "../../lib/locale/ui-locale";
 import type { createSpaceRpc } from "../../lib/query/rpc";

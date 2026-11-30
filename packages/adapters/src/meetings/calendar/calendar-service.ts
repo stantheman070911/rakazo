@@ -4,13 +4,13 @@ import type {
   MeetingCalendarEvent,
   MeetingCalendarProvider,
   MeetingJoinRequest,
-} from "@rakazo/adapter-kit";
-import { MeetingCalendarScheduleRejected, RetryJobLaterError } from "@rakazo/adapter-kit";
-import type { Actor, MeetingCalendarUpcoming } from "@rakazo/contracts";
-import { ClientError, deadlineSignal } from "@rakazo/core";
-import type { HeldLease, Prisma, PrismaClient } from "@rakazo/db";
-import { assertLeaseHeld, LeaseHeldError, runAsSystem, withLease } from "@rakazo/db";
-import { bestEffort } from "@rakazo/logging";
+} from "@stewie/adapter-kit";
+import { MeetingCalendarScheduleRejected, RetryJobLaterError } from "@stewie/adapter-kit";
+import type { Actor, MeetingCalendarUpcoming } from "@stewie/contracts";
+import { ClientError, deadlineSignal } from "@stewie/core";
+import type { HeldLease, Prisma, PrismaClient } from "@stewie/db";
+import { assertLeaseHeld, LeaseHeldError, runAsSystem, withLease } from "@stewie/db";
+import { bestEffort } from "@stewie/logging";
 import { parseMeetingUrl } from "../meeting-link.js";
 import {
   countSpaceMeetingsForDay,
@@ -446,7 +446,7 @@ export class MeetingCalendarService {
                 sessionId,
                 meetingUrl: link.url,
                 platform: link.platform,
-                botName: `${bot.name.slice(0, 88)} · Rakazo`,
+                botName: `${bot.name.slice(0, 88)} · Stewie`,
                 expiresAt,
               });
               if ((await selectedCalendarRule(prisma, connectionId, event))?.botId !== bot.id) {

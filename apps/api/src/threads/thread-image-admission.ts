@@ -1,6 +1,6 @@
 import { ORPCError } from "@orpc/server";
-import type { SecretStore } from "@rakazo/adapter-kit";
-import type { CodexLiveCatalog } from "@rakazo/adapters";
+import type { SecretStore } from "@stewie/adapter-kit";
+import type { CodexLiveCatalog } from "@stewie/adapters";
 import {
   CHATGPT_OAUTH_PROVIDER,
   codexLiveModel,
@@ -18,12 +18,12 @@ import {
   runtimeModelAcceptsImages,
   selectConfiguredModel,
   selectedOrganizationModelConnection,
-} from "@rakazo/adapters";
-import type { Actor, MessageBlock } from "@rakazo/contracts";
-import { OPENAI_COMPATIBLE_PROVIDER_ID } from "@rakazo/contracts";
-import { MODEL_IMAGE_INPUT_ERROR, MODEL_IMAGE_INPUT_UNKNOWN } from "@rakazo/core";
-import type { PrismaClient } from "@rakazo/db";
-import { appliedModelRole, findModelCredential, findModelCredentialById } from "@rakazo/db";
+} from "@stewie/adapters";
+import type { Actor, MessageBlock } from "@stewie/contracts";
+import { OPENAI_COMPATIBLE_PROVIDER_ID } from "@stewie/contracts";
+import { MODEL_IMAGE_INPUT_ERROR, MODEL_IMAGE_INPUT_UNKNOWN } from "@stewie/core";
+import type { PrismaClient } from "@stewie/db";
+import { appliedModelRole, findModelCredential, findModelCredentialById } from "@stewie/db";
 
 type ModelChoice = {
   modelProvider: string | null;

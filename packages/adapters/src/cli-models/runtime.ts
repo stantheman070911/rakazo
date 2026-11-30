@@ -1,5 +1,5 @@
-import type { AgentRuntime } from "@rakazo/adapter-kit";
-import type { PrismaClient } from "@rakazo/db";
+import type { AgentRuntime } from "@stewie/adapter-kit";
+import type { PrismaClient } from "@stewie/db";
 import type { RunRuntimeEnv } from "../runs/assembly/run-runtime.js";
 import { personalCliAccessCheck } from "./personal-access.js";
 import { personalCliRuntime } from "./personal-cli-runtime.js";

@@ -1,15 +1,15 @@
 import { t } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
-import type { Routine } from "@rakazo/contracts";
-import type { CronLabels } from "@rakazo/core";
+import type { Routine } from "@stewie/contracts";
+import type { CronLabels } from "@stewie/core";
 import {
   ENGLISH_CRON_LABELS,
   formatCron,
   formatRoutineEnd,
   isOneShotRoutineCrons,
-} from "@rakazo/core";
-import { cronLabels } from "@rakazo/i18n/cron";
-import { Button, Empty, EmptyHeader, EmptyMedia, EmptyTitle, Switch } from "@rakazo/ui-web";
+} from "@stewie/core";
+import { cronLabels } from "@stewie/i18n/cron";
+import { Button, Empty, EmptyHeader, EmptyMedia, EmptyTitle, Switch } from "@stewie/ui-web";
 import type { LucideIcon } from "lucide-react";
 import { Clock, Eye, GitBranch, Globe, Mail, MessageSquare, Plus, Repeat } from "lucide-react";
 import { OwnerLabel } from "./routine-editor/access-note";

@@ -1,4 +1,4 @@
-import { botInboundUrl } from "@rakazo/contracts";
+import { botInboundUrl } from "@stewie/contracts";
 import { createContext, useContext } from "react";
 
 const InboundOriginContext = createContext<string | undefined>(undefined);

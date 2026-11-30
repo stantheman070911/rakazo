@@ -1,6 +1,6 @@
 import { t } from "@lingui/core/macro";
-import type { SettingsScope } from "@rakazo/contracts";
-import type { SpeechFeed } from "@rakazo/core";
+import type { SettingsScope } from "@stewie/contracts";
+import type { SpeechFeed } from "@stewie/core";
 import {
   createSpeechFeed,
   readVoiceAudio,
@@ -8,7 +8,7 @@ import {
   requestDeadline,
   VOICE_RESPONSE_TIMEOUT_MS,
   withAbort,
-} from "@rakazo/core";
+} from "@stewie/core";
 import { rpc, selectedSpaceId, withSpaceHeaders } from "../query/rpc.js";
 import { errorText, voiceAccountErrorText } from "../query/user-error.js";
 

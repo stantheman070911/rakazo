@@ -1,6 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
-import type { Bot } from "@rakazo/contracts";
-import { OptionSelect, Spinner } from "@rakazo/ui-web";
+import type { Bot } from "@stewie/contracts";
+import { OptionSelect, Spinner } from "@stewie/ui-web";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { IntegrationSetup } from "../../components/integrations/IntegrationSetup";

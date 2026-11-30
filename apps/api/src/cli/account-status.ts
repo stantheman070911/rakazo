@@ -8,15 +8,15 @@ import {
   meetingCalendarScope,
   PostgresRealtimeFanout,
   unwrapEnvFromKeyManager,
-} from "@rakazo/adapters";
-import { resolveMeetingSigningKey } from "@rakazo/core/node/secrets-guard";
+} from "@stewie/adapters";
+import { resolveMeetingSigningKey } from "@stewie/core/node/secrets-guard";
 import {
   createDb,
   createThreadEvents,
   installAuditEventStore,
   installSecurityEventStore,
   runAsSystem,
-} from "@rakazo/db";
+} from "@stewie/db";
 import { setAccountActive } from "../account/account-status.js";
 import { loadEnv } from "../env.js";
 

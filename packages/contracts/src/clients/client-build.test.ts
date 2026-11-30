@@ -45,7 +45,7 @@ describe("client builds", () => {
     expect(parseMinimumClientBuilds(undefined)).toEqual({});
     expect(parseMinimumClientBuilds(" web=20261022093015 ")).toEqual({ web: "20261022093015" });
     expect(() => parseMinimumClientBuilds("mobile=20261001000000")).toThrow();
-    expect(() => parseMinimumClientBuilds("20261022093015")).toThrow(/RAKAZO_MIN_CLIENT_BUILD/);
+    expect(() => parseMinimumClientBuilds("20261022093015")).toThrow(/STEWIE_MIN_CLIENT_BUILD/);
     expect(() => parseMinimumClientBuilds("desktop=20261022093015")).toThrow();
     expect(() => parseMinimumClientBuilds("web=2026-10-22")).toThrow();
   });

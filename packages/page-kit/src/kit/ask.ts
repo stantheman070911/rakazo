@@ -2,11 +2,11 @@ import {
   PAGE_ASK_MAX_LENGTH,
   PAGE_NOTIFY_BODY_MAX_LENGTH,
   PAGE_NOTIFY_TITLE_MAX_LENGTH,
-} from "@rakazo/contracts";
+} from "@stewie/contracts";
 
-const ASK_MESSAGE = "rakazo-page:ask";
-const ANSWER_MESSAGE = "rakazo-page:answer";
-const NOTIFY_MESSAGE = "rakazo-page:notify";
+const ASK_MESSAGE = "stewie-page:ask";
+const ANSWER_MESSAGE = "stewie-page:answer";
+const NOTIFY_MESSAGE = "stewie-page:notify";
 
 // Unique to this document, so an answer meant for the page before a reload never resolves a
 // question this one asks.

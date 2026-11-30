@@ -1,6 +1,6 @@
 [Default Applications]
-x-scheme-handler/http=rakazo-browser.desktop
-x-scheme-handler/https=rakazo-browser.desktop
-text/html=rakazo-browser.desktop
-x-scheme-handler/about=rakazo-browser.desktop
-x-scheme-handler/unknown=rakazo-browser.desktop
+x-scheme-handler/http=stewie-browser.desktop
+x-scheme-handler/https=stewie-browser.desktop
+text/html=stewie-browser.desktop
+x-scheme-handler/about=stewie-browser.desktop
+x-scheme-handler/unknown=stewie-browser.desktop

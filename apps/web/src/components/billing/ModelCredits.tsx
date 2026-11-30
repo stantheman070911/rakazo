@@ -1,6 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { ORPCError } from "@orpc/client";
-import type { BillingStatus, ByokInterval, ByokTier, HeldCreditAmount } from "@rakazo/contracts";
+import type { BillingStatus, ByokInterval, ByokTier, HeldCreditAmount } from "@stewie/contracts";
 import {
   byokTierChangeOffered,
   byokTrialRenewalOffered,
@@ -10,15 +10,15 @@ import {
   isCancelledTrial,
   MODEL_CREDIT_AMOUNTS,
   ModelCreditAmountSchema,
-} from "@rakazo/contracts";
-import { ownKeySubscriptionCents, subscribedTier, tierPriceCents } from "@rakazo/core";
+} from "@stewie/contracts";
+import { ownKeySubscriptionCents, subscribedTier, tierPriceCents } from "@stewie/core";
 import {
   billingDateLabel,
   formatBillingAmount,
   formatBillingDate,
   formatBillingPrice,
-} from "@rakazo/i18n/billing";
-import { tierComputerDescription } from "@rakazo/i18n/computer-usage";
+} from "@stewie/i18n/billing";
+import { tierComputerDescription } from "@stewie/i18n/computer-usage";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -34,7 +34,7 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "@rakazo/ui-web";
+} from "@stewie/ui-web";
 import { RefreshCw } from "lucide-react";
 import { useState } from "react";
 import { useSave } from "../../lib/query/query";
@@ -558,7 +558,7 @@ export function ModelCreditsSettings({
             })
           }
         >
-          <Trans>Use Rakazo credits</Trans>
+          <Trans>Use Stewie credits</Trans>
         </Button>
       ) : null}
       {status.canManage && status.funding !== "byok" && (!recurring || status.cancelAtPeriodEnd) ? (

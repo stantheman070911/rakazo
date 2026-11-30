@@ -1,14 +1,14 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import type { Bot } from "@rakazo/contracts";
-import { BOT_COLOR_LIST, BOT_DESCRIPTION_MAX_LENGTH } from "@rakazo/contracts";
-import type { AgentImportAssistant } from "@rakazo/core";
+import type { Bot } from "@stewie/contracts";
+import { BOT_COLOR_LIST, BOT_DESCRIPTION_MAX_LENGTH } from "@stewie/contracts";
+import type { AgentImportAssistant } from "@stewie/core";
 import {
   AGENT_IMPORT_ASSISTANTS,
   AGENT_IMPORT_PROMPT,
   agentImportSelection,
   GROK_BOT_EXPORT_PROMPT,
-} from "@rakazo/core";
-import { Button, CopyTextFallback, Spinner, Textarea, useCopyText } from "@rakazo/ui-web";
+} from "@stewie/core";
+import { Button, CopyTextFallback, Spinner, Textarea, useCopyText } from "@stewie/ui-web";
 import { ArrowLeft, Check, Copy, MessagesSquare, X } from "lucide-react";
 import type { ReactNode } from "react";
 import { useCallback, useId, useState } from "react";

@@ -10,12 +10,12 @@ import type {
   ScreenRequest,
   ScreenSession,
   TerminalRequest,
-} from "@rakazo/adapter-kit";
-import { SandboxFileTooLargeError } from "@rakazo/adapter-kit";
-import type { ComputerSize } from "@rakazo/contracts";
-import { retry } from "@rakazo/core";
-import { boundedSandboxCommandTimeoutMs } from "@rakazo/core/node/sandbox-command";
-import { bestEffort, getLogger } from "@rakazo/logging";
+} from "@stewie/adapter-kit";
+import { SandboxFileTooLargeError } from "@stewie/adapter-kit";
+import type { ComputerSize } from "@stewie/contracts";
+import { retry } from "@stewie/core";
+import { boundedSandboxCommandTimeoutMs } from "@stewie/core/node/sandbox-command";
+import { bestEffort, getLogger } from "@stewie/logging";
 import { installPageBrowserCommand, privatePageInput } from "../../browser/page-browser-install.js";
 import { shouldSkipPortableWorkspaceFile } from "../../storage/workspace-save-policy.js";
 import { sandboxIdleMs } from "../computer-idle.js";
@@ -44,7 +44,7 @@ import {
 const DISPLAY_START = 20;
 /** The page tools are optional, so a stalled download gives up as Boat's and Daytona's do. */
 const PAGE_BROWSER_INSTALL_MS = 120_000;
-const REMOTE_WORKSPACE = "/home/user/rakazo-home";
+const REMOTE_WORKSPACE = "/home/user/stewie-home";
 const REMOTE_BROWSER_PROFILES = `${REMOTE_WORKSPACE}/.browser-profiles`;
 
 /** Common boundary used by the E2B, Novita and instabox desktop SDKs. */
@@ -121,7 +121,7 @@ export function remoteDesktopCreateOptions(botId: string, apiKey: string) {
   return {
     apiKey,
     timeoutMs: sandboxIdleMs(),
-    metadata: { botId, rakazo: "computer" },
+    metadata: { botId, stewie: "computer" },
     resolution: [1280, 800] as [number, number],
     lifecycle: { onTimeout: "pause" as const, autoResume: false },
   };
@@ -387,7 +387,7 @@ export class RemoteDesktopSandboxProvider extends LinuxDesktopSandbox implements
   /** Without the page tools, bots keep the desktop tools, which still work. */
   private async installPageBrowser(computer: ComputerRef, context: AdapterContext): Promise<void> {
     // The installer carries the helper's files, more than one command may hold, so it runs from a file.
-    const script = `/tmp/rakazo-page-browser-${randomUUID()}.sh`;
+    const script = `/tmp/stewie-page-browser-${randomUUID()}.sh`;
     let installed = false;
     let unsafeStop = false;
     let stage = "transfer";

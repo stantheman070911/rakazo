@@ -5,14 +5,14 @@ import type {
   ConnectedCalendarOperation,
   ConnectedCalendarProvider,
   ConnectedConnector,
-} from "@rakazo/adapter-kit";
+} from "@stewie/adapter-kit";
 import type {
   CalendarRef,
   CalendarResponse,
   EventDraft as EventDraftSchema,
-} from "@rakazo/contracts";
-import { CalendarResults } from "@rakazo/contracts";
-import { getLogger } from "@rakazo/logging";
+} from "@stewie/contracts";
+import { CalendarResults } from "@stewie/contracts";
+import { getLogger } from "@stewie/logging";
 import * as z from "zod";
 import { isComposioOutage } from "./composio-errors.js";
 import { ianaZone } from "./windows-zones.js";
@@ -257,7 +257,7 @@ async function google(
           `RRULE:FREQ=${recurrence.frequency.toUpperCase()};INTERVAL=${recurrence.interval}${recurrence.count ? `;COUNT=${recurrence.count}` : ""}`,
         ],
       }),
-      extendedProperties: { private: { rakazoRequest: eventId } },
+      extendedProperties: { private: { stewieRequest: eventId } },
     },
   });
   const saved =
@@ -267,12 +267,12 @@ async function google(
   if (!okay(saved))
     return response.status === 409 ? { status: "uncertain" } : failure(saved.status, true);
   const result = z
-    .object({ id, extendedProperties: z.object({ private: z.object({ rakazoRequest: text }) }) })
+    .object({ id, extendedProperties: z.object({ private: z.object({ stewieRequest: text }) }) })
     .safeParse(saved.data);
   if (
     !result.success ||
     result.data.id !== eventId ||
-    result.data.extendedProperties.private.rakazoRequest !== eventId
+    result.data.extendedProperties.private.stewieRequest !== eventId
   )
     return { status: "uncertain" };
   return okayResult(operation.action, { id: eventId, calendar });

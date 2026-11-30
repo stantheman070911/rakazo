@@ -1,4 +1,4 @@
-import type { Actor } from "@rakazo/contracts";
+import type { Actor } from "@stewie/contracts";
 import { describe, expect, it, vi } from "vitest";
 import type { RouterDeps } from "../router.js";
 import { modelDisconnectPreview } from "./model-pins.js";
@@ -6,7 +6,7 @@ import { modelDisconnectPreview } from "./model-pins.js";
 const actor = {
   spaceId: "space-1",
   userId: "user-1",
-  email: "user@rakazo.test",
+  email: "user@stewie.test",
   isDeploymentOwner: true,
 } satisfies Actor;
 

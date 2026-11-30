@@ -9,8 +9,8 @@ import type {
   VoiceTranscribeRequest,
   VoiceUsage,
   VoiceVerifyResult,
-} from "@rakazo/adapter-kit";
-import { deadlineSignal } from "@rakazo/core";
+} from "@stewie/adapter-kit";
+import { deadlineSignal } from "@stewie/core";
 import {
   readVoiceAudio,
   readVoiceJson,

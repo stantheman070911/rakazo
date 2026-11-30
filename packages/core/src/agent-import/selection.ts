@@ -2,7 +2,7 @@ import type {
   AgentImportCreateInput,
   AgentImportMemoryDestination,
   AgentImportPlan,
-} from "@rakazo/contracts";
+} from "@stewie/contracts";
 import { looksLikeCredential } from "./credentials.js";
 
 /**
