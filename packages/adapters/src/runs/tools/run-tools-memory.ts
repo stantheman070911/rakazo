@@ -8,12 +8,9 @@ import {
 import { readHistory, searchHistory } from "@stewie/db";
 import { redactConnectorPayload } from "../../integrations/connector-safety.js";
 import { stampMemoryEntry, userMemoryDate } from "../../memory/memory-expiry.js";
-import { reportRecallFailure } from "../../memory/memory-failures.js";
 import { editMemory } from "../../memory/memory-tools.js";
-import { MAX_RECALLED_MEMORIES } from "../../runtime/context/history-compaction.prompt.js";
 import { RememberInputSchema } from "../../tools/builtin-conversation.tool-definition.js";
 import type { RunContext } from "../assembly/run-context.js";
-import { markReadOutsideContent } from "../assembly/run-context.js";
 import { argsError } from "../turn/tool-args.js";
 import type { ToolCall, ToolHandlers } from "./run-tool-gate.js";
 
@@ -99,7 +96,7 @@ async function readHistoryTool(ctx: RunContext, call: ToolCall) {
   return call.finish(redacted);
 }
 
-/** Memory documents, semantic memory and thread history. */
+/** Memory documents and thread history. */
 export const memoryTools: ToolHandlers = {
   async remember(ctx, call) {
     const { deps, runId, bot, thread, context, run } = ctx;
@@ -166,84 +163,6 @@ export const memoryTools: ToolHandlers = {
     if (!removed) return call.finish({ error: `${path} was already deleted.` });
     return call.finish({ ok: true, path: doc.path });
   },
-  async recall_memory(ctx, call) {
-    const { bot, thread, context } = ctx;
-    const { args } = call;
-    const response = await ctx.memory.semantic!.recall(
-      {
-        query: String(args.query ?? ""),
-        scope: ctx.memory.scope!,
-        botId: bot.id,
-        ...(thread.historyCompactedUpToSeq == null
-          ? {}
-          : { historyGeneration: thread.historyCompactionGeneration }),
-        limit: MAX_RECALLED_MEMORIES,
-      },
-      context,
-    );
-    if (!response.ok) reportRecallFailure(response);
-    // All recalled knowledge is derived data; an omitted provider marker cannot certify it.
-    if (response.ok && response.value.length > 0) {
-      await markReadOutsideContent(ctx, response.value);
-    }
-    return response;
-  },
-  async reflect_memory(ctx, call) {
-    const { bot, context } = ctx;
-    const { args } = call;
-    if (!ctx.memory.semantic?.reflect) {
-      return { error: "This memory provider cannot answer questions from memory." };
-    }
-    const response = await ctx.memory.semantic.reflect(
-      { query: String(args.query ?? ""), botId: bot.id, scope: ctx.memory.scope! },
-      context,
-    );
-    if (!response.ok) return response;
-    const text = response.value.trim();
-    // Reflection is provider-generated prose; it cannot attest that its answer is clean.
-    if (text) await markReadOutsideContent(ctx, text);
-    return { ok: true, value: text || "No relevant memories." };
-  },
   search_history: readHistoryTool,
   read_history: readHistoryTool,
-  async save_memory(ctx, call) {
-    const { bot, context } = ctx;
-    const { args } = call;
-    return call.finish(
-      await ctx.memory.semantic!.save(
-        {
-          content: String(args.content ?? ""),
-          scope: ctx.memory.scope!,
-          botId: bot.id,
-          source: { kind: "durable" },
-        },
-        context,
-      ),
-    );
-  },
-  async forget_memory(ctx, call) {
-    const { bot, context } = ctx;
-    const { args } = call;
-    if (!ctx.memory.semantic?.forget) {
-      return call.finish({
-        error: "This memory provider does not support forgetting individual facts.",
-      });
-    }
-    return call.finish(
-      await ctx.memory.semantic.forget(
-        {
-          id: String(args.id ?? ""),
-          scope: ctx.memory.scope!,
-          botId: bot.id,
-          ...(typeof args.entity === "string" && args.entity.trim()
-            ? { entity: args.entity.trim() }
-            : {}),
-          ...(typeof args.reason === "string" && args.reason.trim()
-            ? { reason: args.reason.trim() }
-            : {}),
-        },
-        context,
-      ),
-    );
-  },
 };

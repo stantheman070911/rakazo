@@ -1,5 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
-import type { BotAvatarSet, LabFeature, SpaceMemoryConfig } from "@stewie/contracts";
+import type { BotAvatarSet, LabFeature } from "@stewie/contracts";
 import {
   Button,
   Dialog,
@@ -24,10 +24,10 @@ import { useEventListener } from "../../lib/use-event-listener";
 import { ModelSettingsOverlay } from "../model-settings/ModelSettingsOverlay";
 import type { SettingsSpace } from "../shell/create-delete-dialogs";
 import type { SettingsSection } from "../shell/shell-overlay-url";
+import { SpaceMemorySection } from "../space/KnowledgeSection";
 import { GeneralSettingsPanels } from "./AccountSettingsOverlay";
 import { BillingSettingsPanel } from "./BillingSettingsPanel";
 import { LabsSettingsPanel } from "./LabsSettingsPanel";
-import { MemorySettingsOverlay } from "./MemorySettingsOverlay";
 import { MessagingSettingsPanel } from "./MessagingSettingsPanel";
 import type { OrganizationPage } from "./OrganizationSettingsPanel";
 import { OrganizationOptionsMenu, OrganizationSettingsPanel } from "./OrganizationSettingsPanel";
@@ -62,8 +62,6 @@ export function SettingsOverlay({
   billingEnabled = false,
   messagingEnabled = false,
   paymentWalletProvider = null,
-  memoryConfig,
-  onMemoryConfigChange,
   onClose,
   onVoiceStatusMaybeChanged,
   onLeftSpace,
@@ -95,8 +93,6 @@ export function SettingsOverlay({
   messagingEnabled?: boolean;
   /** The wallet this deployment lets bots spend from; none hides Wallet. */
   paymentWalletProvider?: { id: string; name: string } | null;
-  memoryConfig: SpaceMemoryConfig | null | undefined;
-  onMemoryConfigChange: (config: SpaceMemoryConfig | null) => void;
   onClose: () => void;
   onVoiceStatusMaybeChanged?: () => void | Promise<void>;
   /** After leaving a space, with the space the server moved this person to. */
@@ -110,7 +106,6 @@ export function SettingsOverlay({
   const [nav, setNav] = useState<HTMLElement | null>(null);
   const [navOverflow, setNavOverflow] = useState({ previous: false, next: false });
   const usageRef = useRef<HTMLDivElement>(null);
-  const [memoryBusy, setMemoryBusy] = useState(false);
   const [voiceBusy, setVoiceBusy] = useState(false);
   const [organizationPage, setOrganizationPage] = useState<OrganizationPage>("main");
   const cloud = useCloudComputers();
@@ -124,7 +119,7 @@ export function SettingsOverlay({
     (requestedSection === "labs" && labsAvailable.length === 0)
       ? "general"
       : requestedSection;
-  const panelBusy = memoryBusy || voiceBusy;
+  const panelBusy = voiceBusy;
   // Only a space's own page binds to it; every other section, memory included, acts on the
   // space the app is showing.
   const spaceId = section === "space" ? (space?.id ?? null) : undefined;
@@ -431,13 +426,16 @@ export function SettingsOverlay({
                     <ModelSettingsOverlay embedded scope="account" onClose={requestClose} />
                   ) : null}
                   {section === "memory" ? (
-                    <MemorySettingsOverlay
-                      embedded
-                      onClose={requestClose}
-                      config={memoryConfig}
-                      onConfigChange={onMemoryConfigChange}
-                      onBusyChange={setMemoryBusy}
-                    />
+                    <div
+                      data-testid="memory-settings"
+                      className="flex min-h-0 flex-1 flex-col overflow-hidden"
+                    >
+                      <div className="rk-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pb-6 pt-6 sm:px-8 sm:pb-8">
+                        <div className={SETTINGS_CONTENT_WIDTH}>
+                          <SpaceMemorySection />
+                        </div>
+                      </div>
+                    </div>
                   ) : null}
                   {section === "voice" ? (
                     <VoiceSettingsOverlay

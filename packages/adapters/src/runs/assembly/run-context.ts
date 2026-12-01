@@ -6,7 +6,6 @@ import type {
   ConnectorTool,
   MediaGenerationProvider,
   PaidServiceProvider,
-  SemanticMemoryProvider,
   WebProvider,
 } from "@stewie/adapter-kit";
 import type {
@@ -22,7 +21,7 @@ import {
   isToolEffectIdempotencyKey,
   toolEffectIdempotencyKey,
 } from "@stewie/core/node/approval-effect-key";
-import type { Bot, Computer, effectiveMemoryScope, Run, Task, Thread } from "@stewie/db";
+import type { Bot, Computer, Run, Task, Thread } from "@stewie/db";
 import { dropRunTurnCheckpoint, saveRunTurnCheckpoint } from "@stewie/db";
 import { getLogger } from "@stewie/logging";
 import type {
@@ -341,10 +340,6 @@ export interface RunContext {
   computer: RunComputerContext;
   tools: RunTools;
   trust: RunTrust;
-  memory: {
-    semantic: SemanticMemoryProvider | null;
-    scope: ReturnType<typeof effectiveMemoryScope> | null;
-  };
   scripted: boolean;
   script: ReturnType<typeof inferScript> | undefined;
   allowSilentEmptyRun: boolean;

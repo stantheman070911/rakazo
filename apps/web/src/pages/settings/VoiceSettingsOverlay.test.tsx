@@ -15,7 +15,6 @@ const voice = vi.hoisted(() => ({
   connect: vi.fn(),
   disconnect: vi.fn(),
   setVoice: vi.fn(),
-  setSpeechModel: vi.fn(),
 }));
 
 const models = vi.hoisted(() => ({
@@ -88,19 +87,15 @@ function withQueries(ui: ReactNode, client = new QueryClient()) {
 const fish = {
   id: "cred-fish",
   provider: "fish-audio",
-  hasKey: true,
   isDefault: true,
   voiceId: "voice-1",
-  speechModel: "",
   transcribe: true,
 };
 const eleven = {
   id: "cred-eleven",
   provider: "elevenlabs",
-  hasKey: true,
   isDefault: false,
   voiceId: "rachel",
-  speechModel: "",
   transcribe: true,
 };
 
@@ -116,13 +111,6 @@ async function choose(trigger: HTMLElement | undefined, label: string) {
   );
   if (!option) throw new Error(`Missing option ${label}`);
   await act(async () => option.click());
-}
-
-function speechModelInput(container: HTMLElement): HTMLInputElement | undefined {
-  return [...container.querySelectorAll("input")].find((input) => {
-    const label = container.querySelector(`label[for="${input.id}"]`);
-    return label?.textContent === "Speech model";
-  });
 }
 
 it("selects an available provider when the saved self-hosted provider is hidden", async () => {
@@ -163,82 +151,6 @@ it("selects an available provider when the saved self-hosted provider is hidden"
   }
 });
 
-it("saves a speech model on the existing pane of a provider that takes one", async () => {
-  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
-  voice.catalog.mockResolvedValue([
-    { id: "fish-audio", name: "Fish Audio", description: "", transcribe: true, speechModel: true },
-    { id: "elevenlabs", name: "ElevenLabs", description: "", transcribe: true, speechModel: true },
-    { id: "openai", name: "OpenAI", description: "", transcribe: true },
-  ]);
-  voice.credentials.mockResolvedValue([fish, eleven]);
-  voice.status.mockResolvedValue({
-    configured: true,
-    ready: true,
-    transcribe: true,
-    provider: "fish-audio",
-    voiceId: "voice-1",
-  });
-  voice.voices.mockImplementation(async ({ provider }: { provider?: string }) =>
-    provider === "elevenlabs"
-      ? [{ id: "rachel", label: "Rachel" }]
-      : [{ id: "voice-1", label: "Aria" }],
-  );
-  voice.setSpeechModel.mockImplementation(async ({ speechModel }: { speechModel: string }) => ({
-    ...eleven,
-    speechModel,
-  }));
-
-  const container = document.createElement("div");
-  document.body.append(container);
-  const root = createRoot(container);
-  try {
-    await act(async () => {
-      root.render(
-        withQueries(<VoiceSettingsOverlay embedded scope="account" onClose={() => undefined} />),
-      );
-    });
-    await act(async () => {
-      await Promise.resolve();
-    });
-
-    const input = speechModelInput(container);
-    expect(input).toBeTruthy();
-    expect(input?.placeholder).toBe("Optional");
-
-    await choose(selects(container)[0], "OpenAI");
-    await act(async () => {
-      await Promise.resolve();
-    });
-    expect(speechModelInput(container)).toBeUndefined();
-
-    await choose(selects(container)[0], "ElevenLabs");
-    await act(async () => {
-      await Promise.resolve();
-    });
-    const elevenInput = speechModelInput(container);
-    if (!elevenInput) throw new Error("Missing speech model field");
-    await act(async () => {
-      elevenInput.focus();
-      const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
-      setter?.call(elevenInput, "eleven_v4");
-      elevenInput.dispatchEvent(new Event("input", { bubbles: true }));
-    });
-    await act(async () => {
-      elevenInput.blur();
-    });
-
-    expect(voice.setSpeechModel).toHaveBeenCalledWith({
-      scope: "account",
-      provider: "elevenlabs",
-      speechModel: "eleven_v4",
-    });
-  } finally {
-    await act(async () => root.unmount());
-    container.remove();
-    vi.unstubAllGlobals();
-  }
-});
-
 function labelledInput(container: HTMLElement, text: string): HTMLInputElement {
   const found = [...container.querySelectorAll("input")].find(
     (input) => container.querySelector(`label[for="${input.id}"]`)?.textContent === text,
@@ -270,10 +182,8 @@ it("connects a self-hosted speech server by URL without a key", async () => {
   voice.connect.mockResolvedValue({
     id: "cred-local",
     provider: "openai-compatible",
-    hasKey: true,
     isDefault: true,
     voiceId: "af_heart",
-    speechModel: "",
     transcribe: true,
     endpoint: "http://100.64.0.10:8810/v1",
   });
@@ -1194,92 +1104,6 @@ it("saves a typed self-hosted voice on blur without dropping other unsaved edits
     vi.unstubAllGlobals();
   }
 });
-
-it("connects a keyless provider without asking for a key", async () => {
-  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
-  voice.catalog.mockResolvedValue([
-    { id: "macos", name: "Server (Mac)", description: "", transcribe: false, keyless: true },
-  ]);
-  voice.credentials.mockResolvedValue([]);
-  voice.status.mockResolvedValue({
-    configured: false,
-    ready: false,
-    transcribe: false,
-    provider: null,
-    voiceId: "",
-  });
-  voice.connect.mockClear().mockResolvedValue({ ...fish, provider: "macos", hasKey: false });
-  const container = document.createElement("div");
-  document.body.append(container);
-  const root = createRoot(container);
-  try {
-    await act(async () => {
-      root.render(
-        withQueries(<VoiceSettingsOverlay embedded scope="account" onClose={() => undefined} />),
-      );
-    });
-    expect(container.textContent).not.toContain("API key");
-    const connect = [...container.querySelectorAll("button")].find(
-      (button) => button.textContent === "Turn on",
-    );
-    expect(connect?.disabled).toBe(false);
-    await act(async () => connect!.click());
-    expect(voice.connect).toHaveBeenCalledWith(
-      expect.objectContaining({ provider: "macos", apiKey: "" }),
-    );
-  } finally {
-    await act(async () => root.unmount());
-    container.remove();
-    vi.unstubAllGlobals();
-  }
-});
-
-it.each(["account", "space"] as const)(
-  "activates a connected keyless provider with one voice in %s settings",
-  async (scope) => {
-    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
-    voice.catalog.mockResolvedValue([
-      { id: "fish-audio", name: "Fish Audio", description: "", transcribe: true },
-      { id: "macos", name: "Server (Mac)", description: "", transcribe: false, keyless: true },
-    ]);
-    voice.credentials.mockResolvedValue([
-      fish,
-      { ...eleven, id: "cred-macos", provider: "macos", voiceId: "Albert", transcribe: false },
-    ]);
-    voice.status.mockResolvedValue({ ready: true, provider: "fish-audio", voiceId: "voice-1" });
-    voice.voices.mockResolvedValue([{ id: "Albert", label: "Albert" }]);
-    const saved = { ready: true, provider: "macos", voiceId: "Albert" };
-    voice.setVoice.mockClear().mockResolvedValue(saved);
-    const client = new QueryClient();
-    const container = document.createElement("div");
-    document.body.append(container);
-    const root = createRoot(container);
-    try {
-      await act(async () => {
-        root.render(
-          withQueries(
-            <VoiceSettingsOverlay embedded scope={scope} onClose={() => undefined} />,
-            client,
-          ),
-        );
-      });
-      await choose(selects(container)[0], "Server (Mac)");
-      expect(voice.setVoice).toHaveBeenCalledExactlyOnceWith({
-        scope,
-        provider: "macos",
-        voiceId: "Albert",
-      });
-      expect(container.textContent).not.toContain("API key");
-      expect(container.textContent).not.toContain("Replace key");
-      expect(selects(container).some((select) => select.textContent === "Albert")).toBe(true);
-    } finally {
-      await act(async () => root.unmount());
-      container.remove();
-      client.clear();
-      vi.unstubAllGlobals();
-    }
-  },
-);
 
 describe("the API key stays with the server URL it was typed for", () => {
   const saved = {

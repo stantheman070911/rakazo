@@ -1,32 +1,8 @@
-import type { ConnectorTool } from "@stewie/adapter-kit";
 import { BOT_MEMORY_MAX_BYTES } from "@stewie/contracts";
 import { byteLength, unescapePromptData } from "@stewie/core";
 import type { z } from "zod";
 import type { RememberInputSchema } from "../tools/builtin-conversation.tool-definition.js";
 import { withoutSavedDate } from "./memory-expiry.js";
-
-const SEMANTIC_MEMORY_TOOL_NAMES = new Set([
-  "recall_memory",
-  "save_memory",
-  "forget_memory",
-  "reflect_memory",
-]);
-
-/** `forget_memory` and `reflect_memory` are offered only when the provider implements that optional verb. */
-export function selectMemoryTools(
-  tools: ConnectorTool[],
-  semanticMemoryConfigured: boolean,
-  semanticMemoryForgets: boolean,
-  semanticMemoryReflects: boolean,
-): ConnectorTool[] {
-  return semanticMemoryConfigured
-    ? tools.filter(
-        (tool) =>
-          (semanticMemoryForgets || tool.name !== "forget_memory") &&
-          (semanticMemoryReflects || tool.name !== "reflect_memory"),
-      )
-    : tools.filter((tool) => !SEMANTIC_MEMORY_TOOL_NAMES.has(tool.name));
-}
 
 export function appendMemoryFact(existing: string, fact: string): string {
   const current = existing.trimEnd().replace(/\r\n/g, "\n");

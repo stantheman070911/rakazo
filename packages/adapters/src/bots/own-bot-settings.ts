@@ -15,7 +15,6 @@ import { OPENAI_COMPATIBLE_VOICE_PROVIDER_ID } from "../providers/voice/openai-c
 import type { FleetPrepareDeps } from "../tools/fleet-tools.js";
 import { botModelLabel } from "../tools/fleet-tools.js";
 import { createVoiceProvider } from "../voice/voice-factory.js";
-import { resolveVoiceKey } from "../voice/voice-model-connection.js";
 
 export type OwnBotSettingsRow = {
   name: string;
@@ -32,7 +31,6 @@ export type OwnBotSettingsRow = {
   replyMode: string;
   teamChatAmbientEnabled: boolean;
   teamChatRules: string;
-  memoryScope: string | null;
   disabledBuiltinTools: string[];
 };
 
@@ -124,7 +122,6 @@ export async function readOwnBotSettings(
     teamChatAmbientEnabled: bot.teamChatAmbientEnabled,
     // Rules can be long, so only a whole read carries them, never a page of instructions.
     ...(bot.teamChatRules && !paging ? { teamChatRules: bot.teamChatRules } : {}),
-    ...(bot.memoryScope ? { memoryScope: bot.memoryScope } : {}),
     disabledTools: bot.disabledBuiltinTools,
     models,
     ...(moreProviders ? { moreProviders } : {}),
@@ -191,15 +188,8 @@ export async function listDefaultVoices(
       credential.provider === OPENAI_COMPATIBLE_VOICE_PROVIDER_ID &&
       deps.mcpAllowPrivateEndpoint === true,
   });
-  const plaintext = await deps.secretStore.load(secret.ciphertext, secret.id);
-  const apiKey = await resolveVoiceKey(
-    deps,
-    { userId: scope.userId, spaceId: scope.spaceId },
-    credential.provider,
-    plaintext,
-    context.signal,
-  );
-  return provider.listVoices(apiKey, context, { model: credential.speechModel || undefined });
+  const apiKey = await deps.secretStore.load(secret.ciphertext, secret.id);
+  return provider.listVoices(apiKey, context);
 }
 
 const VOICES_SHOWN = 10;

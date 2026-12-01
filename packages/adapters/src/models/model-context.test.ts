@@ -16,7 +16,6 @@ function typicalBotBudget(contextWindow: number) {
     graphicalToolsAllowed: false,
     groupId: null,
     trigger: "user",
-    semanticMemoryEnabled: false,
     messagingChannelRun: false,
   }).map((tool) => ({
     name: tool.name,

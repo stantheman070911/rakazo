@@ -2,7 +2,6 @@ import type { ConnectorTool } from "@stewie/adapter-kit";
 import {
   BOT_INSTRUCTIONS_MAX_LENGTH,
   ComputerModeSchema,
-  MemoryScopeSchema,
   ReplyModeSchema,
   ThinkingLevelSchema,
 } from "@stewie/contracts";
@@ -126,7 +125,6 @@ function builtinParameters(tool: ConnectorTool) {
       replyMode: Type.Optional(stringEnum(ReplyModeSchema.options, {})),
       teamChatAmbientEnabled: Type.Optional(Type.Boolean()),
       teamChatRules: Type.Optional(Type.String()),
-      memoryScope: Type.Optional(stringEnum(MemoryScopeSchema.options, {})),
       disableTools: Type.Optional(Type.Array(Type.String())),
       computer: Type.Optional(stringEnum(ComputerModeSchema.options, {})),
       bot_id: Type.Optional(Type.String()),
@@ -419,7 +417,6 @@ const FLEET_STRING_ARGS = [
   "expected_version",
   "replyMode",
   "teamChatRules",
-  "memoryScope",
   "computer",
 ] as const;
 const FLEET_LIST_ARGS = [

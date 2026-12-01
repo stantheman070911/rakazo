@@ -88,7 +88,7 @@ export async function saveVoicePreference(
   prisma: VoicePreferenceClient,
   target: VoiceTarget,
   credentialId: string,
-  data: { voiceId?: string; speechModel?: string | null; isDefault?: true },
+  data: { voiceId?: string; isDefault?: true },
 ) {
   if (data.isDefault) {
     const others = { isDefault: true, credentialId: { not: credentialId } };
@@ -123,19 +123,14 @@ export async function saveVoicePreference(
       });
 }
 
-/** Makes a connection and voice the copy's default. Omitted speechModel keeps the saved one. */
+/** Makes a connection and voice the copy's default. */
 export function selectVoicePreference(
   prisma: VoicePreferenceClient,
   target: VoiceTarget,
   credentialId: string,
   voiceId: string,
-  speechModel?: string | null,
 ) {
-  return saveVoicePreference(prisma, target, credentialId, {
-    voiceId,
-    speechModel,
-    isDefault: true,
-  });
+  return saveVoicePreference(prisma, target, credentialId, { voiceId, isDefault: true });
 }
 
 function withVoicePreference<
@@ -150,14 +145,12 @@ function withVoicePreference<
     };
     isDefault: boolean;
     voiceId: string;
-    speechModel: string | null;
   },
 >(preference: T) {
   return {
     ...preference.credential,
     isDefault: preference.isDefault,
     voiceId: preference.voiceId,
-    speechModel: preference.speechModel ?? "",
   };
 }
 
@@ -196,5 +189,5 @@ export async function findVoiceCredential(
   });
   if (preference) return withVoicePreference(preference);
   const credential = await findNewestUserVoiceCredential(prisma, scope.userId, provider);
-  return credential ? { ...credential, isDefault: false, voiceId: "", speechModel: "" } : null;
+  return credential ? { ...credential, isDefault: false, voiceId: "" } : null;
 }

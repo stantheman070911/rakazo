@@ -11,7 +11,6 @@ import {
 } from "@stewie/core";
 import { selectCloudAgentTools } from "../../cloud-agents/cloud-agent-tools-select.js";
 import { READ_MEETING_TRANSCRIPT } from "../../meetings/meeting-chat.tool-definition.js";
-import { selectMemoryTools } from "../../memory/memory-tools.js";
 import { filterImageReturningComputerTools } from "../../models/model-vision.js";
 import { agentConnectionTools, builtinAgentTools } from "../../tools/builtin.tool-definition.js";
 import { shellDescription } from "../../tools/builtin-computer.tool-definition.js";
@@ -45,8 +44,6 @@ export const READ_ONLY_AGENT_TOOLS = new Set([
   "request_takeover",
   "run_subagent",
   "task_catalog",
-  "recall_memory",
-  "reflect_memory",
   "schedule_list",
   "scratchpad_list",
   "board_tickets",
@@ -136,11 +133,6 @@ export function selectBuiltinToolsForRun(options: {
   pageBrowserAllowed?: boolean;
   groupId: string | null;
   trigger: string;
-  semanticMemoryEnabled: boolean;
-  /** The configured provider can forget individual facts. */
-  semanticMemoryForgets?: boolean;
-  /** The configured provider can answer a question from many memories. */
-  semanticMemoryReflects?: boolean;
   cloudAgentEnabled?: boolean;
   cloudAgentCleanupEnabled?: boolean;
   /** The run's user connected a payment wallet. */
@@ -188,20 +180,15 @@ export function selectBuiltinToolsForRun(options: {
         tool.name === "search_history" ? searchHistoryThisChat : tool,
       );
   const offered = selectCloudAgentTools(
-    selectMemoryTools(
-      filterBuiltinToolsForRun(
-        filterBuiltinToolsForThread(
-          filterPageBrowserTools(
-            filterImageReturningComputerTools(builtins, options.graphicalToolsAllowed),
-            options.pageBrowserAllowed ?? options.graphicalToolsAllowed,
-          ),
-          options.groupId,
+    filterBuiltinToolsForRun(
+      filterBuiltinToolsForThread(
+        filterPageBrowserTools(
+          filterImageReturningComputerTools(builtins, options.graphicalToolsAllowed),
+          options.pageBrowserAllowed ?? options.graphicalToolsAllowed,
         ),
-        options.trigger,
+        options.groupId,
       ),
-      options.semanticMemoryEnabled,
-      Boolean(options.semanticMemoryForgets),
-      Boolean(options.semanticMemoryReflects),
+      options.trigger,
     ),
     Boolean(options.cloudAgentEnabled),
     Boolean(options.cloudAgentCleanupEnabled),
@@ -247,10 +234,6 @@ export function selectBuiltinToolsForRun(options: {
             "remember",
             "delete_shared_memory",
             "remove_mcp_server",
-            "save_memory",
-            "recall_memory",
-            "forget_memory",
-            "reflect_memory",
             "task_catalog",
             "board_tickets",
           ].includes(tool.name) &&

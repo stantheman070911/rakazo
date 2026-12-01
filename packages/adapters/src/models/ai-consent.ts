@@ -12,14 +12,7 @@ const PRIVACY_URLS: Record<string, string> = {
   anthropic: "https://www.anthropic.com/legal/privacy",
   google: "https://policies.google.com/privacy",
   "vercel-ai-gateway": "https://vercel.com/legal/privacy-policy",
-  elevenlabs: "https://elevenlabs.io/privacy-policy",
-  cartesia: "https://cartesia.ai/legal/privacy",
-  "fish-audio": "https://fish.audio/privacy/",
   xai: "https://x.ai/legal/privacy-policy",
-  supermemory: "https://supermemory.ai/privacy",
-  honcho: "https://app.honcho.dev/privacy",
-  hindsight: "https://vectorize.io/privacy",
-  mnemoverse: "https://mnemoverse.com/docs/legal/privacy-policy",
 };
 
 /** Never expose endpoint paths, query parameters, user info, or credentials in a disclosure. */
@@ -50,13 +43,6 @@ export function aiRecipient(input: {
 
 function recipientName(provider: string, use: AiDataUse) {
   if (use === "voice") return voiceCatalogEntry(provider)?.name ?? provider;
-  if (use === "memory") {
-    if (provider === "supermemory") return "Supermemory";
-    if (provider === "honcho") return "Honcho";
-    if (provider === "hindsight") return "Hindsight";
-    if (provider === "mnemoverse") return "Mnemoverse";
-    return provider;
-  }
   if (provider === "cursor") return "Cursor";
   if (provider === "t3code") return "T3 Code";
   return listPiCatalog().find((entry) => entry.provider === provider)?.providerName ?? provider;

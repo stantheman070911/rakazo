@@ -4,7 +4,6 @@ import { deriveMcpSlug } from "@stewie/core";
 import type { McpServer } from "@stewie/db";
 import { availableInSpace, isUniqueViolation, organizationServerAt } from "@stewie/db";
 import { getLogger } from "@stewie/logging";
-import { toStringRecord } from "../memory/memory-provider-factory.js";
 import { persistMessageInTransaction, runLeaseFor } from "../runs/assembly/run-messages.js";
 import type { ExecutorDeps } from "../runs/executor/executor-deps.js";
 import { removeMcpServerInTransaction } from "./mcp-server-removal.js";
@@ -301,4 +300,13 @@ export async function removeMcpServerFromTool(
     await deps.events.notify(event.threadId, event.seq);
   }
   return { ok: true, removed: server.name };
+}
+
+function toStringRecord(value: unknown): Record<string, string> {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+  return Object.fromEntries(
+    Object.entries(value).filter(
+      (entry): entry is [string, string] => typeof entry[1] === "string",
+    ),
+  );
 }

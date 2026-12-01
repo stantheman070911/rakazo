@@ -125,7 +125,6 @@ async function runInSpace(space: Space, options: RunOptions = {}) {
         thinkingLevel: null,
         computerId: "computer-1",
         computerSwitching: false,
-        memoryScope: null,
         computer: { id: "computer-1", scope: "dedicated" },
         ...(options.chatLinkedBotOf
           ? { userId: options.chatLinkedBotOf, crossSpaceCommunication: true }
@@ -205,7 +204,6 @@ async function runInSpace(space: Space, options: RunOptions = {}) {
     },
     home: { commit: vi.fn(async () => "fixture-revision") },
     memory: { read: async () => ({ documents: [] }) },
-    memoryProviders: { resolve: async () => null },
     artifacts: { get: vi.fn(async () => new Uint8Array()) },
     events: { append: vi.fn(async () => undefined), finalizeRun },
     jobs: { enqueue: vi.fn(async () => undefined) },

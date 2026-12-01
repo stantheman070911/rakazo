@@ -626,8 +626,8 @@ export async function selectRunTools(
     ticketBoardEnabled,
     unknownChannelSourceId,
   } = parts.records;
-  const { connectedPlugins, semanticMemory } = parts.connected;
-  const { discovered, groupReplyOptional, history, semanticMemoryEnabled } = parts.turnContext;
+  const { connectedPlugins } = parts.connected;
+  const { discovered, groupReplyOptional, history } = parts.turnContext;
   const {
     cloudAgent,
     cloudAgentCleanupEnabled,
@@ -700,9 +700,6 @@ export async function selectRunTools(
       pageBrowserAllowed,
       groupId: conversationThread.groupId,
       trigger: run.trigger,
-      semanticMemoryEnabled,
-      semanticMemoryForgets: Boolean(semanticMemory?.forget),
-      semanticMemoryReflects: Boolean(semanticMemory?.reflect),
       mediaImagesEnabled: Boolean(deps.artifacts && parts.media.image),
       mediaVideoEnabled: Boolean(deps.artifacts && parts.media.video),
       paidServicesEnabled: Boolean(paidServices),

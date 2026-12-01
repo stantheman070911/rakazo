@@ -33,7 +33,6 @@ it("keeps instruction history out of the roster and returns it on the single-bot
     sectionId: null,
     archivedAt: null,
     parentBotId: null,
-    memoryScope: null,
     createdAt,
     updatedAt: createdAt,
     thread: { id: `thread-${index}`, reads: [] },

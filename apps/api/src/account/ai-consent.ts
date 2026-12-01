@@ -9,7 +9,6 @@ import {
   resolveMemberMainModel,
   selectConfiguredModel,
   selectedOrganizationModelConnection,
-  toStringRecord,
 } from "@stewie/adapters";
 import type {
   Actor,
@@ -60,7 +59,7 @@ export async function aiConsentStatus(
       recipients: recipient ? [{ ...recipient, allowed: Boolean(allowed) }] : [],
     };
   }
-  const uses = query.uses ?? ["model", "memory", "voice"];
+  const uses = query.uses ?? ["model", "voice"];
   const modelsEnabled = uses.includes("model") && deps.env.agentRuntime !== "scripted";
   const target =
     query.botId || query.groupId ? await resolveThreadTarget(deps.prisma, actor, query) : null;
@@ -69,7 +68,7 @@ export async function aiConsentStatus(
       ? [target.botId]
       : target.memberBotIds
     : undefined;
-  const [preferences, roleChoices, main, bots, routines, voices, memory, settings, consents] =
+  const [preferences, roleChoices, main, bots, routines, voices, settings, consents] =
     await Promise.all([
       modelsEnabled
         ? deps.prisma.userModelPreference.findMany({
@@ -124,9 +123,6 @@ export async function aiConsentStatus(
               listVoicePreferences(deps.prisma, target),
             )
         : [],
-      uses.includes("memory")
-        ? deps.prisma.spaceMemoryConfig.findUnique({ where: { spaceId: actor.spaceId } })
-        : null,
       modelsEnabled
         ? deps.prisma.deploymentSettings.findUnique({ where: { id: "default" } })
         : null,
@@ -293,14 +289,6 @@ export async function aiConsentStatus(
       );
     }
   }
-  if (memory)
-    add(
-      aiRecipient({
-        provider: memory.provider,
-        use: "memory",
-        baseUrl: toStringRecord(memory.settings).baseUrl,
-      }),
-    );
   // Each target agent's own connection and the deployment's, which takes over once that one
   // stops answering; without a target, every one any agent may use, so allowing what a
   // targeted check showed always finds it.

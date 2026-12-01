@@ -476,114 +476,6 @@ export interface MemoryCapabilities {
   markdownPortable: boolean;
 }
 
-export type DurableMemoryScope = "isolated" | "shared";
-
-export interface SemanticMemoryCapabilities {
-  recall: true;
-  save: true;
-  purgeHistory: true;
-  sharedScope: true;
-  /** Recall before every run, not only once thread history is compacted. */
-  recallEachRun?: true;
-  /** Never recall before a run: the bot recalls only through its memory tools. */
-  recallOnRequestOnly?: true;
-  /** purgeHistory removes what was learned in a chat by thread, so clearing any chat calls it. */
-  purgesByThread?: true;
-}
-
-export interface SemanticMemoryResult {
-  memory: string;
-  score: number;
-  updatedAt?: string;
-  /** Stable provider id when the backend supports citation / forget. */
-  id?: string;
-  /** Attribution string preserved from the memory backend. */
-  provenance?: string;
-  /** Provider entity/namespace the fact was recalled from, when scoped. */
-  entity?: string;
-  /** Additional outside-source attribution. All semantic recall is derived data, even without this marker. */
-  external?: true;
-}
-
-export interface SemanticMemoryForgetRequest {
-  id: string;
-  /** Same scope as recall: providers delete only facts inside these namespaces. */
-  scope: DurableMemoryScope;
-  botId: string;
-  reason?: string;
-  /** Entity/namespace from a prior recall citation, when the backend scopes deletes. */
-  entity?: string;
-}
-
-export type SemanticMemoryResponse<T = void> =
-  | { ok: true; value: T }
-  | {
-      ok: false;
-      error: string;
-      /** The provider refused the operator's account (key, billing or quota): no retry helps until someone fixes it. */
-      accountRefused?: true;
-    };
-
-export interface SemanticMemoryRecallRequest {
-  query: string;
-  /** Automatic context excludes imported sources; explicit reads may include them. */
-  includeExternal?: boolean;
-  scope: DurableMemoryScope;
-  botId: string;
-  /** Omit until a thread has compacted history; the provider can then skip that namespace. */
-  historyGeneration?: number;
-  limit: number;
-}
-
-export interface SemanticMemorySaveRequest {
-  content: string;
-  scope: DurableMemoryScope;
-  botId: string;
-  source: { kind: "durable" } | { kind: "history"; generation: number };
-}
-
-export interface SemanticMemoryPurgeHistoryRequest {
-  botId: string;
-  threadId: string;
-  generations: number[];
-}
-
-export interface SemanticMemoryConversationTurn {
-  role: "user" | "assistant";
-  content: string;
-  /** ISO 8601. */
-  timestamp: string;
-  /** Who said it, when not the person or this bot: another bot in a group chat or a bot message. */
-  speaker?: string;
-}
-
-/**
- * The new messages of one finished turn; earlier turns were sent before. They are data for
- * learning, including replies influenced by outside sources. Recalling the resulting knowledge
- * must preserve derived provenance rather than granting it instruction authority.
- */
-export interface SemanticMemoryConversationRequest {
-  botId: string;
-  botName: string;
-  userName: string;
-  /** The bot's own chat with its person, or a group chat with other bots. */
-  conversation: "direct" | "group";
-  /** The bot's effective memory scope; shared also pools the turn with the Space's other bots. */
-  scope: DurableMemoryScope;
-  threadId: string;
-  /** Thread history generation; purgeHistory with this threadId and generation removes it. */
-  generation: number;
-  runId: string;
-  turns: SemanticMemoryConversationTurn[];
-}
-
-/** Reflects over the durable memory the bot can write to in this scope. */
-export interface SemanticMemoryReflectRequest {
-  query: string;
-  botId: string;
-  scope: DurableMemoryScope;
-}
-
 export interface AgentInputImage {
   name: string;
   mimeType: "image/jpeg" | "image/png" | "image/webp" | "image/gif";
@@ -974,11 +866,6 @@ export interface VoiceInfo {
   description?: string;
 }
 
-export interface VoiceModelInfo {
-  id: string;
-  label: string;
-}
-
 /** Provider evidence only; no transcript, audio or credentials. */
 export interface VoiceUsage {
   model: string;
@@ -1003,8 +890,6 @@ export interface VoiceCapabilities {
   catalog: boolean;
   synthesize: boolean;
   transcribe: boolean;
-  /** The provider can filter its listed voices by language. */
-  languages?: boolean;
 }
 
 export interface VoiceVerifyResult {
@@ -1018,10 +903,7 @@ export interface VoiceSynthesizeRequest {
   text: string;
   voiceId: string;
   apiKey: string;
-  /**
-   * Connection speech model, for providers whose catalog entry sets `speechModel`. Without
-   * one, each adapter uses its own default.
-   */
+  /** The deployment voice's priced model; without one, each adapter uses its own default. */
   model?: string;
   signal?: AbortSignal;
 }
@@ -1033,8 +915,7 @@ export interface VoiceTranscribeRequest {
   apiKey: string;
   /**
    * Language of the recording, as a BCP-47 tag or an ISO 639-1 code. Providers treat it
-   * as a hint: Fish Audio guesses when it is missing, and a wrong guess turns speech in
-   * one language into lookalike words of another.
+   * as a hint: a wrong guess turns speech in one language into lookalike words of another.
    */
   language?: string;
   signal?: AbortSignal;
@@ -1060,15 +941,6 @@ export interface BackgroundJobPayloads {
   /** The bot's call rang out: mark it missed if nobody answered. */
   "call.expire": { threadId: string; callId: string };
   "history.compact": { threadId: string; userId?: string };
-  /** Retry a failed post-clear purge without relying on deleted thread/run rows. */
-  "memory.purge-history": {
-    spaceId: string;
-    userId: string;
-    botId: string;
-    threadId: string;
-    generations: number[];
-    connectionIdentity: string;
-  };
   /**
    * `messageIds`: what the person sent while the run worked, which the run also answered.
    * `pending`: cleanup captured before submission. `unconfirmed` keeps checking through the
@@ -1077,19 +949,6 @@ export interface BackgroundJobPayloads {
    * the chat was cleared. `checks` bounds the window. Captured source identifiers survive group
    * deletion; connectionIdentity prevents a replacement from handling the old operation.
    */
-  "memory.retain-turn": {
-    runId: string;
-    messageIds?: string[];
-    pending?: {
-      token?: string;
-      /** Submission may have started but its response was not durably handed off. */
-      unconfirmed?: true;
-      generation: number;
-      checks: number;
-      connectionIdentity: string;
-      source: { spaceId: string; userId: string; botId: string; threadId: string };
-    };
-  };
   /** Backup for one recorded outgoing chat message, and the conversation queued behind it. */
   "messaging.send": { outboundId: string };
   /**

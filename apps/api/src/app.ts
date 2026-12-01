@@ -56,7 +56,6 @@ import {
   RunStarter,
   resolveDeploymentModel,
   ScriptedAgentRuntime,
-  SpaceMemoryProviderResolver,
   StripeBillingProvider,
   startServerFoundation,
   stripeBillingConfigFromEnv,
@@ -311,7 +310,6 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
       supervisorUrl: env.sandboxSupervisorUrl,
       supervisorToken: env.sandboxSupervisorToken,
     }));
-  const memoryProviders = new SpaceMemoryProviderResolver(prisma, secrets);
   const oauthLogins = new PiOAuthLogins<ModelCredential>(undefined, { prisma, secrets }, (ended) =>
     recordSignInEnded(analytics, ended),
   );
@@ -414,7 +412,6 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
     sandbox,
     home,
     jobs,
-    memoryProviders,
     artifacts,
     dataDir: env.dataDir,
     messagingInstallations,
@@ -500,7 +497,6 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
       codexCatalog,
       sandbox,
       memory,
-      memoryProviders,
       home,
       artifacts,
       secretStore: secrets,
@@ -652,7 +648,6 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
     jobs,
     sandbox,
     memory,
-    memoryProviders,
     home,
     secrets,
     oauthLogins,

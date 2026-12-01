@@ -356,7 +356,6 @@ describe("read_email", () => {
         graphicalToolsAllowed: false,
         groupId: null,
         trigger: "webhook",
-        semanticMemoryEnabled: false,
         messagingChannelRun: false,
         emailInbox,
       }).map((tool) => tool.name);
@@ -403,7 +402,6 @@ describe("delete_email", () => {
         graphicalToolsAllowed: false,
         groupId: null,
         trigger: "user",
-        semanticMemoryEnabled: false,
         messagingChannelRun: false,
         emailInbox,
       }).map((tool) => tool.name);
@@ -541,7 +539,6 @@ describe("claim_email_address", () => {
         graphicalToolsAllowed: false,
         groupId: options.groupId ?? null,
         trigger: options.trigger,
-        semanticMemoryEnabled: false,
         messagingChannelRun: false,
         emailClaimable: options.emailClaimable,
       }).map((tool) => tool.name);
@@ -963,7 +960,6 @@ describe("send_email", () => {
         graphicalToolsAllowed: false,
         groupId: null,
         trigger: "user",
-        semanticMemoryEnabled: false,
         messagingChannelRun: false,
         emailInbox: true,
         emailSend,

@@ -1,14 +1,6 @@
-import type {
-  Bot,
-  BotAvatarSet,
-  LabFeature,
-  Me,
-  Space,
-  SpaceMemoryConfig,
-} from "@stewie/contracts";
+import type { Bot, BotAvatarSet, LabFeature, Me, Space } from "@stewie/contracts";
 import { parseLabs } from "@stewie/contracts";
 import type { connectedAppMarks } from "@stewie/core";
-import { writeSaved } from "@stewie/core/query";
 import type { RefObject } from "react";
 import { lazyOverlay } from "../../components/ErrorBoundary";
 import { setLabs } from "../../lib/bootstrap";
@@ -130,7 +122,6 @@ export function SettingsOverlays({
   bootstrapMe,
   setBootstrapMe,
   messagingEnabled,
-  memoryConfig,
   peerConversation,
   setPeerConversation,
   active,
@@ -154,7 +145,6 @@ export function SettingsOverlays({
   bootstrapMe: Me | null | undefined;
   setBootstrapMe: (update: (prev: Me | null | undefined) => Me | null | undefined) => void;
   messagingEnabled: boolean;
-  memoryConfig: SpaceMemoryConfig | null | undefined;
   peerConversation: { peerBotId: string; peerBotName: string } | null;
   setPeerConversation: (peer: null) => void;
   active: Bot | undefined;
@@ -226,10 +216,6 @@ export function SettingsOverlays({
           }}
           onAccountImported={refreshSpaces}
           onImportAgent={() => setOverlay({ kind: "import" })}
-          memoryConfig={memoryConfig}
-          onMemoryConfigChange={(config) => {
-            void writeSaved(queryClient, queries.memory.providerConfig.queryKey(), () => config);
-          }}
           onVoiceStatusMaybeChanged={async () => {
             invalidateVoiceConsent();
             try {

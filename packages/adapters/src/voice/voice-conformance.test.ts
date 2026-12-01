@@ -1,23 +1,15 @@
-import { writeFile } from "node:fs/promises";
 import type { VoiceProvider } from "@stewie/adapter-kit";
 import { VoiceCatalogEntrySchema } from "@stewie/contracts";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { CartesiaVoiceProvider } from "../providers/voice/cartesia/cartesia-voice.js";
-import { ElevenLabsVoiceProvider } from "../providers/voice/elevenlabs/elevenlabs-voice.js";
-import { FishAudioVoiceProvider } from "../providers/voice/fish-audio/fish-audio-voice.js";
-import type { SayRunner } from "../providers/voice/macos/macos-voice.js";
-import { MacOsVoiceProvider } from "../providers/voice/macos/macos-voice.js";
 import { OpenAIVoiceProvider } from "../providers/voice/openai/openai-voice.js";
 import {
   OpenAiCompatibleVoiceProvider,
   serializeOpenAiCompatibleVoiceSecret,
 } from "../providers/voice/openai-compatible/openai-compatible-voice.js";
-import { OpenRouterVoiceProvider } from "../providers/voice/openrouter/openrouter-voice.js";
 import {
   SCRIPTED_TRANSCRIPT,
   ScriptedVoiceProvider,
 } from "../providers/voice/scripted/scripted-voice.js";
-import { XaiVoiceProvider } from "../providers/voice/xai/xai-voice.js";
 import type { VoiceProviderId } from "./voice-providers.js";
 import { voiceProviders } from "./voice-providers.js";
 
@@ -31,28 +23,6 @@ const ctx = {
 
 const MPEG = Uint8Array.from([0xff, 0xfb, 0x90, 0x00]);
 const TRANSCRIPT = "hello from the conformance suite";
-
-/** A RIFF/WAVE header for 16-bit mono PCM at 22.05 kHz with no samples. */
-const WAV = (() => {
-  const view = new DataView(new ArrayBuffer(44));
-  const write = (offset: number, text: string) => {
-    for (let i = 0; i < text.length; i++) view.setUint8(offset + i, text.charCodeAt(i));
-  };
-  write(0, "RIFF");
-  view.setUint32(4, 36, true);
-  write(8, "WAVE");
-  write(12, "fmt ");
-  view.setUint32(16, 16, true);
-  view.setUint16(20, 1, true);
-  view.setUint16(22, 1, true);
-  view.setUint32(24, 22050, true);
-  view.setUint32(28, 44100, true);
-  view.setUint16(32, 2, true);
-  view.setUint16(34, 16, true);
-  write(36, "data");
-  view.setUint32(40, 0, true);
-  return new Uint8Array(view.buffer);
-})();
 
 const ascii = (bytes: Uint8Array, start: number, end: number) =>
   String.fromCharCode(...bytes.subarray(start, end));
@@ -106,36 +76,9 @@ const bearer = { authorization: `Bearer ${TEST_KEY}` };
 
 const SPEECH_SERVER = "https://192.0.2.10:8880/v1";
 
-const sayListing = "Albert              en_US    # Hello! My name is Albert.\n";
-const fakeSay: SayRunner = async (args) => {
-  if (args[1] === "?") return sayListing;
-  const output = args[args.indexOf("-o") + 1];
-  if (output) await writeFile(output, WAV);
-  return "";
-};
-
 /** Keyed by every provider id, so a provider without an offline fixture fails typecheck. */
 const fixtures: Record<VoiceProviderId, VoiceConformanceFixture> = {
-  macos: { provider: () => new MacOsVoiceProvider(fakeSay, {}), apiKey: "macos" },
   scripted: { provider: () => new ScriptedVoiceProvider(), apiKey: TEST_KEY },
-  elevenlabs: {
-    provider: () => new ElevenLabsVoiceProvider(),
-    apiKey: TEST_KEY,
-    auth: { "xi-api-key": TEST_KEY },
-    routes: {
-      "GET https://api.elevenlabs.io/v1/voices": () =>
-        Response.json({ voices: [{ voice_id: "voice-1", name: "Rachel" }] }),
-      "POST https://api.elevenlabs.io/v1/text-to-speech/voice-1": {
-        answer: audio,
-        query: ["output_format"],
-        json: ["text", "model_id"],
-      },
-      "POST https://api.elevenlabs.io/v1/speech-to-text": {
-        answer: transcript,
-        form: ["model_id", "file"],
-      },
-    },
-  },
   openai: {
     provider: () => new OpenAIVoiceProvider(),
     apiKey: TEST_KEY,
@@ -147,69 +90,6 @@ const fixtures: Record<VoiceProviderId, VoiceConformanceFixture> = {
         json: ["model", "voice", "input"],
       },
       "POST https://api.openai.com/v1/audio/transcriptions": {
-        answer: transcript,
-        form: ["model", "file"],
-      },
-    },
-  },
-  cartesia: {
-    provider: () => new CartesiaVoiceProvider(),
-    apiKey: TEST_KEY,
-    auth: bearer,
-    routes: {
-      "GET https://api.cartesia.ai/voices": () =>
-        Response.json({ data: [{ id: "voice-1", name: "Katie" }], has_more: false }),
-      "POST https://api.cartesia.ai/tts/bytes": {
-        answer: audio,
-        json: ["model_id", "transcript", "voice", "output_format"],
-      },
-    },
-  },
-  "fish-audio": {
-    provider: () => new FishAudioVoiceProvider(),
-    apiKey: TEST_KEY,
-    auth: bearer,
-    routes: {
-      "GET https://api.fish.audio/model": {
-        answer: () => Response.json({ items: [{ _id: "voice-1", title: "Narrator" }], total: 1 }),
-        query: ["page_size", "page_number"],
-      },
-      "POST https://api.fish.audio/v1/tts": {
-        answer: audio,
-        json: ["text", "reference_id", "format"],
-      },
-      "POST https://api.fish.audio/v1/asr": { answer: transcript, form: ["audio"] },
-    },
-  },
-  xai: {
-    provider: () => new XaiVoiceProvider(),
-    apiKey: TEST_KEY,
-    auth: bearer,
-    routes: {
-      "GET https://api.x.ai/v1/tts/voices": () =>
-        Response.json({ voices: [{ voice_id: "voice-1", name: "Eve" }] }),
-      "POST https://api.x.ai/v1/tts": { answer: audio, json: ["text", "voice_id"] },
-      "POST https://api.x.ai/v1/stt": { answer: transcript, form: ["file"] },
-    },
-  },
-  openrouter: {
-    provider: () => new OpenRouterVoiceProvider(),
-    apiKey: TEST_KEY,
-    auth: bearer,
-    routes: {
-      "GET https://openrouter.ai/api/v1/key": () => Response.json({ data: {} }),
-      "GET https://openrouter.ai/api/v1/models": {
-        answer: () =>
-          Response.json({
-            data: [{ id: "mistralai/voxtral-mini-tts-2603", supported_voices: ["en_paul"] }],
-          }),
-        query: ["output_modalities"],
-      },
-      "POST https://openrouter.ai/api/v1/audio/speech": {
-        answer: audio,
-        json: ["model", "voice", "input", "response_format"],
-      },
-      "POST https://openrouter.ai/api/v1/audio/transcriptions": {
         answer: transcript,
         form: ["model", "file"],
       },
@@ -325,7 +205,6 @@ describe.each(kinds)("%s voice conformance", (kind) => {
     expect(described.capabilities.synthesize).toBe(true);
     expect(described.capabilities.transcribe).toBe(definition.catalog.transcribe);
     expect(typeof provider.transcribe === "function").toBe(definition.catalog.transcribe);
-    expect(Boolean(described.capabilities.languages)).toBe(Boolean(definition.catalog.languages));
   });
 
   it("verifies a key, lists voices and speaks with one of them", async () => {

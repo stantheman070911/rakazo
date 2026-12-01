@@ -635,7 +635,7 @@ export function createGroupRepos(prisma: PrismaClient) {
         // foreign-key share on the group would otherwise wait on this transaction.
         const thread = await tx.thread.findUnique({
           where: { groupId },
-          select: { id: true, historyCompactionGeneration: true },
+          select: { id: true },
         });
         if (thread) {
           await tx.$queryRaw`SELECT id FROM threads WHERE id = ${thread.id} FOR UPDATE`;
@@ -666,27 +666,11 @@ export function createGroupRepos(prisma: PrismaClient) {
           (run) => run.id,
         );
         const { targets } = await snapshotRunTeardownTargets(tx, runIds);
-        const learnedBots = thread
-          ? await tx.run.findMany({
-              where: { threadId: thread.id },
-              distinct: ["botId"],
-              select: { botId: true },
-            })
-          : [];
         const pageShareSecrets = await deletePageShareSecrets(tx, { groupId });
         const pageImageKeys = await pageImageStorageKeys(tx, { groupId });
         await tx.chatGroup.delete({ where: { id: groupId } });
         return {
           contextBotId,
-          memory: thread
-            ? {
-                threadId: thread.id,
-                generation: thread.historyCompactionGeneration,
-                botIds: [
-                  ...new Set([...group.members, ...learnedBots].map((member) => member.botId)),
-                ],
-              }
-            : undefined,
           artifactStorageKeys: [
             ...group.artifacts.map((artifact) => artifact.storageKey),
             ...pageImageKeys,

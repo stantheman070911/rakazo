@@ -48,7 +48,6 @@ import {
   resolveSandboxProvider,
   runRuntimeEnvFromProcess,
   ScriptedAgentRuntime,
-  SpaceMemoryProviderResolver,
   shutdownPiTelemetry,
   startServerFoundation,
   withRunWorker,
@@ -118,7 +117,6 @@ async function main() {
       ? new ScriptedAgentRuntime()
       : new PiAgentRuntime({ sessionRoot: resolvePiSessionRoot(env.dataDir) });
   const sandboxProvider = resolveSandboxProvider(process.env);
-  const memoryProviders = new SpaceMemoryProviderResolver(prisma, secrets);
   const home = createAgentHomeStore(env.dataDir, prisma, process.env, env.workspaceSaveLimits);
   void home.removeStaleStaging().catch((error) => logger.error("home staging cleanup", error));
   const artifacts = createArtifactStore(env.dataDir, prisma);
@@ -207,7 +205,6 @@ async function main() {
     codexCatalog: new CodexCatalogCache(),
     sandbox,
     memory: new MarkdownMemoryStore(prisma),
-    memoryProviders,
     home,
     artifacts,
     secretStore: secrets,

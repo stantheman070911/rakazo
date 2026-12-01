@@ -13,10 +13,8 @@ import {
   AgentImportSetupStateSchema,
 } from "../integrations/agent-import-setup.js";
 import { VaultImportInput, VaultImportResult } from "../integrations/vault-import.js";
-import { MemoryProviderDescriptorSchema } from "../models/provider-settings.js";
 import { botId } from "../rpc/inputs.js";
 import { settingsScopeInput } from "../settings-scope.js";
-import { SpaceMemoryConfigSchema } from "../spaces/space.js";
 import { threadTarget } from "../threads/thread-send.js";
 import {
   AgentSecretInputSchema,
@@ -30,7 +28,7 @@ import {
   UpdateBotInput,
 } from "./bot.js";
 import { BotEmailAddressesSchema, BotEmailAddressSchema, BotEmailNameSchema } from "./bot-email.js";
-import { MemoryDocumentSchema, MemoryPromptBudgetSchema, MemoryScopeSchema } from "./bot-memory.js";
+import { MemoryDocumentSchema, MemoryPromptBudgetSchema } from "./bot-memory.js";
 import {
   BotSecretMetadata,
   BotSecretPutInput,
@@ -147,32 +145,6 @@ export const botsRpc = {
       .output(MemoryDocumentSchema),
     remove: oc.input(z.object({ documentId: Id })).output(z.object({ ok: z.literal(true) })),
     exportMarkdown: oc.input(z.object({ botId: Id.optional() })).output(z.string()),
-    providerConfig: oc.output(SpaceMemoryConfigSchema.nullable()),
-    /** The providers a Space can connect, with the settings form each one asks for. */
-    providers: oc.output(z.array(MemoryProviderDescriptorSchema)),
-    connectProvider: oc
-      .input(
-        z.object({
-          provider: z.string().min(1),
-          settings: z.record(z.string(), z.string()),
-          credentials: z.record(z.string(), z.string()),
-          defaultMemoryScope: MemoryScopeSchema.default("isolated"),
-        }),
-      )
-      .output(SpaceMemoryConfigSchema),
-    setDefaultScope: oc
-      .input(z.object({ defaultMemoryScope: MemoryScopeSchema }))
-      .output(SpaceMemoryConfigSchema),
-    /** Change a connected provider's settings; credentials left out keep the stored ones. */
-    updateProvider: oc
-      .input(
-        z.object({
-          settings: z.record(z.string(), z.string()),
-          credentials: z.record(z.string(), z.string()).default({}),
-        }),
-      )
-      .output(SpaceMemoryConfigSchema),
-    disconnectProvider: oc.output(z.object({ ok: z.literal(true) })),
   },
   scratchpad: {
     list: oc

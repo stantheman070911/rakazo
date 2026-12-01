@@ -158,7 +158,6 @@ async function runAfterFill(
         thinkingLevel: null,
         computerId: "computer-1",
         computerSwitching: false,
-        memoryScope: null,
         computer: {
           id: "computer-1",
           scope: options.teamVault ? "team" : "dedicated",
@@ -271,7 +270,6 @@ async function runAfterFill(
     secretStore,
     home: { commit: vi.fn(async () => "fixture-revision") },
     memory: { read: async () => ({ documents: [] }) },
-    memoryProviders: { resolve: async () => null },
     artifacts: { get: vi.fn() },
     events,
     jobs: { enqueue: vi.fn(async () => undefined) },

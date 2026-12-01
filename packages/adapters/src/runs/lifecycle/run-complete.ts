@@ -1,8 +1,4 @@
-import {
-  DEFAULT_CONTEXT_STRATEGY,
-  historyCompactJob,
-  memoryRetainTurnJob,
-} from "@stewie/adapter-kit";
+import { DEFAULT_CONTEXT_STRATEGY, historyCompactJob } from "@stewie/adapter-kit";
 import {
   BACKGROUND_HELPER_TRIGGER,
   containsSecret,
@@ -13,10 +9,6 @@ import {
 } from "@stewie/core";
 import { getLogger } from "@stewie/logging";
 import { resolveBotWorkspacePath } from "../../computers/screens/computer-support.js";
-import {
-  answeredSteeringMessageIds,
-  retainsConversationTurn,
-} from "../../memory/conversation-memory.js";
 import { returnBotMessageOutcome } from "../../messaging/bot-messages.js";
 import { clearRoutineBackoff } from "../../routines/routine-backoff.js";
 import { deleteSpentRoutine } from "../../routines/routine-end.js";
@@ -81,36 +73,6 @@ async function groupSilenceStillAllowed(ctx: RunContext) {
   return !earlier;
 }
 
-/** Finalization deletes steering claims, so collect them before either completion path. */
-export async function conversationRetentionMessages(
-  ctx: RunContext,
-): Promise<string[] | undefined> {
-  const { run, thread } = ctx;
-  if (
-    !retainsConversationTurn({
-      trigger: run.trigger,
-      sourceMessageId: run.sourceMessageId,
-      runBotId: run.botId,
-      threadBotId: thread.botId,
-      threadGroupId: thread.groupId,
-      nonOwnerChatRun: ctx.source.messagingChannelRun,
-      provider: ctx.memory.semantic,
-    })
-  )
-    return undefined;
-  return answeredSteeringMessageIds(ctx.deps, ctx.runId);
-}
-
-export async function enqueueConversationRetention(
-  ctx: RunContext,
-  messageIds: string[] | undefined,
-) {
-  if (!messageIds) return;
-  await ctx.deps.jobs
-    .enqueue(memoryRetainTurnJob(ctx.runId, messageIds))
-    .catch((error) => getLogger().error("memory.retain-turn enqueue failed", error));
-}
-
 /** The turn ended: apply a scripted runtime's files and memory, then finalize the reply. */
 export async function completeRun(ctx: RunContext) {
   const { deps, run, runId, bot, thread } = ctx;
@@ -137,7 +99,6 @@ export async function completeRun(ctx: RunContext) {
     (!ctx.allowSilentEmptyRun || blocks.length > 0 || reply.publishedMidTurnUserMessage) &&
     completionMarksUnread(run.trigger, text, ctx.source.peerMessage?.repliesToRequest === true);
   await ctx.settleRunningHelpers();
-  const answeredMessageIds = await conversationRetentionMessages(ctx);
   const completed = await deps.events.finalizeRun({
     spaceId: run.spaceId,
     threadId: thread.id,
@@ -204,7 +165,6 @@ export async function completeRun(ctx: RunContext) {
       runId: run.id,
     });
   }
-  await enqueueConversationRetention(ctx, answeredMessageIds);
   await enqueueHistoryCompaction(ctx);
 }
 

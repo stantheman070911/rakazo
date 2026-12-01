@@ -267,7 +267,6 @@ describe("update_preferences", () => {
         graphicalToolsAllowed: false,
         groupId: null,
         trigger,
-        semanticMemoryEnabled: false,
         messagingChannelRun: trigger === "messaging",
         followUpFromUser,
       }).some((tool) => tool.name === "update_preferences");

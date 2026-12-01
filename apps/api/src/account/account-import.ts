@@ -915,7 +915,6 @@ class AccountImporter implements ArchiveSink {
             position: record.position,
             sectionId: space.optional(record.sectionId),
             archivedAt: date(record.archivedAt),
-            memoryScope: record.memoryScope,
             voiceId: record.voiceId,
             autoSpeak: record.autoSpeak,
             teamChatAmbientEnabled: record.teamChatAmbientEnabled,

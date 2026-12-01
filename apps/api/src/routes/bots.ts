@@ -81,7 +81,6 @@ import {
 import type { RouterDeps } from "../router.js";
 import { resumeRoutinesAfterRestore } from "../routines/routine-resume.js";
 import { changedBotSettings } from "../telemetry/bot-setting-analytics.js";
-import { purgeClearedThreadMemory } from "../threads/thread-memory.js";
 import { loadMessagePage } from "../threads/thread-message-pages.js";
 import type { RouterContext } from "./context.js";
 import { computerContext, modelSetup, THREAD_MESSAGE_PAGE_SIZE } from "./shared.js";
@@ -477,7 +476,6 @@ export function botsRoutes(ctx: RouterContext) {
             avatarSet: input.avatarSet,
             avatarSetPinned,
             pinned: input.pinned,
-            memoryScope: input.memoryScope,
             sectionId: input.sectionId,
             voiceId: input.voiceId,
             autoSpeak: input.autoSpeak,
@@ -733,18 +731,6 @@ export function botsRoutes(ctx: RouterContext) {
         try {
           await stopCancelledGroupRuns(deps, context.actor, removed);
         } finally {
-          if (removed.memory) {
-            await purgeClearedThreadMemory(
-              deps,
-              context.actor,
-              {
-                kind: "group",
-                threadId: removed.memory.threadId,
-                memberBotIds: removed.memory.botIds,
-              },
-              removed.memory.generation,
-            ).catch((error) => getLogger().error("group memory cleanup", error));
-          }
           // The group row is already gone, so a retry could no longer find these.
           const cleanup = await Promise.allSettled(
             removed.artifactStorageKeys.map((storageKey) =>

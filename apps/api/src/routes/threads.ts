@@ -31,7 +31,6 @@ import {
   routineTestRunNonce,
   routineTestTarget,
 } from "../routines/routines.js";
-import { purgeClearedThreadMemory } from "../threads/thread-memory.js";
 import {
   createThreadRunClassifier,
   loadMessagePage,
@@ -256,13 +255,12 @@ export function threadsRoutes(ctx: RouterContext) {
         const target = await resolveThreadTarget(deps.prisma, context.actor, input);
         const contextBotId = target.kind === "bot" ? target.botId : target.memberBotIds[0];
         if (!contextBotId) throw new IsolationError();
-        const { cancelledRunIds, historyCompactionGeneration, removedStorageKeys } =
-          await deps.events.clearThread({
-            spaceId: context.actor.spaceId,
-            threadId: target.threadId,
-            botId: contextBotId,
-            ...(target.kind === "group" ? { groupId: target.groupId } : {}),
-          });
+        const { cancelledRunIds, removedStorageKeys } = await deps.events.clearThread({
+          spaceId: context.actor.spaceId,
+          threadId: target.threadId,
+          botId: contextBotId,
+          ...(target.kind === "group" ? { groupId: target.groupId } : {}),
+        });
         await Promise.all(
           cancelledRunIds.map((runId) => deps.jobs.cancel(runJobKey(runId)).catch(() => undefined)),
         );
@@ -276,7 +274,6 @@ export function threadsRoutes(ctx: RouterContext) {
             deps.artifacts.remove(storageKey, removal).catch(() => undefined),
           ),
         );
-        await purgeClearedThreadMemory(deps, context.actor, target, historyCompactionGeneration);
         return { ok: true as const };
       }),
       followUp: authed.threads.followUp.handler(async ({ context, input }) => {

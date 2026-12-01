@@ -814,7 +814,6 @@ describe("bot management tool parameters", () => {
       replyMode: "messages",
       teamChatAmbientEnabled: false,
       teamChatRules: "Answer questions only.",
-      memoryScope: "isolated",
       disableTools: ["web_search"],
       computer: "dedicated",
     };

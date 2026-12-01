@@ -15,7 +15,6 @@ const voice = vi.hoisted(() => ({
   connect: vi.fn(),
   disconnect: vi.fn(),
   setVoice: vi.fn(),
-  setSpeechModel: vi.fn(),
 }));
 
 const { speak, activeCall } = vi.hoisted(() => ({
@@ -70,28 +69,17 @@ function withQueries(ui: ReactNode, client = new QueryClient()) {
 const fish = {
   id: "cred-fish",
   provider: "fish-audio",
-  hasKey: true,
   isDefault: true,
   voiceId: "voice-1",
-  speechModel: "",
   transcribe: true,
 };
 const _eleven = {
   id: "cred-eleven",
   provider: "elevenlabs",
-  hasKey: true,
   isDefault: false,
   voiceId: "rachel",
-  speechModel: "",
   transcribe: true,
 };
-
-function _speechModelInput(container: HTMLElement): HTMLInputElement | undefined {
-  return [...container.querySelectorAll("input")].find((input) => {
-    const label = container.querySelector(`label[for="${input.id}"]`);
-    return label?.textContent === "Speech model";
-  });
-}
 
 function labelledInput(container: HTMLElement, text: string): HTMLInputElement {
   const found = [...container.querySelectorAll("input")].find(

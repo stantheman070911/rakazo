@@ -80,7 +80,6 @@ function inboxBot(): Bot {
     archivedAt: null,
     unread: false,
     parentBotId: null,
-    memoryScope: null,
     threadId: "thread-demo",
     preview: "",
     status: "idle",
@@ -325,8 +324,6 @@ function SubscriptionShot() {
         name="Ada"
         section="models"
         onSectionChange={() => undefined}
-        memoryConfig={null}
-        onMemoryConfigChange={() => undefined}
         timezone="UTC"
         onTimezoneChange={async () => undefined}
         labs={[]}

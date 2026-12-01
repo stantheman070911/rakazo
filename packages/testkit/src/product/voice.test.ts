@@ -59,24 +59,23 @@ describeVoice("voice credentials and speech HTTP", () => {
     const catalog = await rpc<Array<{ id: string }>>(app, cookie, "voice/catalog");
     expect(catalog.map((entry) => entry.id)).toContain("scripted");
 
-    const connected = await rpc<{ hasKey: boolean; provider: string; voiceId: string }>(
+    const connected = await rpc<{ provider: string; voiceId: string }>(
       app,
       cookie,
       "voice/connect",
       { provider: "scripted", apiKey: "fake-scripted-voice-key" },
     );
-    expect(connected.hasKey).toBe(true);
     expect(connected.provider).toBe("scripted");
     expect(connected.voiceId).toBe(SCRIPTED_VOICE_ID);
     expect(JSON.stringify(connected)).not.toContain("fake-scripted-voice-key");
 
-    const credentials = await rpc<Array<{ hasKey: boolean; voiceId: string }>>(
+    const credentials = await rpc<Array<{ voiceId: string }>>(
       app,
       cookie,
       "voice/credentials",
     );
     expect(credentials).toEqual([
-      expect.objectContaining({ hasKey: true, voiceId: SCRIPTED_VOICE_ID }),
+      expect.objectContaining({ voiceId: SCRIPTED_VOICE_ID }),
     ]);
     expect(JSON.stringify(credentials)).not.toContain("fake-scripted-voice-key");
 

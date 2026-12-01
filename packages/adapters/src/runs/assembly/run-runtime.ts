@@ -382,7 +382,6 @@ export function createRunRuntime(
     workerId: `${hostname()}:${process.pid}`,
     runtime,
     secretStore: deps.secretStore,
-    memoryProviders: deps.memoryProviders,
     deploymentModelKey: env.deploymentModelKey,
     deploymentModelConfigured: env.deploymentModelConfigured,
     messagingDelivery,

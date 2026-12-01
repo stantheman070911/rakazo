@@ -6,16 +6,11 @@ import {
 } from "@stewie/db";
 import { loadAgentMemoryContext } from "../../memory/memory-context.js";
 import { latestEndedDate } from "../../memory/memory-expiry.js";
-import { reportRecallFailure } from "../../memory/memory-failures.js";
 import { PARTIAL_REPLY_NOTE } from "../../messaging/automated-messages.prompt.js";
 import {
-  historyWindowSize,
+  LEGACY_HISTORY_WINDOW_SIZE,
   selectCompactedHistory,
 } from "../../runtime/context/history-compaction.js";
-import {
-  formatRecalledMemory,
-  MAX_RECALLED_MEMORIES,
-} from "../../runtime/context/history-compaction.prompt.js";
 import {
   historySpeaker,
   loadSpacePeople,
@@ -148,8 +143,8 @@ export async function loadTurnContext(
   } = parts.records;
   // Memory, the scratchpad and tickets hold text other runs and members wrote.
   const savedContextHidden = nonOwnerChatRun;
-  const { context, discoveredPromise, memoryScope, semanticMemory } = parts.connected;
-  const { compactedHistory, threadContext } = parts.thread;
+  const { context, discoveredPromise } = parts.connected;
+  const { compactedHistory } = parts.thread;
   let history = compactedHistory.history.map(
     ({ id, role, content, createdAt, speaker, segments, transcript }) => ({
       id,
@@ -217,28 +212,7 @@ export async function loadTurnContext(
       ? `Update from ${peerMessage.fromBotName}: ${peerMessage.text}`
       : DELEGATED_EMPTY_NOTICE
     : undefined;
-  const capabilities = semanticMemory?.describe().capabilities;
-  const recallsEachRun = capabilities?.recallEachRun === true;
-  const compacted = thread.historyCompactedUpToSeq != null;
-  const recallPromise =
-    threadContext.includeSemanticRecall &&
-    semanticMemory &&
-    memoryScope &&
-    capabilities?.recallOnRequestOnly !== true &&
-    (compacted || recallsEachRun)
-      ? semanticMemory.recall(
-          {
-            query: task.prompt,
-            includeExternal: false,
-            scope: memoryScope,
-            botId: bot.id,
-            ...(compacted ? { historyGeneration: thread.historyCompactionGeneration } : {}),
-            limit: MAX_RECALLED_MEMORIES,
-          },
-          context,
-        )
-      : Promise.resolve(null);
-  const [discovered, currentTurnImages, memoryContext, scratchpadContext, ticketContext, recalled] =
+  const [discovered, currentTurnImages, memoryContext, scratchpadContext, ticketContext] =
     await Promise.all([
       discoveredPromise,
       loadCurrentTurnImages(deps, turnBlocks, context),
@@ -259,30 +233,9 @@ export async function loadTurnContext(
             spaceId: run.spaceId,
             text: task.prompt,
           }),
-      recallPromise,
     ]);
-  const semanticMemoryEnabled = Boolean(semanticMemory) && !savedContextHidden;
-  let recalledMemory = "";
-  let recallSucceeded = false;
-  if (recalled) {
-    if (recalled.ok) {
-      const stored = recalled.value.filter((memory) => !memory.external);
-      recallSucceeded = stored.length > 0;
-      // Provider extraction and recall return derived knowledge, even when the original
-      // conversation was this bot's own. Storage cannot promote it to owner authority.
-      recalledMemory = stored.length ? formatRecalledMemory(stored) : "";
-    } else {
-      reportRecallFailure(recalled);
-    }
-  }
   if (!compactedHistory.usedLocalSummary) {
-    history = history.slice(
-      -historyWindowSize({
-        semanticMemoryEnabled: semanticMemoryEnabled && !thread.historyCompactionSummary,
-        compacted,
-        recallSucceeded,
-      }),
-    );
+    history = history.slice(-LEGACY_HISTORY_WINDOW_SIZE);
   }
   return {
     history,
@@ -298,8 +251,6 @@ export async function loadTurnContext(
     memoryContext,
     scratchpadContext,
     ticketContext,
-    semanticMemoryEnabled,
-    recalledMemory,
   };
 }
 

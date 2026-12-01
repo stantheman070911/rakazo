@@ -380,7 +380,6 @@ function fixture(runId = "run-1") {
       act: browserAct,
     },
     memory: { read: async () => ({ documents: [] }) },
-    memoryProviders: { resolve: async () => null },
     events: {
       claimSteering: vi.fn(async () => []),
       append: vi.fn(async () => undefined),

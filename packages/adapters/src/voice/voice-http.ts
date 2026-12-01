@@ -14,11 +14,6 @@ export const MAX_SPEAK_CHARS = 2000;
 export const MAX_VOICE_JSON_BYTES = 1024 * 1024;
 const VOICE_RESPONSE_TOO_LARGE = "Voice response is too large.";
 
-/** Header-safe speech model id. A connection override wins over the deployment default. */
-export function isSpeechModelId(value: string): boolean {
-  return /^[A-Za-z0-9][A-Za-z0-9._:/-]{0,63}$/.test(value);
-}
-
 export async function readVoiceAudio(res: Response, signal?: AbortSignal): Promise<Uint8Array> {
   return readVoiceBytes(res, MAX_VOICE_AUDIO_BYTES, signal);
 }
@@ -116,7 +111,7 @@ export function voiceErrorDetail(body: unknown): string {
   return "";
 }
 
-/** ElevenLabs' machine-readable `detail.status`, such as `invalid_api_key` or `quota_exceeded`. */
+/** A machine-readable `detail.status` some providers send, kept for the logs. */
 function reasonCode(body: unknown): string | undefined {
   const value = (body as { detail?: { status?: unknown } } | null)?.detail;
   return value && typeof value === "object" && typeof value.status === "string"
@@ -135,15 +130,8 @@ export function voiceHttpError(
   body: unknown,
 ): string {
   const theirs = voiceErrorDetail(body);
-  if (status === 401 || status === 403) {
-    // ElevenLabs also answers 401 for spent quota and missing key permissions.
-    const reason = reasonCode(body);
-    if (reason === "missing_permissions")
-      return theirs || `That ${provider} key is missing a permission this needs.`;
-    if (!reason || reason === "invalid_api_key" || !theirs)
-      return `${provider} rejected that key. Check the key and that it has speech permissions.`;
-    return theirs;
-  }
+  if (status === 401 || status === 403)
+    return `${provider} rejected that key. Check the key and that it has speech permissions.`;
   if (status === 429)
     return theirs || `${provider} is rate-limiting this account. Wait a moment and try again.`;
   if (status === 402) return theirs || `${provider} says this account is out of credit.`;
@@ -164,9 +152,8 @@ const BILLING_MESSAGE =
   /\bcredits?\b|billing|exceeded your current quota|paid subscription|account is not active/i;
 
 /**
- * A failure the user fixes in their provider account. 402 is spent credit (Fish Audio,
- * Cartesia), OpenAI sends 429 `insufficient_quota` or a billing message, ElevenLabs
- * sends 401 `quota_exceeded`. Other 401s and 403s are a rejected key.
+ * A failure the user fixes in their provider account. 402 is spent credit, OpenAI sends 429
+ * `insufficient_quota` or a billing message, and 401s and 403s are a rejected key.
  */
 export function voiceAccountIssue(
   status: number,
@@ -181,10 +168,7 @@ export function voiceAccountIssue(
       ? "VOICE_OUT_OF_CREDIT"
       : undefined;
   }
-  if (status !== 401 && status !== 403) return undefined;
-  const reason = reasonCode(body);
-  if (reason === "quota_exceeded") return "VOICE_OUT_OF_CREDIT";
-  return !reason || reason === "invalid_api_key" ? "VOICE_KEY_REJECTED" : undefined;
+  return status === 401 || status === 403 ? "VOICE_KEY_REJECTED" : undefined;
 }
 
 /** The voice provider failed on its side or did not answer in time; the person can try again. */

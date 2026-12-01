@@ -56,7 +56,6 @@ const botRecord = (id: string): Extract<AccountExportRecord, { type: "bot" }> =>
   sectionId: null,
   archivedAt: null,
   parentBotId: null,
-  memoryScope: null,
   voiceId: null,
   autoSpeak: false,
   modelProvider: null,

@@ -457,18 +457,8 @@ describe("groups.remove", () => {
       calls.push("cancel run work");
       return [];
     });
-    const purgeHistory = vi.fn(async (_request: { botId: string }) => ({
-      ok: true as const,
-      value: undefined,
-    }));
     const deps = {
       prisma,
-      memoryProviders: {
-        resolve: async () => ({
-          provider: { describe: () => ({ capabilities: { purgesByThread: true } }), purgeHistory },
-          defaultScope: "isolated",
-        }),
-      },
       env: {
         defaultProvider: "fake",
         defaultModel: "fake-model",
@@ -499,16 +489,6 @@ describe("groups.remove", () => {
     );
 
     expect(response?.status).toBe(200);
-    expect(
-      purgeHistory.mock.calls.map(([request]) => (request as { botId: string }).botId).sort(),
-    ).toEqual(["bot-1", "past-bot"]);
-    expect(purgeHistory).toHaveBeenCalledWith(
-      expect.objectContaining({ threadId: "thread-1", generations: [2, 3] }),
-      expect.any(Object),
-    );
-    expect(purgeHistory.mock.invocationCallOrder[0]).toBeGreaterThan(
-      tx.chatGroup.delete.mock.invocationCallOrder[0]!,
-    );
     expect(releaseScreen).toHaveBeenCalledWith(
       expect.objectContaining({ id: "computer-1" }),
       expect.objectContaining({
@@ -577,7 +557,6 @@ describe("groups.remove", () => {
     const deleteSecret = vi.fn(async () => undefined);
     const deps = {
       prisma,
-      memoryProviders: { resolve: async () => null },
       env: {
         defaultProvider: "fake",
         defaultModel: "fake-model",

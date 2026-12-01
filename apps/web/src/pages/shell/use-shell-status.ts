@@ -1,4 +1,4 @@
-import type { AgentSkillCatalogEntry, SpaceMemoryConfig, VoiceStatus } from "@stewie/contracts";
+import type { AgentSkillCatalogEntry, VoiceStatus } from "@stewie/contracts";
 import { useQuery } from "@tanstack/react-query";
 import { useCallback } from "react";
 import type { SpaceQueries } from "../../lib/query/query";
@@ -17,14 +17,6 @@ export function useShellStatus(queries: SpaceQueries, signedIn: boolean) {
     ...queries.messaging.status.queryOptions(),
     enabled: signedIn,
   }).data;
-  const memoryConfigQuery = useQuery(queries.memory.providerConfig.queryOptions());
-  // Undefined while it first loads; null when the space has none or it could not be read.
-  const memoryProviderConfig: SpaceMemoryConfig | null | undefined =
-    memoryConfigQuery.data !== undefined
-      ? memoryConfigQuery.data
-      : memoryConfigQuery.isError
-        ? null
-        : undefined;
   const voiceStatus: VoiceStatus | null =
     useQuery(queries.voice.status.queryOptions()).data ?? null;
   return {
@@ -32,7 +24,6 @@ export function useShellStatus(queries: SpaceQueries, signedIn: boolean) {
     refreshAgentSkills,
     messagingEnabled: messagingStatus?.enabled ?? false,
     messagingProviders: messagingStatus?.providers ?? NO_PROVIDERS,
-    memoryProviderConfig,
     voiceStatus,
   };
 }

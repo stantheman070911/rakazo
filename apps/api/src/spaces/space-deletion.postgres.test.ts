@@ -94,7 +94,6 @@ describePostgres("space deletion lease (PostgreSQL)", () => {
       sandbox: sandbox as SandboxProvider,
       home: {} as AgentHomeStore,
       jobs: { cancel: vi.fn() } as unknown as JobPublisher,
-      memoryProviders: { resolve: async () => null },
       artifacts: { remove: vi.fn() } as unknown as ArtifactStore,
       dataDir: root,
     };

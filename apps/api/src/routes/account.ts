@@ -4,6 +4,7 @@ import {
   effectiveModelRole,
   hasHostedModelCredits,
   isAutoReviewCheckerConfigured,
+  listVoiceCatalog,
   loadUserIncomingCalls,
   meetingCalendarScope,
   settleCallRequest,
@@ -67,13 +68,11 @@ import {
   prepareVoice,
   toVoiceCredential,
   toVoiceStatus,
-  updateVoiceSpeechModel,
   voiceContext,
   voiceCredentialServer,
   voiceProviderFor,
   withVoiceConnection,
 } from "../calls/voice.js";
-import { accountVoiceCatalog, voiceCredentialLink } from "../calls/voice-model-connection.js";
 import {
   recordCreditsChoice,
   recordSignInStep,
@@ -547,8 +546,8 @@ export function accountRoutes(ctx: RouterContext) {
       ),
     },
     voice: {
-      catalog: authed.voice.catalog.handler(async ({ context }) =>
-        accountVoiceCatalog(deps, context.actor),
+      catalog: authed.voice.catalog.handler(() =>
+        listVoiceCatalog({ allowPrivateEndpoint: deps.env?.mcpAllowPrivateEndpoint }),
       ),
       status: authed.voice.status.handler(async ({ context, input }) => {
         return effectiveVoiceStatus(deps, context.actor, input?.scope);
@@ -569,9 +568,7 @@ export function accountRoutes(ctx: RouterContext) {
               ...row,
               isDefault: preference?.isDefault ?? false,
               voiceId: preference?.voiceId ?? "",
-              speechModel: preference?.speechModel ?? "",
               server: await voiceCredentialServer(deps, context.actor, row),
-              ...(await voiceCredentialLink(deps, context.actor, row)),
             });
           }),
         );
@@ -580,9 +577,7 @@ export function accountRoutes(ctx: RouterContext) {
         persistVoiceCredential(deps, context.actor, {
           provider: input.provider,
           plaintext: input.apiKey,
-          modelCredentialId: input.modelCredentialId,
           voiceId: input.voiceId,
-          speechModel: input.speechModel,
           baseUrl: input.baseUrl,
           sttBaseUrl: input.sttBaseUrl,
           sttApiKey: input.sttApiKey,
@@ -620,42 +615,15 @@ export function accountRoutes(ctx: RouterContext) {
         );
         return toVoiceStatus(cred);
       }),
-      setSpeechModel: authed.voice.setSpeechModel.handler(async ({ context, input }) =>
-        updateVoiceSpeechModel(deps, context.actor, { ...input, signal: context.signal }),
-      ),
       voices: authed.voice.voices.handler(async ({ context, input }) => {
         // A named provider lists its voices even before the copy has a default voice.
         const row = input.provider
-          ? await loadVoiceCredential(
-              deps,
-              context.actor,
-              input.provider,
-              input.scope,
-              context.signal,
-            )
-          : await loadDefaultVoiceCredential(deps, context.actor, input.scope, context.signal);
+          ? await loadVoiceCredential(deps, context.actor, input.provider, input.scope)
+          : await loadDefaultVoiceCredential(deps, context.actor, input.scope);
         if (!row) return [];
         const provider = await voiceProviderFor(deps, row.cred.provider);
-        return withVoiceConnection(row.cred.provider, row.linked, () =>
-          provider.listVoices(row.apiKey, voiceContext(context.actor, context.signal), {
-            language: input.language,
-            model: row.cred.speechModel || undefined,
-          }),
-        );
-      }),
-      models: authed.voice.models.handler(async ({ context, input }) => {
-        const row = await loadVoiceCredential(
-          deps,
-          context.actor,
-          input.provider,
-          input.scope,
-          context.signal,
-        );
-        if (!row) return [];
-        const provider = await voiceProviderFor(deps, row.cred.provider);
-        if (!provider.listModels) return [];
-        return withVoiceConnection(row.cred.provider, row.linked, () =>
-          provider.listModels!(row.apiKey, voiceContext(context.actor, context.signal)),
+        return withVoiceConnection(row.cred.provider, () =>
+          provider.listVoices(row.apiKey, voiceContext(context.actor, context.signal)),
         );
       }),
       prepare: authed.voice.prepare.handler(async ({ context, input }) =>

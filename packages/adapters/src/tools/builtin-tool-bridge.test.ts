@@ -18,7 +18,6 @@ const ownerChat = selectBuiltinToolsForRun({
   graphicalToolsAllowed: false,
   groupId: null,
   trigger: "user",
-  semanticMemoryEnabled: false,
   historyRetrievalEnabled: true,
   messagingChannelRun: false,
   fleetManagement: true,
@@ -128,7 +127,6 @@ describe("built-in tool bridge", () => {
         graphicalToolsAllowed: false,
         groupId: null,
         trigger: "user",
-        semanticMemoryEnabled: false,
         messagingChannelRun: false,
         disabledBuiltinTools: ["render_plot"],
       }),
@@ -148,7 +146,6 @@ describe("built-in tool bridge", () => {
         graphicalToolsAllowed: false,
         groupId: null,
         trigger: "routine",
-        semanticMemoryEnabled: false,
         messagingChannelRun: false,
       }),
     );

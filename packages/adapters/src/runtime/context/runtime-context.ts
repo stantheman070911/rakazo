@@ -21,11 +21,7 @@ import {
   selectContext,
   shortenToolResultText,
 } from "./context-selection.js";
-import {
-  historySnapshotEntry,
-  navigationSnapshotsPrompt,
-  RECALLED_MEMORY_LEAD,
-} from "./runtime-context.prompt.js";
+import { historySnapshotEntry, navigationSnapshotsPrompt } from "./runtime-context.prompt.js";
 
 /** Minimum whole-result window, unless the full model budget requires clipping. */
 const RECENT_TOOL_RESULTS_TO_KEEP = 3;
@@ -500,8 +496,7 @@ export function createRuntimeContextPolicy(
       (message) =>
         (message as Message & OriginalMetadata).stewieHistory &&
         !(message as Message & OriginalMetadata).stewieMessageId &&
-        (text(message).startsWith("Stewie-owned compacted context through message sequence ") ||
-          text(message).startsWith(`${RECALLED_MEMORY_LEAD} `)),
+        text(message).startsWith("Stewie-owned compacted context through message sequence "),
     );
     for (const summary of summaries) {
       const required = protectedIndexes.map((index) => messages[index]!);
@@ -597,8 +592,6 @@ export function createRuntimeContextPolicy(
       cacheWarmth: predictedCache,
       recentExchanges:
         retainShortHistory || standaloneHistoryFallback ? messages.length : 8 + laterUserMessages,
-      notAnExchange: (message: ContextMessage) =>
-        text(message as Message).startsWith(`${RECALLED_MEMORY_LEAD} `),
       // Eight exchanges is a floor: a request often depends on a decision made before them
       // without sounding like a question about the past, so the bot never thinks to search.
       ...(strategy === "retrieval"

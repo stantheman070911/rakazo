@@ -148,7 +148,6 @@ async function failRun(scenario: Scenario) {
         thinkingLevel: null,
         computerId: "computer-1",
         computerSwitching: false,
-        memoryScope: null,
         computer: { id: "computer-1", scope: "dedicated" },
       })),
       findMany: vi.fn(async () => []),
@@ -260,7 +259,6 @@ async function failRun(scenario: Scenario) {
     },
     home: { commit: vi.fn(async () => "fixture-revision") },
     memory: { read: async () => ({ documents: [] }) },
-    memoryProviders: { resolve: async () => null },
     artifacts: { get: vi.fn() },
     events: {
       append: vi.fn(async () => undefined),

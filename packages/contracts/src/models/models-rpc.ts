@@ -39,7 +39,6 @@ import {
   VoiceCatalogEntrySchema,
   VoiceCredentialSchema,
   VoiceInfoSchema,
-  VoiceModelInfoSchema,
   VoiceStatusSchema,
 } from "./voice.js";
 
@@ -205,15 +204,9 @@ export const modelsRpc = {
         z
           .object({
             provider: z.string(),
-            /**
-             * Optional for a self-hosted server, for providers without keys, and for a provider
-             * the account's model connection authenticates (the catalog's `modelConnection`).
-             */
+            /** Optional for a self-hosted server. */
             apiKey: z.string().max(4096).default(""),
-            /** With no key, the account's model connection voice uses; omitted uses the preferred one. */
-            modelCredentialId: z.string().min(1).max(64).optional(),
             voiceId: z.string().max(120).optional(),
-            speechModel: z.string().max(64).optional(),
             /** Self-hosted (OpenAI-compatible) server address and model ids. */
             baseUrl: z.string().max(2048).optional(),
             /** Blank means the server at `baseUrl` transcribes; omitted keeps the saved one. */
@@ -232,7 +225,7 @@ export const modelsRpc = {
             scope: SettingsScopeSchema.optional(),
           })
           .superRefine((input, ctx) => {
-            // Hosted keys are checked by the server, which knows which providers are keyless.
+            // Hosted keys are checked by the server.
             if (input.provider === OPENAI_COMPATIBLE_PROVIDER_ID && !input.baseUrl?.trim()) {
               ctx.addIssue({ code: "custom", path: ["baseUrl"], message: "Enter a server URL." });
             }
@@ -250,26 +243,9 @@ export const modelsRpc = {
         }),
       )
       .output(VoiceStatusSchema),
-    setSpeechModel: oc
-      .input(
-        settingsScopeInput.extend({
-          provider: z.string().min(1),
-          speechModel: z.string().max(64),
-        }),
-      )
-      .output(VoiceCredentialSchema),
     voices: oc
-      .input(
-        settingsScopeInput.extend({
-          provider: z.string().optional(),
-          /** BCP-47 tag or ISO 639-1 code; providers narrow it to what they support. */
-          language: z.string().max(35).optional(),
-        }),
-      )
+      .input(settingsScopeInput.extend({ provider: z.string().optional() }))
       .output(z.array(VoiceInfoSchema)),
-    models: oc
-      .input(settingsScopeInput.extend({ provider: z.string().min(1) }))
-      .output(z.array(VoiceModelInfoSchema)),
     prepare: oc
       .input(
         z.object({

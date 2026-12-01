@@ -42,7 +42,6 @@ export const AnalyticsBotSetting = z.enum([
   "instructions",
   "avatar",
   "notifications",
-  "memory",
   "voice",
   "auto_speak",
   "model",

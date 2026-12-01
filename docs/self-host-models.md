@@ -450,19 +450,9 @@ native file flow on mobile. No new mobile player or settings screen is required.
 
 ## Voice
 
-### macOS voices
-
-When the API runs on macOS, Voice settings also offers **macOS**, which needs no key. The API renders each reply with the built-in `/usr/bin/say` into an audio clip, so it plays on the listener's device and stops like any other voice. Docker and Linux hosts do not list it.
-
 ### Spoken summaries
 
 Off by default. Set `VOICE_SUMMARY_MIN_CHARS` (for example `600`) to have a voice read a bot reply longer than that many characters as a short summary written by that bot's own model. Each summary is an extra model call billed to the bot. The chat keeps the full reply, and if the summary call fails the full reply is read.
-
-### Fish Audio
-
-`FISH_TTS_MODEL` sets the Fish Audio speech model for connections that do not choose one (default
-`s2.1-pro`), and `FISH_ASR_MODEL` the transcription model (default `transcribe-1-pro`). Set them on
-the API and worker.
 
 ### Calls
 

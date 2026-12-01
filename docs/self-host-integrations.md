@@ -1,60 +1,12 @@
 # Tools and integrations
 
-Configure the services bots reach beyond the model: web search, memory, MCP servers, apps,
+Configure the services bots reach beyond the model: web search, MCP servers, apps,
 messaging, cloud coding agents and payments.
 
 ## Web search and page reading
 
 Builtin `web_search` and `web_fetch` use keyless HTTP search (DuckDuckGo HTML) and local
-Readability extraction by default. To choose [Parallel Search MCP](https://docs.parallel.ai/integrations/mcp/search-mcp),
-set `WEB_PROVIDER=parallel` in `.env` and restart both the API and worker. The same bot tools
-then return search excerpts and extracted page markdown through HTTPS MCP at
-`https://search.parallel.ai/mcp`. Search uses Fast mode without an account or API key.
-
-This option sends search queries and requested page URLs to Parallel, which retrieves pages
-on its servers. Conversation accounting uses an HMAC of internal IDs keyed by
-`ENCRYPTION_KEY` (shared by the API and worker), so deployments with distinct secrets send
-distinct session IDs. Rotating that secret resets the session IDs; the existing development-only
-encryption-key fallback also applies here. Anonymous access has service limits; set `PARALLEL_API_KEY` on the API and worker to send a Bearer token and lift those limits. Rate-limit and provider errors are returned
-to the bot without switching providers. Per-bot disabled web tools remain disabled. Set
-`WEB_PROVIDER=keyless-http` (or remove the setting) to return to the default.
-
-To choose [Keenable](https://docs.keenable.ai) instead, set `WEB_PROVIDER=keenable` and restart
-both the API and worker. The same bot tools then return search snippets and extracted page
-markdown through HTTPS MCP at `https://api.keenable.ai/mcp`, without an account or API key. This
-option sends search queries and requested page URLs to Keenable, which retrieves pages on its
-servers. Anonymous access is rate limited per IP address; set `KEENABLE_API_KEY` on the API and
-worker to send a key and lift those limits. Errors, per-bot disabled tools and the way back to
-the default work as described for Parallel.
-
-## Self-hosted memory
-
-Supermemory, Honcho and Hindsight can run on your own network. In **Settings → Memory**, open **Advanced**, choose **Self-hosted**
-and enter the instance's base URL. The operator must set `MCP_ALLOW_PRIVATE_ENDPOINT=true`; workspace owners can then save a local endpoint. It must
-be loopback or resolve to private addresses (a Compose service name, an RFC1918 or unique-local
-address, or a `.internal` name such as Railway's private network); Stewie pins the resolved
-address for every request. Space members use the saved connection without seeing its key.
-
-A self-hosted Supermemory server must be v0.0.9 or later; run `supermemory-server upgrade` on
-older servers.
-
-For [Honcho](https://github.com/plastic-labs/honcho), enable `AUTH_USE_AUTH` on the Honcho
-server and use an admin JWT from its `scripts/generate_jwt.py --admin` as the key, so each Space
-gets its own workspace. A workspace-scoped JWT works when you enter that workspace. Honcho needs
-its own PostgreSQL with pgvector, an LLM provider, and an embedding provider; set
-`EMBEDDING_VECTOR_DIMENSIONS` before its first start. Stewie stores only explicitly saved facts
-in Honcho; conversation summaries stay in Stewie. Bots can forget a saved fact on Honcho v3.2 or
-later.
-
-For [Hindsight](https://github.com/vectorize-io/hindsight) 1.0 or later, the key is optional when
-the server has no authentication. Hindsight needs its own LLM provider to extract facts. Stewie
-creates a bank per bot and, for the Shared scope, one per Space. Bank names use the reserved
-`stewie-` prefix and fixed-length hashes of the identifiers so legacy identifiers cannot collide.
-It does not configure banks, so set extraction missions in Hindsight if you want them. Stewie sends each finished turn (unless **Learn from conversations** is off) and the
-facts bots save; banks under **Recall from banks** are only read. A bank under **Recall from banks**
-must be on the same Hindsight server or Cloud account; an app that runs Hindsight embedded on its
-own machine keeps its banks there. All names starting with `stewie-` are reserved and cannot be
-listed there, including banks created by another app using that prefix.
+Readability extraction. No account or key is needed. Per-bot disabled web tools stay disabled.
 
 ## MCP servers
 

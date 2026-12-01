@@ -1,9 +1,7 @@
-import type { SemanticMemoryProvider } from "@stewie/adapter-kit";
 import { hasLab, resolveLabs } from "@stewie/contracts";
 import { BACKGROUND_HELPER_TRIGGER, isMessagingChannelRun, messagingChannelId } from "@stewie/core";
 import {
   connectionIn,
-  effectiveMemoryScope,
   expireRunToolQuestions,
   loadRunHistoryMessages,
   loadRunTurnState,
@@ -196,7 +194,6 @@ export async function loadRunRecords(
     storedConnections,
     main,
     settings,
-    configuredMemory,
     savedSkills,
     agentSkills,
     { env: initialBotCommandEnvironment, redactions: commandRedactions },
@@ -267,7 +264,6 @@ export async function loadRunRecords(
     deps.prisma.deploymentSettings.findUnique({
       where: { id: "default" },
     }),
-    deps.memoryProviders.resolve(run.spaceId),
     deps.prisma.taughtSkill.findMany({
       where: { botId: run.botId, spaceId: run.spaceId, status: "saved" },
     }),
@@ -355,7 +351,6 @@ export async function loadRunRecords(
     storedConnections,
     main,
     settings,
-    configuredMemory,
     savedSkills,
     agentSkills,
     nonOwnerChatRun,
@@ -377,7 +372,7 @@ export async function connectRun(
 ) {
   const { executorDeps } = services;
   const { deps, run, runId, fence, computerLease, lease } = hold;
-  const { bot, configuredMemory, storedConnections, thread } = parts.records;
+  const { bot, storedConnections, thread } = parts.records;
   const runAbortController = new AbortController();
   hold.abort.controller = runAbortController;
   if (!lease.valid) runAbortController.abort();
@@ -414,10 +409,6 @@ export async function connectRun(
     ...connectedContext(connectedPlugins),
     connectedProviders: connectedComposio.map((row) => row.provider),
   };
-  const memoryScope = configuredMemory
-    ? effectiveMemoryScope(bot.memoryScope, configuredMemory.defaultScope)
-    : null;
-  const semanticMemory: SemanticMemoryProvider | null = configuredMemory?.provider ?? null;
 
   await deps.events.append({
     spaceId: run.spaceId,
@@ -457,8 +448,6 @@ export async function connectRun(
     runAbortController,
     connectedPlugins,
     context,
-    memoryScope,
-    semanticMemory,
     discoveredPromise,
     cloudAgentPromise,
   };

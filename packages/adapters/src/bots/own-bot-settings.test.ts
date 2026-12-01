@@ -99,7 +99,6 @@ const bot = {
   replyMode: "chat",
   teamChatAmbientEnabled: false,
   teamChatRules: "",
-  memoryScope: null,
   disabledBuiltinTools: [] as string[],
 };
 

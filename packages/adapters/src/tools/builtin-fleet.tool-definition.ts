@@ -6,7 +6,6 @@ import {
   ComputerModeSchema,
   FEEDBACK_DESCRIPTION_MAX_LENGTH,
   FEEDBACK_KINDS,
-  MemoryScopeSchema,
   ReplyModeSchema,
   TEAM_CHAT_RULES_MAX_LENGTH,
   ThinkingLevelSchema,
@@ -264,7 +263,6 @@ export const fleetTools: ConnectorTool[] = [
           description: "Read all team chat, not only mentions.",
         },
         teamChatRules: { type: "string", maxLength: TEAM_CHAT_RULES_MAX_LENGTH },
-        memoryScope: { type: "string", enum: [...MemoryScopeSchema.options] },
         disableTools: {
           type: "array",
           items: { type: "string" },

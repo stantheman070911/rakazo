@@ -1134,10 +1134,6 @@ msgstr "Always open {site}"
 msgid "Amount"
 msgstr "Amount"
 
-#: apps/web/src/pages/settings/MemorySettingsOverlay.tsx
-msgid "An external memory service for storing and recalling context across chats."
-msgstr "An external memory service for storing and recalling context across chats."
-
 #: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
 msgid "An HTTPS endpoint"
 msgstr "An HTTPS endpoint"
@@ -1731,7 +1727,6 @@ msgstr "Can't read images"
 #: apps/web/src/pages/model-settings/organization-model-settings.tsx
 #: apps/web/src/pages/plugins/PluginSubmissionsPanel.tsx
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
-#: apps/web/src/pages/settings/MemorySettingsOverlay.tsx
 #: apps/web/src/pages/settings/OrganizationVaultSettings.tsx
 #: apps/web/src/pages/settings/PaymentWalletSettingsPanel.tsx
 #: apps/web/src/pages/shell/bots/create-bot-dialog.tsx
@@ -2071,7 +2066,6 @@ msgstr "Close integrations"
 msgid "Close MCP servers"
 msgstr "Close MCP servers"
 
-#: apps/web/src/pages/settings/MemorySettingsOverlay.tsx
 #: apps/web/src/pages/settings/SettingsOverlay.tsx
 msgid "Close memory settings"
 msgstr "Close memory settings"
@@ -2282,7 +2276,6 @@ msgstr "Confirm removal"
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
 #: apps/web/src/pages/model-settings/role-model-picker.tsx
 #: apps/web/src/pages/plugins/connector-detail.tsx
-#: apps/web/src/pages/settings/MemorySettingsOverlay.tsx
 #: apps/web/src/pages/settings/MessagingSettingsPanel.tsx
 #: apps/web/src/pages/settings/PaymentWalletSettingsPanel.tsx
 #: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
@@ -2370,7 +2363,6 @@ msgstr "Connected"
 #: apps/web/src/components/integrations/IntegrationSetup.tsx
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
 #: apps/web/src/pages/integrations/McpOAuthCallback.tsx
-#: apps/web/src/pages/settings/MemorySettingsOverlay.tsx
 #: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
 #: apps/web/src/pages/shell/chat/message-cards.tsx
 msgid "Connected"
@@ -2640,11 +2632,6 @@ msgstr "Could not complete OAuth"
 msgid "Could not connect"
 msgstr "Could not connect"
 
-#. placeholder {0}: nameOf(failed.provider)
-#: apps/web/src/pages/settings/MemorySettingsOverlay.tsx
-msgid "Could not connect {0}"
-msgstr "Could not connect {0}"
-
 #: apps/web/src/pages/model-settings/use-model-settings.ts
 msgid "Could not connect this provider"
 msgstr "Could not connect this provider"
@@ -2757,10 +2744,6 @@ msgstr "Could not delete transcript"
 #: apps/web/src/components/settings/McpClientsSettings.tsx
 msgid "Could not disconnect"
 msgstr "Could not disconnect"
-
-#: apps/web/src/pages/settings/MemorySettingsOverlay.tsx
-msgid "Could not disconnect memory provider"
-msgstr "Could not disconnect memory provider"
 
 #: apps/web/src/pages/integrations/McpServersOverlay.tsx
 msgid "Could not disconnect OAuth"
@@ -3099,11 +3082,6 @@ msgstr "Could not run routine"
 msgid "Could not save"
 msgstr "Could not save"
 
-#. placeholder {0}: nameOf(config?.provider)
-#: apps/web/src/pages/settings/MemorySettingsOverlay.tsx
-msgid "Could not save {0}"
-msgstr "Could not save {0}"
-
 #: apps/web/src/components/settings/ApprovalRulesSettings.tsx
 msgid "Could not save Auto Review"
 msgstr "Could not save Auto Review"
@@ -3149,10 +3127,6 @@ msgstr "Could not save skill"
 #: apps/web/src/components/billing/SpendingLimitSettings.tsx
 msgid "Could not save spending limit"
 msgstr "Could not save spending limit"
-
-#: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
-msgid "Could not save that speech model"
-msgstr "Could not save that speech model"
 
 #: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
 msgid "Could not save that voice"
@@ -3261,10 +3235,6 @@ msgstr "Could not update name"
 #: apps/web/src/pages/shell/composer/use-composer-actions.ts
 msgid "Could not update reaction"
 msgstr "Could not update reaction"
-
-#: apps/web/src/pages/settings/MemorySettingsOverlay.tsx
-msgid "Could not update the default memory scope"
-msgstr "Could not update the default memory scope"
 
 #: apps/web/src/components/computers/ComputersUnavailableHint.tsx
 msgid "Could not verify computer setup ({failureMessage}). Fix the connection, then check again."
@@ -3519,7 +3489,6 @@ msgstr "Declined"
 #: apps/web/src/pages/model-settings/ModelRoleSettings.tsx
 #: apps/web/src/pages/model-settings/role-model-picker.tsx
 #: apps/web/src/pages/plugins/tool-permissions.tsx
-#: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
 #: apps/web/src/pages/shell/bots/avatar-studio-popover.tsx
 msgid "Default"
 msgstr "Default"
@@ -3540,10 +3509,6 @@ msgstr "Default from Hermes"
 #: apps/web/src/pages/shell/bots/agent-import-plan.tsx
 msgid "Default from OpenClaw"
 msgstr "Default from OpenClaw"
-
-#: apps/web/src/pages/settings/MemorySettingsOverlay.tsx
-msgid "Default scope"
-msgstr "Default scope"
 
 #: apps/web/src/components/account/AccountAccess.tsx
 #: apps/web/src/components/account/PasskeySettings.tsx
@@ -3754,7 +3719,6 @@ msgstr "Discarded"
 #: apps/web/src/components/settings/McpClientsSettings.tsx
 #: apps/web/src/pages/integrations/McpServersOverlay.tsx
 #: apps/web/src/pages/model-settings/ModelSettingsOverlay.tsx
-#: apps/web/src/pages/settings/MemorySettingsOverlay.tsx
 #: apps/web/src/pages/settings/MessagingSettingsPanel.tsx
 #: apps/web/src/pages/settings/PaymentWalletSettingsPanel.tsx
 #: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
@@ -3799,7 +3763,6 @@ msgid "Disconnecting calendar…"
 msgstr "Disconnecting calendar…"
 
 #: apps/web/src/pages/model-settings/ModelSettingsOverlay.tsx
-#: apps/web/src/pages/settings/MemorySettingsOverlay.tsx
 #: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
 msgid "Disconnecting…"
 msgstr "Disconnecting…"
@@ -3912,7 +3875,6 @@ msgstr "Earlier revision"
 #: apps/web/src/pages/integrations/McpServersOverlay.tsx
 #: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
-#: apps/web/src/pages/settings/MemorySettingsOverlay.tsx
 msgid "Edit"
 msgstr "Edit"
 
@@ -4775,10 +4737,6 @@ msgstr "Invite people"
 msgid "Invited"
 msgstr "Invited"
 
-#: apps/web/src/pages/settings/MemorySettingsOverlay.tsx
-msgid "Isolated"
-msgstr "Isolated"
-
 #: apps/web/src/pages/space/Artifacts.tsx
 msgid "Isolated preview: no access to your account"
 msgstr "Isolated preview: no access to your account"
@@ -5033,10 +4991,6 @@ msgstr "Loading MCP servers…"
 #: apps/web/src/pages/shell/meetings/meetings-dialog.tsx
 msgid "Loading meetings…"
 msgstr "Loading meetings…"
-
-#: apps/web/src/pages/settings/MemorySettingsOverlay.tsx
-msgid "Loading memory settings…"
-msgstr "Loading memory settings…"
 
 #: apps/web/src/pages/model-settings/ModelSettingsOverlay.tsx
 msgid "Loading model catalog…"
@@ -5303,7 +5257,6 @@ msgstr "Members"
 msgid "Members ({0})"
 msgstr "Members ({0})"
 
-#: apps/web/src/pages/settings/MemorySettingsOverlay.tsx
 #: apps/web/src/pages/settings/settings-nav.ts
 #: apps/web/src/pages/shell/bots/agent-import-plan.tsx
 #: apps/web/src/pages/space/KnowledgeSection.tsx
@@ -5317,10 +5270,6 @@ msgstr "Memory {position}"
 #: apps/web/src/pages/shell/bots/agent-import-plan.tsx
 msgid "Memory for {title}"
 msgstr "Memory for {title}"
-
-#: apps/web/src/pages/settings/MemorySettingsOverlay.tsx
-msgid "Memory provider"
-msgstr "Memory provider"
 
 #: apps/web/src/pages/shell/composer/composer-parts.tsx
 msgid "Mentions"
@@ -6246,7 +6195,6 @@ msgstr "Options for {app}"
 
 #: apps/web/src/pages/model-settings/connection-controls.tsx
 #: apps/web/src/pages/onboarding/model-step.tsx
-#: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
 msgid "Or paste an API key"
 msgstr "Or paste an API key"
 
@@ -6663,7 +6611,6 @@ msgstr "Protocol"
 #: apps/web/src/pages/model-settings/deployment-model-settings.tsx
 #: apps/web/src/pages/model-settings/organization-model-settings.tsx
 #: apps/web/src/pages/onboarding/model-step.tsx
-#: apps/web/src/pages/settings/MemorySettingsOverlay.tsx
 #: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
 msgid "Provider"
 msgstr "Provider"
@@ -7252,7 +7199,6 @@ msgstr "Restoring…"
 #: apps/web/src/pages/plugins/plugin-browse.tsx
 #: apps/web/src/pages/plugins/PluginsOverlay.tsx
 #: apps/web/src/pages/plugins/PluginSubmissionsPanel.tsx
-#: apps/web/src/pages/settings/MemorySettingsOverlay.tsx
 #: apps/web/src/pages/settings/SpaceSettingOverrides.tsx
 msgid "Retry"
 msgstr "Retry"
@@ -7829,7 +7775,6 @@ msgstr "Share with organization"
 msgid "Share, anyone with the link can view"
 msgstr "Share, anyone with the link can view"
 
-#: apps/web/src/pages/settings/MemorySettingsOverlay.tsx
 #: packages/i18n/src/page-review.ts
 msgid "Shared"
 msgstr "Shared"
@@ -8514,10 +8459,6 @@ msgstr "The screen did not respond."
 msgid "The screen link expired."
 msgstr "The screen link expired."
 
-#: apps/web/src/pages/settings/MemorySettingsOverlay.tsx
-msgid "The selected memory provider is not available in this build."
-msgstr "The selected memory provider is not available in this build."
-
 #: apps/web/src/pages/model-settings/compatible-model-fields.tsx
 #: apps/web/src/pages/onboarding/model-step.tsx
 msgid "The server didn’t list this model."
@@ -8999,14 +8940,6 @@ msgstr "Tuesday"
 msgid "Turn {0} on or off"
 msgstr "Turn {0} on or off"
 
-#: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
-msgid "Turn off"
-msgstr "Turn off"
-
-#: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
-msgid "Turn on"
-msgstr "Turn on"
-
 #: apps/web/src/components/vault/VaultItemDetail.tsx
 #: apps/web/src/components/vault/VaultItemEditor.tsx
 msgid "Type"
@@ -9175,10 +9108,6 @@ msgstr "Usage over time"
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
 msgid "Use {0}"
 msgstr "Use {0}"
-
-#: apps/web/src/pages/settings/voice-model-connection-actions.tsx
-msgid "Use {label}"
-msgstr "Use {label}"
 
 #: apps/web/src/pages/integrations/McpServerForm.tsx
 msgid "Use {oauthEnvReference} for the access token."

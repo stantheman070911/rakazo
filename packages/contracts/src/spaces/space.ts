@@ -1,6 +1,5 @@
 import * as z from "zod";
 import { BotSectionSchema, ListedBotSchema } from "../bots/bot.js";
-import { MemoryScopeSchema } from "../bots/bot-memory.js";
 import { Id } from "../ids.js";
 import { ExternalConversationSchema } from "../threads/external-conversations.js";
 import { GroupSchema } from "./groups.js";
@@ -126,16 +125,6 @@ export const SpaceNavigationSchema = z.object({
   firstBotDue: z.boolean().default(true),
 });
 export type SpaceNavigation = z.infer<typeof SpaceNavigationSchema>;
-
-export const SpaceMemoryConfigSchema = z.object({
-  provider: z.string(),
-  settings: z.record(z.string(), z.string()),
-  defaultMemoryScope: MemoryScopeSchema,
-  updatedAt: z.string(),
-  /** One line naming the connection, written by the provider. Absent from older servers. */
-  connectionLabel: z.string().optional(),
-});
-export type SpaceMemoryConfig = z.infer<typeof SpaceMemoryConfigSchema>;
 
 /** What a Space change signal tells apps to read again; each is a `notifications.subscribe` frame. */
 export const SpaceChangeKind = z.enum([

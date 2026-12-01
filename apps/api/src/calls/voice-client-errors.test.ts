@@ -1,4 +1,3 @@
-import { SecretStoreUnavailableError } from "@stewie/adapter-kit";
 import * as adapters from "@stewie/adapters";
 import type { Actor } from "@stewie/contracts";
 import { ClientError } from "@stewie/core";
@@ -12,12 +11,7 @@ import {
 import { Hono } from "hono";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { VoiceDeps } from "./voice.js";
-import {
-  mountVoiceHttpRoutes,
-  persistVoiceCredential,
-  voiceCredentialPlaintext,
-  withVoiceConnection,
-} from "./voice.js";
+import { mountVoiceHttpRoutes, voiceCredentialPlaintext, withVoiceConnection } from "./voice.js";
 
 const actor = { userId: "user-1", spaceId: "space-1" } as Actor;
 const voiceOriginEnv = {
@@ -141,63 +135,6 @@ describe("a self-hosted voice server's form", () => {
   });
 });
 
-describe("saving a voice connection linked to the model connection", () => {
-  const save = (failure: unknown) => {
-    vi.spyOn(adapters, "createVoiceProvider").mockReturnValue({ verify: vi.fn() } as never);
-    vi.spyOn(adapters, "resolveVoiceKey").mockRejectedValueOnce(failure);
-    const deps = { prisma: {}, secrets: {} } as unknown as VoiceDeps;
-    return persistVoiceCredential(deps, actor, { provider: "xai", plaintext: "" });
-  };
-
-  it.each([
-    ["times out", new DOMException("The operation was aborted due to timeout", "TimeoutError")],
-    [
-      "is refused by the provider",
-      new Error("OAuth refresh failed for xai", {
-        cause: Object.assign(new Error('{"error":"invalid_grant"}'), { status: 400 }),
-      }),
-    ],
-    [
-      "cannot reach the provider",
-      new Error("OAuth refresh failed for xai", { cause: new Error("socket hang up") }),
-    ],
-  ])("explains a renewal that %s without quoting the provider", async (_case, failure) => {
-    await expect(save(failure)).rejects.toMatchObject({
-      code: "BAD_REQUEST",
-      message: "Couldn't use the xAI connection from Models. Try again.",
-    });
-  });
-
-  it("answers a failure it does not recognise the same way, quoting nothing from it", async () => {
-    const failure = new RangeError('provider said {"access_token":"abc123"}', {
-      cause: new Error("Authorization: Bearer abc123"),
-    });
-
-    const thrown = (await save(failure).catch((error: unknown) => error)) as Error;
-
-    expect(thrown).toMatchObject({
-      code: "BAD_REQUEST",
-      message: "Couldn't use the xAI connection from Models. Try again.",
-    });
-    expect(thrown.cause).toBeUndefined();
-  });
-
-  it("answers a secret store outage as one to wait out", async () => {
-    const outage = new SecretStoreUnavailableError();
-
-    await expect(save(outage)).rejects.toMatchObject({
-      code: "SERVICE_UNAVAILABLE",
-      cause: outage,
-    });
-  });
-
-  it("lets a database outage through as itself, so the request is retried", async () => {
-    const outage = Object.assign(new Error("Can't reach database server"), { code: "P1001" });
-
-    await expect(save(outage)).rejects.toBe(outage);
-  });
-});
-
 describe("withVoiceConnection on a provider outage", () => {
   afterEach(() => installLogger(createLogger({ service: "stewie-api", level: "off", sinks: [] })));
 
@@ -206,7 +143,7 @@ describe("withVoiceConnection on a provider outage", () => {
     installLogger(createLogger({ service: "stewie-api", sinks: [sink] }));
     const timeout = new DOMException("The operation was aborted due to timeout", "TimeoutError");
     await runWithLogContext({}, async () => {
-      const failure = await withVoiceConnection("voice-provider", false, () =>
+      const failure = await withVoiceConnection("voice-provider", () =>
         Promise.reject(timeout),
       ).catch((error: unknown) => error);
       expect(failure).toBeInstanceOf(adapters.VoiceProviderUnavailableError);
@@ -220,8 +157,8 @@ describe("withVoiceConnection on a provider outage", () => {
 
   it("leaves other provider failures as they were", async () => {
     const refusal = new Error("speaking failed: voice not found");
-    await expect(
-      withVoiceConnection("voice-provider", false, () => Promise.reject(refusal)),
-    ).rejects.toBe(refusal);
+    await expect(withVoiceConnection("voice-provider", () => Promise.reject(refusal))).rejects.toBe(
+      refusal,
+    );
   });
 });

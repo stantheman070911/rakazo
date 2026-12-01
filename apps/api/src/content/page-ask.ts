@@ -44,7 +44,7 @@ export async function* askFromPage(
   });
   const chat = page.groupId ? { groupId: page.groupId } : page.botId ? { botId: page.botId } : null;
   if (!chat || !version?.abilities.includes("ask")) throw new PageAskNotAllowedError();
-  const consent = await aiConsentStatus(deps, actor, { ...chat, uses: ["model", "memory"] });
+  const consent = await aiConsentStatus(deps, actor, { ...chat, uses: ["model"] });
   if (consent.recipients.some((recipient) => !recipient.allowed))
     throw new ClientError("FORBIDDEN", AI_CONSENT_REQUIRED, "AI_CONSENT_REQUIRED");
 

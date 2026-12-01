@@ -160,7 +160,6 @@ async function runRoutine(
         thinkingLevel: null,
         computerId: "computer-1",
         computerSwitching: false,
-        memoryScope: null,
         computer: {
           id: "computer-1",
           scope: "dedicated",
@@ -229,7 +228,12 @@ async function runRoutine(
         defaultModelId: "deepseek/deepseek-v4-flash-0731",
       })),
     },
-    taughtSkill: { findMany: vi.fn(async () => []) },
+    taughtSkill: {
+      findMany: vi.fn(async () => {
+        if (options.setupError) throw options.setupError;
+        return [];
+      }),
+    },
     vaultCredential: { findMany: vi.fn(async () => []) },
     agentSkill: { findMany: vi.fn(async () => []) },
     scratchpadItem: { findMany: vi.fn(async () => []), count: vi.fn(async () => 0) },
@@ -281,12 +285,6 @@ async function runRoutine(
     sandbox,
     home: { commit: vi.fn(async () => "fixture-revision") },
     memory: { read: async () => ({ documents: [] }) },
-    memoryProviders: {
-      resolve: async () => {
-        if (options.setupError) throw options.setupError;
-        return null;
-      },
-    },
     artifacts: { get: vi.fn(async () => new Uint8Array([1, 2, 3, 4])) },
     events,
     jobs: { enqueue },

@@ -219,7 +219,7 @@ export function pageAskChat(page: {
   return page.groupId ? { groupId: page.groupId } : page.botId ? { botId: page.botId } : null;
 }
 
-const ASK_USES: AiDataUse[] = ["model", "memory"];
+const ASK_USES: AiDataUse[] = ["model"];
 
 /**
  * A page's question to its bot, answered with the text of the bot's reply; null when there is

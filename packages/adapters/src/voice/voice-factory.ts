@@ -46,19 +46,8 @@ export class NoVoiceConfigured extends Error {
   }
 }
 
-export { isSpeechModelId, MAX_SPEAK_CHARS } from "./voice-http.js";
+export { MAX_SPEAK_CHARS } from "./voice-http.js";
 export const MAX_TRANSCRIBE_BYTES = 8 * 1024 * 1024;
-
-export function voiceDeploymentModelSupported(
-  provider: string,
-  model: string,
-  operation: "synthesize" | "transcribe" = "synthesize",
-): boolean {
-  const definition = knownVoiceProvider(provider);
-  const fixed =
-    operation === "synthesize" ? definition?.synthesisModel : definition?.transcriptionModel;
-  return !!definition && (!fixed || fixed === model);
-}
 
 /** Endpoint fields must affect dispatch whenever consent uses them to identify a recipient. */
 export function voiceDeploymentConnectionSupported(

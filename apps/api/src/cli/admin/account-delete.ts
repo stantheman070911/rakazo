@@ -8,7 +8,6 @@ import {
   PostgresRealtimeFanout,
   RunJobPublisher,
   RunStarter,
-  SpaceMemoryProviderResolver,
 } from "@stewie/adapters";
 import {
   assertNoOwnedOrganizationWithMembers,
@@ -99,7 +98,6 @@ async function deleteAccount({ env, pool, prisma, secrets }: AdminContext, userI
         dataDir: env.dataDir,
         home: createAgentHomeStore(env.dataDir, prisma, process.env, env.workspaceSaveLimits),
         artifacts: createArtifactStore(env.dataDir, prisma),
-        memoryProviders: new SpaceMemoryProviderResolver(prisma, secrets),
         messagingInstallations,
         meetings,
         meetingCalendar,

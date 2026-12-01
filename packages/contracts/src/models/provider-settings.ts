@@ -34,10 +34,3 @@ export const ProviderSettingsFieldSchema = z.object({
   scopesSecrets: z.boolean().optional(),
 });
 export type ProviderSettingsField = z.infer<typeof ProviderSettingsFieldSchema>;
-
-export const MemoryProviderDescriptorSchema = z.object({
-  id: z.string(),
-  displayName: z.string(),
-  fields: z.array(ProviderSettingsFieldSchema),
-});
-export type MemoryProviderDescriptor = z.infer<typeof MemoryProviderDescriptorSchema>;

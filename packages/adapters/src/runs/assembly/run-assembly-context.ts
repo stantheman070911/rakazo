@@ -91,8 +91,7 @@ export async function createRunContext(
     thread,
     conversationThread,
   } = parts.records;
-  const { connectedPlugins, context, memoryScope, runAbortController, semanticMemory } =
-    parts.connected;
+  const { connectedPlugins, context, runAbortController } = parts.connected;
   const { allowSilentEmptyRun, emptyResponseText, groupReplyOptional } = parts.turnContext;
   const { scripted } = parts.model;
   const {
@@ -228,10 +227,6 @@ export async function createRunContext(
       approvedReplays: approvedEffectReplays,
     },
     trust: { ...trustLoaders, searchResultUrls },
-    memory: {
-      semantic: semanticMemory,
-      scope: memoryScope,
-    },
     scripted,
     script,
     allowSilentEmptyRun,
@@ -269,14 +264,8 @@ export async function buildTurnPrompt(
     parts.records;
   const { connectedPlugins, context } = parts.connected;
   const { compactedHistory, people, speakers } = parts.thread;
-  const {
-    currentTurnImages,
-    currentTurnMessage,
-    history,
-    historyMessages,
-    recalledMemory,
-    turnBlocks,
-  } = parts.turnContext;
+  const { currentTurnImages, currentTurnMessage, history, historyMessages, turnBlocks } =
+    parts.turnContext;
   const { resolved, runModelId, runModelProvider } = parts.model;
   const { attachedFilesPrompt, modelSeesImages } = parts.computer;
   const { callEndRun, disabledBuiltinTools, ownerStartedRun, voiceCall } = parts.capabilities;
@@ -405,11 +394,6 @@ export async function buildTurnPrompt(
       ),
     });
   }
-  // Recall changes with each run's request, so it goes after the kept history: placed before
-  // it, the history would no longer be a prefix the provider's prompt cache can reuse.
-  const recalledContext: AgentRunRequest["history"] = recalledMemory
-    ? [{ role: "user", content: redactSecrets(recalledMemory, runSecrets) }]
-    : [];
   const resumeHistory = turnCheckpoint
     ? await checkpointAnswerHistory(
         deps.prisma,
@@ -436,7 +420,7 @@ export async function buildTurnPrompt(
         context,
       )
     : replayHistory;
-  const runtimeHistory = [...historicalContext, ...historyWithImages, ...recalledContext];
+  const runtimeHistory = [...historicalContext, ...historyWithImages];
   const groupDirectory = conversationThread.groupId
     ? undefined
     : await loadBotGroupDirectory(deps.prisma, run);
@@ -450,7 +434,7 @@ export async function buildTurnPrompt(
     agentSkillsLine,
     taskPrompt,
     prompt,
-    hasHistoricalContext: historicalContext.length + recalledContext.length > 0,
+    hasHistoricalContext: historicalContext.length > 0,
     runtimeHistory,
     resumeHistoryMessageIds: resumeHistory?.representedMessageIds,
     resumeAnswerReplyContexts: resumeHistory?.answerReplyContexts,

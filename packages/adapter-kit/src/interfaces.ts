@@ -74,15 +74,6 @@ import type {
   SecretContext,
   SecretPutOptions,
   SecretRecord,
-  SemanticMemoryCapabilities,
-  SemanticMemoryConversationRequest,
-  SemanticMemoryForgetRequest,
-  SemanticMemoryPurgeHistoryRequest,
-  SemanticMemoryRecallRequest,
-  SemanticMemoryReflectRequest,
-  SemanticMemoryResponse,
-  SemanticMemoryResult,
-  SemanticMemorySaveRequest,
   SnapshotRef,
   SpeechClip,
   StreamedPortableFile,
@@ -90,7 +81,6 @@ import type {
   TransactionalEmail,
   VoiceCapabilities,
   VoiceInfo,
-  VoiceModelInfo,
   VoiceSynthesizeRequest,
   VoiceTranscribeRequest,
   VoiceUsage,
@@ -361,50 +351,6 @@ export interface MemoryStore {
   ): Promise<MemoryRevision>;
 }
 
-/** Optional semantic memory. Durable Markdown memory remains owned by MemoryStore. */
-export interface SemanticMemoryProvider {
-  /** Required by retainConversation: an opaque version that changes with endpoint or credentials. */
-  readonly connectionIdentity?: string;
-  describe(): AdapterDescriptor<SemanticMemoryCapabilities>;
-  recall(
-    request: SemanticMemoryRecallRequest,
-    context: AdapterContext,
-  ): Promise<SemanticMemoryResponse<SemanticMemoryResult[]>>;
-  save(
-    request: SemanticMemorySaveRequest,
-    context: AdapterContext,
-  ): Promise<SemanticMemoryResponse>;
-  purgeHistory(
-    request: SemanticMemoryPurgeHistoryRequest,
-    context: AdapterContext,
-  ): Promise<SemanticMemoryResponse>;
-  /** Optional durable forget. Providers without a forget verb omit this. */
-  forget?(
-    request: SemanticMemoryForgetRequest,
-    context: AdapterContext,
-  ): Promise<SemanticMemoryResponse<{ id: string; expired: boolean; reason: string | null }>>;
-  /**
-   * Optional: learn from one finished turn of a bot's conversation. Resolves once the turn is
-   * submitted. `pending` is an opaque token while the provider is still storing it: poll
-   * `retainedConversationSettled` with it until settled, so a purgeHistory after that removes the
-   * turn. A provider that can return `pending` must implement `retainedConversationSettled`.
-   */
-  retainConversation?(
-    request: SemanticMemoryConversationRequest,
-    context: AdapterContext,
-  ): Promise<SemanticMemoryResponse<{ pending?: string }>>;
-  /** Optional: whether a turn `retainConversation` answered with `pending` is stored now. */
-  retainedConversationSettled?(
-    pending: string,
-    context: AdapterContext,
-  ): Promise<SemanticMemoryResponse<{ settled: boolean }>>;
-  /** Optional: answer a question by reasoning over the bot's memory. */
-  reflect?(
-    request: SemanticMemoryReflectRequest,
-    context: AdapterContext,
-  ): Promise<SemanticMemoryResponse<string>>;
-}
-
 export interface AgentRuntime {
   describe(): AdapterDescriptor<AgentRuntimeCapabilities>;
   run(
@@ -671,17 +617,7 @@ export interface BillingProvider {
 export interface VoiceProvider {
   describe(): AdapterDescriptor<VoiceCapabilities>;
   verify(apiKey: string, context: AdapterContext): Promise<VoiceVerifyResult>;
-  /**
-   * `options.language` narrows the listing for providers that advertise `languages`;
-   * `options.model` selects the speech model for providers whose voices belong to one.
-   */
-  listVoices(
-    apiKey: string,
-    context: AdapterContext,
-    options?: { language?: string; model?: string },
-  ): Promise<VoiceInfo[]>;
-  /** The speech models the account can pick from, for providers that list them. */
-  listModels?(apiKey: string, context: AdapterContext): Promise<VoiceModelInfo[]>;
+  listVoices(apiKey: string, context: AdapterContext): Promise<VoiceInfo[]>;
   synthesize(request: VoiceSynthesizeRequest, context: AdapterContext): Promise<SpeechClip>;
   transcribe?(
     request: VoiceTranscribeRequest,

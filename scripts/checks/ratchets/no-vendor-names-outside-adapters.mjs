@@ -107,7 +107,6 @@ const VENDORS = [
   "dub",
   "sentry",
   "axiom(?:hq)?",
-  "keenable",
 ];
 
 const names = [...computerProviderIds(), ...VENDORS].join("|");

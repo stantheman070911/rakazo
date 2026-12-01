@@ -151,28 +151,3 @@ describe("daily check-in routine execution", () => {
     ).rejects.toThrow("Daily check-ins cannot start a computer or helper.");
   });
 });
-
-describe("learning a finished turn", () => {
-  it("learns a plain turn with its replies", async () => {
-    const { ctx, enqueue } = await context({ trigger: "user" });
-    await completeRun(ctx);
-    expect(enqueue).toHaveBeenCalledWith(
-      expect.objectContaining({ name: "memory.retain-turn", payload: { runId: "run-1" } }),
-    );
-  });
-
-  it("includes what the person sent while the run worked", async () => {
-    const { ctx, enqueue } = await context({ trigger: "user", steeredIds: ["steer-1"] });
-    await completeRun(ctx);
-    expect(enqueue).toHaveBeenCalledWith(
-      expect.objectContaining({ payload: { runId: "run-1", messageIds: ["steer-1"] } }),
-    );
-  });
-
-  it("keeps learning from a turn after outside input", async () => {
-    const { ctx, enqueue } = await context({ trigger: "user" });
-    ctx.state.tainted = true;
-    await completeRun(ctx);
-    expect(enqueue).toHaveBeenCalledWith(expect.objectContaining({ payload: { runId: "run-1" } }));
-  });
-});

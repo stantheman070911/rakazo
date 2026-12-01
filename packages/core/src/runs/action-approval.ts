@@ -58,8 +58,6 @@ const OUTSIDE_RUN_SAFE_BUILTIN_TOOLS = new Set([
   "read_email",
   "read_file",
   "read_history",
-  "recall_memory",
-  "reflect_memory",
   "request_takeover",
   "run_subagent",
   "schedule_list",
@@ -80,7 +78,6 @@ const APPROVAL_REQUIRED_BUILTIN_TOOLS = new Set([
   "archive_bot",
   "secret_request",
   "forget_secret",
-  "forget_memory",
   "delete_shared_memory",
   "skill_delete",
   "remove_mcp_server",
@@ -310,12 +307,9 @@ const OWN_STATE_RESULT_TOOLS = new Set([
   "list_secrets",
   "message_user",
   "read_history",
-  "recall_memory",
-  "reflect_memory",
   "remember",
   "render_plot",
   "request_secret",
-  "save_memory",
   "save_page",
   "delete_shared_memory",
   "schedule_cancel",
@@ -354,7 +348,7 @@ export function connectorReadRequiresApproval(input: {
   return input.tainted && !input.connectorTrusted;
 }
 
-const MEMORY_WRITE_TOOLS = new Set(["remember", "save_memory"]);
+const MEMORY_WRITE_TOOLS = new Set(["remember"]);
 const SKILL_WRITE_TOOLS = new Set(["skill_create", "skill_update"]);
 
 /**

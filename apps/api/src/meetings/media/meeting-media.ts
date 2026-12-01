@@ -196,7 +196,7 @@ export function meetingVoiceReady(
     try {
       const [speaker, listener] = await Promise.all([
         resolveVoiceTarget(deps, actor, { botId, signal }),
-        loadDefaultVoiceCredential(deps, actor, undefined, signal, "transcribe"),
+        loadDefaultVoiceCredential(deps, actor, undefined, "transcribe"),
       ]);
       if (!listener || !(await voiceProviderFor(deps, listener.cred.provider)).transcribe) {
         return false;

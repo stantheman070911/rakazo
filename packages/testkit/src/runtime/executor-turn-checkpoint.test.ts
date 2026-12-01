@@ -165,7 +165,6 @@ function fixture(
           modelId: model.id,
           computerId: "fixture-computer",
           computerSwitching: false,
-          memoryScope: null,
           computer: {
             id: "fixture-computer",
             scope: "dedicated",
@@ -339,7 +338,6 @@ function fixture(
     },
     home: { commit: async () => "fixture-revision" },
     memory: { read: async () => ({ documents: [] }) },
-    memoryProviders: { resolve: async () => null },
     events: {
       notify: vi.fn(async () => undefined),
       append: vi.fn(async () => undefined),

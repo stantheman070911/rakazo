@@ -111,7 +111,6 @@ export async function prepareChildBotUpdate(
       replyMode: true,
       teamChatAmbientEnabled: true,
       teamChatRules: true,
-      memoryScope: true,
       autoSpeak: true,
       voiceId: true,
     },
@@ -172,8 +171,6 @@ export async function prepareChildBotUpdate(
         ? "Team chat: reads every message"
         : "Team chat: only when mentioned",
     );
-  if (settings.memoryScope)
-    lines.push(settings.memoryScope === "shared" ? "Memory: shared" : "Memory: its own");
   if (settings.disableTools) lines.push(`Turn off: ${settings.disableTools.join(", ")}`);
   if (settings.computerMode)
     lines.push(

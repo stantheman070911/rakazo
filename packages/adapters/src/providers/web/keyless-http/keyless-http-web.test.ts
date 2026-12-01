@@ -11,7 +11,6 @@ import {
   MAX_WEB_FETCH_OFFSET,
   pageWindow,
 } from "../../../web/web-limits.js";
-import { createWebProvider, resolveWebProviderKind } from "../../../web/web-provider-factory.js";
 import { webFetchFromTool, webSearchFromTool } from "../../../web/web-tools.js";
 import { FakeWebProvider } from "../fake/fake-web.js";
 import {
@@ -29,14 +28,6 @@ const ctx: AdapterContext = {
 };
 
 const publicResolver = async () => [{ address: "203.0.113.10", family: 4 as const }];
-
-describe("web provider factory", () => {
-  it("defaults to keyless-http", () => {
-    expect(resolveWebProviderKind({})).toBe("keyless-http");
-    expect(createWebProvider().describe().id).toBe("keyless-http");
-    expect(createWebProvider("fake").describe().id).toBe("fake");
-  });
-});
 
 describe("keyless HTTP web provider", () => {
   it.each(["Text/Plain; charset=utf-8", "text/markdown"])(

@@ -72,14 +72,13 @@ export const BOT_SETTING_ARGS = [
   "replyMode",
   "teamChatAmbientEnabled",
   "teamChatRules",
-  "memoryScope",
   "disableTools",
 ] as const;
 
 /** The settings an `update_bot` call changes; `disableTools` holds only tools not yet off. */
 export type BotSettingsPatch = Pick<
   UpdateBotInput,
-  "replyMode" | "teamChatAmbientEnabled" | "teamChatRules" | "memoryScope"
+  "replyMode" | "teamChatAmbientEnabled" | "teamChatRules"
 > & { disableTools?: string[] };
 
 /** What an approved `update_bot` on another bot applies besides its profile, as stored for replay. */
@@ -93,7 +92,6 @@ export const ChildBotSettingsSchema = z
     replyMode: true,
     teamChatAmbientEnabled: true,
     teamChatRules: true,
-    memoryScope: true,
     disableTools: true,
     autoSpeak: true,
     voiceId: true,
@@ -122,7 +120,6 @@ export function parseBotSettingsPatch(
     replyMode: given("replyMode"),
     teamChatAmbientEnabled: given("teamChatAmbientEnabled"),
     teamChatRules: given("teamChatRules"),
-    memoryScope: given("memoryScope"),
     disabledBuiltinTools: added.length ? added : undefined,
   });
   if (!parsed.success) {
@@ -166,7 +163,6 @@ export type OwnBotCurrentValues = {
   replyMode: string;
   teamChatAmbientEnabled: boolean;
   teamChatRules: string;
-  memoryScope: string | null;
   disabledBuiltinTools: string[];
 };
 
@@ -200,7 +196,6 @@ export function dropUnchangedOwnBotArgs(
     replyMode: [current.replyMode],
     teamChatAmbientEnabled: [current.teamChatAmbientEnabled],
     teamChatRules: [current.teamChatRules],
-    memoryScope: [current.memoryScope ?? "default"],
     use_attached_image: [false],
     // Reading from the start is the default, not a request to page.
     instructions_offset: [0],

@@ -77,7 +77,7 @@ beforeEach(() => {
 });
 
 describe("dispatchTool audit outcomes", () => {
-  it.each(["reflect_memory", "recall_memory", "save_memory", "forget_memory", "read_history"])(
+  it.each(["read_history"])(
     "refuses an unoffered memory tool before approval or execution: %s",
     async (name) => {
       const ctx = dispatchContext(false);

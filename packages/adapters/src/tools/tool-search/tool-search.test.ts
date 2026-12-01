@@ -47,7 +47,6 @@ describe("find_tool", () => {
         graphicalToolsAllowed: true,
         groupId: null,
         trigger: "user",
-        semanticMemoryEnabled: false,
         messagingChannelRun: false,
       }),
     );

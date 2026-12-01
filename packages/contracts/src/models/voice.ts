@@ -10,25 +10,6 @@ export const VoiceCatalogEntrySchema = z.object({
   transcribe: z.boolean(),
   /** The connection accepts vocabulary hints for transcription. */
   transcriptionVocabulary: z.boolean().optional(),
-  keyless: z.boolean().optional(),
-  /** The connection takes an optional speech model id that overrides the provider default. */
-  speechModel: z.boolean().optional(),
-  /**
-   * The account's model connection to this provider can authenticate voice, so the key is
-   * optional. Set only for an account that has one.
-   */
-  modelConnection: z.boolean().optional(),
-  /** The account's model connections to this provider that voice can use instead of a key. */
-  modelConnections: z.array(z.object({ id: z.string(), label: z.string() })).optional(),
-  /**
-   * The Models sign-in button text for this provider, when voice can use a sign-in and the
-   * account has no model connection to it yet. Signing in adds one.
-   */
-  modelSignIn: z.string().optional(),
-  /** The provider can list its voices for one language, so the picker may offer a filter. */
-  languages: z.boolean().optional(),
-  /** The provider lists its speech models, so the model field can suggest them. */
-  speechModels: z.boolean().optional(),
   /** A voice id can be typed, because a model's voices may be missing from its listing. */
   freeformVoice: z.boolean().optional(),
 });
@@ -41,23 +22,11 @@ export const VoiceInfoSchema = z.object({
 });
 export type VoiceInfo = z.infer<typeof VoiceInfoSchema>;
 
-export const VoiceModelInfoSchema = z.object({
-  id: z.string(),
-  label: z.string(),
-});
-export type VoiceModelInfo = z.infer<typeof VoiceModelInfoSchema>;
-
 export const VoiceCredentialSchema = z.object({
   id: Id,
   provider: z.string(),
-  /** False when the connection authenticates with the account's model connection instead. */
-  hasKey: z.boolean(),
-  /** The model connection a connection without a key uses, when it names one. */
-  modelCredentialId: z.string().optional(),
   isDefault: z.boolean(),
   voiceId: z.string(),
-  /** Fish speech-model override. Empty uses the deployment default. */
-  speechModel: z.string(),
   transcribe: z.boolean(),
   /** Self-hosted server base URL and model ids (never the key). Empty for hosted providers. */
   endpoint: z.string().default(""),

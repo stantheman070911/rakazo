@@ -5,7 +5,6 @@ import type {
   VoiceCredential,
   VoiceDraftField,
   VoiceInfo,
-  VoiceModelInfo,
   VoiceStatus,
 } from "@stewie/contracts";
 import {
@@ -15,17 +14,15 @@ import {
   OPENAI_COMPATIBLE_PROVIDER_ID,
   remainingVoiceDraftEdits,
   savedVoiceTranscriptionVocabulary,
-  voiceConnectionForm,
+  voiceCanConnect,
 } from "@stewie/contracts";
 import { fetchFresh } from "@stewie/core/query";
-import { bestEffort } from "@stewie/logging/best-effort";
 import {
   Button,
   Dialog,
   DialogClose,
   DialogContent,
   DialogTitle,
-  Disclosure,
   Field,
   FieldLabel,
   Input,
@@ -41,11 +38,9 @@ import { SettingsGroup, SettingsRow } from "../../components/settings/SettingsRo
 import { callAutoLanguage } from "../../lib/calls/call-language-preference";
 import { useCallSession } from "../../lib/calls/call-session";
 import { speaker } from "../../lib/calls/tts";
-import { useModelOAuthSignIn } from "../../lib/models/use-model-oauth-signin";
 import { useSpaceQueries } from "../../lib/query/query";
 import { useBoundSpaceId, useSpaceRpc } from "../../lib/query/space-rpc";
 import { errorText } from "../../lib/query/user-error";
-import { VoiceModelConnectionActions } from "./voice-model-connection-actions";
 
 export function VoiceSettingsOverlay({
   onClose,
@@ -87,7 +82,6 @@ export function VoiceSettingsOverlay({
   const autoLanguage = callAutoLanguage.use();
   const apiKeyId = useId();
   const voiceSelectId = useId();
-  const speechModelId = useId();
   const baseUrlId = useId();
   const ttsModelId = useId();
   const sttModelId = useId();
@@ -109,16 +103,10 @@ export function VoiceSettingsOverlay({
     voices: cached?.voices ?? [],
   });
   const voices = voiceList.provider === provider ? voiceList.voices : NO_VOICES;
-  const [modelList, setModelList] = useState<{ provider: string; models: VoiceModelInfo[] }>({
-    provider: "",
-    models: [],
-  });
-  const speechModelChoices = modelList.provider === provider ? modelList.models : NO_MODELS;
   const [apiKey, setApiKey] = useState("");
   const [voiceId, setVoiceId] = useState(
     cached?.credential?.voiceId || (cached?.credential ? (cached.voices[0]?.id ?? "") : ""),
   );
-  const [speechModel, setSpeechModel] = useState(cached?.credential?.speechModel ?? "");
   const [baseUrl, setBaseUrl] = useState(cached?.credential?.endpoint ?? "");
   const [ttsModel, setTtsModel] = useState(cached?.credential?.ttsModel ?? "");
   const [transcriptionVocabulary, setTranscriptionVocabulary] = useState<string>();
@@ -127,7 +115,6 @@ export function VoiceSettingsOverlay({
   const [sttApiKey, setSttApiKey] = useState("");
   // The connection fields as last rendered, read when a connect finishes.
   const connection = useRef({
-    speechModel,
     baseUrl,
     ttsModel,
     sttModel,
@@ -137,7 +124,6 @@ export function VoiceSettingsOverlay({
     sttApiKey,
   });
   connection.current = {
-    speechModel,
     baseUrl,
     ttsModel,
     sttModel,
@@ -146,38 +132,12 @@ export function VoiceSettingsOverlay({
     apiKey,
     sttApiKey,
   };
-  const speechModelSave = useRef<string | null>(null);
   const voicesRequest = useRef(0);
   const [loading, setLoading] = useState(!cached);
   const [pending, setPending] = useState<"connect" | "disconnect" | "voice" | "test" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  // With a model connection on offer, the key form stays folded until asked for.
-  const [keyShownFor, setKeyShownFor] = useState<string | null>(null);
-  // The Models sign-in saves a model connection, which this provider's voice then uses.
-  const signIn = useModelOAuthSignIn({
-    onClearError: () => setError(null),
-    onError: setError,
-    onFinished: async (controller, saved) => {
-      // Models lists the new connection too; nothing signals it, so its reads go stale here.
-      void queryClient.invalidateQueries({ queryKey: queries.models.credentials.queryKey() });
-      void queryClient.invalidateQueries({ queryKey: queries.models.list.queryKey() });
-      if (controller.signal.aborted || (await connect(saved.id))) return;
-      // The sign-in saved the model connection; it should show as one to use, not another sign-in.
-      await bestEffort(
-        "refresh voice after model sign-in",
-        refresh(providerRef.current, { keepForm: true }),
-      );
-    },
-  });
-  const signingIn = signIn.oauthPending || signIn.oauth !== null;
-
   const busy = pending !== null;
-
-  // Opening the fold swaps the summary for the form, so focus moves to the key field.
-  useEffect(() => {
-    if (keyShownFor) document.getElementById(apiKeyId)?.focus();
-  }, [keyShownFor, apiKeyId]);
 
   useEffect(() => {
     return () => onBusyChange?.(false);
@@ -209,7 +169,6 @@ export function VoiceSettingsOverlay({
       setVoiceList({ provider: nextProvider, voices: [] });
     }
     if (!keep("voiceId")) setVoiceId(activeVoice);
-    if (!keep("speechModel")) setSpeechModel(cred?.speechModel ?? "");
     if (!keep("baseUrl")) setBaseUrl(cred?.endpoint ?? "");
     if (!keep("ttsModel")) setTtsModel(cred?.ttsModel ?? "");
     if (!keep("sttModel")) setSttModel(cred?.sttModel ?? "");
@@ -255,28 +214,6 @@ export function VoiceSettingsOverlay({
     setSttApiKey("");
     setError(null);
     setNotice(null);
-    const cred = credentials.find((entry) => entry.provider === nextProvider);
-    if (
-      catalog.find((entry) => entry.id === nextProvider)?.keyless &&
-      cred?.voiceId &&
-      status?.provider !== nextProvider
-    ) {
-      markPending("voice");
-      try {
-        const saved = await rpc.voice.setVoice({
-          scope,
-          voiceId: cred.voiceId,
-          provider: nextProvider,
-        });
-        setStatus(saved);
-        queryClient.setQueryData(queries.voice.status.queryKey(scoped), saved);
-      } catch (err) {
-        setError(errorText(err, t`Could not save that voice`));
-        return;
-      } finally {
-        markPending(null);
-      }
-    }
     await showProvider(nextProvider, credentials).catch((err: unknown) =>
       setError(errorText(err, t`Could not load voice settings`)),
     );
@@ -299,53 +236,17 @@ export function VoiceSettingsOverlay({
   );
 
   const selfHosted = selected?.id === OPENAI_COMPATIBLE_PROVIDER_ID;
-  // A provider that lists its models lists each model's voices, so typing is the way out only
-  // when a model names none.
-  const typedVoice =
-    Boolean(selected?.freeformVoice) && (!selected?.speechModels || voices.length === 0);
-  const listsSpeechModels = Boolean(selected?.speechModels) && Boolean(credential);
-  const selectedId = selected?.id;
-  useEffect(() => {
-    if (!listsSpeechModels || !selectedId) return;
-    let current = true;
-    queryClient
-      .fetchQuery(
-        queries.voice.models.queryOptions({
-          input: { provider: selectedId, scope },
-          staleTime: 60_000,
-        }),
-      )
-      .then(
-        (models) => {
-          if (current) setModelList({ provider: selectedId, models });
-        },
-        // Without the list the field is still a text box.
-        () => undefined,
-      );
-    return () => {
-      current = false;
-    };
-  }, [listsSpeechModels, selectedId, scope, queryClient, queries]);
+  const typedVoice = Boolean(selected?.freeformVoice);
   // Connections are managed from the account; a Space can still connect one it lacks.
   const managesConnection = scope === "account" || !credential;
-  const keyless = Boolean(selected?.keyless);
-  const { linked, canConnect, modelConnections, modelSignIn } = voiceConnectionForm({
-    entry: selected,
-    credential,
-    apiKey,
-    baseUrl,
-  });
-  const offersModelConnection = modelConnections.length > 0 || Boolean(modelSignIn);
-  const keyFolded =
-    !linked && !credential?.hasKey && offersModelConnection && keyShownFor !== selected?.id;
+  const canConnect = voiceCanConnect(selected?.id, apiKey, baseUrl);
 
-  /** Connects with the key form, or through the account's model connection when given one. */
-  async function connect(modelCredentialId?: string): Promise<boolean> {
-    if (!selected || (!modelCredentialId && !canConnect)) return false;
+  async function connect() {
+    if (!selected || !canConnect) return;
     setError(null);
     setNotice(null);
     // What this connect carries; anything typed after this point was not saved.
-    const sentApiKey = modelCredentialId ? "" : apiKey;
+    const sentApiKey = apiKey;
     const sentSttApiKey = sttApiKey;
     const sent = connection.current;
     markPending("connect");
@@ -356,10 +257,8 @@ export function VoiceSettingsOverlay({
           scope,
           provider: selected.id,
           apiKey: sentApiKey.trim(),
-          ...(modelCredentialId ? { modelCredentialId } : {}),
           // The server drops this voice when the address or speech model really changed.
           voiceId: voiceId || undefined,
-          ...(selected.speechModel ? { speechModel: speechModel.trim() } : {}),
           ...(selfHosted
             ? {
                 baseUrl: baseUrl.trim(),
@@ -376,7 +275,7 @@ export function VoiceSettingsOverlay({
         });
       } catch (err) {
         setError(errorText(err, t`Could not connect this voice provider`));
-        return false;
+        return;
       }
       // A key typed while the connect ran was not saved; keep it for the next try.
       setApiKey((current) => (current === sentApiKey ? "" : current));
@@ -398,7 +297,6 @@ export function VoiceSettingsOverlay({
       await refresh(selected.id, { keepForm: true }).catch((err: unknown) =>
         setError(errorText(err, t`Could not load voice settings`)),
       );
-      return true;
     } finally {
       markPending(null);
     }
@@ -457,59 +355,6 @@ export function VoiceSettingsOverlay({
     }
   }
 
-  /** The server moved the voice to one the new model has; show it with the new model's voices. */
-  async function showSavedSpeechModelVoices(providerId: string) {
-    const request = ++voicesRequest.current;
-    try {
-      const listed = await queryClient.fetchQuery(
-        queries.voice.voices.queryOptions({
-          input: { provider: providerId, scope },
-          staleTime: 0,
-        }),
-      );
-      if (request !== voicesRequest.current) return;
-      setVoiceList({ provider: providerId, voices: listed });
-    } catch (err) {
-      if (request === voicesRequest.current) {
-        setError(errorText(err, t`Could not load voice settings`));
-      }
-    }
-  }
-
-  async function saveSpeechModel(value = speechModel) {
-    if (!credential || !selected?.speechModel) return;
-    const next = value.trim();
-    if (next === credential.speechModel) return;
-    if (speechModelSave.current === next) return;
-    speechModelSave.current = next;
-    setError(null);
-    markPending("voice");
-    let saved: VoiceCredential;
-    try {
-      saved = await rpc.voice.setSpeechModel({
-        scope,
-        provider: selected.id,
-        speechModel: next,
-      });
-      setSpeechModel(saved.speechModel);
-      // The server moved the voice to one the new model has, unless one was typed meanwhile.
-      if (!edited.current.has("voiceId")) setVoiceId(saved.voiceId);
-      const update = (current: VoiceCredential[]) =>
-        current.map((entry) => (entry.id === saved.id ? saved : entry));
-      setCredentials(update);
-      queryClient.setQueryData(queries.voice.credentials.queryKey(scoped), (current) =>
-        current ? update(current) : current,
-      );
-    } catch (err) {
-      setError(errorText(err, t`Could not save that speech model`));
-      return;
-    } finally {
-      speechModelSave.current = null;
-      markPending(null);
-    }
-    if (selected.speechModels) await showSavedSpeechModelVoices(selected.id);
-  }
-
   async function testVoice() {
     // The sample uses the call's speaker, so it would cut off the reply.
     if (call) return;
@@ -561,7 +406,7 @@ export function VoiceSettingsOverlay({
                     id={providerSelectId}
                     className="w-56"
                     value={provider}
-                    disabled={busy || signingIn}
+                    disabled={busy}
                     options={catalog.map((entry) => ({
                       value: entry.id,
                       label: credentials.some((cred) => cred.provider === entry.id)
@@ -573,14 +418,11 @@ export function VoiceSettingsOverlay({
                   {selected && managesConnection && credential ? (
                     <Button
                       variant="secondary"
-                      // A sign-in finishing after a disconnect would connect voice again.
-                      disabled={busy || signingIn}
+                      disabled={busy}
                       onClick={() => void disconnectProvider()}
                     >
                       {pending === "disconnect" ? (
                         <Trans>Disconnecting…</Trans>
-                      ) : keyless ? (
-                        <Trans>Turn off</Trans>
                       ) : (
                         <Trans>Disconnect</Trans>
                       )}
@@ -601,26 +443,6 @@ export function VoiceSettingsOverlay({
                 ) : null}
                 {selected && managesConnection ? (
                   <>
-                    <VoiceModelConnectionActions
-                      provider={selected.id}
-                      choices={modelConnections}
-                      signInLabel={modelSignIn}
-                      linked={linked}
-                      disabled={busy || signingIn}
-                      signIn={signIn}
-                      onChoose={connect}
-                    />
-                    {keyFolded ? (
-                      // Only the summary shows here; opening it swaps in the key form below.
-                      <Disclosure
-                        className="mt-5 text-body-sm leading-[1.5] text-muted-foreground"
-                        open={false}
-                        onOpenChange={() => setKeyShownFor(selected.id)}
-                        summary={<Trans>Or paste an API key</Trans>}
-                      >
-                        {null}
-                      </Disclosure>
-                    ) : null}
                     {selfHosted ? (
                       <Field className="mt-5">
                         <FieldLabel htmlFor={baseUrlId}>
@@ -640,31 +462,29 @@ export function VoiceSettingsOverlay({
                         />
                       </Field>
                     ) : null}
-                    {keyless || linked || keyFolded ? null : (
-                      <Field className="mt-5">
-                        <FieldLabel htmlFor={apiKeyId}>
-                          <Trans>API key</Trans>
-                        </FieldLabel>
-                        <Input
-                          id={apiKeyId}
-                          type="password"
-                          autoComplete="new-password"
-                          value={apiKey}
-                          onChange={(event) => {
-                            // The key belongs to this address, so a refresh must not swap it.
-                            edited.current.add("baseUrl");
-                            setApiKey(event.target.value);
-                          }}
-                          placeholder={
-                            selfHosted
-                              ? t`Optional`
-                              : credential
-                                ? t`Paste a replacement key`
-                                : t`Paste your API key`
-                          }
-                        />
-                      </Field>
-                    )}
+                    <Field className="mt-5">
+                      <FieldLabel htmlFor={apiKeyId}>
+                        <Trans>API key</Trans>
+                      </FieldLabel>
+                      <Input
+                        id={apiKeyId}
+                        type="password"
+                        autoComplete="new-password"
+                        value={apiKey}
+                        onChange={(event) => {
+                          // The key belongs to this address, so a refresh must not swap it.
+                          edited.current.add("baseUrl");
+                          setApiKey(event.target.value);
+                        }}
+                        placeholder={
+                          selfHosted
+                            ? t`Optional`
+                            : credential
+                              ? t`Paste a replacement key`
+                              : t`Paste your API key`
+                        }
+                      />
+                    </Field>
                     {selfHosted ? (
                       <>
                         <Field className="mt-5">
@@ -763,28 +583,22 @@ export function VoiceSettingsOverlay({
                         ) : null}
                       </>
                     ) : null}
-                    {(keyless && credential) || linked || keyFolded ? null : (
-                      <Button
-                        type="button"
-                        className="mt-3"
-                        variant={offersModelConnection ? "outline" : "default"}
-                        disabled={busy || signingIn || !canConnect}
-                        onClick={() => void connect()}
-                      >
-                        {/* A keyless option has nothing to connect; choosing it turns voice on. */}
-                        {pending === "connect" ? (
-                          <Trans>Connecting…</Trans>
-                        ) : keyless ? (
-                          <Trans>Turn on</Trans>
-                        ) : credential && selfHosted ? (
-                          <Trans>Reconnect</Trans>
-                        ) : credential ? (
-                          <Trans>Replace key</Trans>
-                        ) : (
-                          <Trans>Connect</Trans>
-                        )}
-                      </Button>
-                    )}
+                    <Button
+                      type="button"
+                      className="mt-3"
+                      disabled={busy || !canConnect}
+                      onClick={() => void connect()}
+                    >
+                      {pending === "connect" ? (
+                        <Trans>Connecting…</Trans>
+                      ) : credential && selfHosted ? (
+                        <Trans>Reconnect</Trans>
+                      ) : credential ? (
+                        <Trans>Replace key</Trans>
+                      ) : (
+                        <Trans>Connect</Trans>
+                      )}
+                    </Button>
                   </>
                 ) : null}
               </div>
@@ -855,58 +669,6 @@ export function VoiceSettingsOverlay({
               }
             />
           ) : null}
-          {selected && credential && selected.speechModel ? (
-            <SettingsRow
-              label={<label htmlFor={speechModelId}>{t`Speech model`}</label>}
-              control={
-                <div className="w-56">
-                  {listsSpeechModels && speechModelChoices.length ? (
-                    <OptionSelect
-                      id={speechModelId}
-                      value={speechModel}
-                      disabled={busy}
-                      options={[
-                        { value: "", label: t`Default` },
-                        ...(speechModel &&
-                        !speechModelChoices.some((model) => model.id === speechModel)
-                          ? [{ value: speechModel, label: speechModel }]
-                          : []),
-                        ...speechModelChoices.map((model) => ({
-                          value: model.id,
-                          label: model.label,
-                        })),
-                      ]}
-                      onValueChange={(next) => {
-                        edited.current.add("speechModel");
-                        setSpeechModel(next);
-                        void saveSpeechModel(next);
-                      }}
-                    />
-                  ) : (
-                    <Input
-                      id={speechModelId}
-                      value={speechModel}
-                      maxLength={64}
-                      autoComplete="off"
-                      spellCheck={false}
-                      disabled={busy}
-                      placeholder={t`Optional`}
-                      onChange={(event) => {
-                        edited.current.add("speechModel");
-                        setSpeechModel(event.target.value);
-                      }}
-                      onBlur={() => void saveSpeechModel()}
-                      onKeyDown={(event) => {
-                        if (event.key !== "Enter") return;
-                        event.preventDefault();
-                        event.currentTarget.blur();
-                      }}
-                    />
-                  )}
-                </div>
-              }
-            />
-          ) : null}
           {scope === "account" ? (
             <SettingsRow
               label={t`Detect call language automatically`}
@@ -974,4 +736,3 @@ function selectedProvider(
 }
 
 const NO_VOICES: VoiceInfo[] = [];
-const NO_MODELS: VoiceModelInfo[] = [];

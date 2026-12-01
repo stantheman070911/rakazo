@@ -3,7 +3,6 @@ import { getLogger } from "@stewie/logging";
 import { z } from "zod";
 import { withoutSavedMeetingResult } from "../../runs/turn/turn-checkpoint.js";
 import { USE_TOOL } from "../../tools/builtin.tool-definition.js";
-import { RECALLED_MEMORY_LEAD } from "../context/runtime-context.prompt.js";
 
 /**
  * A finished turn as its last request sent it, and the reply, stored with that reply. The bot's
@@ -25,20 +24,6 @@ const MAX_TRANSCRIPT_CHARS = 256_000;
 type Part = Exclude<Message["content"], string>[number];
 
 type Tagged = Message & { stewieHistory?: true; stewieMessageId?: string };
-
-function isRecall(message: Tagged): boolean {
-  const content = message.content;
-  const text =
-    typeof content === "string"
-      ? content
-      : (content.find((part) => part.type === "text")?.text ?? "");
-  return (
-    message.role === "user" &&
-    Boolean(message.stewieHistory) &&
-    !message.stewieMessageId &&
-    text.startsWith(`${RECALLED_MEMORY_LEAD} `)
-  );
-}
 
 /** What the provider sees of a message: no Stewie tags, and no tool details it is never sent. */
 function sentForm(message: Message): Message {
@@ -72,13 +57,12 @@ export function captureTurnTranscript(
   const tagged = sent as readonly Tagged[];
   const lastHistory = tagged.findLastIndex((message) => Boolean(message.stewieMessageId));
   // The instructions lead every request on their own; the turn starts after them.
-  let start = tagged.findIndex(
+  const start = tagged.findIndex(
     (message, index) =>
       index > lastHistory && !message.stewieHistory && (message.role as string) !== "system",
   );
   if (start < 0) return undefined;
   const promptAt = start;
-  if (start > 0 && isRecall(tagged[start - 1]!)) start -= 1;
   const messages = [...sent.slice(start), reply].map(sentForm);
   const hasImage = messages.some(
     (message) =>

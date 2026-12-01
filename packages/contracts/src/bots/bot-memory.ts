@@ -15,8 +15,6 @@ export function isEmptyBotMemory(doc: Pick<MemoryDocument, "path" | "content">):
   return heading.startsWith("# ") && doc.content === initialBotMemory(heading.slice(2));
 }
 
-export const MemoryScopeSchema = z.enum(["isolated", "shared"]);
-
 export const MemoryDocumentSchema = z.object({
   id: Id,
   scope: MemoryScope,

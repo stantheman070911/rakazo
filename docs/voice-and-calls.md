@@ -7,23 +7,13 @@ Talk to your bots instead of typing, have them read replies aloud, or call them.
 Your server may supply a default voice connection. To use your own, open **Settings → Voice**,
 pick a **Provider** and add its **API key**:
 
-- **ElevenLabs**, **OpenAI**, **Fish Audio** and **xAI** can speak and transcribe. If xAI is
-  connected in **Models**, with a SuperGrok or X Premium sign-in or a key, leave the **API key**
-  empty to use that connection.
-- **OpenRouter** speaks and transcribes with models from many providers. If OpenRouter is
-  connected in **Models**, leave the **API key** empty to use that connection. **Speech model**
-  suggests the models OpenRouter lists, and each model has its own voices. A model that returns
-  only raw audio is converted to WAV, so it still plays. Speech is billed on your OpenRouter
-  account; Stewie does not track that spend.
-- **Cartesia** speaks only.
+- **OpenAI** speaks and transcribes.
 - **Self-hosted** uses your own OpenAI-compatible speech server, such as Kokoro or Whisper. Enter its
   **Server URL**. If another server transcribes, enter it as **Transcription server URL**, with its own
-  **Transcription API key** if it needs one.
-- **macOS** uses the voices installed on the Mac running your server, with no key. It appears only
-  when the server runs on a Mac.
+  **Transcription API key** if it needs one. **Speech model** and **Transcription model** pick the
+  server's models.
 
-Then choose a **Voice**, and use **Hear a sample** to check it. **Speech model** and
-**Transcription model** let you pick the provider's models.
+Then choose a **Voice**, and use **Hear a sample** to check it.
 
 Voice settings apply to every [space](./spaces.md). A space can customize them in its settings.
 

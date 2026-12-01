@@ -10,7 +10,6 @@ const SETTINGS: Partial<Record<Field, AnalyticsBotSetting>> = {
   color: "avatar",
   avatarSet: "avatar",
   notifyOnFinish: "notifications",
-  memoryScope: "memory",
   voiceId: "voice",
   autoSpeak: "auto_speak",
   modelProvider: "model",

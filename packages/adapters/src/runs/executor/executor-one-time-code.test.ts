@@ -157,7 +157,6 @@ function world(printed = "") {
             thinkingLevel: null,
             computerId: "computer-1",
             computerSwitching: false,
-            memoryScope: null,
             computer: { id: "computer-1", scope: "dedicated", kind: "e2b", homeKey: "home-1" },
           }),
           findMany: async () => [],
@@ -242,7 +241,6 @@ function world(printed = "") {
       secretStore,
       home: { commit: vi.fn(async () => "fixture-revision") },
       memory: { read: async () => ({ documents: [] }) },
-      memoryProviders: { resolve: async () => null },
       artifacts: { get: vi.fn() },
       events: {
         append: vi.fn(async (event: unknown) => {

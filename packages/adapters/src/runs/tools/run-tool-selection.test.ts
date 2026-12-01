@@ -139,7 +139,6 @@ describe("selectBuiltinToolsForRun", () => {
       pageBrowserAllowed,
       groupId: null,
       trigger: "user",
-      semanticMemoryEnabled: false,
       messagingChannelRun: false,
     }).find((tool) => tool.name === "shell")?.description;
 

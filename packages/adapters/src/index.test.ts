@@ -187,7 +187,6 @@ describe("builtin tools", () => {
       graphicalToolsAllowed: true,
       pageBrowserAllowed: true,
       groupId: null,
-      semanticMemoryEnabled: true,
       cloudAgentEnabled: true,
       historyRetrievalEnabled: true,
       ticketBoardEnabled: true,
@@ -204,7 +203,6 @@ describe("builtin tools", () => {
       "computer_act",
       "browser_act",
       "write_file",
-      "save_memory",
       "remember",
       "skill_create",
       "schedule_create",
@@ -235,7 +233,6 @@ describe("builtin tools", () => {
         messagingChannelRun,
         graphicalToolsAllowed: false,
         groupId: null,
-        semanticMemoryEnabled: false,
       });
       for (const name of FLEET_TOOL_NAMES)
         expect(
@@ -263,7 +260,6 @@ describe("builtin tools", () => {
       graphicalToolsAllowed: true,
       groupId: null,
       trigger: "user",
-      semanticMemoryEnabled: true,
       cloudAgentEnabled: true,
       historyRetrievalEnabled: true,
       messagingChannelRun: false,

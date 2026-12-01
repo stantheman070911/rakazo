@@ -6,19 +6,11 @@ import {
   latestEndedDate,
   listScratchpadItems,
   mapScratchpadItem,
-  memoryProviderDescriptors,
   readAgentMemory,
 } from "@stewie/adapters";
 import { isDeletableMemoryDocument } from "@stewie/contracts";
 import { ClientError } from "@stewie/core";
-import { findSpaceMemoryConfig, IsolationError } from "@stewie/db";
-import {
-  disconnectMemoryProvider,
-  persistMemoryProviderConfig,
-  serializeSpaceMemoryConfig,
-  updateMemoryProviderConfig,
-  updateMemoryProviderDefaultScope,
-} from "../integrations/memory-provider-config.js";
+import { IsolationError } from "@stewie/db";
 import type { RouterContext } from "./context.js";
 
 export function memoryRoutes(ctx: RouterContext) {
@@ -141,23 +133,6 @@ export function memoryRoutes(ctx: RouterContext) {
         });
         return docs.map((d) => `# ${d.path}\n\n${d.content}`).join("\n\n");
       }),
-      providerConfig: authed.memory.providerConfig.handler(async ({ context }) => {
-        const config = await findSpaceMemoryConfig(deps.prisma, context.actor.spaceId);
-        return config ? serializeSpaceMemoryConfig(config) : null;
-      }),
-      providers: authed.memory.providers.handler(() => memoryProviderDescriptors()),
-      connectProvider: authed.memory.connectProvider.handler(async ({ context, input }) =>
-        persistMemoryProviderConfig(deps, context.actor, input),
-      ),
-      updateProvider: authed.memory.updateProvider.handler(async ({ context, input }) =>
-        updateMemoryProviderConfig(deps, context.actor, input),
-      ),
-      setDefaultScope: authed.memory.setDefaultScope.handler(async ({ context, input }) =>
-        updateMemoryProviderDefaultScope(deps, context.actor, input.defaultMemoryScope),
-      ),
-      disconnectProvider: authed.memory.disconnectProvider.handler(async ({ context }) =>
-        disconnectMemoryProvider(deps, context.actor),
-      ),
     },
     scratchpad: {
       list: authed.scratchpad.list.handler(async ({ context, input }) => {

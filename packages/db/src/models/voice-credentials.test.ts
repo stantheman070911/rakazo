@@ -84,31 +84,6 @@ describe("selectVoicePreference", () => {
     );
     expect(userVoicePreference.upsert).not.toHaveBeenCalled();
   });
-
-  it("leaves the speech model unchanged when the caller omits it", async () => {
-    const { prisma, userVoicePreference } = preferenceClient();
-
-    await selectVoicePreference(prisma, account, "credential", "voice");
-
-    const call = userVoicePreference.upsert.mock.calls[0]?.[0] as {
-      create: Record<string, unknown>;
-      update: Record<string, unknown>;
-    };
-    expect(call.create.speechModel).toBeUndefined();
-    expect(call.update.speechModel).toBeUndefined();
-  });
-
-  it("stores or clears a speech model override with the voice", async () => {
-    const { prisma, userVoicePreference } = preferenceClient();
-
-    await selectVoicePreference(prisma, account, "credential", "voice", "s1");
-    await selectVoicePreference(prisma, account, "credential", "voice", null);
-
-    expect(userVoicePreference.upsert.mock.calls.map(([call]) => call.update)).toEqual([
-      { voiceId: "voice", isDefault: true, speechModel: "s1" },
-      { voiceId: "voice", isDefault: true, speechModel: null },
-    ]);
-  });
 });
 
 describe("voice that applies", () => {
@@ -118,13 +93,11 @@ describe("voice that applies", () => {
       credential,
       isDefault: true,
       voiceId: "account-voice",
-      speechModel: null,
     });
 
     await expect(findDefaultVoiceCredential(prisma, scope)).resolves.toMatchObject({
       id: "credential",
       voiceId: "account-voice",
-      speechModel: "",
     });
     expect(spaceVoicePreference.findFirst).not.toHaveBeenCalled();
   });
@@ -137,12 +110,10 @@ describe("voice that applies", () => {
       credential,
       isDefault: true,
       voiceId: "space-voice",
-      speechModel: "s1",
     });
 
     await expect(findDefaultVoiceCredential(prisma, scope)).resolves.toMatchObject({
       voiceId: "space-voice",
-      speechModel: "s1",
     });
     expect(spaceVoicePreference.findFirst).toHaveBeenCalledWith(
       expect.objectContaining({

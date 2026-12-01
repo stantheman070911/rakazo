@@ -46,7 +46,6 @@ function sourceRecords(): AccountExportRecord[] {
       archivedAt: null,
       // Its parent comes later in the file.
       parentBotId: "src-bot-parent",
-      memoryScope: null,
       voiceId: null,
       autoSpeak: false,
       modelProvider: null,
@@ -75,7 +74,6 @@ function sourceRecords(): AccountExportRecord[] {
       sectionId: null,
       archivedAt: null,
       parentBotId: null,
-      memoryScope: null,
       voiceId: null,
       autoSpeak: false,
       modelProvider: null,
@@ -371,7 +369,6 @@ describePostgres("account import (PostgreSQL)", () => {
         home,
         sandbox: noop as SandboxProvider,
         jobs: noop as JobPublisher,
-        memoryProviders: { resolve: async () => null },
         dataDir: root,
         maxArtifactBytes: 1024 * 1024,
       },

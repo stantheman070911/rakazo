@@ -106,11 +106,11 @@ describe("verifyVoiceHttpGet", () => {
         url: "https://api.example/voices",
         headers: {},
         signal: new AbortController().signal,
-        provider: "ElevenLabs",
+        provider: "OpenAI",
       }),
     ).resolves.toEqual({
       ok: false,
-      message: "ElevenLabs rejected that key. Check the key and that it has speech permissions.",
+      message: "OpenAI rejected that key. Check the key and that it has speech permissions.",
       code: "VOICE_KEY_REJECTED",
     });
   });
@@ -146,11 +146,11 @@ describe("verifyVoiceHttpGet", () => {
         url: "https://api.example/voices",
         headers: {},
         signal: new AbortController().signal,
-        provider: "Cartesia",
+        provider: "OpenAI",
       }),
     ).resolves.toEqual({
       ok: false,
-      message: "Couldn't reach Cartesia to check that key. Check your connection.",
+      message: "Couldn't reach OpenAI to check that key. Check your connection.",
     });
   });
 });
@@ -185,7 +185,7 @@ describe("readVoiceJson", () => {
 
 describe("voiceAccountIssue", () => {
   it.each([
-    ["Fish Audio or Cartesia spent credit", 402, { message: "Insufficient API credit." }],
+    ["spent credit", 402, { message: "Insufficient API credit." }],
     [
       "OpenAI insufficient quota",
       429,
@@ -206,7 +206,6 @@ describe("voiceAccountIssue", () => {
         },
       },
     ],
-    ["ElevenLabs spent quota", 401, { detail: { status: "quota_exceeded", message: "Over" } }],
   ])("reads %s as out of credit", (_name, status, body) => {
     expect(voiceAccountIssue(status, body)).toBe("VOICE_OUT_OF_CREDIT");
   });
@@ -215,11 +214,10 @@ describe("voiceAccountIssue", () => {
     ["a bare 401", 401, null],
     ["a 403", 403, { message: "Forbidden" }],
     [
-      "an xAI permission refusal",
+      "a permission refusal",
       403,
       { error: "The caller does not have permission to execute the specified operation" },
     ],
-    ["ElevenLabs invalid key", 401, { detail: { status: "invalid_api_key", message: "Bad" } }],
   ])("reads %s as a rejected key", (_name, status, body) => {
     expect(voiceAccountIssue(status, body)).toBe("VOICE_KEY_REJECTED");
   });
@@ -248,41 +246,24 @@ describe("voiceAccountIssue", () => {
     ],
     ["a different provider invalid key response", 400, { error: "Incorrect API key" }],
     ["an outage", 503, { message: "Service unavailable" }],
-    [
-      "a missing ElevenLabs permission",
-      401,
-      { detail: { status: "missing_permissions", message: "Needs text_to_speech" } },
-    ],
   ])("leaves %s unclassified", (_name, status, body) => {
     expect(voiceAccountIssue(status, body)).toBeUndefined();
   });
 
   it("raises account issues as VoiceAccountError and keeps the provider message", () => {
-    const error = voiceRequestError(402, "Fish Audio", "speaking", null);
+    const error = voiceRequestError(402, "OpenAI", "speaking", null);
     expect(error).toBeInstanceOf(VoiceAccountError);
     expect(error).toMatchObject({
       code: "VOICE_OUT_OF_CREDIT",
-      message: "Fish Audio says this account is out of credit.",
+      message: "OpenAI says this account is out of credit.",
     });
-    expect(voiceRequestError(503, "Fish Audio", "speaking", null)).not.toBeInstanceOf(
-      VoiceAccountError,
-    );
-  });
-
-  it("raises other refusals of the account without a code and keeps the provider message", () => {
-    const permission = "The API key you used is missing the permission text_to_speech.";
-    const error = voiceRequestError(401, "ElevenLabs", "speaking", {
-      detail: { status: "missing_permissions", message: permission },
-    });
-    expect(error).toBeInstanceOf(VoiceAccountError);
-    expect(error).toMatchObject({ code: undefined, message: permission });
-    expect(voiceRequestError(400, "ElevenLabs", "speaking", null)).not.toBeInstanceOf(
+    expect(voiceRequestError(503, "OpenAI", "speaking", null)).not.toBeInstanceOf(
       VoiceAccountError,
     );
   });
 
   it("keeps the status and reason code of other refusals for the logs", () => {
-    const error = voiceRequestError(400, "ElevenLabs", "speaking", {
+    const error = voiceRequestError(400, "OpenAI", "speaking", {
       detail: { status: "voice_not_found", message: "A voice with that id was not found." },
     });
     expect(error).toBeInstanceOf(VoiceProviderRefusedError);

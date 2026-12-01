@@ -28,10 +28,6 @@ export interface VoiceProviderDefinition {
   customEndpoints?: boolean;
   /** Reuse dispatch credential validation before advertising a deployment connection. */
   validateConnection?(connection: VoiceConnectionFields, options: VoiceProviderOptions): void;
-  /** A fixed synthesis model when the endpoint has no model selector. */
-  synthesisModel?: string;
-  /** A fixed recognition model when the deployment supports one model. */
-  transcriptionModel?: string;
   /** The unit this transcription model reliably reports and a deployment policy can price. */
   transcriptionUsageUnit?(model: string): VoiceUsage["unit"] | undefined;
   create(options: VoiceProviderOptions): VoiceProvider;

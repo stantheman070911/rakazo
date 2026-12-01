@@ -72,7 +72,7 @@ require one.
 - Permanently delete a bot.
 - Use bot management tools to read, request or change secrets. Instructions, profile fields and
   routine names and prompts containing credentials detected by the run's secret filter are refused.
-- Change another bot's permissions, memory scope, computer, voice or app connections.
+- Change another bot's permissions, computer, voice or app connections.
 - Move a bot between spaces. Every tool works inside the space and account of the run.
 - Remove itself from the group it is running in.
 

@@ -6,7 +6,7 @@ import type {
   SandboxProvider,
   SecretStore,
 } from "@stewie/adapter-kit";
-import type { MeetingCalendarService, MemoryProviderResolver } from "@stewie/adapters";
+import type { MeetingCalendarService } from "@stewie/adapters";
 import {
   destroyBot,
   forgetPageShareSecrets,
@@ -51,7 +51,6 @@ export type SpaceDeletionDeps = {
   sandbox: SandboxProvider;
   home: AgentHomeStore;
   jobs: JobPublisher;
-  memoryProviders: MemoryProviderResolver;
   artifacts: ArtifactStore;
   dataDir: string;
   messagingInstallations?: Parameters<typeof destroyBot>[0]["messagingInstallations"];

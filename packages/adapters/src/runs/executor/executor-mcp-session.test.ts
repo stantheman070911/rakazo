@@ -181,7 +181,6 @@ async function executorHarness(server: ReturnType<typeof statefulMcpServer>) {
         thinkingLevel: null,
         computerId: "computer-1",
         computerSwitching: false,
-        memoryScope: null,
         computer: { id: "computer-1", scope: "dedicated" },
       })),
       findMany: vi.fn(async () => []),
@@ -305,7 +304,6 @@ async function executorHarness(server: ReturnType<typeof statefulMcpServer>) {
     },
     home: { commit: vi.fn(async () => "fixture-revision") },
     memory: { read: async () => ({ documents: [] }) },
-    memoryProviders: { resolve: async () => null },
     events: {
       append: vi.fn(async (event: AppendEventInput) =>
         appendEventInTransaction(prisma as unknown as Prisma.TransactionClient, event),

@@ -64,7 +64,7 @@ type Answer = { text?: string; calls?: Array<{ name: string; args: object }> };
  */
 async function runLoop(
   answer: (request: number) => Answer,
-  { listing = (_call: number) => [REPORT], learning = false, finalized = true } = {},
+  { listing = (_call: number) => [REPORT] } = {},
 ) {
   vi.stubEnv("STEWIE_LOCAL_MODELS", "example-model");
   vi.stubEnv("STEWIE_LOCAL_VISION_MODELS", "example-model");
@@ -221,7 +221,6 @@ async function runLoop(
         thinkingLevel: null,
         computerId: "computer-1",
         computerSwitching: false,
-        memoryScope: null,
         computer: { id: "computer-1", scope: "dedicated", kind: "e2b", homeKey: "home-1" },
       })),
       findUnique: vi.fn(async () => ({ name: "Assistant" })),
@@ -314,7 +313,7 @@ async function runLoop(
   };
   const finalizeRun = vi.fn(async () => {
     answeredMessageIds = [];
-    return finalized ? { continuationRunId: null } : false;
+    return { continuationRunId: null };
   });
   const enqueue = vi.fn(async () => undefined);
   const events = {
@@ -332,18 +331,6 @@ async function runLoop(
     // A real save takes a while, and the model must not keep going while it runs.
     home: { commit: vi.fn(() => delay(200, "fixture-revision")) },
     memory: { read: async () => ({ documents: [] }) },
-    memoryProviders: {
-      resolve: async () =>
-        learning
-          ? {
-              defaultScope: "isolated",
-              provider: {
-                describe: () => ({ id: "fixture", capabilities: {} }),
-                retainConversation: async () => undefined,
-              },
-            }
-          : null,
-    },
     artifacts: { get: vi.fn(async () => new Uint8Array()) },
     events,
     jobs: { enqueue },
@@ -396,36 +383,12 @@ function expectStoppedAt(calls: number, run: { requests: unknown[]; finalText: s
 }
 
 describe("over-limit computer_act batches through the run loop", () => {
-  it.each([true, false])(
-    "retains a loop-stopped turn only after successful finalization (%s)",
-    async (finalized) => {
-      const { enqueue, finalizeRun } = await runLoop(
-        (n) => ({ calls: [{ name: "computer_act", args: clickBatch(30, n) }] }),
-        { learning: true, finalized },
-      );
-      expect(finalizeRun).toHaveBeenCalledTimes(1);
-      const job = expect.objectContaining({
-        name: "memory.retain-turn",
-        payload: { runId: "run-1", messageIds: ["steer-1"] },
-      });
-      if (finalized) expect(enqueue).toHaveBeenCalledWith(job);
-      else
-        expect(enqueue).not.toHaveBeenCalledWith(
-          expect.objectContaining({ name: "memory.retain-turn" }),
-        );
-    },
-    30_000,
-  );
-
   it("ends the run after four refused batches in a row", async () => {
-    const { requests, act, finalizeRun, finalText, enqueue } = await runWithBatches([30]);
+    const { requests, act, finalizeRun, finalText } = await runWithBatches([30]);
 
     expect(requests).toHaveLength(MAX_CONSECUTIVE_OVER_LIMIT_ACTION_CALLS);
     expect(act).not.toHaveBeenCalled();
     expect(finalizeRun).toHaveBeenCalledTimes(1);
-    expect(enqueue).not.toHaveBeenCalledWith(
-      expect.objectContaining({ name: "memory.retain-turn" }),
-    );
     expect(finalText).toMatch(
       /^I got stuck calling Computer act with too many actions 4 times in a row without making progress, so I stopped early\./,
     );

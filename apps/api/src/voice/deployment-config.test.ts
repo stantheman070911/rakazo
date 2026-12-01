@@ -66,13 +66,13 @@ describe("deployment speech default", () => {
       /^Invalid DEPLOYMENT_VOICE connection or pricing policy$/,
     );
   });
-  it("rejects a missing dedicated key and inconsistent fixed-model pricing", () => {
+  it("rejects a missing dedicated key and a provider this build lacks", () => {
     expect(() =>
       deploymentVoiceFromEnv(JSON.stringify({ ...config, connection: { plaintext: " " } })),
     ).toThrow("Invalid DEPLOYMENT_VOICE");
-    expect(() => deploymentVoiceFromEnv(JSON.stringify({ ...config, provider: "xai" }))).toThrow(
-      "Invalid DEPLOYMENT_VOICE",
-    );
+    expect(() =>
+      deploymentVoiceFromEnv(JSON.stringify({ ...config, provider: "retired-provider" })),
+    ).toThrow("Invalid DEPLOYMENT_VOICE");
   });
   it.each(["baseUrl", "sttBaseUrl", "sttApiKey"])(
     "rejects unsupported %s fields instead of disclosing an unused endpoint",
@@ -171,40 +171,18 @@ describe("deployment speech default", () => {
       ),
     ).toThrow("Invalid DEPLOYMENT_VOICE");
   });
-  it("validates a provider's fixed transcription model independently", () => {
-    const valid = {
-      ...config,
-      provider: "xai",
-      allowUnmeteredUsage: undefined,
-      pricing: {
-        synthesize: { ...price, model: "tts" },
-        transcribe: { ...price, unit: "seconds", model: "grok-voice-transcribe-2.0" },
-      },
-    };
-    expect(deploymentVoiceFromEnv(JSON.stringify(valid))).toBeDefined();
-    expect(() =>
-      deploymentVoiceFromEnv(
-        JSON.stringify({
-          ...valid,
-          pricing: {
-            ...valid.pricing,
-            transcribe: { ...valid.pricing.transcribe, model: "mistyped-model" },
-          },
-        }),
-      ),
-    ).toThrow("Invalid DEPLOYMENT_VOICE");
-  });
   it("rejects transcription pricing units that disagree with the adapter's usage", () => {
     for (const allowUnmeteredUsage of [false, true]) {
       expect(() =>
         deploymentVoiceFromEnv(
           JSON.stringify({
             ...config,
-            provider: "xai",
+            provider: "openai",
+            connection: { plaintext: "sk-test-voice-key" },
             allowUnmeteredUsage,
             pricing: {
-              synthesize: { ...price, model: "tts" },
-              transcribe: { ...price, model: "grok-voice-transcribe-2.0", unit: "characters" },
+              synthesize: { ...price, model: "tts-1" },
+              transcribe: { ...price, model: "whisper-1", unit: "characters" },
             },
           }),
         ),

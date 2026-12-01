@@ -16,7 +16,6 @@ import {
   mountVoiceHttpRoutes,
   persistVoiceCredential,
   prepareVoice,
-  speechModelValue,
   synthesizeVoice,
   toVoiceCredential,
   toVoiceStatus,
@@ -28,18 +27,17 @@ import {
 
 describe("toVoiceStatus", () => {
   it("treats a saved key without a voice as configured but not ready", () => {
-    expect(toVoiceStatus({ provider: "elevenlabs", voiceId: "" })).toEqual({
+    expect(toVoiceStatus({ provider: "openai", voiceId: "" })).toEqual({
       configured: true,
       ready: false,
       transcribe: true,
-      provider: "elevenlabs",
+      provider: "openai",
       voiceId: "",
     });
   });
 
   it("is ready once a voice is chosen", () => {
-    expect(toVoiceStatus({ provider: "cartesia", voiceId: "katie" }).ready).toBe(true);
-    expect(toVoiceStatus({ provider: "cartesia", voiceId: "katie" }).transcribe).toBe(false);
+    expect(toVoiceStatus({ provider: "openai", voiceId: "alloy" }).ready).toBe(true);
   });
 
   it("is off when nothing is connected", () => {
@@ -376,18 +374,6 @@ describe("isVoiceProviderFailure", () => {
   });
 });
 
-describe("speechModelValue", () => {
-  it("trims a model id and treats blank as no override", () => {
-    expect(speechModelValue("  s1  ")).toBe("s1");
-    expect(speechModelValue(" eleven_v4 ")).toBe("eleven_v4");
-    expect(speechModelValue(" ")).toBeNull();
-  });
-
-  it("rejects a model id that cannot be a header or a JSON model id", () => {
-    expect(() => speechModelValue("s1\ninjected")).toThrow("That speech model id is not valid.");
-  });
-});
-
 describe("prepareVoice", () => {
   const long = "The deploy finished and every check passed. ".repeat(20);
 
@@ -403,11 +389,10 @@ describe("prepareVoice", () => {
         findFirst: vi.fn().mockResolvedValue({
           isDefault: true,
           voiceId: "voice-1",
-          speechModel: "",
           credential: {
             id: "cred-1",
             userId: actor.userId,
-            provider: "elevenlabs",
+            provider: "openai",
             secretId: "secret-1",
             createdAt: new Date(0),
             updatedAt: new Date(0),
@@ -488,7 +473,7 @@ describe("synthesizeVoice", () => {
     vi.restoreAllMocks();
   });
 
-  it("sends the speech model stored on that connection", async () => {
+  it("sends no model for a member's own connection", async () => {
     const synthesize = vi
       .fn()
       .mockResolvedValue({ bytes: new Uint8Array(), mimeType: "audio/mpeg" });
@@ -499,11 +484,10 @@ describe("synthesizeVoice", () => {
         findFirst: vi.fn().mockResolvedValue({
           isDefault: true,
           voiceId: "voice-1",
-          speechModel: "s1",
           credential: {
             id: "cred-1",
             userId: actor.userId,
-            provider: "fish-audio",
+            provider: "openai",
             secretId: "secret-1",
             createdAt: new Date(0),
             updatedAt: new Date(0),
@@ -516,51 +500,7 @@ describe("synthesizeVoice", () => {
     };
     const deps = {
       prisma,
-      secrets: { load: vi.fn().mockReturnValue("fish-key"), put: vi.fn() },
-    } as unknown as VoiceDeps;
-
-    await synthesizeVoice(deps, actor, { text: "Hello" });
-
-    expect(synthesize).toHaveBeenCalledWith(
-      expect.objectContaining({
-        text: "Hello",
-        voiceId: "voice-1",
-        apiKey: "fish-key",
-        model: "s1",
-      }),
-      expect.anything(),
-    );
-  });
-
-  it("omits the model when the connection has no override", async () => {
-    const synthesize = vi
-      .fn()
-      .mockResolvedValue({ bytes: new Uint8Array(), mimeType: "audio/mpeg" });
-    vi.spyOn(adapters, "createVoiceProvider").mockReturnValue({ synthesize } as never);
-    const prisma = {
-      spaceSettingOverride: { findUnique: vi.fn().mockResolvedValue(null) },
-      userVoicePreference: {
-        findFirst: vi.fn().mockResolvedValue({
-          isDefault: true,
-          voiceId: "voice-1",
-          speechModel: null,
-          credential: {
-            id: "cred-1",
-            userId: actor.userId,
-            provider: "fish-audio",
-            secretId: "secret-1",
-            createdAt: new Date(0),
-            updatedAt: new Date(0),
-          },
-        }),
-      },
-      secret: {
-        findFirst: vi.fn().mockResolvedValue({ id: "secret-1", ciphertext: "cipher" }),
-      },
-    };
-    const deps = {
-      prisma,
-      secrets: { load: vi.fn().mockReturnValue("fish-key"), put: vi.fn() },
+      secrets: { load: vi.fn().mockReturnValue("voice-key"), put: vi.fn() },
     } as unknown as VoiceDeps;
 
     await synthesizeVoice(deps, actor, { text: "Hello" });
@@ -576,11 +516,10 @@ describe("synthesizeVoice", () => {
     const preference = (voiceId: string) => ({
       isDefault: true,
       voiceId,
-      speechModel: null,
       credential: {
         id: "cred-1",
         userId: actor.userId,
-        provider: "fish-audio",
+        provider: "openai",
         secretId: "secret-1",
         createdAt: new Date(0),
         updatedAt: new Date(0),
@@ -596,7 +535,7 @@ describe("synthesizeVoice", () => {
     };
     const deps = {
       prisma,
-      secrets: { load: vi.fn().mockReturnValue("fish-key"), put: vi.fn() },
+      secrets: { load: vi.fn().mockReturnValue("voice-key"), put: vi.fn() },
     } as unknown as VoiceDeps;
 
     await synthesizeVoice(deps, actor, { text: "Hello", scope: "account" });
@@ -624,11 +563,10 @@ describe("synthesizeVoice", () => {
         findFirst: vi.fn().mockResolvedValue({
           isDefault: true,
           voiceId: "voice-1",
-          speechModel: null,
           credential: {
             id: "cred-1",
             userId: actor.userId,
-            provider: "fish-audio",
+            provider: "openai",
             secretId: "secret-1",
             createdAt: new Date(0),
             updatedAt: new Date(0),
@@ -641,7 +579,7 @@ describe("synthesizeVoice", () => {
     };
     const deps = {
       prisma,
-      secrets: { load: vi.fn().mockReturnValue("fish-key"), put: vi.fn() },
+      secrets: { load: vi.fn().mockReturnValue("voice-key"), put: vi.fn() },
     } as unknown as VoiceDeps;
     const app = new Hono();
     mountVoiceHttpRoutes(app, deps, async () => actor, voiceOriginEnv);
@@ -670,29 +608,6 @@ describe("voiceCredentialPlaintext", () => {
     expect(() => voiceCredentialPlaintext({ provider: "openai", plaintext: "  " })).toThrow(
       "Enter an API key.",
     );
-  });
-
-  it("links a blank key to the model connection only where the provider allows it", () => {
-    expect(voiceCredentialPlaintext({ provider: "xai", plaintext: "  " })).toBe(
-      adapters.modelConnectionVoiceSecret(),
-    );
-    expect(
-      voiceCredentialPlaintext({ provider: "xai", plaintext: "", modelCredentialId: "model-1" }),
-    ).toBe(adapters.modelConnectionVoiceSecret("model-1"));
-    expect(voiceCredentialPlaintext({ provider: "xai", plaintext: "xai-test-key" })).toBe(
-      "xai-test-key",
-    );
-    expect(() => voiceCredentialPlaintext({ provider: "xai", plaintext: "short" })).toThrow(
-      "Enter an API key.",
-    );
-    expect(() => voiceCredentialPlaintext({ provider: "openai", plaintext: "" })).toThrow(
-      "Enter an API key.",
-    );
-  });
-
-  it("ignores any pasted key for a keyless provider", () => {
-    expect(voiceCredentialPlaintext({ provider: "macos", plaintext: "" })).toBe("macos");
-    expect(voiceCredentialPlaintext({ provider: "macos", plaintext: "sk-test-key" })).toBe("macos");
   });
 
   it("stores a self-hosted server's address, models, and vocabulary without a key", () => {
@@ -865,7 +780,7 @@ describe("persistVoiceCredential", () => {
           async (_tx, _reason, fn) => fn() as never,
         );
         vi.spyOn(db, "deleteUnreferencedCredentialSecret").mockResolvedValue(undefined as never);
-        const savedPreference = { voiceId: "af_heart", speechModel: null };
+        const savedPreference = { voiceId: "af_heart" };
         const tx = {
           userVoiceCredential: {
             findFirst: vi.fn().mockResolvedValue({ id: "cred-1", secretId: "old-secret" }),
@@ -918,7 +833,6 @@ describe("persistVoiceCredential", () => {
           { userId: actor.userId, spaceId: actor.spaceId, scope },
           "cred-1",
           "bm_george",
-          null,
         );
         const stale = {
           userId: actor.userId,
@@ -1012,7 +926,6 @@ describe("transcribeInboundVoice", () => {
               ? {
                   isDefault: true,
                   voiceId: "voice-1",
-                  speechModel: null,
                   credential: {
                     id: "cred-1",
                     userId: owner.userId,
@@ -1086,7 +999,7 @@ describe("transcribeInboundVoice", () => {
     vi.spyOn(adapters, "createVoiceProvider").mockReturnValue({ synthesize: vi.fn() } as never);
 
     await expect(
-      transcribeInboundVoice(deps("cartesia"), owner, {
+      transcribeInboundVoice(deps("retired-provider"), owner, {
         audio: new Uint8Array([1]),
         mimeType: "audio/ogg",
       }),

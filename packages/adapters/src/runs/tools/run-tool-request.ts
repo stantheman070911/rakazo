@@ -807,7 +807,6 @@ async function prepareOwnBotUpdate(
       replyMode: true,
       teamChatAmbientEnabled: true,
       teamChatRules: true,
-      memoryScope: true,
       disabledBuiltinTools: true,
     },
   });
@@ -839,9 +838,6 @@ async function prepareOwnBotUpdate(
       "team_chat_rules_contain_credentials",
       "teamChatRules cannot contain credentials.",
     );
-  // Shared memory widens what this bot reads, so only the owner grants it.
-  if (args.memoryScope === "shared")
-    return refusal("owner_only_settings", "Only the owner can share your memory, in Settings.");
   const unguarded = await neverAsks(ctx);
   // A run nobody is watching asks its owner on a card that expires unanswered.
   const unattended = !ctx.source.ownerStartedRun && approvalCardExpires(run.trigger);

@@ -65,7 +65,6 @@ describe("toolRequiresApproval", () => {
     expect(toolRequiresApproval("destination.write", true)).toBe(true);
     expect(toolRequiresApproval("secret_request", false)).toBe(true);
     expect(toolRequiresApproval("forget_secret", false)).toBe(true);
-    expect(toolRequiresApproval("forget_memory", false)).toBe(true);
     expect(toolRequiresApproval("delete_shared_memory", false)).toBe(true);
     expect(toolRequiresApproval("skill_delete", false)).toBe(true);
     expect(toolRequiresApproval("remove_mcp_server", false)).toBe(true);
@@ -1025,7 +1024,7 @@ describe("savedContextWriteNeedsReview", () => {
   const readOutside = async () => true;
   const readNothing = async () => false;
 
-  it.each(["remember", "save_memory", "skill_create", "skill_update"])(
+  it.each(["remember", "skill_create", "skill_update"])(
     "reviews %s only once outside content entered the run",
     async (name) => {
       await expect(savedContextWriteNeedsReview(name, readOutside)).resolves.toBe(true);
@@ -1039,14 +1038,7 @@ describe("savedContextWriteNeedsReview", () => {
       checked = true;
       return true;
     };
-    for (const name of [
-      "recall_memory",
-      "forget_memory",
-      "skill_read",
-      "skill_delete",
-      "write_file",
-      "send_email",
-    ]) {
+    for (const name of ["skill_read", "skill_delete", "write_file", "send_email"]) {
       await expect(savedContextWriteNeedsReview(name, check)).resolves.toBe(false);
     }
     expect(checked).toBe(false);
@@ -1161,7 +1153,6 @@ describe("toolResultTaintsRun", () => {
     for (const tool of [
       "ask_user",
       "remember",
-      "recall_memory",
       "skill_create",
       "skill_read",
       "skill_update",

@@ -54,7 +54,7 @@ Compatible connections require the main server URL; a separate recognition key r
 recognition URL. Startup reuses the provider credential serializer for endpoint, key and effective
 model validation. Embedded URL credentials, blocked destinations and keyed public HTTP are
 rejected before speech is advertised. Private endpoints require `MCP_ALLOW_PRIVATE_ENDPOINT=true`
-at startup and dispatch. Fixed recognition models are validated by the provider descriptor.
+at startup and dispatch.
 
 Speech priced per character is metered by the server, which counts the text it sends. The adapter
 must declare usable metering for the transcription model, and its unit must match the pricing

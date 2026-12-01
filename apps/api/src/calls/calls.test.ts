@@ -60,10 +60,6 @@ describe("voice catalog", () => {
         const client = createRouterClient(
           createRouter({
             env: { mcpAllowPrivateEndpoint },
-            prisma: {
-              userModelPreference: { findMany: vi.fn().mockResolvedValue([]) },
-              userModelCredential: { findMany: vi.fn().mockResolvedValue([]) },
-            },
           } as unknown as RouterDeps),
           { context: { actor } },
         );
@@ -71,8 +67,7 @@ describe("voice catalog", () => {
         expect(catalog.some((entry) => entry.id === "openai-compatible")).toBe(
           mcpAllowPrivateEndpoint,
         );
-        expect(catalog.some((entry) => entry.id === "elevenlabs")).toBe(true);
-        expect(catalog.find((entry) => entry.id === "xai")).toMatchObject({ transcribe: true });
+        expect(catalog.find((entry) => entry.id === "openai")).toMatchObject({ transcribe: true });
       } finally {
         vi.unstubAllEnvs();
       }

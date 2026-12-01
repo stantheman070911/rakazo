@@ -24,7 +24,6 @@ import type {
   McpOAuthBroker,
   MeetingCalendarService,
   MeetingService,
-  MemoryProviderResolver,
   MessagingDelivery,
   MessagingInstallations,
   PiOAuthLogins,
@@ -97,7 +96,6 @@ export interface RouterDeps {
   pageRevisions?: Pick<ReturnType<typeof createPageRevisions>, "start" | "recipient">;
   sandbox: SandboxProvider;
   memory: MemoryStore;
-  memoryProviders: MemoryProviderResolver;
   home: AgentHomeStore;
   secrets: SecretStore;
   organizationLoginBrowser?: {

@@ -159,7 +159,6 @@ describe("feedback", () => {
         graphicalToolsAllowed: false,
         groupId: null,
         trigger,
-        semanticMemoryEnabled: false,
         messagingChannelRun: trigger === "messaging",
       }).some((tool) => tool.name === "feedback");
     expect(offered("user")).toBe(true);

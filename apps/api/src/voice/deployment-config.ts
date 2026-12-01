@@ -1,7 +1,6 @@
 import {
   isVoiceProviderId,
   voiceDeploymentConnectionSupported,
-  voiceDeploymentModelSupported,
   voiceTranscriptionUsageUnit,
 } from "@stewie/adapters";
 import { z } from "zod";
@@ -57,12 +56,6 @@ export function deploymentVoiceFromEnv(
     if (
       !isVoiceProviderId(config.provider) ||
       !voiceDeploymentConnectionSupported(config.provider, connection, { allowPrivateEndpoint }) ||
-      !voiceDeploymentModelSupported(config.provider, config.pricing.synthesize.model) ||
-      !voiceDeploymentModelSupported(
-        config.provider,
-        config.pricing.transcribe.model,
-        "transcribe",
-      ) ||
       (config.connection.ttsModel &&
         config.connection.ttsModel !== config.pricing.synthesize.model) ||
       (config.connection.sttModel && config.connection.sttModel !== config.pricing.transcribe.model)

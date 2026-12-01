@@ -137,7 +137,6 @@ async function copyAccountIntoSpace(tx: CopyClient, scope: Scope, setting: Space
           ...member,
           credentialId: row.credentialId,
           voiceId: row.voiceId,
-          speechModel: row.speechModel,
           isDefault: row.isDefault,
         })),
       });

@@ -90,7 +90,6 @@ function fakeBot(id: string, name: string): Bot {
     archivedAt: null,
     unread: false,
     parentBotId: null,
-    memoryScope: null,
     threadId: `thread-${id}`,
     preview: "",
     status: "idle",
