@@ -82,8 +82,7 @@ error or timeout) fails that computer's start and runs again on the next one. Wi
 in place, so does a configured `SANDBOX_COMPUTER_DNS` that no server answers (see below). An
 install from before the ruleset existed therefore keeps working when it upgrades. After
 installing the ruleset, recreate the supervisor, or set `restricted` to refuse computers
-whenever the rules are missing. A host-run supervisor (`pnpm dev`) and the desktop app's
-**This computer** stack default to open: Docker Desktop keeps its bridges in a VM the host
+whenever the rules are missing. A host-run supervisor (`pnpm dev`) defaults to open: Docker Desktop keeps its bridges in a VM the host
 rules cannot reach.
 
 To see the supervisor's current egress decision, run this from the Compose install directory:

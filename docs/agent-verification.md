@@ -83,7 +83,7 @@ pnpm test:computer-replay --image=stewie/computer:local
 pnpm test:computer-replay --subnet=<unused-private-cidr>
 ```
 
-Docker replay does not open Electron windows, use model credentials, or attach
+Docker replay does not use model credentials or attach
 to an existing browser. It owns and cleans up its test resources. It exercises
 the runtime and computer boundary; it does not claim UI, approval, or database
 executor coverage.

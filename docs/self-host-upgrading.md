@@ -59,7 +59,7 @@ keep their data in a Postgres 16 volume (`pgdata`), which Postgres 18 cannot ope
 is copied to the new `postgres` volume, the database container exits and logs that it found
 PostgreSQL data in `/var/lib/postgresql/16/docker`, and production deploys stop before replacing
 anything. Nothing is deleted or started empty. New installs need nothing. The published-images
-file (`docker-compose.images.yml`, also used by the desktop app) stays on Postgres 16.
+file (`docker-compose.images.yml`) stays on Postgres 16.
 
 Take a backup and run the drill on it first ([encrypted backups](./self-host-backups.md#encrypted-and-off-site-backups)).
 Then update the checkout and run the upgrade as root:

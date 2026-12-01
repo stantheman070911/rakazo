@@ -40,9 +40,9 @@ inexpensive model works well here. See [Approvals](./approvals.md).
 
 ## Per bot and per routine
 
-To give one bot a different model, open its settings, expand **Settings** (**Advanced** on
-mobile), and choose its **Model** and **Thinking**. A [routine](./routines.md) can also have its own
-model, for example a cheaper one for a simple daily check.
+To give one bot a different model, open its settings, expand **Settings**, and choose its
+**Model** and **Thinking**. A [routine](./routines.md) can also have its own model, for example a
+cheaper one for a simple daily check.
 
 > [!TIP]
 > Bots that use the computer's screen need a model that can read images. Models that can't are
@@ -50,9 +50,8 @@ model, for example a cheaper one for a simple daily check.
 
 ## Usage
 
-On web and desktop, **Settings → Usage** shows runs, tokens and cost by model. On mobile,
-**Settings** shows a **Usage** summary. For a breakdown by model, type `/` at the start of a draft
-in a bot chat and choose **Settings: Usage**.
+**Settings → Usage** shows runs, tokens and cost by model. You can also type `/` at the start of a
+draft in a bot chat and choose **Settings: Usage**.
 
 ## Compatible server wire protocol
 

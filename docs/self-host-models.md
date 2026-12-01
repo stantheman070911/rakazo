@@ -146,7 +146,7 @@ In **Settings → Models**, choose **Ollama Cloud**, paste an API key from ollam
 ## OpenAI-compatible connections
 
 Each user can also connect their own OpenAI-compatible endpoint from **Connect a model** /
-**Settings → Models** on web and mobile. Choose **OpenAI-compatible**, enter the server base URL
+**Settings → Models**. Choose **OpenAI-compatible**, enter the server base URL
 (for example `http://127.0.0.1:8000/v1`), the exact model id, and an optional API key.
 Add optional request headers under **Advanced**; values are stored encrypted, and only their names
 are shown afterwards.
@@ -156,7 +156,7 @@ and worker to block them.
 Literal private IP, loopback, mDNS `.local` names, and `host.docker.internal` targets do not,
 but they are refused unless `MCP_ALLOW_PRIVATE_ENDPOINT=true` is set on the API and worker, which
 allows them for every user. This is checked on save, on model discovery, and on every run.
-With the Docker images install and the desktop app, a `localhost` or `127.0.0.1` connection
+With the Docker images install, a `localhost` or `127.0.0.1` connection
 reaches the computer running Docker (through `host.docker.internal`). On Linux, the model server
 must listen on an address the Docker bridge can reach, not only `127.0.0.1`.
 For a self-hosted endpoint whose hostname resolves to private IPs, set
@@ -200,8 +200,7 @@ Existing connections default to disabled. Deployment-local models opt in through
 `STEWIE_LOCAL_REASONING_MODELS`; reconnect through **Settings → Models** only to move to a personal
 connection.
 
-Enabled connections default to medium thinking. Web and desktop expose **Thinking** in a bot's
-advanced settings; mobile inherits the same backend policy. Stewie sends standard
+Enabled connections default to medium thinking. A bot's advanced settings expose **Thinking**. Stewie sends standard
 `reasoning_effort` (`minimal`, `low`, `medium`, `high`, or `none` when off); the server owns
 model-specific translation. Leave **Supports thinking** off when the server lacks standard effort
 support. Existing token limits still apply; effort is not a separate reasoning-token budget.
@@ -312,9 +311,7 @@ budget. Provider 429 responses are returned without automatic retries. Outputs
 must fit both the 10 MiB media ceiling and the configured attachment limit;
 larger outputs are rejected.
 
-Images use existing inline chat rendering. MP4 files can be previewed with native
-video controls on web and Electron and opened/downloaded through the existing
-native file flow on mobile. No new mobile player or settings screen is required.
+Images render inline in the chat, and MP4 files play with the browser's video controls.
 
 ## Voice
 

@@ -19,11 +19,8 @@ Voice settings apply to every [space](./spaces.md). A space can customize them i
 
 ## Talk instead of typing
 
-On web and desktop, hold the microphone in the composer and speak; release to send. Slide up to
-lock recording so you don't have to keep holding.
-
-On mobile, tap the microphone to dictate into the message box. Tap **Stop dictating** to finish,
-then review or send the text.
+Hold the microphone in the composer and speak; release to send. Slide up to lock recording so you
+don't have to keep holding.
 
 ## Hear replies
 
@@ -33,11 +30,9 @@ then review or send the text.
 
 ## Call a bot
 
-On web and desktop, choose **Call** at the top of the chat. On mobile, open a one-to-one bot chat
-and tap the waveform **Call** button beside the empty message box. **Send** appears there instead
-when there's something to send. During a call you can
-**Mute**, open the **Transcript**, minimize the call and keep using the app, or **Hang up**. The
-transcript stays in the chat afterwards.
+Choose **Call** at the top of the chat. During a call you can **Mute**, open the **Transcript**,
+minimize the call and keep using the app, or **Hang up**. The transcript stays in the chat
+afterwards.
 
 To switch languages during a call, turn on **Detect call language automatically** in
 **Settings → Voice**. This setting applies to new calls on this device. It uses the configured
@@ -47,17 +42,6 @@ Supported languages and any charges depend on the provider.
 Bots can call you too: ask "call me at 5 to go over the day", or a bot may call when you've missed
 the same reminder several times. You'll see that the bot is calling you; answer or **Decline**. A
 missed call shows **Call back** in the chat.
-
-## On mobile
-
-Choose **Device voice** in a bot's settings to have the phone read its replies. Automatic call
-language still uses the configured provider to transcribe your microphone audio.
-
-During calls, the microphone stays closed while the bot speaks and reopens after a short pause to
-avoid picking up the reply from the speaker. On-device speech recognition follows the browser's
-preferred language.
-
-On Android, a call keeps going with the screen off.
 
 ## Join a meeting
 

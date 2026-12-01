@@ -225,8 +225,7 @@ Sign-in never links accounts by email, except to claim an account
 If an email belongs to another account, sign in to that existing account and choose **Link SSO**
 in account settings. Linking requires an authenticated session, a verified provider email and
 matching email addresses. With email delivery, an account links SSO only after its email is
-verified. Without it, an unverified account links only from a browser signed in to it, so not
-from the mobile app. The issuer and provider subject identify the linked account thereafter. Changing issuers does
+verified. Without it, an unverified account links only from a browser signed in to it. The issuer and provider subject identify the linked account thereafter. Changing issuers does
 not reuse an old identity. Old-issuer links remain stored but do not count as linked to the
 current provider, so **Link SSO** becomes available again. Link the new identity from the
 existing signed-in account; authenticated-session, verified-email and matching-email checks
@@ -277,7 +276,7 @@ provider offers to skip its account or organization picker:
 Several can be combined, for example `domain_hint=example.com&prompt=select_account`; a name
 may appear only once. The provider decides whether to honor a hint (an Entra tenant can be set to
 ignore `domain_hint`, for example), so check the sign-in once after setting one. A sign-in request
-that sends its own value for a parameter overrides the default here. The parameters apply to web, desktop and mobile sign-in and to linking, because the API builds the
+that sends its own value for a parameter overrides the default here. The parameters apply to sign-in and to linking, because the API builds the
 request. The API refuses to start if they name a parameter the sign-in flow sets itself
 (`client_id`, `redirect_uri`, `response_type`, `response_mode`, `scope`, `state`, `nonce`,
 `code_challenge`, `code_challenge_method`, `request` or `request_uri`). The explicit
@@ -335,10 +334,8 @@ redirect URI. The key is created under Keys with Sign in with Apple enabled; its
 `APPLE_KEY_ID`, and the team id is on the account page. Download the `.p8` once and store it
 with the API's other secrets.
 
-Web, desktop, and mobile use browser OAuth with the same callback URLs. iOS renders the native
-Apple button when available; it starts browser authorization rather than acquiring a bare identity
-token. Native token submission is not supported: the browser flow binds authorization to one-use
-server state and a nonce. The App Store requires an Apple option on a build that offers Google.
+Sign-in uses browser OAuth. Native token submission is not supported: the browser flow binds
+authorization to one-use server state and a nonce.
 
 Existing accounts connect Google, Apple, or generic OpenID Connect through authenticated
 linking in account settings. Matching provider and account emails never implicitly link them:

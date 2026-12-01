@@ -89,9 +89,9 @@ silent stream sooner.
 
 ### Reaching Stewie from a second address
 
-Sign-in and API calls are accepted only from `WEB_ORIGIN`, `API_URL`, `BETTER_AUTH_URL` and the
-mobile app. If you also open the same install from another address, such as a Tailscale name or a
-LAN IP, the browser or desktop app gets `403 INVALID_ORIGIN`. List that address in
+Sign-in and API calls are accepted only from `WEB_ORIGIN`, `API_URL` and `BETTER_AUTH_URL`. If you
+also open the same install from another address, such as a Tailscale name or a LAN IP, the browser
+gets `403 INVALID_ORIGIN`. List that address in
 `STEWIE_EXTRA_AUTH_ORIGINS`, comma-separated:
 
 ```env
@@ -264,7 +264,7 @@ For mirrors of the installer and images, see [restricted networks](./self-host-r
 ## Protected sign-in for shared logins
 
 Organization owners and admins can save and revoke shared login sessions in the
-web and desktop organization settings. The sign-in form supports websites with
+organization settings. The sign-in form supports websites with
 a username field, a password field, and a submit button on the same page. It
 waits for the heading you identify on the signed-in page before saving.
 

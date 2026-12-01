@@ -3,7 +3,7 @@ import { SettingsScopeSchema } from "../settings-scope.js";
 
 export const AI_DISCLOSURE_VERSION = "2026-11-12";
 export const AI_PRIVACY_URL =
-  "https://github.com/stantheman070911/stewie/blob/main/docs/ai-data-sharing-review.md";
+  "https://github.com/stantheman070911/stewie/blob/main/docs/account.md#where-your-data-goes";
 export const AiDataUseSchema = z.enum(["model", "voice"]);
 export type AiDataUse = z.infer<typeof AiDataUseSchema>;
 export const AiConsentQuerySchema = z

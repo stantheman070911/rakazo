@@ -172,8 +172,8 @@ Compose bot homes mount only their own subdirectory of the application volume us
   and alerts.
 - [Audit log](./self-host-audit-log.md): who did what in each organization, retention, export
   and SIEM forwarding.
-- [Apps and clients](./self-host-clients.md): mobile and desktop apps, push, client updates and web
-  page settings.
+- [Apps and clients](./self-host-clients.md): reaching the server from other devices, client updates
+  and web page settings.
 - [Billing](./self-host-billing.md): optional Stripe plans and model credits.
 - [Restricted networks](./self-host-restricted-network.md): mirrors when downloads are blocked.
 

@@ -94,11 +94,6 @@ Error reporting to Sentry or a Sentry-compatible collector such as GlitchTip is 
   to that DSN. Use a separate project from `SENTRY_DSN`.
 - `SENTRY_ENVIRONMENT` names the deployment. `SENTRY_RELEASE` defaults to the image's `GIT_SHA`.
 
-Desktop and mobile use the connected server's `SENTRY_BROWSER_DSN`. Electron sends crash metadata
-without memory dumps. Mobile native reporting requires a rebuilt app; Expo Go is unsupported.
-For readable mobile crash stacks, build with `SENTRY_AUTH_TOKEN`, `SENTRY_ORG`, `SENTRY_PROJECT`,
-and optional `SENTRY_URL` to upload symbols.
-
 Neither SDK sends cookies, headers, request bodies, user identity, console output, or log context.
 When `ANALYTICS_PSEUDONYM_SECRET` is set, reports carry a keyed hash of the signed-in user's id so
 the collector can count affected users; the raw id, email and IP address are never sent, and the
@@ -156,11 +151,10 @@ counts, and run starts/outcomes. Run events include the shared trigger enum;
 analytics does not read or classify error text. User identifiers are pseudonymized
 with the server-only secret. No names,
 emails, prompts, responses, message text, DOM, URLs, search parameters, document
-contents, request metadata, or raw errors are exported. There is no browser or
-mobile analytics SDK, autocapture, session replay, or third-party script.
-Web, Electron, and mobile send only fixed screen/surface enums to the authenticated
-API; lifecycle events come from the shared backend. This works across clients
-without giving a collector access to their content. Local and self-hosted
+contents, request metadata, or raw errors are exported. There is no browser
+analytics SDK, autocapture, session replay, or third-party script.
+The web app sends only fixed screen/surface enums to the authenticated
+API; lifecycle events come from the backend, so a collector never sees content. Local and self-hosted
 installations remain off until their backend is configured.
 
 Delivery is best effort: memory is bounded, requests time out, and shutdown flushes

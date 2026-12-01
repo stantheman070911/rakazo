@@ -34,20 +34,17 @@ You can add one, replace its value, or remove it. See [Reusable credentials](./b
 ## Organizations
 
 Keep work and personal use apart, each with its own bots and billing. The account menu names the
-organization you're in; open it to switch to another or choose **New organization** (on mobile, the
-**Organization** row under **Account**). Rename or delete the current one in
+organization you're in; open it to switch to another or choose **New organization**. Rename or delete the current one in
 **Settings → Organization**; deleting one cancels its plan and removes its bots and data.
 
-To bring your team in, open **Members** there (on mobile, the **Organization** row under
-**Account**, then **Organization settings**), enter an email and choose **Invite**. Each person
+To bring your team in, open **Members** there, enter an email and choose **Invite**. Each person
 gets a private space of their own; [share a space](./spaces.md#share-a-space) to work together.
 The owner and admins invite people, change roles and remove members.
 
 ## Usage
 
-On web and desktop, **Settings → Usage** shows runs, tokens and cost by model. On mobile,
-**Settings** shows a **Usage** summary. For a breakdown by model, type `/` at the start of a draft
-in a bot chat and choose **Settings: Usage**.
+**Settings → Usage** shows runs, tokens and cost by model. You can also type `/` at the start of a
+draft in a bot chat and choose **Settings: Usage**.
 
 ## Your data
 
@@ -58,6 +55,14 @@ In **Settings → General**:
 - **Import an agent** brings in an OpenClaw, Hermes or ChatGPT assistant. See
   [Import an agent](./import-an-agent.md).
 - **Delete account** emails you a code, then permanently deletes your account and data.
+
+## Where your data goes
+
+Stewie runs on your operator's server and stores your data there. To answer you, it sends your
+messages, files and voice to the model and voice providers connected for your account or space,
+under those providers' terms. Before your voice first goes to a speech provider, Stewie names the
+provider and asks. An operator can link their own privacy policy instead of this section by
+setting `PRIVACY_POLICY_URL` on the API.
 
 ## Billing
 
