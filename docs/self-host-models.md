@@ -194,16 +194,15 @@ want to keep. Leaving out a preset id hides it and removes its host exemption.
 
 ## Thinking
 
-For servers that accept standard `reasoning_effort`, enable **Supports thinking** under
-**Advanced** when connecting. The setting is saved on the connection (no env var or restart).
-Existing connections default to disabled. Deployment-local models opt in through
-`STEWIE_LOCAL_REASONING_MODELS`; reconnect through **Settings → Models** only to move to a personal
-connection.
+Thinking support is saved on the connection, and existing connections default to disabled. The
+connection form in **Settings → Models** has no switch for it. Deployment-local models opt in
+through `STEWIE_LOCAL_REASONING_MODELS`; reconnect through **Settings → Models** only to move to a
+personal connection.
 
-Enabled connections default to medium thinking. A bot's advanced settings expose **Thinking**. Stewie sends standard
-`reasoning_effort` (`minimal`, `low`, `medium`, `high`, or `none` when off); the server owns
-model-specific translation. Leave **Supports thinking** off when the server lacks standard effort
-support. Existing token limits still apply; effort is not a separate reasoning-token budget.
+Enabled connections default to medium thinking. A bot's **Settings** expose **Thinking**. Stewie
+sends standard `reasoning_effort` (`minimal`, `low`, `medium`, `high`, or `none` when off); the
+server owns model-specific translation. Existing token limits still apply; effort is not a
+separate reasoning-token budget.
 
 ## Prompt cache capabilities
 

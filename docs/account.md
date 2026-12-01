@@ -58,11 +58,15 @@ In **Settings → General**:
 
 ## Where your data goes
 
-Stewie runs on your operator's server and stores your data there. To answer you, it sends your
-messages, files and voice to the model and voice providers connected for your account or space,
-under those providers' terms. Before your voice first goes to a speech provider, Stewie names the
-provider and asks. An operator can link their own privacy policy instead of this section by
-setting `PRIVACY_POLICY_URL` on the API.
+Stewie runs on your operator's server and stores your data there, or in an object storage bucket
+the operator connects. To answer you, it sends your messages, files and voice to the model and
+voice providers in use: the ones connected for your account or space, or ones the operator provides
+for the whole server. When a bot uses a connected app or MCP server, what the tool call needs goes
+to that service. Each provider handles it under its own terms.
+
+Before your voice first goes to a speech provider in a space, Stewie names the provider and asks.
+That notice links the provider's own privacy policy when Stewie knows it; otherwise it links the
+operator's policy, which an operator sets with `PRIVACY_POLICY_URL` on the API, or this section.
 
 ## Billing
 

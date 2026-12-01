@@ -8,7 +8,7 @@ Stewie is a trimmed fork of [Rakazo](https://github.com/elie222/rakazo) that kee
 
 - Bots with one continuous chat, durable memory and background work
 - Routines on a schedule, from an email or from a webhook
-- A computer per bot (browser, terminal, files, desktop) that you can watch and take over
+- A Linux computer (browser, shell, files, desktop) shared by the bots in a space or given to one bot, whose screen you can watch and take over
 - Group chats, delegation and subagents
 - Pages: dashboards and documents bots build and you share by link
 - Approvals that decide when a bot asks before acting
@@ -35,7 +35,7 @@ Before the first run, set these in `.env`:
 
 ## Self-host
 
-`pnpm compose:up` builds and runs this checkout with Docker Compose: Postgres, the computer supervisor, API, worker and web. Put HTTPS in front of port 5173 before exposing it. The published-image installer in upstream's docs pulls upstream's images, not this fork's.
+`pnpm compose:up` builds and runs this checkout with Docker Compose: Postgres, the computer supervisor, API, worker and web. Put HTTPS in front of port 5173 before exposing it. The published-image install in [Self-hosting](docs/self-host.md) does not work yet: nothing publishes this fork's images, so use `pnpm compose:up`.
 
 - [Self-hosting](docs/self-host.md) and [configuration](docs/self-host-configuration.md)
 - [Secrets](docs/self-host-secrets.md), [accounts](docs/self-host-accounts.md), [models](docs/self-host-models.md), [tools and integrations](docs/self-host-integrations.md)

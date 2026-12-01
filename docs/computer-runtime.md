@@ -63,31 +63,21 @@ Fake computers and explicit `BROWSER_PROVIDER=fake|emulator` use an in-process s
 
 Human input and agent input may coexist on distinct Team screens. “Take control” grants the user an exclusive control lease on that bot’s screen so the embedded viewer accepts input. For a Team bot, takeover is refused with HTTP 409 (“Stop the bot first”) while that bot holds a live computer execution lease or an active run, unless the run is `waiting_takeover` (the bot asked for protected input). Stop the bot first, then take control; after release, the agent may continue. When the user only needs to see something on the computer screen, such as a QR code, the bot takes a screenshot and uses `attach_file` to send it into the chat. `request_takeover` remains available when the user must provide protected input or human judgment, or operate the screen. On providers that do not bill while running, a waiting takeover keeps the computer awake for 30 minutes after the request so the login, 2FA, or CAPTCHA page is still open when the user arrives; after that the computer suspends while the run keeps waiting. Billed providers follow the normal idle timer, which the request restarts.
 
-## Terminal and files
+## Terminal
 
-The computer view opens a terminal and a file browser from a dock over the screen. The dock's browser button hides those windows, keeping their sessions, so the whole screen is visible again.
+No client opens a terminal, a file browser or the command feed: the web computer view shows only the screen. The backend chain below still ships, and Batch 6 in [STATUS.md](../STATUS.md) decides whether to remove it or give it a client.
 
-**Terminal**
-
-- The Activity view always shows what the bot did on its computer, live and from history. Each action is recorded as a `computer.command` event:
+- Each action the bot takes on its computer is recorded as a `computer.command` event, read through `computer.commands`:
   - `shell` commands, with the redacted command and the tail of their output;
   - `write_file`, `attach_file`, `open_path`, and `launch_app`, as one line each, with the size for writes and the error if they failed.
 
-  Read-only tools (`read_file`, `list_files`) are left out. The bot can still run commands while the user holds control, so the feed never goes away.
-- Without control (for example after it was released or expired), an "Open shell" button takes control again and switches to the shell.
-- A user holding control also gets a Shell tab with an interactive shell. It starts on first use, stays connected across tab switches, and reconnects to a fresh shell if the connection drops. `computer.terminalUrl` starts a small PTY server in the computer beside the screen gateway.
+  Read-only tools (`read_file`, `list_files`) are left out.
+- `computer.terminalUrl` gives a user holding control an interactive shell: it starts a small PTY server in the computer beside the screen gateway.
   - It is bound to the display's control token and reached through the same sealed capability and gateway as the control screen. Later sessions under the same lease (another tab, a reopened window) join that server with their own shell, so open shells keep running.
   - It runs as the computer's workspace user (never root), with the same environment as the bot's `shell` tool. Docker execs inherit the container's non-root user. When the computer runs as a host uid without a passwd entry (Docker on macOS), the terminal names it `stewie` through nss_wrapper for its own session, so prompts and `whoami` work; `/etc/passwd` stays unchanged.
   - Releasing control, expiry, or screen teardown stops it, disconnects every shell, and removes its session files.
-- Providers opt in through `SandboxProvider.connectTerminal`. Docker supports it; computers without it show only Activity.
-- The fake provider serves an emulated shell from a loopback websocket gateway that speaks the same frame protocol. Tests can then drive the browser terminal through the sealed capability and web proxy without exposing a host shell.
-
-**Files**
-
-- Browsing and text preview work on stopped computers through the stored workspace.
-- While the Files window is visible, the open folder refreshes every few seconds and after each bot command, so changes from a shell or the bot appear without reopening.
-- Download needs a running computer.
-- Upload also needs control. Uploads land under the bot's workspace path and are capped at the attachment size limit.
+- Providers opt in through `SandboxProvider.connectTerminal`. Docker supports it.
+- The fake provider serves an emulated shell from a loopback websocket gateway that speaks the same frame protocol. Tests can then drive a terminal through the sealed capability and web proxy without exposing a host shell.
 
 ## Screen connection diagnostics
 
@@ -109,7 +99,7 @@ The portable computer workspace is the durable boundary. Browser profiles are ro
 
 With `OBJECT_STORAGE_BUCKET` set, `ObjectAgentHomeStore` makes an S3-compatible bucket or Azure Blob container the source of truth and `DATA_DIR/homes` a cache, without changing agent tools or sandbox providers. Each checkpoint packs the home into one archive of directories and regular files, seals it with the home's data key (64 KiB AES-256-GCM segments bound to the home's storage id and revision), uploads it as `homes/<storage id>/<revision>`, advances the revision on the computer row, and deletes the previous object. Reads, restores and Docker boots first bring the cache up to the stored revision. The data key is wrapped by the space's content key and stored on the computer row, so deleting the computer makes its objects unreadable; the worker's reconciler then deletes objects no computer owns. Restores accept only relative paths without `.` or `..` segments, create only directories and regular files, and enforce size and entry limits. See [self-hosting](./self-host-storage.md#bot-homes-in-object-storage).
 
-Before exporting a workspace, the supervisor quiesces desktop browsers so profile databases and login state are copied consistently. Run checkpoints defer while another bot holds an execution or user-control lease; the last finishing run or idle job saves the shared workspace. Idle shutdown claims the computer before exporting, preventing a new bot from starting during the snapshot. All home saves and restores exclude rebuildable caches (`.cache`, `.npm`, `.pnpm-store`, `.yarn/cache`), dependencies (`node_modules`, `.venv`), Python bytecode (`__pycache__`), build output (`.next`, `.turbo`), `*.log` files and regular files named `core` or `core.<digits>` at any depth. A directory such as `packages/core` stays. The existing transient browser caches, components and locks inside `.browser-profiles` are also excluded; login state stays. Excluded directories are skipped before traversal and do not count toward save limits. Saving never removes them from a running computer. Homes over the save limit (5 GiB by default; `WORKSPACE_SAVE_MAX_GB`) or one million files stay running unsaved, with a system note in the bots’ threads.
+The supervisor stops desktop browsers before stopping a computer so profile databases stay consistent. All home saves and restores exclude rebuildable caches (`.cache`, `.npm`, `.pnpm-store`, `.yarn/cache`), dependencies (`node_modules`, `.venv`), Python bytecode (`__pycache__`), build output (`.next`, `.turbo`), `*.log` files and regular files named `core` or `core.<digits>` at any depth. A directory such as `packages/core` stays. The existing transient browser caches, components and locks inside `.browser-profiles` are also excluded; login state stays. Excluded directories are skipped before traversal and do not count toward save limits. Saving never removes them from a running computer. Homes over the save limit (5 GiB by default; `WORKSPACE_SAVE_MAX_GB`) or one million files stay running unsaved, with a system note in the bots’ threads.
 
 The disposable OS image is not a portable disk snapshot. System packages installed outside the workspace are lost when moving to another provider; durable machine customization should be represented by a reproducible image or setup recipe. This is what makes a future backend switch practical instead of trying to translate vendor-specific VM snapshots.
 

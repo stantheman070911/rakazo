@@ -38,8 +38,8 @@ Keep it to one line about what the bot is for.
 A bot messages your other bots (**Messaged** / **Message from**) only inside its own
 [space](./spaces.md).
 
-**Allow cross-space bot communication** in a bot's settings under **Permissions** does not change
-that. It applies to bots linked to [chat apps](./messaging-apps.md). With it off, such a bot cannot
+**Allow cross-space bot communication** does not change that; a bot's **Settings** show it only
+while it is off. It applies to bots linked to [chat apps](./messaging-apps.md). With it off, such a bot cannot
 connect with another person's bot at all. With it on, it can connect with, and message, a bot in
 another space, once that bot's setting is on and its owner approves. In a linked chat-app group,
 replies also reach members' bots in other spaces only when both bots have it on.

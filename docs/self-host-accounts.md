@@ -223,11 +223,12 @@ configuration** and set `OIDC_EMAIL_VERIFIED_CLAIM=xms_edov`.
 Sign-in never links accounts by email, except to claim an account
 [directory provisioning](#directory-provisioning-scim) created.
 If an email belongs to another account, sign in to that existing account and choose **Link SSO**
-in account settings. Linking requires an authenticated session, a verified provider email and
+in account settings (the button names the provider: **Link** followed by `OIDC_NAME`, `SSO` by
+default). Linking requires an authenticated session, a verified provider email and
 matching email addresses. With email delivery, an account links SSO only after its email is
 verified. Without it, an unverified account links only from a browser signed in to it. The issuer and provider subject identify the linked account thereafter. Changing issuers does
 not reuse an old identity. Old-issuer links remain stored but do not count as linked to the
-current provider, so **Link SSO** becomes available again. Link the new identity from the
+current provider, so the provider's **Link** button becomes available again. Link the new identity from the
 existing signed-in account; authenticated-session, verified-email and matching-email checks
 still apply. Restoring the old issuer makes its existing links usable again.
 

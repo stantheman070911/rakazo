@@ -6,7 +6,9 @@ current space, whoever created them. It is controlled per bot and is on for new 
 
 ## Settings
 
-Open a bot's settings and expand **Advanced** to change **Manage other bots**.
+**Manage other bots** shows in a bot's settings, under **Settings**, only while that bot has it
+turned off, so you can turn it back on. The web app has no control yet for turning it off on a
+bot that has it on, and bots can't change it with their own tools.
 
 - New bots start with it on, including bots created by another bot, duplicates and imported agents.
   Duplicates do not inherit this setting from the source bot. Existing bots keep their setting;

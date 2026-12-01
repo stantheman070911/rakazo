@@ -57,24 +57,30 @@ can answer later.
 Click the bot's name at the top of the chat to open its settings.
 
 - **Name** and avatar: pick a shape and color, or upload an image.
-- **Notifications**: **When it finishes or needs input**.
+- **Computer**, **Routines** and **Pages**: see [The bot's computer](./computer.md),
+  [Routines](./routines.md) and [Pages](./pages.md).
 - **Open work**: the to-do list the bot keeps for itself. You can add, complete or remove items.
-- **Memory**: what the bot has written down. See [Memory](./memory.md).
+- **More actions**: **Export** downloads the bot's setup as a file. **Clear conversation** empties
+  the chat.
 
-Under **Advanced**:
+Expand **Settings** for the rest:
 
 - **Model** and **Thinking**: override the [model](./models.md) for this bot.
-- **Computer**: **Team** or **Private**. See [The bot's computer](./computer.md).
-- **Voice**: **Read replies aloud** and the bot's voice.
-- **Permissions**: **Allow cross-space bot communication** (for bots linked to chat apps only) and
-  [**Manage other bots**](./fleet-management.md).
+- **Notifications**: tell you when it finishes or needs input.
+- **Own computer**: give the bot a computer of its own instead of the shared Team Computer. See
+  [The bot's computer](./computer.md#team-or-private).
 - **Instructions**: the bot's standing instructions. You can also ask the bot in chat to change
   them, or its name, model, thinking, voice and read-aloud; instruction and setting changes
   show **Undo** in the chat.
   **Instruction history** lets you restore an earlier version.
+- **Memory**: what the bot has written down. See [Memory](./memory.md).
 - **How other bots see it**: a short description other bots read when deciding whom to ask.
-- **Tools**: **Disable a tool** the bot should never use.
-- **Export** downloads the bot's setup as a file. **Clear conversation** empties the chat.
+
+Some rows show only once the bot's setting differs from the default, so you can put it back:
+**Read replies aloud** and the bot's voice, **Daily check-ins on unfinished work**, **Allow
+cross-space bot communication**, [**Manage other bots**](./fleet-management.md) (shown while it
+is off), and **Tools** (shown once a tool is disabled). Ask the bot in chat to turn on read-aloud,
+pick its voice, turn off daily check-ins or disable a tool.
 
 ## Organize the sidebar
 
