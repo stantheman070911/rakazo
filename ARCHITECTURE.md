@@ -6,14 +6,15 @@ Where things live and how a message becomes work. [VISION.md](VISION.md) and [PR
 
 | Process             | Code                                                      | Job                                                                                                                                              |
 | ------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `web`               | `apps/web/src` (Vite SPA), `apps/web/server`              | The only client. Its server serves the build on port 5173 and proxies `/api`, `/rpc` and computer screens to the API, which is never exposed.    |
+| `web`               | `apps/web/src` (Vite SPA), `apps/web/server`              | The only client. Its server serves the build on port 5173 and proxies `/api` and `/rpc` to the API, and computer screens to the computer the API authorizes. Compose publishes the API only on `127.0.0.1:3100`, so outside callers reach it through the web. |
 | `api`               | `apps/api/src`                                            | Hono, oRPC (`/rpc`) and Better Auth on port 3100. Owns every write and authorization check, starts the runs it makes due, takes webhooks and inbound email. Admin CLIs live in `src/cli`. |
 | `worker`            | `apps/worker/src`                                         | Runs Graphile jobs (scheduled routines, maintenance), recovers runs whose process died, and takes runs a stopping API hands over.               |
-| `supervisor`        | `infra/sandboxes/supervisor`                              | The only process that talks to Docker. Creates, starts and stops computers from the image in `infra/sandboxes/computer`, and serves screen sessions. |
-| `protected-browser` | `infra/sandboxes/protected-browser`                       | Isolated browser for saving organization shared logins.                                                                                          |
+| `supervisor`        | `infra/sandboxes/supervisor`                              | Creates, starts and stops computers from the image in `infra/sandboxes/computer` through the Docker socket, and serves screen sessions.            |
 | Postgres            | `packages/db/prisma`                                      | All state, the Graphile queue and the realtime signals between processes.                                                                        |
 
 `pnpm dev` (`scripts/dev.mjs`) runs these on the host; `pnpm compose:up` runs `infra/compose/docker-compose.yml`.
+
+The protected browser (`infra/sandboxes/protected-browser`) is an image, not a standing process: when `PROTECTED_BROWSER_IMAGE` and `PROTECTED_BROWSER_SECCOMP_PROFILE` are set, the API starts one container per organization shared-login sign-in through the local Docker socket (`packages/adapters/src/providers/browser/docker/docker-protected-browser.ts`).
 
 ## Packages
 
@@ -25,6 +26,7 @@ Where things live and how a message becomes work. [VISION.md](VISION.md) and [PR
 | `adapter-kit`                      | Provider-neutral interfaces and the background job types.                                                                                                     |
 | `adapters`                         | The runtime: runs, tools, computers, approvals, memory, storage, notifications, and each optional vendor under `src/providers/<family>/<id>/`.                |
 | `auth`                             | Better Auth setup, sign-in providers and trusted origins.                                                                                                     |
+| `memory`                           | Markdown memory store (`MarkdownMemoryStore`); folds into adapters in Batch 6.                                                                                 |
 | `ui-tokens`, `ui-web`, `chat-ui`   | Design tokens, shadcn/Base UI components, chat components and hooks ([DESIGN.md](DESIGN.md)).                                                                 |
 | `page-kit`                         | The runtime for pages bots build.                                                                                                                             |
 | `i18n`, `logging`                  | The English Lingui catalog; the logger and `bestEffort`.                                                                                                      |
@@ -47,7 +49,7 @@ Where things live and how a message becomes work. [VISION.md](VISION.md) and [PR
 
 - **Postgres** holds everything except files. Content is encrypted per space ([content encryption](docs/content-encryption.md)), and `packages/db/src/database/row-security.ts` keeps each query inside its space. Columns holding sealed values are listed in `packages/adapters/src/secrets/secret-holder-columns.json`.
 - **`DATA_DIR`** holds bot homes (each computer's workspace, checkpointed from the container) and artifacts ([computer runtime](docs/computer-runtime.md), [storage](docs/self-host-storage.md)).
-- **Memory** is Markdown notes stored in Postgres (`packages/adapters/src/memory`).
+- **Memory** is Markdown notes stored in Postgres: the store is `packages/memory/src/index.ts`, and the memory tools and prompt context are in `packages/adapters/src/memory`.
 - A **space** is the authorization boundary for chats, files, memory, computers and connections.
 
 ## Model-facing text
@@ -61,7 +63,7 @@ Authored instructions live in `*.prompt.ts` and tool names, descriptions and sch
 - `packages/adapters/src/runtime/context/history-compaction.prompt.ts`: conversation summaries.
 - `packages/adapters/src/tools/builtin-skills.prompt.ts`: the built-in Stewie skill, which links bots to the user guides in `docs/` by URL, so renaming a guide changes the prompt.
 
-`promptSourceVersion` (`packages/core/src/node/prompt-source-version.ts`) hashes every such file into the `runs.promptVersion` fingerprint, so any edit, even to a comment, changes it. Nothing needs a manual version bump, and prose hidden in other files is not tracked. Per-run content (messages, memory, connected tools) never enters the fingerprint, and must never enter the system prompt or tool definitions either, to keep the cached prefix stable.
+Each run records a `runs.promptVersion` fingerprint, built by `promptVersionParts` (`packages/adapters/src/runs/assembly/prompt-version.ts`). It combines `promptSourceVersion` (`packages/core/src/node/prompt-source-version.ts`), a hash of every such file, so any edit, even to a comment, changes it, with the rendered built-in tools, the history replay format, the context policy and representative renderings of prompt strings, including a few from other files (such as the reply-quote format in `reply-context.ts`). No version needs a bump except `HISTORY_FORMAT_VERSION` (`packages/adapters/src/runtime/pi/pi-runtime-history.ts`), raised by hand when the shape of replayed history changes. Prose hidden in other files is otherwise not tracked. The fingerprint is computed once per process, so restart development processes after editing definitions. Per-run content (messages, memory, connected tools) never enters the fingerprint, and must never enter the system prompt or tool definitions either, to keep the cached prefix stable.
 
 ## Tests
 

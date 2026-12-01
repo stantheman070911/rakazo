@@ -254,9 +254,6 @@ space is rejected. To DM that bot, use **Link DMs** and send the code in a DM to
 Slack app. Teammates in the same space can link their own bots the same way.
 Invite the Slack app to channels and mention it to receive replies there. The
 bot's external conversations offer **Mentions only**, **Listen**, and room guidance.
-Workspace setup and personal linking are available on web, desktop and mobile.
-Mobile opens Slack authorization in the system browser; return to the app when it
-finishes. Channel listening settings currently live in the web/desktop interface.
 
 Tokens are encrypted with the configured secret store. Workers resolve the
 installation for every outbound operation, including queued replies; disconnecting

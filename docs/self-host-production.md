@@ -179,7 +179,7 @@ a change to the launcher itself needs
 ## Docker computers on the production stack
 
 Layer `infra/compose/docker-compose.prod.docker.yml` after the base file in every Compose
-invocation to run bot computers as local Docker containers instead of a remote provider:
+invocation to run bot computers as local Docker containers:
 
 ```bash
 # Pull only the pull-only dependency images (postgres, caddy, busybox);

@@ -49,8 +49,9 @@ Every **Always allow** choice is saved in **Settings → Approvals**. Switch any
 **Allow** and **Block**, or **Remove** it. A blocked action is refused without a card, in every
 mode. **Preview** shows what would happen for a given tool before you change anything.
 
-To stop one bot from ever using a tool, open the bot's settings, expand **Advanced**, and use
-**Disable a tool** under **Tools**.
+To stop one bot from ever using a tool, ask it in chat to disable that tool. Once a tool is
+disabled, the bot's **Settings** show **Tools**, where **Disable a tool** adds more and each
+disabled tool can be turned back on.
 
 ## What always asks
 

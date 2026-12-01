@@ -24,9 +24,10 @@ don't have to keep holding.
 
 ## Hear replies
 
-- To hear one reply, choose **Speak this reply** on the message.
-- To hear every reply from a bot, open its settings, expand **Advanced**, and turn on
-  **Read replies aloud**. The **Voice** next to it overrides your default voice for that bot.
+- To hear one reply, choose **Read aloud** on the message.
+- To hear every reply from a bot, ask it in chat to read its replies aloud, and to use a voice if
+  you want one other than your default. Once read-aloud is on, the bot's **Settings** show **Read
+  replies aloud** and its **Voice**, where you can change or turn them off.
 
 ## Call a bot
 

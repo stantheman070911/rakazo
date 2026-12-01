@@ -7,8 +7,7 @@ The signed-in product is a long-running API, a Graphile Worker, Postgres, and a 
 ## What you need
 
 - A server with 2 vCPUs and 4 GB of RAM. Stewie itself uses about 1 GB; each running bot computer
-  can use up to 2 GB (`STEWIE_COMPUTER_MEMORY`), so add memory for several busy bots or use a
-  remote computer provider.
+  can use up to 2 GB (`STEWIE_COMPUTER_MEMORY`), so add memory for several busy bots.
 - Docker Engine 26 or newer with the Compose plugin, curl and OpenSSL. On Linux, running the
   installer as root installs Docker for you. Nothing else is needed for the published images.
 - A model: an OpenRouter key, a connection added in the app after signup, or a model server you
@@ -16,6 +15,11 @@ The signed-in product is a long-running API, a Graphile Worker, Postgres, and a 
 - For a public host, a domain and TLS ([production deployment](./self-host-production.md)).
 
 ## Published images (no checkout)
+
+> [!WARNING]
+> This install does not work yet: no workflow publishes `ghcr.io/stantheman070911/stewie` images,
+> so the pull fails. Build and run a checkout with `pnpm compose:up` instead (see the
+> [README](../README.md#self-host)).
 
 Pull Postgres and `ghcr.io/stantheman070911/stewie/app` into any empty folder. No clone or image build.
 Requires Docker Engine 26+ (API 1.45+ for bot home volume subpaths), the Compose plugin, curl, and OpenSSL.

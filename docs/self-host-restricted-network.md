@@ -1,7 +1,7 @@
 # Self-hosting on restricted networks
 
 Use a mirror you control or pre-copy files when GitHub or container registries are unreachable.
-These settings change downloads; model and remote-computer providers still need network access.
+These settings change downloads; model providers still need network access.
 
 | Failure                            | Setting or action                                                                        |
 | ---------------------------------- | ---------------------------------------------------------------------------------------- |

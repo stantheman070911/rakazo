@@ -14,7 +14,7 @@ For a new Git worktree, run `pnpm setup:worktree`. It copies the main checkout's
 | `pnpm test`             | Unit, property and in-process contract tests, offline with the scripted runtime and fake computer |
 | `pnpm test:integration` | Postgres suites: product journeys, authorization, run lifecycle, Graphile. Needs Docker           |
 | `pnpm test:e2e`         | Playwright against the emulated API. Needs Docker                                                 |
-| `pnpm build`            | Production builds, then `node scripts/checks/bundle-size.mjs` for the startup budget              |
+| `pnpm build`           | Production builds. It does not check the startup budget: run `node scripts/checks/bundle-size.mjs` after it, as CI does |
 
 Run `pnpm checks`, `pnpm lint` and `pnpm check` before every push, plus the tests that cover your change.
 

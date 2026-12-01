@@ -12,8 +12,8 @@ picture of what the screen shows right now, such as a code or an error you want 
 
 ## Take control
 
-Choose **Take control** to use the screen yourself, for example to sign in to a site. The header
-shows **You have control** until you choose **Release control**.
+Choose **Take control** to use the screen yourself, for example to sign in to a site. Choose
+**Hand back control** when you're done.
 
 When the bot hits something only you can do, such as a CAPTCHA or a code texted to your phone, it
 asks you to take over. The header shows **Needs you**. Do the step, then choose **I’m done**, or
@@ -25,13 +25,12 @@ asks you to take over. The header shows **Needs you**. Do the step, then choose 
 
 ## Team or Private
 
-In the bot's settings under **Advanced**, **Computer** is **Team** or **Private**.
+By default, bots in the [space](./spaces.md) share one Team Computer, with the same files and
+installed tools. Each bot gets its own screen and browser, and sites you sign in to are carried over
+to the other bots.
 
-- **Team** (the default): bots in the [space](./spaces.md) share one Team Computer, with the same
-  files and installed tools. Each bot gets its own screen and browser, and sites you sign in to are
-  carried over to the other bots.
-- **Private**: the bot gets a computer of its own. Use it when files or sign-ins must not be shared
-  with other bots.
+To give a bot a computer of its own, open its settings, expand **Settings** and turn on **Own
+computer**. Use it when files or sign-ins must not be shared with other bots.
 
 ## Files
 
