@@ -1,4 +1,4 @@
-import { mkdtempSync } from "node:fs";
+import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import type { UsageBreakdown, UsageBreakdownInput, UsageSummary } from "@stewie/contracts";
@@ -23,9 +23,10 @@ describeBreakdown("usage.breakdown", () => {
   let prisma: PrismaClient;
   let stop: () => Promise<void>;
   const stamp = Date.now();
-  const dataDir = mkdtempSync(path.join(tmpdir(), "stewie-usage-breakdown-"));
+  let dataDir = "";
 
   beforeAll(async () => {
+    dataDir = mkdtempSync(path.join(tmpdir(), "stewie-usage-breakdown-"));
     const { createApp } = await import("@stewie/api/app");
     const handles = await createApp({
       databaseUrl: process.env.DATABASE_URL!,
@@ -39,7 +40,11 @@ describeBreakdown("usage.breakdown", () => {
   });
 
   afterAll(async () => {
-    await stop?.();
+    try {
+      await stop?.();
+    } finally {
+      if (dataDir) rmSync(dataDir, { recursive: true, force: true });
+    }
   });
 
   beforeEach(() => {

@@ -24,9 +24,10 @@ describeIntegration("bot templates", () => {
   let db: PrismaClient;
   let stop: () => Promise<void>;
   const stamp = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-  const dataDir = mkdtempSync(path.join(tmpdir(), "stewie-bot-templates-"));
+  let dataDir = "";
 
   beforeAll(async () => {
+    dataDir = mkdtempSync(path.join(tmpdir(), "stewie-bot-templates-"));
     const { createApp } = await import("@stewie/api/app");
     const handles = await createApp({
       databaseUrl: process.env.DATABASE_URL!,
@@ -41,8 +42,11 @@ describeIntegration("bot templates", () => {
   });
 
   afterAll(async () => {
-    await stop?.();
-    rmSync(dataDir, { recursive: true, force: true });
+    try {
+      await stop?.();
+    } finally {
+      if (dataDir) rmSync(dataDir, { recursive: true, force: true });
+    }
   });
 
   it("creates the bot, its skill and a paused routine", async () => {

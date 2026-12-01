@@ -46,9 +46,10 @@ describeWithDatabase("API authorization and resource isolation", () => {
   const encryptionKey = "offline-authorization-encryption-key";
   let app: App;
   const stamp = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-  const dataDir = mkdtempSync(path.join(tmpdir(), "stewie-authz-"));
+  let dataDir = "";
 
   beforeAll(async () => {
+    dataDir = mkdtempSync(path.join(tmpdir(), "stewie-authz-"));
     const { createApp } = await import("@stewie/api/app");
     handles = await createApp({
       databaseUrl: process.env.DATABASE_URL!,
@@ -65,8 +66,11 @@ describeWithDatabase("API authorization and resource isolation", () => {
   });
 
   afterAll(async () => {
-    await handles?.stop();
-    rmSync(dataDir, { recursive: true, force: true });
+    try {
+      await handles?.stop();
+    } finally {
+      if (dataDir) rmSync(dataDir, { recursive: true, force: true });
+    }
   });
 
   it("keeps another member's routine test run keys apart from a send's", async () => {
