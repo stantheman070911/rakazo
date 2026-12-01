@@ -7,17 +7,16 @@ VPS with 4 GB of RAM is enough. Once your account
 exists on a public host, set `SIGNUPS_ENABLED=false` ([accounts](./self-host-accounts.md)) so nobody else
 can sign up. This page covers running Stewie for many users.
 
-For a single-node cluster, see [Kubernetes / k3s installation](./self-host-kubernetes.md).
-Putting a cookie-based login gate in front of any deployment also needs
-[capability-aware screen routing](./self-host-kubernetes.md#add-a-login-gate-without-breaking-the-computer):
-a screen iframe can lack the outer cookie even after the user signs in.
+Putting a cookie-based login gate in front of any deployment needs capability-aware screen routing:
+a screen iframe can lack the outer cookie even after the user signs in, so exempt only
+`/novnc/session/*` from the gate.
 
 ## Public single-VM deployment
 
 `infra/compose/docker-compose.prod.yml` runs the hosted product with Postgres, the API, worker, web app,
-and automatic HTTPS through Caddy. It uses E2B for bot computers, so the VM never exposes a Docker
-supervisor or browser containers — `infra/compose/docker-compose.prod.docker.yml` is the opt-in
-overlay that runs local Docker computers on the same stack (see below).
+and automatic HTTPS through Caddy. On its own it runs without bot computers;
+`infra/compose/docker-compose.prod.docker.yml` is the overlay that runs local Docker computers on the
+same stack (see below).
 
 Before deploying to a new Ubuntu host, create and verify a key-only `deploy` account, then apply the
 idempotent host-hardening baseline. It disables SSH passwords and root login, rate-limits SSH, allows
@@ -57,8 +56,8 @@ WEB_ORIGIN=https://app.example.com
 API_URL=https://app.example.com
 SIGNUPS_ENABLED=true
 SIGNUP_ALLOWLIST=owner@example.com,reviewer@example.com
-# e2b, novita, daytona, or boat
-SANDBOX_PROVIDER=e2b
+# none here, or docker with the docker-compose.prod.docker.yml overlay
+SANDBOX_PROVIDER=none
 AGENT_RUNTIME=pi
 WAKEUP_DRIVER=graphile
 DATA_DIR=/data
@@ -232,5 +231,4 @@ non-persistent directory, unless you run Docker computers: they mount their cach
 host. The [data directory](./self-host-storage.md#data-directory) lists what each path holds.
 
 Use the same HTTPS origin for the web app, `/api`, and `/rpc`. Preserve the authenticated screen
-proxy routes. Behind a cookie login gate, exempt only `/novnc/session/*` ([why](./self-host-kubernetes.md#add-a-login-gate-without-breaking-the-computer)). Choose a [computer provider](./self-host-sandbox-providers.md#choosing-a-provider) appropriate to the
-service's trust boundary. `SIGNUPS_ENABLED` and `SIGNUP_ALLOWLIST` apply from the environment on every API start.
+proxy routes. Behind a cookie login gate, exempt only `/novnc/session/*`. See [computer providers](./self-host-sandbox-providers.md). `SIGNUPS_ENABLED` and `SIGNUP_ALLOWLIST` apply from the environment on every API start.

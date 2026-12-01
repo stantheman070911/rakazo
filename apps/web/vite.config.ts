@@ -2,16 +2,9 @@ import path from "node:path";
 import { lingui } from "@lingui/vite-plugin";
 import babel from "@rolldown/plugin-babel";
 import { buildIdAt } from "@stewie/contracts/client-build";
-import {
-  COMPUTER_SCREEN_PREFIX,
-  COMPUTER_SCREEN_RUNTIME_PATH,
-  contentSecurityPolicyFor,
-} from "@stewie/contracts/content-security-policy";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig, loadEnv } from "vite";
-import { wuyingScreenAssets } from "../../packages/adapters/src/providers/computer/wuying/wuying-screen-assets.ts";
-import { wuyingScreenPolicy } from "../../packages/adapters/src/providers/computer/wuying/wuying-screen-policy.ts";
 import { createServiceLogger } from "../../packages/logging/src/env.ts";
 import { apiProxy } from "./server/api-proxy.js";
 import { withInstanceThemeLink } from "./server/instance-theme.js";
@@ -33,7 +26,7 @@ export default defineConfig(({ command, mode }) => {
     (name) => process.env[name] ?? rootEnv[name],
     createServiceLogger({ service: "stewie-web" }),
   );
-  const { api, allowedHosts, appPolicy, instanceTheme } = settings;
+  const { api, allowedHosts, instanceTheme } = settings;
   const proxy = apiProxy(api);
   return {
     build: {
@@ -69,34 +62,9 @@ export default defineConfig(({ command, mode }) => {
       tailwindcss(),
       stewiePwa(buildId),
       {
-        // Dev keeps React Refresh unrestricted in app pages; screen documents always use CSP.
+        // Dev keeps React Refresh unrestricted, so app pages get their CSP only in preview.
         name: "stewie-content-security-policy",
-        generateBundle() {
-          for (const [pathname, asset] of Object.entries(wuyingScreenAssets)) {
-            this.emitFile({ type: "asset", fileName: pathname.slice(1), source: asset.source });
-          }
-        },
         configureServer(server) {
-          server.middlewares.use((req, res, next) => {
-            const pathname = req.url?.split("?", 1)[0] ?? "/";
-            if (pathname.startsWith(COMPUTER_SCREEN_PREFIX)) {
-              res.setHeader(
-                "content-security-policy",
-                contentSecurityPolicyFor(pathname, appPolicy, wuyingScreenPolicy)!,
-              );
-              if (pathname !== COMPUTER_SCREEN_RUNTIME_PATH)
-                res.setHeader("x-frame-options", "SAMEORIGIN");
-            }
-            const asset = Object.hasOwn(wuyingScreenAssets, pathname)
-              ? wuyingScreenAssets[pathname]
-              : undefined;
-            if (asset) {
-              res.setHeader("content-type", asset.type);
-              res.end(asset.source);
-              return;
-            }
-            next();
-          });
           server.middlewares.use(sharedPageHeaders);
           if (instanceTheme) server.middlewares.use(instanceTheme);
           attachNovncProxy(server, settings);

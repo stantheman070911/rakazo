@@ -29,14 +29,13 @@ import {
   createRoutineRetryNoticeReconciler,
   createRunReconciler,
   createRunRuntime,
-  createRunSandbox,
+  createSandboxProvider,
   createTicketChangeNotifier,
   drainRuns,
   emailProviderConfigFromEnv,
   GraphileJobPublisher,
   homeStorageSweeper,
   InMemoryJobQueue,
-  machineCleanupRecords,
   messagingEnvFromProcess,
   openAiCompatAllowPublicHosts,
   PiAgentRuntime,
@@ -50,7 +49,6 @@ import {
   runRuntimeEnvFromProcess,
   ScriptedAgentRuntime,
   SpaceMemoryProviderResolver,
-  sandboxProviderOptionsFromEnv,
   shutdownPiTelemetry,
   startServerFoundation,
   withRunWorker,
@@ -120,7 +118,6 @@ async function main() {
       ? new ScriptedAgentRuntime()
       : new PiAgentRuntime({ sessionRoot: resolvePiSessionRoot(env.dataDir) });
   const sandboxProvider = resolveSandboxProvider(process.env);
-  const sandboxOptions = sandboxProviderOptionsFromEnv(process.env);
   const memoryProviders = new SpaceMemoryProviderResolver(prisma, secrets);
   const home = createAgentHomeStore(env.dataDir, prisma, process.env, env.workspaceSaveLimits);
   void home.removeStaleStaging().catch((error) => logger.error("home staging cleanup", error));
@@ -139,14 +136,9 @@ async function main() {
     inMemoryJobs ?? new RunJobPublisher(prisma, new GraphileJobPublisher(pool, prisma), runs);
   foundation.useJobs(jobs);
   const connectors = createConnectorRuntime(env, { prisma, secrets, events, jobs });
-  const sandbox = await createRunSandbox(sandboxProvider, {
-    ...sandboxOptions,
+  const sandbox = await createSandboxProvider(sandboxProvider, {
     supervisorUrl: process.env.SANDBOX_SUPERVISOR_URL ?? "http://127.0.0.1:7091",
     supervisorToken: sandboxProvider === "docker" ? resolveSupervisorToken(process.env) : undefined,
-    dataDir: env.dataDir,
-    prisma,
-    secrets,
-    unreferencedMachines: machineCleanupRecords(jobs),
   });
   const { messaging, installations: messagingInstallations } = configuredMessaging({
     prisma,

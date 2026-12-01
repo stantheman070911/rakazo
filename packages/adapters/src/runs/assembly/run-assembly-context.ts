@@ -129,7 +129,6 @@ export async function createRunContext(
     tools,
     trustLoaders,
   } = parts.tools;
-  const { hostEnvironment } = parts.computerInstructions;
   const reply = await createReplyState(deps, run, runSecrets);
   const script = scripted ? inferScript(task.prompt, takeoverResume?.checkpoint) : undefined;
   const state: RunState = {
@@ -213,7 +212,6 @@ export async function createRunContext(
       get: getRunComputer,
       copyEarlierFiles: earlierFiles.add,
       checkpoint: workspaceCheckpoint,
-      hostEnvironment,
       graphical,
       graphicalToolsAllowed,
       pageBrowserAllowed,

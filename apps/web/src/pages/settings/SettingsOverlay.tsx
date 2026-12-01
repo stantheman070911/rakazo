@@ -1,5 +1,4 @@
 import { useLingui } from "@lingui/react/macro";
-import { useTimeout } from "@stewie/chat-ui/hooks";
 import type { BotAvatarSet, LabFeature, SpaceMemoryConfig } from "@stewie/contracts";
 import {
   Button,
@@ -10,24 +9,22 @@ import {
   DialogTitle,
 } from "@stewie/ui-web";
 import { ChevronLeft, ChevronRight, XIcon } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { PlanUsage } from "../../components/billing/PlanUsage";
 import {
   CloudComputerSizes,
   useCloudComputers,
 } from "../../components/computers/CloudComputerSizes";
-import { computersAreUnavailable } from "../../components/computers/ComputersUnavailableHint";
 import { ApprovalRulesSettings } from "../../components/settings/ApprovalRulesSettings";
 import { SETTINGS_CONTENT_WIDTH } from "../../components/settings/SettingsRows";
 import { VaultSettings } from "../../components/vault/VaultSettings";
-import { canChooseOwnComputer } from "../../lib/computers/computer-sandbox";
 import type { RpcClient } from "../../lib/query/rpc";
 import { SpaceRpcProvider } from "../../lib/query/space-rpc";
 import { useEventListener } from "../../lib/use-event-listener";
 import { ModelSettingsOverlay } from "../model-settings/ModelSettingsOverlay";
 import type { SettingsSpace } from "../shell/create-delete-dialogs";
 import type { SettingsSection } from "../shell/shell-overlay-url";
-import { ComputerSettingsPanel, GeneralSettingsPanels } from "./AccountSettingsOverlay";
+import { GeneralSettingsPanels } from "./AccountSettingsOverlay";
 import { BillingSettingsPanel } from "./BillingSettingsPanel";
 import { LabsSettingsPanel } from "./LabsSettingsPanel";
 import { MemorySettingsOverlay } from "./MemorySettingsOverlay";
@@ -63,10 +60,6 @@ export function SettingsOverlay({
   labsAvailable,
   onLabsChange,
   billingEnabled = false,
-  sandboxProvider,
-  onSandboxProviderChange,
-  canConfigureComputers = false,
-  computerSettingsEnabled = false,
   messagingEnabled = false,
   paymentWalletProvider = null,
   memoryConfig,
@@ -99,11 +92,6 @@ export function SettingsOverlay({
   labsAvailable: readonly LabFeature[];
   onLabsChange: (labs: LabFeature[], client: RpcClient) => Promise<void>;
   billingEnabled?: boolean;
-  sandboxProvider?: string | null;
-  onSandboxProviderChange?: (sandboxProvider: string) => void;
-  /** Admins choose where new computers run. */
-  canConfigureComputers?: boolean;
-  computerSettingsEnabled?: boolean;
   messagingEnabled?: boolean;
   /** The wallet this deployment lets bots spend from; none hides Wallet. */
   paymentWalletProvider?: { id: string; name: string } | null;
@@ -125,18 +113,8 @@ export function SettingsOverlay({
   const [memoryBusy, setMemoryBusy] = useState(false);
   const [voiceBusy, setVoiceBusy] = useState(false);
   const [organizationPage, setOrganizationPage] = useState<OrganizationPage>("main");
-  // A new object holds the hint for another four seconds; null lets it go.
-  const [recoveryHold, setRecoveryHold] = useState<object | null>(null);
-  const keepComputerRecovery = recoveryHold !== null;
-  const showComputerSetup =
-    computerSettingsEnabled &&
-    (canConfigureComputers ||
-      canChooseOwnComputer(sandboxProvider) ||
-      keepComputerRecovery ||
-      computersAreUnavailable(sandboxProvider));
   const cloud = useCloudComputers();
-  const showComputer =
-    showComputerSetup || (cloud.data?.computers.length ?? 0) > 0 || cloud.isError;
+  const showComputer = (cloud.data?.computers.length ?? 0) > 0 || cloud.isError;
   // A section that isn't available yet (billing before its flag loads) shows General until it is.
   const section =
     (requestedSection === "computer" && !showComputer) ||
@@ -150,13 +128,6 @@ export function SettingsOverlay({
   // Only a space's own page binds to it; every other section, memory included, acts on the
   // space the app is showing.
   const spaceId = section === "space" ? (space?.id ?? null) : undefined;
-  const releaseComputerRecovery = useCallback(() => setRecoveryHold(null), []);
-  const holdComputerRecovery = useCallback(() => setRecoveryHold({}), []);
-  useTimeout(releaseComputerRecovery, recoveryHold ? 4000 : null, recoveryHold);
-
-  useEffect(() => {
-    if (section !== "computer") releaseComputerRecovery();
-  }, [section, releaseComputerRecovery]);
 
   useEffect(() => {
     if (section !== "organization") setOrganizationPage("main");
@@ -441,18 +412,6 @@ export function SettingsOverlay({
                   ) : null}
                   {section === "computer" && showComputer ? (
                     <div className="space-y-8">
-                      {showComputerSetup ? (
-                        <ComputerSettingsPanel
-                          sandboxProvider={sandboxProvider}
-                          onSandboxProviderChange={(next) => {
-                            onSandboxProviderChange?.(next);
-                            holdComputerRecovery();
-                          }}
-                          onRecoveryDismissed={releaseComputerRecovery}
-                          canConfigureComputers={canConfigureComputers}
-                          computerSettingsEnabled={computerSettingsEnabled}
-                        />
-                      ) : null}
                       <CloudComputerSizes
                         onUpgrade={billingEnabled ? () => onSectionChange("billing") : undefined}
                       />

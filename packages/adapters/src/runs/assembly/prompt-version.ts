@@ -18,7 +18,6 @@ import {
   botEmailInstruction,
   COMPUTER_USE_INSTRUCTION,
   dockerComputerToolInstruction,
-  hostComputerInstruction,
   PRIVATE_WORKSPACE_INSTRUCTION,
   persistentComputerInstruction,
   runIdentityInstruction,
@@ -40,7 +39,6 @@ export function promptVersionParts() {
   const bot = { name: "Bot", description: "Helps.", instructions: "Do the job." };
   const allTools = new Set(builtinAgentTools.map((tool) => tool.name));
   const toolSets = [undefined, allTools];
-  const host = { home: "/home", shell: "sh", platform: "linux" };
   return {
     sources:
       typeof __STEWIE_PROMPT_SOURCE_VERSION__ === "string"
@@ -68,7 +66,6 @@ export function promptVersionParts() {
         ),
       ),
     ),
-    hosts: ["wuying", "local"].map((kind) => hostComputerInstruction(kind, host)),
     dockerComputer: toolSets.map((disabled) => dockerComputerToolInstruction("docker", disabled)),
     workspaces: [PRIVATE_WORKSPACE_INSTRUCTION, teamWorkspaceInstruction("bot")],
     taskCatalog: TASK_CATALOG_GUIDANCE,

@@ -9,10 +9,8 @@ export { isKnownSandboxKind, knownSandboxKinds };
 const UNDECLARED_KIND_CAPABILITIES: SandboxKindCapabilities = {
   terminal: false,
   inPlaceUpdate: true,
-  nativeShell: false,
   screen: DEFAULT_COMPUTER_SCREEN,
   serverHomeMount: "never",
-  serverOwnsStoredTeamHome: false,
   storedHomeIsBackup: false,
 };
 

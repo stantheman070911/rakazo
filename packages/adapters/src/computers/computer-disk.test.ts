@@ -46,7 +46,7 @@ describe("computer disk", () => {
     expect(parseDf("")).toBeUndefined();
   });
 
-  it("measures Linux computers and skips native-shell kinds", async () => {
+  it("measures Linux computers", async () => {
     const linux = sandbox([
       { type: "stdout", data: DF },
       { type: "exit", code: 0 },
@@ -56,9 +56,6 @@ describe("computer disk", () => {
       parseDf(DF),
     );
     expect(linux.argv).toEqual([["df", "-Pk", "."]]);
-    expect(await measureComputerDisk(linux.provider, { ...ref, kind: "wuying" }, context)).toBe(
-      undefined,
-    );
     const failing = sandbox(new Error("gone"));
     expect(await measureComputerDisk(failing.provider, { ...ref, kind: "docker" }, context)).toBe(
       undefined,

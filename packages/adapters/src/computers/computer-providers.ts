@@ -1,18 +1,6 @@
-import { boatComputer } from "../providers/computer/boat/boat-computer.js";
-import { boxdComputer } from "../providers/computer/boxd/boxd-computer.js";
-import { createosComputer } from "../providers/computer/createos/createos-computer.js";
-import { daytonaComputer } from "../providers/computer/daytona/daytona-computer.js";
 import { dockerComputer } from "../providers/computer/docker/docker-computer.js";
-import { e2bComputer } from "../providers/computer/e2b/e2b-computer.js";
 import { fakeComputer } from "../providers/computer/fake/fake-computer.js";
-import { incusComputer } from "../providers/computer/incus/incus-computer.js";
-import { instaboxComputer } from "../providers/computer/instabox/instabox-computer.js";
-import { kubernetesComputer } from "../providers/computer/kubernetes/kubernetes-computer.js";
-import { appleContainerComputer } from "../providers/computer/local-vm/apple-container-computer.js";
 import { noneComputer } from "../providers/computer/none/none-computer.js";
-import { novitaComputer } from "../providers/computer/novita/novita-computer.js";
-import { railwayComputer } from "../providers/computer/railway/railway-computer.js";
-import { wuyingComputer } from "../providers/computer/wuying/wuying-computer.js";
 import type { ComputerProviderDefinition } from "./computer-provider-descriptor.js";
 
 /**
@@ -22,18 +10,6 @@ import type { ComputerProviderDefinition } from "./computer-provider-descriptor.
 export const computerProviders = {
   none: noneComputer,
   docker: dockerComputer,
-  wuying: wuyingComputer,
-  e2b: e2bComputer,
-  novita: novitaComputer,
-  daytona: daytonaComputer,
-  createos: createosComputer,
-  boat: boatComputer,
-  boxd: boxdComputer,
-  instabox: instaboxComputer,
-  railway: railwayComputer,
-  kubernetes: kubernetesComputer,
-  incus: incusComputer,
-  "local-vm": appleContainerComputer,
   fake: fakeComputer,
 } satisfies Record<string, ComputerProviderDefinition>;
 

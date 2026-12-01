@@ -988,9 +988,6 @@ model DeploymentSettings {
   deploymentModelProvider         String?
   deploymentModelId               String?
   deploymentModelCredentialCipher String?
-  /// Provider id for new computers chosen in Settings; null keeps SANDBOX_PROVIDER.
-  computerProvider                String?
-  computerProviderCipher          String?
   createdAt                       DateTime @default(now())
   updatedAt                       DateTime @updatedAt
 

@@ -11,7 +11,6 @@ import type {
   SandboxProvider,
 } from "@stewie/adapter-kit";
 import {
-  machineCleanupJobKey,
   SandboxAllowanceUsedError,
   SandboxDamagedError,
   SandboxSizeUnavailableError,
@@ -39,7 +38,7 @@ import {
   waitForRunComputerLease,
 } from "./computer-lifecycle.js";
 import { checkpointComputerWorkspace } from "./computer-workspace.js";
-import { SandboxUnsafeStopError, sandboxNotFoundError } from "./sandbox/sandbox-errors.js";
+import { sandboxNotFoundError } from "./sandbox/sandbox-errors.js";
 
 // The plan's size is read from billing, which these Prisma doubles do not model.
 vi.mock("@stewie/db", async (importOriginal) => ({
@@ -77,13 +76,13 @@ const context = {
 } satisfies AdapterContext;
 
 describe("computer provisioning", () => {
-  it("provisions a Private Computer with Wuying selected", async () => {
+  it("provisions a Private Computer", async () => {
     const dataDir = await mkdtemp(path.join(tmpdir(), "stewie-private-provision-"));
     const ref: ComputerRef = {
       id: "computer-1",
       botId: "bot-1",
-      kind: "wuying",
-      providerRef: "ecd-fake",
+      kind: "fake",
+      providerRef: "fake-1",
     };
     const prisma = transactional({
       computer: {
@@ -103,7 +102,7 @@ describe("computer provisioning", () => {
     });
     const provision = vi.fn().mockResolvedValue(ref);
     const sandbox = {
-      describe: () => ({ id: "wuying" }),
+      describe: () => ({ id: "fake" }),
       provision,
       prepare: vi.fn().mockResolvedValue(undefined),
     } as unknown as SandboxProvider;
@@ -1481,10 +1480,6 @@ describe("computer provisioning", () => {
           ownConnection: false,
           restorePending: false,
           runningSince: expect.any(Date),
-          ...(next.kind === "boat" && {
-            runningSize: "standard",
-            runningSizeSince: expect.any(Date),
-          }),
         };
         expect(prepare).toHaveBeenCalledWith(ref, context);
         expect(await sandbox.readFile(ref, "notes/keep.txt", context)).toEqual(saved);
@@ -1732,94 +1727,80 @@ describe("computer provisioning", () => {
     }
   });
 
-  it.each([
-    { unsafeStop: false, reconnecting: false },
-    { unsafeStop: true, reconnecting: false },
-    { unsafeStop: true, reconnecting: true },
-  ])(
-    "retains a fresh provider reference when rollback also fails (unsafe stop=$unsafeStop, reconnecting=$reconnecting)",
-    async ({ unsafeStop, reconnecting }) => {
-      const dataDir = await mkdtemp(path.join(tmpdir(), "stewie-prepare-rollback-failure-"));
-      const prepareError = unsafeStop
-        ? new SandboxUnsafeStopError("provider preparation failed", new Error("stop unconfirmed"))
-        : new Error("provider preparation failed");
-      const rollbackError = new Error("provider deletion failed");
-      const ref = {
-        id: "new-provider-1",
-        botId: "bot-1",
-        kind: "e2b" as const,
-        providerRef: "new-provider-1",
-        fresh: true,
-        ownConnection: true,
-      };
-      const updateMany = vi.fn().mockResolvedValue({ count: 1 });
-      const prisma = transactional({
-        computer: {
-          findUniqueOrThrow: vi.fn().mockResolvedValue({
-            id: "computer-1",
-            homeKey: "bot-1",
-            providerRef: reconnecting ? "old-provider" : null,
-            kind: "e2b",
-            scope: "dedicated",
-            state: reconnecting ? "running" : "stopped",
-            controlLeaseId: null,
-            updatedAt: new Date("2024-01-01T00:00:00.000Z"),
-          }),
-          updateMany,
+  it("retains a fresh provider reference when rollback also fails", async () => {
+    const dataDir = await mkdtemp(path.join(tmpdir(), "stewie-prepare-rollback-failure-"));
+    const prepareError = new Error("provider preparation failed");
+    const rollbackError = new Error("provider deletion failed");
+    const ref = {
+      id: "new-provider-1",
+      botId: "bot-1",
+      kind: "e2b" as const,
+      providerRef: "new-provider-1",
+      fresh: true,
+      ownConnection: true,
+    };
+    const updateMany = vi.fn().mockResolvedValue({ count: 1 });
+    const prisma = transactional({
+      computer: {
+        findUniqueOrThrow: vi.fn().mockResolvedValue({
+          id: "computer-1",
+          homeKey: "bot-1",
+          providerRef: null,
+          kind: "e2b",
+          scope: "dedicated",
+          state: "stopped",
+          controlLeaseId: null,
+          updatedAt: new Date("2024-01-01T00:00:00.000Z"),
+        }),
+        updateMany,
+      },
+    });
+    const sandbox = {
+      provision: vi.fn().mockResolvedValue(ref),
+      prepare: vi.fn().mockRejectedValue(prepareError),
+      destroy: vi.fn().mockRejectedValue(rollbackError),
+    } as unknown as SandboxProvider;
+
+    const jobs = jobQueue();
+
+    try {
+      const result = provisionComputer(
+        {
+          prisma,
+          sandbox,
+          home: {} as AgentHomeStore,
+          jobs,
+          events: {} as ThreadEvents,
+          dataDir,
+        },
+        "computer-1",
+        context,
+      );
+      await expect(result).rejects.toMatchObject({
+        errors: [prepareError, rollbackError],
+      });
+      expect(updateMany).toHaveBeenLastCalledWith({
+        where: {
+          maintenanceId: null,
+          id: "computer-1",
+          state: "booting",
+          providerRef: null,
+          kind: "e2b",
+          updatedAt: expect.any(Date),
+        },
+        data: {
+          state: "error",
+          providerRef: "new-provider-1",
+          kind: "e2b",
+          // Routing reads where the kept machine was made from this row.
+          ownConnection: true,
+          restorePending: true,
         },
       });
-      const sandbox = {
-        provision: vi.fn().mockResolvedValue(ref),
-        prepare: vi.fn().mockRejectedValue(prepareError),
-        destroy: vi.fn().mockRejectedValue(rollbackError),
-      } as unknown as SandboxProvider;
-
-      const jobs = jobQueue();
-
-      try {
-        const result = provisionComputer(
-          {
-            prisma,
-            sandbox,
-            home: {} as AgentHomeStore,
-            jobs,
-            events: {} as ThreadEvents,
-            dataDir,
-          },
-          "computer-1",
-          context,
-        );
-        await expect(result).rejects.toMatchObject({
-          errors: [prepareError, rollbackError],
-        });
-        // The computer stores the machine it could not delete, so nothing deletes it later.
-        expect(jobs.cancelIn).toHaveBeenCalledExactlyOnceWith(
-          prisma,
-          machineCleanupJobKey("e2b", "new-provider-1"),
-        );
-        expect(updateMany).toHaveBeenLastCalledWith({
-          where: {
-            maintenanceId: null,
-            id: "computer-1",
-            state: "booting",
-            providerRef: reconnecting ? "old-provider" : null,
-            kind: "e2b",
-            updatedAt: expect.any(Date),
-          },
-          data: {
-            state: unsafeStop ? "quarantined" : "error",
-            providerRef: "new-provider-1",
-            kind: "e2b",
-            // Routing reads where the kept machine was made from this row.
-            ownConnection: true,
-            restorePending: true,
-          },
-        });
-      } finally {
-        await rm(dataDir, { recursive: true, force: true });
-      }
-    },
-  );
+    } finally {
+      await rm(dataDir, { recursive: true, force: true });
+    }
+  });
 
   it("reports only the start failure when the provider is also down for the rollback", async () => {
     const dataDir = await mkdtemp(path.join(tmpdir(), "stewie-rollback-outage-"));
@@ -2017,123 +1998,6 @@ describe("computer provisioning", () => {
   });
 });
 
-describe("the record of a machine a start created", () => {
-  const ref: ComputerRef = {
-    id: "machine-1",
-    botId: "bot-1",
-    kind: "e2b",
-    providerRef: "machine-1",
-    fresh: true,
-  };
-  const key = machineCleanupJobKey("e2b", "machine-1");
-
-  /** One stopped computer, and the order of the writes a start makes to it and to the queue. */
-  function start(options: { activates?: boolean; prepare?: () => Promise<void> } = {}) {
-    const row = {
-      id: "computer-1",
-      homeKey: "bot-1",
-      providerRef: null as string | null,
-      kind: "e2b",
-      scope: "dedicated",
-      state: "stopped",
-      controlLeaseId: null,
-      updatedAt: new Date("2024-01-01T00:00:00.000Z"),
-    };
-    const writes: string[] = [];
-    let open = false;
-    const client = {
-      computer: {
-        findUniqueOrThrow: vi.fn(async () => ({ ...row })),
-        updateMany: vi.fn(async (args: { data: { state?: string; providerRef?: string } }) => {
-          const leaves = args.data.state !== undefined && args.data.state !== "booting";
-          if (leaves && options.activates === false && args.data.state === "running")
-            return { count: 0 };
-          if (leaves) writes.push(`${open ? "in" : "outside"} transaction: ${args.data.state}`);
-          Object.assign(row, args.data);
-          return { count: 1 };
-        }),
-      },
-      computerRun: {
-        updateMany: vi.fn().mockResolvedValue({ count: 0 }),
-        createMany: vi.fn().mockResolvedValue({ count: 1 }),
-      },
-      $transaction: async (work: (tx: unknown) => Promise<unknown>) => {
-        open = true;
-        try {
-          return await work(client);
-        } finally {
-          open = false;
-        }
-      },
-    };
-    const jobs = jobQueue();
-    jobs.cancelIn.mockImplementation(async (tx, cancelled) => {
-      const inside = open && (tx as unknown) === client;
-      writes.push(`${inside ? "in" : "outside"} transaction: cancel ${cancelled}`);
-    });
-    const sandbox = {
-      describe: () => ({ id: "e2b" }),
-      provision: vi.fn().mockResolvedValue(ref),
-      prepare: vi.fn(options.prepare ?? (async () => undefined)),
-      // A new machine is restored from the saved home, which holds nothing here.
-      importWorkspace: vi.fn(async (_ref: ComputerRef, files: AsyncIterable<unknown>) => {
-        for await (const _file of files);
-      }),
-      destroy: vi.fn().mockResolvedValue(undefined),
-    } as unknown as SandboxProvider;
-    const run = async () => {
-      const dataDir = await mkdtemp(path.join(tmpdir(), "stewie-machine-record-"));
-      try {
-        return await provisionComputer(
-          {
-            prisma: client as unknown as PrismaClient,
-            sandbox,
-            home: new LocalAgentHomeStore(dataDir),
-            jobs,
-            events: {} as ThreadEvents,
-            dataDir,
-          },
-          "computer-1",
-          context,
-        );
-      } finally {
-        await rm(dataDir, { recursive: true, force: true });
-      }
-    };
-    return { row, writes, jobs, sandbox, run };
-  }
-
-  it("is dropped in the transaction that stores the machine and leaves booting", async () => {
-    const { row, writes, run } = start();
-
-    await expect(run()).resolves.toEqual({ ...ref, startSize: "standard" });
-
-    expect(row).toMatchObject({ state: "running", providerRef: "machine-1" });
-    expect(writes).toEqual(["in transaction: running", `in transaction: cancel ${key}`]);
-  });
-
-  it("stays when the start fails and deletes the machine itself", async () => {
-    const { row, jobs, sandbox, run } = start({
-      prepare: () => Promise.reject(new Error("setup failed")),
-    });
-
-    await expect(run()).rejects.toThrow("setup failed");
-
-    expect(sandbox.destroy).toHaveBeenCalledExactlyOnceWith(ref, context);
-    expect(row).toMatchObject({ state: "error", providerRef: null });
-    expect(jobs.cancelIn).not.toHaveBeenCalled();
-  });
-
-  it("stays when the start lost its claim, so the machine it could not store is still deleted", async () => {
-    const { row, jobs, run } = start({ activates: false });
-
-    await expect(run()).rejects.toBeInstanceOf(ComputerBusyError);
-
-    expect(row.providerRef).toBeNull();
-    expect(jobs.cancelIn).not.toHaveBeenCalled();
-  });
-});
-
 describe("Team Computer wake", () => {
   function isFolderListing(request: CommandRequest) {
     return request.argv[0] === "bash" && request.argv.length === 4;
@@ -2241,37 +2105,6 @@ describe("Team Computer wake", () => {
 
     expect(harness.prisma.computer.updateMany).not.toHaveBeenCalled();
     expect(harness.sandbox.provision).not.toHaveBeenCalled();
-  });
-
-  it("does not start on the deployment's account past the allowance when the owner disconnects mid-start", async () => {
-    // The deployment's connection cannot reach the owner's sandbox, so it makes a new one.
-    const harness = wakeHarness("stopped", undefined, { fresh: true });
-    Object.assign(harness.sandbox, {
-      billsWhileRunning: () => true,
-      // Checked as the owner's own account, then provisioned after they disconnected.
-      ownConnection: vi.fn().mockResolvedValue(true),
-      destroy: vi.fn().mockResolvedValue(undefined),
-    });
-    Object.assign(harness.prisma, {
-      space: { findUnique: vi.fn().mockResolvedValue({ organizationId: "organization-1" }) },
-      deploymentSettings: { findUnique: vi.fn().mockResolvedValue({ modelCreditsEnabled: true }) },
-      organization: {
-        findUnique: vi.fn().mockResolvedValue({
-          modelCredits: { mode: "credits" },
-          billing: { creditAmountCents: 5000 },
-        }),
-      },
-      computerAllowanceGrant: {
-        aggregate: vi.fn().mockResolvedValue({ _sum: { amountCents: null } }),
-      },
-      $queryRaw: vi.fn().mockResolvedValue([{ kind: "e2b", hours: 100 }]),
-    });
-
-    await expect(boot(harness)).rejects.toBeInstanceOf(SandboxAllowanceUsedError);
-
-    expect(harness.sandbox.provision).toHaveBeenCalledOnce();
-    expect(harness.sandbox.destroy).toHaveBeenCalled();
-    expect(activation(harness)).toBeUndefined();
   });
 
   it("starts the computer at the size its plan provides", async () => {
@@ -2397,21 +2230,6 @@ describe("Team Computer wake", () => {
       where: { computerId: "computer-1", startedAt: runningSince, endedAt: null },
       data: { lastSeenAt: expect.any(Date) },
     });
-  });
-
-  it("bills a new run at Standard when a sized provider cannot confirm its size", async () => {
-    const harness = wakeHarness("stopped", undefined, { kind: "boat" }, { kind: "boat" });
-
-    await boot(harness);
-
-    const startedAt = activation(harness)?.runningSince;
-    expect(activation(harness)).toMatchObject({
-      runningSize: "standard",
-      runningSizeSince: startedAt,
-    });
-    expect(harness.prisma.computerRun.createMany).toHaveBeenCalledWith(
-      expect.objectContaining({ data: [expect.objectContaining({ startedAt, size: "standard" })] }),
-    );
   });
 
   it("keeps the starting rate and lifetime when reconnecting reports a different size", async () => {

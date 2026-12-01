@@ -15,8 +15,6 @@ export { computersAreUnavailable } from "../../lib/computers/computer-sandbox";
 type ComputersUnavailableHintProps = {
   className?: string;
   sandboxProvider?: string | null;
-  /** When set, shows a control that opens Settings → Computer. */
-  onOpenComputerSettings?: () => void;
   /** Called when a check finds computers available again. */
   onRecovered?: (sandboxProvider: string) => void;
   /** Called when the confirmation should leave the screen. */
@@ -28,7 +26,6 @@ type ComputersUnavailableHintProps = {
 export function ComputersUnavailableHint({
   className,
   sandboxProvider: initialProvider,
-  onOpenComputerSettings,
   onRecovered,
   onRecoveryDismissed,
   showRetry = true,
@@ -121,11 +118,6 @@ export function ComputersUnavailableHint({
           >
             {phase === "loading" ? <Trans>Checking…</Trans> : <Trans>Check again</Trans>}
           </Button>
-          {onOpenComputerSettings ? (
-            <Button type="button" variant="outline" size="sm" onClick={onOpenComputerSettings}>
-              <Trans>Open computer settings</Trans>
-            </Button>
-          ) : null}
           <a
             className={buttonVariants({ variant: "ghost", size: "sm" })}
             href="https://github.com/stantheman070911/stewie/blob/main/docs/self-host-sandbox-providers.md"

@@ -1,29 +1,8 @@
 import type { ComputerRef, SandboxProvider } from "@stewie/adapter-kit";
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import {
-  fakeBoatProvider as fakeBoat,
-  routeFakeBoatDownloads,
-} from "../../providers/computer/boat/boat-sandbox.test-support.js";
-import { fakeBoxdProvider } from "../../providers/computer/boxd/boxd-sandbox.test-support.js";
-import { emulatedCreateOS } from "../../providers/computer/createos/createos-sandbox.test-support.js";
-import { emulatedDaytona } from "../../providers/computer/daytona/daytona-sandbox.test-support.js";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { DockerSandboxProvider } from "../../providers/computer/docker/docker-sandbox.js";
 import { emulatedDockerSupervisor } from "../../providers/computer/docker/docker-sandbox.test-support.js";
-import { E2BSandboxProvider } from "../../providers/computer/e2b/e2b-sandbox.js";
 import { FakeSandboxProvider } from "../../providers/computer/fake/fake-sandbox.js";
-import { emulatedIncus } from "../../providers/computer/incus/incus-sandbox.test-support.js";
-import { emulatedInstabox } from "../../providers/computer/instabox/instabox-sandbox.test-support.js";
-import { emulatedKubernetes } from "../../providers/computer/kubernetes/kubernetes-sandbox.test-support.js";
-import {
-  fakeCli,
-  removeFakeClis,
-} from "../../providers/computer/local-vm/apple-container-sandbox.test-support.js";
-import {
-  emulatedNovita,
-  fakeNovita,
-} from "../../providers/computer/novita/novita-sandbox.test-support.js";
-import { emulatedRailway } from "../../providers/computer/railway/railway-sandbox.test-support.js";
-import { FakeWuyingDesktop } from "../../providers/computer/wuying/wuying-sandbox.test-support.js";
 import { createSandboxProvider } from "./sandbox-factory.js";
 import type { KnownSandboxKind } from "./sandbox-kind-capabilities.js";
 import { assertSandboxWorkspaceContract, provisionPrepared } from "./sandbox-test-support.js";
@@ -34,9 +13,6 @@ beforeAll(async () => {
 });
 afterAll(async () => {
   await supervisor.close();
-});
-beforeEach(() => {
-  routeFakeBoatDownloads();
 });
 
 const ctx = {
@@ -71,37 +47,16 @@ type SandboxConformanceFixture =
 const fixtures: Record<KnownSandboxKind, SandboxConformanceFixture> = {
   none: { refusesComputers: true },
   fake: { provider: () => new FakeSandboxProvider(), workspace: true, unsetEnv: true },
-  boat: { provider: () => fakeBoat(), workspace: true, unsetEnv: true },
-  boxd: { provider: () => fakeBoxdProvider(), workspace: true, unsetEnv: true },
-  novita: { provider: () => emulatedNovita().provider(), workspace: true, unsetEnv: true },
-  instabox: { provider: () => emulatedInstabox().provider(), workspace: true, unsetEnv: true },
-  wuying: { provider: () => new FakeWuyingDesktop().provider(), workspace: true, unsetEnv: false },
-  e2b: {
-    // E2B and Novita share the remote desktop adapter, so one in-memory SDK serves both.
-    provider: () => new E2BSandboxProvider("test-e2b-key", fakeNovita().sdk),
-    workspace: true,
-    unsetEnv: true,
-  },
-  incus: { provider: () => emulatedIncus().provider, workspace: true, unsetEnv: true },
-  kubernetes: { provider: () => emulatedKubernetes().provider, workspace: true, unsetEnv: true },
-  createos: { provider: () => emulatedCreateOS().provider, workspace: false, unsetEnv: true },
   docker: {
     provider: () => new DockerSandboxProvider(supervisor.url, "test-supervisor-token"),
     workspace: false,
     unsetEnv: true,
   },
-  daytona: { provider: () => emulatedDaytona().provider, workspace: true, unsetEnv: true },
-  railway: { provider: () => emulatedRailway().provider, workspace: false, unsetEnv: true },
-  "local-vm": { provider: () => fakeCli().provider, workspace: false, unsetEnv: false },
 };
 
 const running = Object.entries(fixtures).flatMap(([kind, fixture]) =>
   "refusesComputers" in fixture ? [] : [{ kind, ...fixture }],
 );
-
-afterAll(() => {
-  removeFakeClis();
-});
 
 describe.each(running)("$kind sandbox conformance", (fixture) => {
   it("provisions, runs a command, and treats a repeated destroy as success", async () => {

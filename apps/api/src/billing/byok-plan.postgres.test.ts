@@ -10,7 +10,6 @@ import {
   chargeMedia,
   createBillingAccount,
   createDb,
-  planComputerSize,
   spaceHasModelAccess,
 } from "@stewie/db";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
@@ -331,39 +330,6 @@ dbTests("own-key plan", () => {
       byokPriceCents: BYOK_TIERS.pro.annualPriceCents,
       byokInterval: "year",
     });
-    const computer = await prisma.computer.create({
-      data: {
-        spaceId,
-        userId,
-        scope: "team",
-        scopeKey: `byok-team-${stamp}`,
-        homeKey: `byok-home-${stamp}`,
-        kind: "boat",
-      },
-    });
-    expect(await planComputerSize(prisma, computer.id)).toBe("standard");
-    const sized = createBillingService({
-      prisma,
-      provider,
-      sandbox: { describe: () => ({ id: "boat" }) } as SandboxProvider,
-      webOrigin: "https://example.test",
-    });
-    await expect(sized.cloudComputers(actor)).resolves.toEqual({
-      computers: [
-        { id: computer.id, scope: "team", botName: null, size: "standard", savedSize: "standard" },
-      ],
-      available: ["standard", "large"],
-      canManage: true,
-    });
-    await expect(sized.setComputerSize(actor, computer.id, "xlarge")).rejects.toMatchObject({
-      message: "Your plan does not include this computer size",
-    });
-    await expect(sized.setComputerSize(actor, "missing", "large")).rejects.toMatchObject({
-      code: "NOT_FOUND",
-    });
-    await sized.setComputerSize(actor, computer.id, "large");
-    expect(await planComputerSize(prisma, computer.id)).toBe("large");
-
     await expect(service.changeTier(actor, "pro")).rejects.toMatchObject({ code: "CONFLICT" });
     await service.changeTier(actor, "max");
     await expect(service.status(actor)).resolves.toMatchObject({
@@ -371,9 +337,6 @@ dbTests("own-key plan", () => {
       byokPriceCents: BYOK_TIERS.max.annualPriceCents,
       byokInterval: "year",
     });
-    expect(await planComputerSize(prisma, computer.id)).toBe("large");
-    await sized.setComputerSize(actor, computer.id, "xlarge");
-    expect(await planComputerSize(prisma, computer.id)).toBe("xlarge");
     await service.changeTier(actor, "ultra");
     await expect(service.status(actor)).resolves.toMatchObject({
       byokTier: "ultra",
@@ -385,21 +348,8 @@ dbTests("own-key plan", () => {
       byokTier: "pro",
       byokPriceCents: BYOK_TIERS.pro.annualPriceCents,
     });
-    // Above the new plan's limit, the computer runs at the largest size the plan allows.
-    expect(await planComputerSize(prisma, computer.id)).toBe("large");
-    await expect(sized.cloudComputers(actor)).resolves.toMatchObject({
-      computers: [{ id: computer.id, size: "large", savedSize: "xlarge" }],
-    });
 
     await service.changeTier(actor, "max");
-    expect(await planComputerSize(prisma, computer.id)).toBe("xlarge");
-
-    // Choosing the size a smaller plan held it at keeps it there once the plan grows again.
-    await service.changeTier(actor, "pro");
-    await sized.setComputerSize(actor, computer.id, "large");
-    await service.changeTier(actor, "max");
-    expect(await planComputerSize(prisma, computer.id)).toBe("large");
-
     provider.subscriptions.at(-1)!.cancelAtPeriodEnd = true;
     await expect(service.changeTier(actor, "pro")).rejects.toMatchObject({ code: "CONFLICT" });
   });

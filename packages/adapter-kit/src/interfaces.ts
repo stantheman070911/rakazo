@@ -88,7 +88,6 @@ import type {
   StreamedPortableFile,
   TerminalRequest,
   TransactionalEmail,
-  UnreferencedMachine,
   VoiceCapabilities,
   VoiceInfo,
   VoiceModelInfo,
@@ -120,11 +119,6 @@ export interface SandboxProvider {
     request: WorkspaceDirectoryRequest,
     context: AdapterContext,
   ): Promise<string[]>;
-  /** Native command environment; omitted for providers with a fixed container environment. */
-  environment?(
-    computer: ComputerRef,
-    context: AdapterContext,
-  ): Promise<{ platform: string; home: string; shell: string } | undefined>;
   /** Optional live browser on the same leased screen as observe/act. */
   pageBrowser?(
     computer: ComputerRef,
@@ -161,14 +155,6 @@ export interface SandboxProvider {
     context: AdapterContext,
   ): Promise<ComputerRef>;
   /**
-   * The kind provision() would return now, without starting anything. Only providers that
-   * choose between kinds at provision time implement it. `homeKey` names the computer when the
-   * choice can depend on whose it is.
-   */
-  provisionKind?(homeKey?: string): Promise<ComputerRef["kind"]>;
-  /** Whether provision() would start this home on a provider account its owner connected. */
-  ownConnection?(homeKey: string): Promise<boolean>;
-  /**
    * Read-only probe that never starts or resumes anything. Resolves true only when the provider
    * reports this exact reference running, and false only when it reports it not running or gone;
    * throws when it cannot tell.
@@ -179,8 +165,6 @@ export interface SandboxProvider {
    * disk kept, so it resumes as it was without anything running now.
    */
   isStopped?(computer: ComputerRef, context: AdapterContext): Promise<boolean>;
-  /** True only when this computer currently mounts the server's home directory. */
-  hasMountedHome?(computer: ComputerRef, context: AdapterContext): Promise<boolean>;
   /** Perform idempotent provider setup after the lifecycle has captured the reference. */
   prepare(computer: ComputerRef, context: AdapterContext): Promise<void>;
   execute(
@@ -240,15 +224,6 @@ export interface SandboxProvider {
     context: AdapterContext,
     options?: { maxBytes?: number },
   ): Promise<Uint8Array>;
-  /** Reads a file from the disk a stopped computer would resume from, without starting it.
-   * Returns undefined if the provider cannot verify or serve the file from that disk.
-   */
-  readStoppedFile?(
-    computer: ComputerRef,
-    path: string,
-    context: AdapterContext,
-    options: { maxBytes: number; savedAt?: Date },
-  ): Promise<Uint8Array | undefined>;
   writeFile(computer: ComputerRef, file: PortableFile, context: AdapterContext): Promise<void>;
   /** Large files may come as streams. A provider that lists first refuses `limits` up front. */
   exportWorkspace(
@@ -276,23 +251,6 @@ export interface SandboxProvider {
     options?: { discardUnsaved?: boolean },
   ): Promise<void>;
   destroy(computer: ComputerRef, context: AdapterContext): Promise<void>;
-  /**
-   * Deletes a machine no stored computer points at, from its id alone. Resolves once it is gone,
-   * which includes never having existed; rejects when the provider could not be asked.
-   */
-  deleteMachine?(machine: UnreferencedMachine, signal: AbortSignal): Promise<void>;
-}
-
-/**
- * Where a provider records the machines no stored computer points at, so that one it could not
- * delete, or one left by a process that died, is deleted later. Supplied where providers are
- * built; a provider built without it only deletes and logs.
- */
-export interface UnreferencedMachineRecords {
-  /** Records the machine, or moves its record: it is deleted at `deleteAt` unless a computer stores it first. */
-  record(machine: UnreferencedMachine, deleteAt: Date): Promise<void>;
-  /** Drops the record of a machine that is gone. */
-  clear(machine: UnreferencedMachine): Promise<void>;
 }
 
 export interface ConnectorProvider {

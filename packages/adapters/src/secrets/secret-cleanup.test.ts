@@ -202,13 +202,6 @@ describe("secret cleanup", () => {
       "ciphertext",
     ],
     [
-      "deployment_computer_provider",
-      "deployment",
-      "deploymentSettings",
-      { id: "default" },
-      "computerProviderCipher",
-    ],
-    [
       "deployment_model",
       "deployment-model",
       "deploymentSettings",

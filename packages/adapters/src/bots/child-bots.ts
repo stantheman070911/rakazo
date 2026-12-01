@@ -41,7 +41,6 @@ import {
   withCleanupDeadline,
 } from "../computers/computer-workspace.js";
 import { isSandboxGoneError } from "../computers/sandbox/sandbox-errors.js";
-import { sandboxKindCapabilities } from "../computers/sandbox/sandbox-kind-capabilities.js";
 import { BrowserStoppedReleaseError } from "../computers/screens/computer-screens.js";
 import { toComputerRef } from "../computers/screens/computer-support.js";
 import type { MeetingService } from "../meetings/meeting-service.js";
@@ -50,7 +49,7 @@ import type { MemoryProviderResolver } from "../memory/memory-provider-factory.j
 import { wakeRun } from "../runs/wakeups/wake-run.js";
 import { removePiBotSessions } from "../runtime/pi/pi-session.js";
 import { forgetPageShareSecrets } from "../secrets/vault/page-share-secrets.js";
-import { removeAgentHome, removeAgentHomeFolders } from "../storage/home.js";
+import { removeAgentHome } from "../storage/home.js";
 
 export function confirmSpawnedBotName(confirmName: string, botName: string) {
   if (confirmName !== botName) {
@@ -843,15 +842,6 @@ async function sharedTeamComputer(
   return computer;
 }
 
-/**
- * Whether only the server writes this computer's stored home. A computer that can mount the
- * server's home directory, and is set up to, writes it itself.
- */
-function serverOwnsTeamHome(sandbox: SandboxProvider, kind: string) {
-  const { serverOwnsStoredTeamHome, serverHomeMount } = sandboxKindCapabilities(kind);
-  if (!serverOwnsStoredTeamHome) return false;
-  return !(serverHomeMount === "optional" && sandbox.describe().capabilities.persistentHome);
-}
 // The bot is already deleted; whatever this misses is removed when the computer next boots.
 const LIVE_CLEANUP_BUDGET_MS = 10_000;
 
@@ -872,8 +862,7 @@ async function removeTeamBrowserProfile(
   if (!name) return;
   const profileContext = { ...context, botId, screenLeaseId: undefined };
   // Only a running computer is cleaned now, since connecting can start a stopped one; others
-  // drop the profile on their next boot. Only a remote provider's stored copy is deleted on
-  // the server. See removeTeamBotWorkspace.
+  // drop the profile on their next boot.
   if (computer.providerRef && deps.sandbox.releaseScreen && computer.state === "running") {
     await withCleanupDeadline(profileContext, LIVE_CLEANUP_BUDGET_MS, (cleanupContext) =>
       removeProfileOnceClosed(deps.sandbox, toComputerRef(computer), name, cleanupContext),
@@ -886,16 +875,6 @@ async function removeTeamBrowserProfile(
       getLogger().error("team browser profile cleanup", error);
     });
   }
-  if (!serverOwnsTeamHome(deps.sandbox, computer.kind)) return;
-  await removeAgentHomeFolders(
-    deps.home,
-    computer.homeKey,
-    ".browser-profiles",
-    [name],
-    deps.dataDir,
-  ).catch((error) => {
-    getLogger().error("team browser profile cleanup", error);
-  });
 }
 
 const PROFILE_BUSY_ATTEMPTS = 3;
@@ -960,35 +939,6 @@ async function removeTeamBotWorkspace(
   }
 }
 
-/**
- * Remove deleted bots' folders and browser profiles from the stored home of the space's Team
- * Computer from before each person got their own. Throws when the stored copy could not be
- * saved; bot_deletions keeps the ids, so the caller can retry.
- */
-export async function removeDeletedBotsFromLegacyTeamHome(
-  deps: Pick<BotLifecycleDeps, "prisma" | "home" | "sandbox" | "dataDir">,
-  spaceId: string,
-  botIds: readonly string[],
-) {
-  const legacy = await deps.prisma.computer.findUnique({
-    where: { homeKey: legacyTeamHomeKey(spaceId) },
-  });
-  // Only a remote provider's stored copy is written by the server alone; see removeBotFolders.
-  if (legacy?.scope !== "team" || !serverOwnsTeamHome(deps.sandbox, legacy.kind)) return;
-  const folders = botIds.filter(isTeamBotFolderName);
-  const profiles = botIds.flatMap((id) => teamBrowserProfileName(id) ?? []);
-  if (folders.length)
-    await removeAgentHomeFolders(deps.home, legacy.homeKey, "bots", folders, deps.dataDir);
-  if (profiles.length)
-    await removeAgentHomeFolders(
-      deps.home,
-      legacy.homeKey,
-      ".browser-profiles",
-      profiles,
-      deps.dataDir,
-    );
-}
-
 async function removeBotFolders(
   deps: BotLifecycleDeps,
   botId: string,
@@ -996,18 +946,8 @@ async function removeBotFolders(
   folders: ReadonlyArray<readonly [".browser-profiles" | "bots", string]>,
   context: AdapterContext,
 ) {
-  // Remote providers keep a stored copy that only the server writes, and replacement computers
-  // restore from it. Any other home may be mounted by a running computer, where a bot could
-  // swap bots/ for a symlink between the checks and rm, so it is only cleaned inside the computer.
-  if (serverOwnsTeamHome(deps.sandbox, computer.kind)) {
-    for (const [parent, name] of folders) {
-      await removeAgentHomeFolders(deps.home, computer.homeKey, parent, [name], deps.dataDir).catch(
-        (error) => {
-          getLogger().error("team bot folder cleanup", error);
-        },
-      );
-    }
-  }
+  // A running computer may mount this home, where a bot could swap bots/ for a symlink between
+  // the checks and rm, so folders are only cleaned inside the computer.
   if (computer.state !== "running" || !computer.providerRef) return;
   const folderContext = { ...context, botId, screenLeaseId: undefined };
   const ref = toComputerRef(computer);

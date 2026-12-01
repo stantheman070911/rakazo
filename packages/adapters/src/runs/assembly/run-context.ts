@@ -6,7 +6,6 @@ import type {
   ConnectorTool,
   MediaGenerationProvider,
   PaidServiceProvider,
-  SandboxProvider,
   SemanticMemoryProvider,
   WebProvider,
 } from "@stewie/adapter-kit";
@@ -265,7 +264,6 @@ export interface RunComputerContext {
   /** Queue files from earlier messages; `get` copies them before the next computer tool. */
   copyEarlierFiles: (files: Array<Extract<MessageBlock, { kind: "file" | "image" }>>) => void;
   checkpoint: ReturnType<typeof createRunWorkspaceCheckpoint>;
-  hostEnvironment: Awaited<ReturnType<NonNullable<SandboxProvider["environment"]>>> | undefined;
   graphical: boolean;
   graphicalToolsAllowed: boolean;
   pageBrowserAllowed: boolean;

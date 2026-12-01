@@ -37,11 +37,7 @@ const SOURCES = {
   worker: ["apps/worker/src", ...SHARED_SOURCES],
 } as const;
 
-const KUBERNETES_SANDBOX =
-  "SANDBOX_PROVIDER=kubernetes runs the api and worker in a cluster, not Compose";
-
 /** Read by code but never passed to the api or worker containers, with the reason. */
-const LOCAL_VM = "Mac VM computers, which only the desktop app's native stack runs";
 const PROTECTED_BROWSER_HOST =
   "the protected sign-in launcher uses host paths and runs on the container engine host";
 const NOT_PASSED: Record<string, string> = {
@@ -62,25 +58,9 @@ const NOT_PASSED: Record<string, string> = {
   GIT_SHA: "baked into the image at build time; a pass-through entry would unset it",
   CLOUDFLARE_ACCOUNT_ID: "written into Pi's environment from stored gateway settings",
   CLOUDFLARE_GATEWAY_ID: "written into Pi's environment from stored gateway settings",
-  STEWIE_COMPUTER_PROXY_CONFIG: "built by the API and passed only to the computer prepare command",
   STEWIE_DEPLOYED_MIGRATIONS: "passed only to the migration CLI by the production deploy script",
   PROTECTED_BROWSER_IMAGE: PROTECTED_BROWSER_HOST,
   PROTECTED_BROWSER_SECCOMP_PROFILE: PROTECTED_BROWSER_HOST,
-  LOCAL_VM_CLI: LOCAL_VM,
-  LOCAL_VM_COMPUTER_IMAGE: LOCAL_VM,
-  LOCAL_VM_CPUS: LOCAL_VM,
-  LOCAL_VM_MEMORY: LOCAL_VM,
-  KUBERNETES_SANDBOX_COMPUTER_IMAGE: KUBERNETES_SANDBOX,
-  KUBERNETES_SANDBOX_HOME_CLAIM: KUBERNETES_SANDBOX,
-  KUBERNETES_SANDBOX_HOME_COLOCATE_LABELS: KUBERNETES_SANDBOX,
-  KUBERNETES_SANDBOX_HOME_COLOCATE_NAMESPACE: KUBERNETES_SANDBOX,
-  KUBERNETES_SANDBOX_CPU_LIMIT: KUBERNETES_SANDBOX,
-  KUBERNETES_SANDBOX_MEMORY_LIMIT: KUBERNETES_SANDBOX,
-  KUBERNETES_SANDBOX_NAMESPACE: KUBERNETES_SANDBOX,
-  KUBERNETES_SANDBOX_POD_ANNOTATIONS: KUBERNETES_SANDBOX,
-  KUBERNETES_SANDBOX_POD_LABELS: KUBERNETES_SANDBOX,
-  KUBERNETES_SANDBOX_READY_TIMEOUT_MS: KUBERNETES_SANDBOX,
-  KUBERNETES_SANDBOX_RUNTIME_CLASS_NAME: KUBERNETES_SANDBOX,
 };
 
 /**
@@ -238,7 +218,7 @@ describe("api and worker environment allowlists", () => {
   it("finds the reads it is meant to find", () => {
     const api = expectedKeys("api");
     const worker = expectedKeys("worker");
-    for (const key of ["DATABASE_URL", "ENCRYPTION_KEY", "OPENROUTER_API_KEY", "E2B_API_KEY"]) {
+    for (const key of ["DATABASE_URL", "ENCRYPTION_KEY", "OPENROUTER_API_KEY"]) {
       expect(api).toContain(key);
       expect(worker).toContain(key);
     }

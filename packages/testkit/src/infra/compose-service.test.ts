@@ -26,9 +26,14 @@ const compose = parse(readFileSync(composeFile, "utf8"), { merge: true }) as {
 };
 
 describe("the production computer provider", () => {
-  it.each(["api", "worker"])("lets .env select the %s provider with an E2B default", (name) => {
-    expect(compose.services[name]?.environment?.SANDBOX_PROVIDER).toBe("${SANDBOX_PROVIDER:-e2b}");
-  });
+  it.each(["api", "worker"])(
+    "lets .env select the %s provider, with no computers by default",
+    (name) => {
+      expect(compose.services[name]?.environment?.SANDBOX_PROVIDER).toBe(
+        "${SANDBOX_PROVIDER:-none}",
+      );
+    },
+  );
 });
 
 /** The Compose interpolation this file is expected to carry, as Compose spells it. */

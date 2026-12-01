@@ -848,11 +848,6 @@ function SpaceShell({ sidebarScrollRef }: { sidebarScrollRef: Ref<HTMLDivElement
                 setBootstrapMe((prev) => (prev ? { ...prev, sandboxProvider } : prev));
                 computerControls.holdComputerRecovery();
               }}
-              onOpenComputerSettings={
-                bootstrapMe?.computerSettingsEnabled === true
-                  ? () => openSettings("computer")
-                  : undefined
-              }
             />
           ) : null
         }

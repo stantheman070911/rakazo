@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createLogger, createTestSink, installLogger } from "@stewie/logging";
 import { afterEach, describe, expect, it } from "vitest";
-import { loadEnv, parseExtraAuthOrigins, withEnvOverrides } from "./env.js";
+import { loadEnv, parseExtraAuthOrigins } from "./env.js";
 
 const base = {
   DATABASE_URL: "postgres://stewie:stewie@127.0.0.1:5433/stewie",
@@ -157,56 +157,6 @@ describe("loadEnv", () => {
       loadEnv({ ...base, INTEGRATIONS_CATALOG_URL: " https://catalog.example.test/feed " })
         .integrationsCatalogUrl,
     ).toBe("https://catalog.example.test/feed");
-  });
-
-  it("loads provider-specific Daytona configuration", () => {
-    const env = loadEnv({
-      ...base,
-      SANDBOX_PROVIDER: "daytona",
-      DAYTONA_API_KEY: "test-daytona-key",
-      DAYTONA_API_URL: "https://daytona.test/api",
-      DAYTONA_TARGET: "test-target",
-    });
-    expect(env).toMatchObject({
-      sandboxProvider: "daytona",
-      sandboxOptions: {
-        daytonaApiKey: "test-daytona-key",
-        daytonaApiUrl: "https://daytona.test/api",
-        daytonaTarget: "test-target",
-      },
-    });
-  });
-
-  it("loads provider-specific Boat configuration", () => {
-    const env = loadEnv({
-      ...base,
-      SANDBOX_PROVIDER: "boat",
-      BOAT_API_KEY: "test-boat-key",
-      BOAT_API_URL: "https://boat.test/api/v1",
-    });
-    expect(env).toMatchObject({
-      sandboxProvider: "boat",
-      sandboxOptions: { boatApiKey: "test-boat-key", boatApiUrl: "https://boat.test/api/v1" },
-    });
-  });
-
-  it("starts without reading a malformed computer setting until a computer is built", () => {
-    const env = loadEnv({ ...base, KUBERNETES_SANDBOX_POD_ANNOTATIONS: "{" });
-    expect(env.databaseUrl).toBe(base.DATABASE_URL);
-    expect(() => env.sandboxOptions).toThrow(/KUBERNETES_SANDBOX_POD_ANNOTATIONS/);
-  });
-
-  it("keeps environment computer options a partial override leaves out", () => {
-    const env = loadEnv({
-      ...base,
-      SANDBOX_PROVIDER: "daytona",
-      DAYTONA_API_KEY: "test-daytona-key",
-      DAYTONA_TARGET: "env-target",
-    });
-    expect(
-      withEnvOverrides(env, { sandboxOptions: { daytonaTarget: "override-target" } })
-        .sandboxOptions,
-    ).toMatchObject({ daytonaApiKey: "test-daytona-key", daytonaTarget: "override-target" });
   });
 
   it("throws when production omits secrets", () => {

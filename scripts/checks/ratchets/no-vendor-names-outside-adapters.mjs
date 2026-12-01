@@ -29,9 +29,9 @@ export const exclude = [
 ];
 
 // Provider ids that are also ordinary words or name no vendor. A match outside adapters is
-// rarely a vendor reference, so they are not checked: "none", "fake" and "local-vm" are plain
+// rarely a vendor reference, so they are not checked: "none" and "fake" are plain
 // English, and Docker is the runtime self-hosting itself is built on.
-const UNCHECKED_COMPUTER_IDS = new Set(["none", "fake", "docker", "local-vm"]);
+const UNCHECKED_COMPUTER_IDS = new Set(["none", "fake", "docker"]);
 
 // Every computer provider registers its descriptor under its id, so a new one is checked from
 // the pull request that adds it.
@@ -42,7 +42,9 @@ function computerProviderIds() {
   );
   const ids = topLevelKeys(source, /computerProviders[^=]*=\s*\{/);
   // The map and its descriptor files change together; a short read means the map changed shape.
-  const declared = [...source.matchAll(/from "\.\/[\w-]+-computer\.js"/g)].length;
+  const declared = [
+    ...source.matchAll(/from "\.\.\/providers\/computer\/[\w-]+\/[\w-]+-computer\.js"/g),
+  ].length;
   if (ids.length === 0 || ids.length < declared) {
     throw new Error(
       `Read ${ids.length} computer provider ids from packages/adapters but ${declared} are declared; update computerProviderIds in this rule`,
@@ -99,20 +101,13 @@ const VENDORS = [
   "elevenlabs",
   "cartesia",
   "fish[-_ ]?audio",
-  // Infrastructure: secrets, payments, partner programs, monitoring, web search, and the SDKs
-  // computer providers are reached through
+  // Infrastructure: secrets, payments, partner programs, monitoring and web search
   "infisical",
   "stripe",
   "dub",
   "sentry",
   "axiom(?:hq)?",
-  "alicloud",
-  "aliyun",
-  "alibaba",
-  "darabonba",
   "keenable",
-  "boatdev",
-  "insforge",
 ];
 
 const names = [...computerProviderIds(), ...VENDORS].join("|");

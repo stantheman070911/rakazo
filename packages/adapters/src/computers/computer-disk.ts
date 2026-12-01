@@ -2,7 +2,6 @@ import type { AdapterContext, ComputerRef, SandboxProvider } from "@stewie/adapt
 import type { PrismaClient } from "@stewie/db";
 import { getLogger } from "@stewie/logging";
 import { DISK_NOTE_INSTRUCTION } from "./computer-disk.prompt.js";
-import { sandboxKindCapabilities } from "./sandbox/sandbox-kind-capabilities.js";
 
 const MEASURE_TIMEOUT_MS = 5_000;
 /** How full the disk is before the bot is told at the start of a run. */
@@ -22,8 +21,7 @@ export async function measureComputerDisk(
   computer: ComputerRef,
   context: AdapterContext,
 ): Promise<ComputerDisk | undefined> {
-  if (sandboxKindCapabilities(computer.kind).nativeShell || computer.kind === "none")
-    return undefined;
+  if (computer.kind === "none") return undefined;
   let stdout = "";
   let exitCode: number | undefined;
   try {

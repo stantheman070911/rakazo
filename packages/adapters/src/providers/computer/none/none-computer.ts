@@ -6,10 +6,8 @@ export const noneComputer: ComputerProviderDefinition = {
   capabilities: {
     terminal: false,
     inPlaceUpdate: false,
-    nativeShell: false,
     screen: DEFAULT_COMPUTER_SCREEN,
     serverHomeMount: "never",
-    serverOwnsStoredTeamHome: false,
     storedHomeIsBackup: false,
   },
   async create() {

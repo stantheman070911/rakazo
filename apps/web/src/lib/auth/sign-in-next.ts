@@ -1,4 +1,4 @@
-import { BOT_MCP_CONSENT_PATH, COMPUTER_SIGN_IN_CALLBACK_PATH } from "@stewie/contracts";
+import { BOT_MCP_CONSENT_PATH } from "@stewie/contracts";
 import { isBotChatRouteId } from "@stewie/core";
 
 export const MCP_OAUTH_CALLBACK_PATH = "/mcp/oauth/callback";
@@ -42,7 +42,6 @@ export function signInNext(next: string | null): string | null {
     isMcpConsentDestination(next) ||
     next.startsWith(`${MCP_OAUTH_CALLBACK_PATH}?`) ||
     next.startsWith(`${SLACK_INSTALL_CALLBACK_PATH}?`) ||
-    next.startsWith(`${COMPUTER_SIGN_IN_CALLBACK_PATH}?`) ||
     INVITE_PATH.test(next) ||
     (next.startsWith(BOT_CHAT_PREFIX) && isBotChatRouteId(next.slice(BOT_CHAT_PREFIX.length))) ||
     PAGE_REVIEW_PATH.test(next) ||

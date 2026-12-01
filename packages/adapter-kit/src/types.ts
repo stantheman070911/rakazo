@@ -42,17 +42,6 @@ export interface AdapterContext {
 
 export type ToolAsk = (question: ToolQuestion, signal: AbortSignal) => Promise<ToolQuestionAnswer>;
 
-/**
- * A provider machine no stored computer points at: one a start created and has not stored, or a
- * snapshot build's. `provider` is the computer kind it would be stored under, and `machineId`
- * the reference it would be stored as. `homeKey` names the computer it was created for.
- */
-export interface UnreferencedMachine {
-  provider: string;
-  machineId: string;
-  homeKey?: string;
-}
-
 export interface ConnectedConnector {
   id: string;
   connectorId: string;
@@ -301,17 +290,11 @@ export interface SandboxKindCapabilities {
   terminal: boolean;
   /** The computer can be replaced by one on the current image, keeping its files. */
   inPlaceUpdate: boolean;
-  /** Commands run in the host's own shell rather than bash on Linux. */
-  nativeShell: boolean;
   screen: { width: number; height: number };
   /** Whether the computer works in the server's home directory itself rather than a copy. */
-  serverHomeMount: "always" | "optional" | "never";
-  /** Only the server writes a Team Computer's stored home, so the server may edit it directly. */
-  serverOwnsStoredTeamHome: boolean;
+  serverHomeMount: "always" | "never";
   /** The computer works in a copy on a host that outlives it; the stored home only backs it up. */
   storedHomeIsBackup: boolean;
-  /** The provider can read the disk of a stopped sandbox without starting it. */
-  readStoppedFiles?: boolean;
   /** The provider confirms machine size for size-based allowance accounting. */
   sizedUsage?: boolean;
 }
@@ -1188,7 +1171,6 @@ export interface BackgroundJobPayloads {
     ref?: string;
   };
   /** Deletes a provider machine once no stored computer points at it and none may still keep it. */
-  "computer.machine-cleanup": UnreferencedMachine;
   /** Backup for answering one inbound team-chat message, and the end of its routine routing. */
   "team_chat.engage": { externalMessageId: string };
   /** Decide whether a conversation's unanswered team-chat messages need the bot. */
@@ -1233,7 +1215,6 @@ export type SecretCleanupKind =
   | "secret_row"
   | "secret_tables"
   | "messaging_installation"
-  | "deployment_computer_provider"
   | "deployment_model"
   | "purchase_request"
   | "purchase_card"

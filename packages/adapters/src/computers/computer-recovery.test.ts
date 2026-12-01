@@ -147,7 +147,7 @@ async function dockerBoot({
   const { deps, row, root } = await fixture();
   row.kind = kind;
   if (stopped) Object.assign(row, { state: "stopped", providerRef: null });
-  deps.sandbox.provisionKind = async () => "docker";
+  runsAs(deps.sandbox, "docker");
   vi.spyOn(deps.sandbox, "isRunning").mockResolvedValue(false);
   const boot = deps.sandbox.provision.bind(deps.sandbox);
   let booted: string[] | undefined;
@@ -191,7 +191,7 @@ describe("computer recovery preserves live work", () => {
     row.providerRef = null;
     // The computer last ran on a non-mounted kind and now boots in Docker.
     row.kind = "fake";
-    deps.sandbox.provisionKind = async () => "docker";
+    runsAs(deps.sandbox, "docker");
     const home = objectHome(root);
     const hydrate = vi.spyOn(home, "hydrate");
     const provision = vi.spyOn(deps.sandbox, "provision");
@@ -229,7 +229,7 @@ describe("computer recovery preserves live work", () => {
     row.state = "stopped";
     row.providerRef = null;
     // The active provider switches to a mounted kind between choosing and provisioning.
-    deps.sandbox.provisionKind = async () => "fake";
+    runsAs(deps.sandbox, "fake");
     const provisionFake = deps.sandbox.provision.bind(deps.sandbox);
     let mounted: string[] | undefined;
     vi.spyOn(deps.sandbox, "provision").mockImplementation(async (request, ctx) => {
@@ -251,7 +251,7 @@ describe("computer recovery preserves live work", () => {
     expect(destroy).toHaveBeenCalledOnce();
     expect(row.state).toBe("error");
 
-    deps.sandbox.provisionKind = async () => "docker";
+    runsAs(deps.sandbox, "docker");
     await provisionComputer({ ...deps, home }, row.id, context);
     expect(hydrate).toHaveBeenCalledOnce();
     expect(mounted).toEqual(["notes.txt"]);
@@ -279,7 +279,7 @@ describe("computer recovery preserves live work", () => {
     row.kind = "docker";
     vi.spyOn(deps.sandbox, "isRunning").mockResolvedValue(false);
     // A non-mounted kind is chosen for the first reconnect, which fails after the folder is created.
-    deps.sandbox.provisionKind = async () => "fake";
+    runsAs(deps.sandbox, "fake");
     const provisionFake = deps.sandbox.provision.bind(deps.sandbox);
     let mounted: string[] | undefined;
     vi.spyOn(deps.sandbox, "provision")
@@ -296,7 +296,7 @@ describe("computer recovery preserves live work", () => {
       "Local computer unavailable",
     );
     expect(row).toMatchObject({ state: "running", kind: "docker" });
-    deps.sandbox.provisionKind = async () => "docker";
+    runsAs(deps.sandbox, "docker");
     await provisionComputer({ ...deps, home }, row.id, context);
     expect(mounted).toEqual(["notes.txt"]);
   });
@@ -304,7 +304,7 @@ describe("computer recovery preserves live work", () => {
   it("stops a resumed computer that mounts a home it chose not to download", async () => {
     const { deps, row, root, first } = await fixture();
     row.state = "suspended";
-    deps.sandbox.provisionKind = async () => "fake";
+    runsAs(deps.sandbox, "fake");
     const provisionFake = deps.sandbox.provision.bind(deps.sandbox);
     vi.spyOn(deps.sandbox, "provision").mockImplementation(async (request, ctx) => ({
       ...(await provisionFake(request, ctx)),
@@ -328,7 +328,7 @@ describe("computer recovery preserves live work", () => {
     const { deps, row, root } = await fixture();
     row.state = "suspended";
     // The active provider switches while the damaged computer is stopped and started again.
-    deps.sandbox.provisionKind = async () => "fake";
+    runsAs(deps.sandbox, "fake");
     const provisionFake = deps.sandbox.provision.bind(deps.sandbox);
     const provision = vi
       .spyOn(deps.sandbox, "provision")
@@ -838,3 +838,9 @@ describe("computer recovery preserves live work", () => {
     expect(row).toMatchObject({ state: "running", providerRef: recovered.providerRef });
   });
 });
+
+/** The kind this process's provider reports, which decides whether a start mounts the home. */
+function runsAs(sandbox: SandboxProvider, kind: string) {
+  const descriptor = sandbox.describe();
+  vi.spyOn(sandbox, "describe").mockReturnValue({ ...descriptor, id: kind });
+}

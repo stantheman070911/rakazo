@@ -9,63 +9,30 @@ import {
 } from "./sandbox-kind-capabilities.js";
 
 const DEFAULT_SCREEN = { width: 1280, height: 800 };
-const LARGE_SCREEN = { width: 1920, height: 1080 };
 
 type Row = [
   terminal: boolean,
   inPlaceUpdate: boolean,
-  nativeShell: boolean,
   screen: { width: number; height: number },
   serverHomeMount: SandboxKindCapabilities["serverHomeMount"],
-  serverOwnsStoredTeamHome: boolean,
   storedHomeIsBackup: boolean,
-  readStoppedFiles?: true,
-  sizedUsage?: true,
 ];
 
-// What the per-kind id lists in shared code answered before providers declared these themselves,
-// except boxd and railway: those lists had left out their terminal and stored team home.
 const EXPECTED: Record<KnownSandboxKind, Row> = {
-  none: [false, false, false, DEFAULT_SCREEN, "never", false, false],
-  docker: [true, true, false, DEFAULT_SCREEN, "always", false, true],
-  e2b: [true, true, false, DEFAULT_SCREEN, "never", true, false],
-  novita: [true, true, false, DEFAULT_SCREEN, "never", true, false],
-  daytona: [true, true, false, DEFAULT_SCREEN, "never", true, false],
-  createos: [false, true, false, DEFAULT_SCREEN, "never", true, false],
-  boat: [true, true, false, LARGE_SCREEN, "never", true, false, true, true],
-  boxd: [true, true, false, DEFAULT_SCREEN, "never", true, false],
-  instabox: [true, true, false, DEFAULT_SCREEN, "never", true, false, undefined, true],
-  railway: [true, true, false, DEFAULT_SCREEN, "never", true, false],
-  kubernetes: [true, true, false, DEFAULT_SCREEN, "optional", true, false],
-  incus: [true, true, false, DEFAULT_SCREEN, "never", true, false],
-  "local-vm": [true, true, false, DEFAULT_SCREEN, "never", true, false],
-  wuying: [false, false, true, DEFAULT_SCREEN, "never", false, true],
-  fake: [true, true, false, DEFAULT_SCREEN, "never", false, false],
+  none: [false, false, DEFAULT_SCREEN, "never", false],
+  docker: [true, true, DEFAULT_SCREEN, "always", true],
+  fake: [true, true, DEFAULT_SCREEN, "never", false],
 };
-const UNDECLARED: Row = [false, true, false, DEFAULT_SCREEN, "never", false, false];
+const UNDECLARED: Row = [false, true, DEFAULT_SCREEN, "never", false];
 
 function capabilities([
   terminal,
   inPlaceUpdate,
-  nativeShell,
   screen,
   serverHomeMount,
-  serverOwnsStoredTeamHome,
   storedHomeIsBackup,
-  readStoppedFiles,
-  sizedUsage,
 ]: Row): SandboxKindCapabilities {
-  return {
-    terminal,
-    inPlaceUpdate,
-    nativeShell,
-    screen,
-    serverHomeMount,
-    serverOwnsStoredTeamHome,
-    storedHomeIsBackup,
-    ...(readStoppedFiles ? { readStoppedFiles } : {}),
-    ...(sizedUsage ? { sizedUsage } : {}),
-  };
+  return { terminal, inPlaceUpdate, screen, serverHomeMount, storedHomeIsBackup };
 }
 
 describe("sandbox kind capabilities", () => {
@@ -88,9 +55,6 @@ describe("sandbox kind capabilities", () => {
   });
 
   it("lists the kinds with a capability", () => {
-    expect(sandboxKindsWhere((entry) => entry.storedHomeIsBackup).sort()).toEqual([
-      "docker",
-      "wuying",
-    ]);
+    expect(sandboxKindsWhere((entry) => entry.storedHomeIsBackup)).toEqual(["docker"]);
   });
 });

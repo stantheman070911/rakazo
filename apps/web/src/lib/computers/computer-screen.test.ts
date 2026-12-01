@@ -106,18 +106,6 @@ describe("computer screen requests", () => {
   });
 });
 
-describe("embedded frame isolation", () => {
-  it("sandboxes the vendor page without same-origin access and uses frame state probing", () => {
-    vi.stubGlobal("window", { location: { href: "https://app.example/chat" } });
-    const url = embeddableScreenUrl(
-      "embedded-screen://desktop?auth_code=fake-once&desktop_id=ecd-fake",
-    );
-    expect(screenIframeSandbox(url)).toBe("allow-scripts allow-pointer-lock");
-    expect(isProxiedScreenUrl(url)).toBe(true);
-    vi.unstubAllGlobals();
-  });
-});
-
 describe("embeddableScreenUrl", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
@@ -127,17 +115,6 @@ describe("embeddableScreenUrl", () => {
     vi.stubGlobal("window", { location: { href: "http://localhost:5173/" } });
     expect(embeddableScreenUrl("http://127.0.0.1:6080/vnc.html")).toBeNull();
     expect(embeddableScreenUrl("http://localhost:6080/vnc.html")).toBeNull();
-  });
-
-  it("draws an embedded desktop in the page that carries its Web SDK", () => {
-    vi.stubGlobal("window", { location: { href: "http://localhost:5173/chat" } });
-    expect(
-      embeddableScreenUrl(
-        "embedded-screen://desktop?desktop_id=ecd-1&auth_code=once&view_only=true",
-      ),
-    ).toBe(
-      "http://localhost:5173/computer-screen/screen.html#desktop_id=ecd-1&auth_code=once&view_only=true",
-    );
   });
 
   it("serves the screen proxy from the page origin", () => {
@@ -401,18 +378,8 @@ describe("probeScreen", () => {
     );
   });
 
-  it("keeps cookies off non-http screen schemes, including an embedded login URL", async () => {
+  it("keeps cookies off non-http screen schemes", async () => {
     vi.stubGlobal("window", { location: { href: "https://app.example/chat" } });
-    const embeddedScreen = vi.fn(async () => response(200));
-    await probeScreen(
-      "embedded-screen://desktop?desktop_id=ecd-1&auth_code=once",
-      "fallback",
-      embeddedScreen,
-    );
-    expect(embeddedScreen).toHaveBeenCalledWith(
-      "embedded-screen://desktop?desktop_id=ecd-1&auth_code=once",
-      expect.objectContaining({ credentials: "omit" }),
-    );
     const otherScheme = vi.fn(async () => response(200));
     await probeScreen("crypto:screen", "fallback", otherScheme);
     expect(otherScheme).toHaveBeenCalledWith(
@@ -421,8 +388,7 @@ describe("probeScreen", () => {
     );
 
     const page = vi.fn(async () => response(200, "<html>"));
-    const screenPage =
-      "https://app.example/computer-screen/screen.html#desktop_id=ecd-1&auth_code=once";
+    const screenPage = "https://app.example/novnc/session/view/1.x/vnc.html";
     await expect(probeScreen(screenPage, "fallback", page)).resolves.toBeNull();
     expect(page).toHaveBeenCalledWith(
       screenPage,
@@ -496,12 +462,6 @@ describe("probeScreenStatus", () => {
     await probeScreenStatus("https://screen.example/novnc/x", crossOrigin);
     expect(crossOrigin).toHaveBeenCalledWith(
       "https://screen.example/novnc/x",
-      expect.objectContaining({ credentials: "omit" }),
-    );
-    const embeddedScreen = vi.fn(async () => ({ status: 204, type: "basic" }) as Response);
-    await probeScreenStatus("embedded-screen://desktop?auth_code=once", embeddedScreen);
-    expect(embeddedScreen).toHaveBeenCalledWith(
-      "embedded-screen://desktop?auth_code=once",
       expect.objectContaining({ credentials: "omit" }),
     );
   });

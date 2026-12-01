@@ -191,12 +191,6 @@ export function SettingsOverlays({
           section={overlay.section}
           onSectionChange={(section) => setOverlay({ ...overlay, section })}
           billingEnabled={bootstrapMe?.billingEnabled === true}
-          sandboxProvider={bootstrapMe?.sandboxProvider}
-          computerSettingsEnabled={bootstrapMe?.computerSettingsEnabled === true}
-          canConfigureComputers={bootstrapMe?.isAdmin === true}
-          onSandboxProviderChange={(sandboxProvider) =>
-            setBootstrapMe((prev) => (prev ? { ...prev, sandboxProvider } : prev))
-          }
           messagingEnabled={messagingEnabled}
           paymentWalletProvider={bootstrapMe?.paymentWalletProvider ?? null}
           timezone={bootstrapMe?.timezone ?? null}

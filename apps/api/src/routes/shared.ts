@@ -23,7 +23,6 @@ import {
 } from "@stewie/contracts";
 import { chatPreferencesSelect } from "@stewie/db";
 import { isAdmin } from "../auth/admins.js";
-import { effectiveSandboxProvider } from "../computers/computer-provider-config.js";
 import type { RouterDeps } from "../router.js";
 
 export { createAdapterContext as computerContext } from "@stewie/adapter-kit";
@@ -54,8 +53,7 @@ export async function meDto(deps: RouterDeps, actor: Actor): Promise<Me> {
     isAdmin(deps, actor.userId),
     deps.meetings?.visible(actor),
   ]);
-  // Where the deployment runs computers once an admin's choice in Settings applies.
-  const sandboxProvider = effectiveSandboxProvider(setup.settings, deps.env.sandboxProvider);
+  const sandboxProvider = deps.env.sandboxProvider;
   const deploymentLabs = deps.env.deploymentLabs ?? [];
   const labs = resolveLabs(user.labs, deploymentLabs);
   return {
@@ -87,7 +85,6 @@ export async function meDto(deps: RouterDeps, actor: Actor): Promise<Me> {
     ),
     // The deployment's provider: an account's own choice covers only its Team Computers.
     sandboxProvider,
-    computerSettingsEnabled: Boolean(deps.env.computerSettingsEnabled),
     mcpStdioEnabled:
       admin &&
       mcpStdioAvailable({

@@ -1,5 +1,6 @@
 import { randomBytes } from "node:crypto";
-import { mkdir, mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
+import { existsSync } from "node:fs";
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import type {
@@ -183,7 +184,7 @@ describePostgres("account deletion on bot computers (PostgreSQL)", () => {
       scope: "team",
       scopeKey: computerScopeKey({ mode: "team", spaceId, userId }),
       homeKey: computerHomeKey({ mode: "team", spaceId, userId }),
-      kind: "e2b",
+      kind: "fake",
       providerRef,
       state,
     });
@@ -203,7 +204,7 @@ describePostgres("account deletion on bot computers (PostgreSQL)", () => {
           scope: "dedicated",
           scopeKey: `bot:${ids.dedicatedBot}`,
           homeKey: ids.dedicatedBot,
-          kind: "e2b",
+          kind: "fake",
           providerRef: `sb-dedicated-${suffix}`,
         },
       ],
@@ -249,10 +250,11 @@ describePostgres("account deletion on bot computers (PostgreSQL)", () => {
     }
   }
 
-  it("deletes every computer of the account and its own spaces, and only its folders elsewhere", async () => {
-    const legacyKey = legacyTeamHomeKey(ids.sharedSpace);
+  it("deletes every computer of the account and its own spaces, and not the other member's", async () => {
     const legacyStorage = (
-      await system.computer.findUniqueOrThrow({ where: { homeKey: legacyKey } })
+      await system.computer.findUniqueOrThrow({
+        where: { homeKey: legacyTeamHomeKey(ids.sharedSpace) },
+      })
     ).homeStorageId;
 
     await deleteAccount(ids.leaver);
@@ -277,19 +279,11 @@ describePostgres("account deletion on bot computers (PostgreSQL)", () => {
       (await system.bot.findMany({ where: { id: { in: ids.bots } } })).map(({ id }) => id),
     ).toEqual([ids.stayerBot]);
 
-    // The stayer's computer keeps its own work, on any host, and loses the leaver's.
-    expect(await storedFiles(legacyKey)).toEqual(
-      [
-        `.browser-profiles/${teamBrowserProfileName(ids.stayerBot)}/Cookies`,
-        `bots/${ids.stayerBot}/work.txt`,
-        "shared/plan.txt",
-      ].sort(),
-    );
     expect(sandbox.destroyed).not.toContain(`sb-legacy-${suffix}`);
 
     // Nothing of the leaver's homes is left on this host, and the sweep empties the bucket of
     // them: only the stayer's home is still stored.
-    expect(await readdir(path.join(root, "homes"))).toEqual([legacyKey]);
+    expect(existsSync(path.join(root, "homes"))).toBe(false);
     await home.sweep();
     expect(new Set([...storage.objects.keys()].map((key) => key.split("/")[1]))).toEqual(
       new Set([legacyStorage]),
@@ -365,7 +359,7 @@ describePostgres("account deletion on bot computers (PostgreSQL)", () => {
       checkpointAndRecordComputerWorkspace(
         { prisma, sandbox: stale as unknown as SandboxProvider, home },
         legacy,
-        { id: "sb", botId: legacy.homeKey, kind: "e2b", providerRef: "sb" },
+        { id: "sb", botId: legacy.homeKey, kind: "fake", providerRef: "sb" },
         context,
       ),
     );
@@ -457,27 +451,6 @@ describePostgres("account deletion on bot computers (PostgreSQL)", () => {
     await deleteAccount(ids.leaver);
 
     expect(await system.space.findUnique({ where: { id: ids.soloSpace } })).toBeNull();
-  });
-
-  it("fails and retries when the other member's stored home cannot be saved", async () => {
-    const legacyKey = legacyTeamHomeKey(ids.sharedSpace);
-    const put = storage.put.bind(storage);
-    storage.put = async () => {
-      throw new Error("bucket unavailable");
-    };
-    await expect(deleteAccount(ids.leaver)).rejects.toThrow("bucket unavailable");
-    storage.put = put;
-    expect(await storedFiles(legacyKey)).toContain(`bots/${ids.leaverBot}/old.txt`);
-
-    await deleteAccount(ids.leaver);
-
-    expect(await storedFiles(legacyKey)).toEqual(
-      [
-        `.browser-profiles/${teamBrowserProfileName(ids.stayerBot)}/Cookies`,
-        `bots/${ids.stayerBot}/work.txt`,
-        "shared/plan.txt",
-      ].sort(),
-    );
   });
 });
 

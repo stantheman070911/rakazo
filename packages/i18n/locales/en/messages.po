@@ -718,14 +718,6 @@ msgstr "About you"
 msgid "Accept"
 msgstr "Accept"
 
-#: apps/web/src/components/computers/ComputerProviderSettings.tsx
-msgid "Access key ID"
-msgstr "Access key ID"
-
-#: apps/web/src/components/computers/ComputerProviderSettings.tsx
-msgid "Access key secret"
-msgstr "Access key secret"
-
 #: apps/web/src/pages/integrations/McpServerForm.tsx
 msgid "Access token (optional)"
 msgstr "Access token (optional)"
@@ -1229,7 +1221,6 @@ msgstr "Anyone with the link"
 msgid "Anything using this key stops working."
 msgstr "Anything using this key stops working."
 
-#: apps/web/src/components/computers/ComputerProviderSettings.tsx
 #: apps/web/src/components/messages/SecretAskCard.tsx
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
 #: apps/web/src/components/vault/kinds.tsx
@@ -1254,14 +1245,6 @@ msgstr "API key header"
 #: apps/web/src/pages/shell/bots/agent-import-plan.tsx
 msgid "API keys"
 msgstr "API keys"
-
-#: apps/web/src/components/computers/ComputerProviderSettings.tsx
-msgid "API token"
-msgstr "API token"
-
-#: apps/web/src/components/computers/ComputerProviderSettings.tsx
-msgid "API URL"
-msgstr "API URL"
 
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
 msgid "Appearance"
@@ -2883,10 +2866,6 @@ msgstr "Could not load calendar"
 msgid "Could not load computer hours"
 msgstr "Could not load computer hours"
 
-#: apps/web/src/components/computers/ComputerProviderSettings.tsx
-msgid "Could not load computer settings"
-msgstr "Could not load computer settings"
-
 #: apps/web/src/components/vault/VaultSettings.tsx
 msgid "Could not load credentials."
 msgstr "Could not load credentials."
@@ -3129,10 +3108,6 @@ msgstr "Could not save {0}"
 msgid "Could not save Auto Review"
 msgstr "Could not save Auto Review"
 
-#: apps/web/src/components/computers/ComputerProviderSettings.tsx
-msgid "Could not save computer settings"
-msgstr "Could not save computer settings"
-
 #: apps/web/src/pages/space/GroupPanel.tsx
 msgid "Could not save group"
 msgstr "Could not save group"
@@ -3224,10 +3199,6 @@ msgstr "Could not sign in"
 #: apps/web/src/pages/integrations/McpServersOverlay.tsx
 msgid "Could not start OAuth"
 msgstr "Could not start OAuth"
-
-#: apps/web/src/components/computers/ComputerProviderSettings.tsx
-msgid "Could not start signing in"
-msgstr "Could not start signing in"
 
 #: apps/web/src/components/teach/TeachComputerOverlay.tsx
 msgid "Could not start teaching"
@@ -3544,7 +3515,6 @@ msgstr "Decline"
 msgid "Declined"
 msgstr "Declined"
 
-#: apps/web/src/components/computers/ComputerProviderSettings.tsx
 #: apps/web/src/pages/model-settings/deployment-model-settings.tsx
 #: apps/web/src/pages/model-settings/ModelRoleSettings.tsx
 #: apps/web/src/pages/model-settings/role-model-picker.tsx
@@ -3712,10 +3682,6 @@ msgstr "Description"
 #: packages/i18n/src/plugin-catalog.ts
 msgid "Design"
 msgstr "Design"
-
-#: apps/web/src/components/computers/ComputerProviderSettings.tsx
-msgid "Desktop ID"
-msgstr "Desktop ID"
 
 #: apps/web/src/pages/routines/RoutineRunHistory.tsx
 #: apps/web/src/pages/shell/composer/composer-error.tsx
@@ -4002,10 +3968,6 @@ msgstr "Enabled models"
 msgid "Enabled routine \"{name}\""
 msgstr "Enabled routine \"{name}\""
 
-#: apps/web/src/components/computers/ComputerProviderSettings.tsx
-msgid "End user ID"
-msgstr "End user ID"
-
 #: apps/web/src/pages/routines/RoutineEditor.tsx
 msgid "Ends"
 msgstr "Ends"
@@ -4049,10 +4011,6 @@ msgstr "Enter each site as an HTTPS address a login can be saved for."
 #: apps/web/src/components/models/SubscriptionSignInSteps.tsx
 msgid "Enter this code at {host}"
 msgstr "Enter this code at {host}"
-
-#: apps/web/src/components/computers/ComputerProviderSettings.tsx
-msgid "Environment ID"
-msgstr "Environment ID"
 
 #: apps/web/src/pages/integrations/McpServerForm.tsx
 msgid "Environment variables"
@@ -4372,14 +4330,6 @@ msgstr "Full name"
 #: apps/web/src/pages/onboarding/model-step.tsx
 msgid "Gateway ID"
 msgstr "Gateway ID"
-
-#: apps/web/src/components/computers/ComputerProviderSettings.tsx
-msgid "Gateway token"
-msgstr "Gateway token"
-
-#: apps/web/src/components/computers/ComputerProviderSettings.tsx
-msgid "Gateway URL"
-msgstr "Gateway URL"
 
 #: apps/web/src/pages/settings/settings-nav.ts
 #: apps/web/src/pages/settings/SettingsOverlay.tsx
@@ -5624,10 +5574,6 @@ msgstr "Mute"
 msgid "Muted"
 msgstr "Muted"
 
-#: apps/web/src/components/computers/ComputerProviderSettings.tsx
-msgid "My computers"
-msgstr "My computers"
-
 #: apps/web/src/components/spaces/CreateOrganizationDialog.tsx
 #: apps/web/src/components/teach/SkillDraftCard.tsx
 #: apps/web/src/components/vault/VaultItemEditor.tsx
@@ -5755,10 +5701,6 @@ msgstr "New bot"
 #: apps/web/src/components/vault/VaultSettings.tsx
 msgid "New card"
 msgstr "New card"
-
-#: apps/web/src/components/computers/ComputerProviderSettings.tsx
-msgid "New computers run on"
-msgstr "New computers run on"
 
 #: apps/web/src/components/vault/VaultSettings.tsx
 msgid "New contact"
@@ -6238,10 +6180,6 @@ msgstr "Open call"
 msgid "Open chat with {0}"
 msgstr "Open chat with {0}"
 
-#: apps/web/src/components/computers/ComputersUnavailableHint.tsx
-msgid "Open computer settings"
-msgstr "Open computer settings"
-
 #: apps/web/src/components/messages/markdown-link-prompt.tsx
 msgid "Open external link?"
 msgstr "Open external link?"
@@ -6312,7 +6250,6 @@ msgstr "Options for {app}"
 msgid "Or paste an API key"
 msgstr "Or paste an API key"
 
-#: apps/web/src/components/computers/ComputerProviderSettings.tsx
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
 #: apps/web/src/components/integrations/skills-dialog.tsx
 #: apps/web/src/pages/integrations/McpServersOverlay.tsx
@@ -6957,7 +6894,6 @@ msgstr "Refresh view"
 msgid "Refreshing…"
 msgstr "Refreshing…"
 
-#: apps/web/src/components/computers/ComputerProviderSettings.tsx
 #: apps/web/src/pages/model-settings/connection-controls.tsx
 #: apps/web/src/pages/onboarding/model-step.tsx
 msgid "Region"
@@ -7371,10 +7307,6 @@ msgstr "Revoke session"
 msgid "Revoked"
 msgstr "Revoked"
 
-#: apps/web/src/components/computers/ComputerProviderSettings.tsx
-msgid "Root filesystem"
-msgstr "Root filesystem"
-
 #: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
 msgid "Rotate key"
 msgstr "Rotate key"
@@ -7483,7 +7415,6 @@ msgstr "Saturday"
 
 #: apps/web/src/components/account/PasskeySettings.tsx
 #: apps/web/src/components/billing/SpendingLimitSettings.tsx
-#: apps/web/src/components/computers/ComputerProviderSettings.tsx
 #: apps/web/src/components/messages/SecretAskCard.tsx
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
 #: apps/web/src/components/teach/SkillDraftCard.tsx
@@ -7523,7 +7454,6 @@ msgstr "Save session"
 msgid "Save to Vault"
 msgstr "Save to Vault"
 
-#: apps/web/src/components/computers/ComputerProviderSettings.tsx
 #: apps/web/src/components/messages/SecretAskCard.tsx
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
 #: apps/web/src/components/teach/SkillDraftCard.tsx
@@ -7861,7 +7791,6 @@ msgstr "Setup complete"
 msgid "Setup help"
 msgstr "Setup help"
 
-#: apps/web/src/components/computers/ComputerProviderSettings.tsx
 #: apps/web/src/pages/shell/bots/avatar-studio-popover.tsx
 msgid "Shape"
 msgstr "Shape"
@@ -7999,16 +7928,6 @@ msgstr "Sign in again"
 #: apps/web/src/components/models/SubscriptionSignInSteps.tsx
 msgid "Sign in at {host}"
 msgstr "Sign in at {host}"
-
-#. placeholder {0}: descriptor.displayName
-#: apps/web/src/components/computers/ComputerProviderSettings.tsx
-msgid "Sign in to {0}"
-msgstr "Sign in to {0}"
-
-#. placeholder {0}: descriptor.displayName
-#: apps/web/src/components/computers/ComputerProviderSettings.tsx
-msgid "Sign in to {0} again"
-msgstr "Sign in to {0} again"
 
 #: apps/web/src/pages/auth/Auth.tsx
 msgid "Sign in to Stewie"
@@ -8470,10 +8389,6 @@ msgstr "Table"
 msgid "Take control"
 msgstr "Take control"
 
-#: apps/web/src/components/computers/ComputerProviderSettings.tsx
-msgid "Target"
-msgstr "Target"
-
 #: apps/web/src/components/teach/TeachComputerOverlay.tsx
 msgid "Teach a task"
 msgstr "Teach a task"
@@ -8494,10 +8409,6 @@ msgstr "Team Computer"
 #: apps/web/src/pages/routines/RoutineList.tsx
 msgid "Teams message"
 msgstr "Teams message"
-
-#: apps/web/src/components/computers/ComputerProviderSettings.tsx
-msgid "Template"
-msgstr "Template"
 
 #: apps/web/src/components/integrations/skills-dialog.tsx
 #: apps/web/src/pages/plugins/PluginsOverlay.tsx

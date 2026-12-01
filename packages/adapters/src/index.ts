@@ -44,17 +44,12 @@ export * from "./computers/computer-lifecycle.js";
 export type {
   ComputerProviderDefinition,
   SandboxProviderOptions,
-  SettingsComputerProvider,
 } from "./computers/computer-provider-descriptor.js";
-export * from "./computers/computer-provider-registry.js";
 export * from "./computers/computer-update.js";
 export * from "./computers/computer-wake.js";
 export * from "./computers/computer-workspace.js";
-export * from "./computers/machine-cleanup.js";
 export * from "./computers/sandbox/agent-environment.js";
 export { formatAgentEnvironmentInstruction } from "./computers/sandbox/agent-environment.prompt.js";
-export * from "./computers/sandbox/configured-sandbox.js";
-export * from "./computers/sandbox/run-sandbox.js";
 export * from "./computers/sandbox/sandbox-allowance.js";
 export * from "./computers/sandbox/sandbox-errors.js";
 export * from "./computers/sandbox/sandbox-factory.js";
@@ -66,7 +61,6 @@ export * from "./computers/screens/computer-screens.js";
 export * from "./computers/screens/computer-support.js";
 export { teamWorkspaceInstruction } from "./computers/screens/computer-support.prompt.js";
 export * from "./computers/screens/computer-tools.js";
-export * from "./computers/sign-in/computer-sign-in.js";
 export * from "./email/email-emulator.js";
 export * from "./email/email-provider.js";
 export * from "./email/inbound-email.js";
@@ -159,16 +153,9 @@ export * from "./payments/purchase-service.js";
 export * from "./providers/billing/stripe/stripe-billing.js";
 export * from "./providers/cloud-agent/cursor/cursor-cloud-agent.js";
 export { T3CodeConnections } from "./providers/cloud-agent/t3code/t3code-connections.js";
-export * from "./providers/computer/createos/createos-sandbox.js";
 export * from "./providers/computer/docker/docker-sandbox.js";
-export * from "./providers/computer/e2b/e2b-sandbox.js";
 export * from "./providers/computer/fake/fake-sandbox.js";
-export * from "./providers/computer/incus/incus-sandbox.js";
-export * from "./providers/computer/kubernetes/kubernetes-sandbox.js";
 export * from "./providers/computer/none/none-sandbox.js";
-export * from "./providers/computer/novita/novita-sandbox.js";
-export * from "./providers/computer/novita/novita-template.js";
-export * from "./providers/computer/railway/railway-sandbox.js";
 export * from "./providers/decision/typesafe/jev-auto-review.js";
 export * from "./providers/email/resend/resend-email.js";
 export * from "./providers/email/smtp/smtp-email.js";

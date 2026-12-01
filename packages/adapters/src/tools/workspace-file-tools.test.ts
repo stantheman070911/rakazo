@@ -381,7 +381,6 @@ describe("readFileFromTool images", () => {
       sandbox,
       workspace,
       { path: "shots/page.png" },
-      undefined,
       true,
     )) as AgentToolExecutionResult;
     expect(maxBytesSeen).toEqual([TOOL_IMAGE_MAX_BYTES]);
@@ -403,7 +402,6 @@ describe("readFileFromTool images", () => {
       sandbox,
       workspace,
       { path: "download" },
-      undefined,
       true,
     )) as AgentToolExecutionResult;
     expect(result.details).toMatchObject({ mimeType: "image/png", width: 400, height: 300 });
@@ -428,7 +426,6 @@ describe("readFileFromTool images", () => {
       sandbox,
       workspace,
       { path: "download.bin" },
-      undefined,
       true,
     )) as AgentToolExecutionResult;
     expect(result.details).toMatchObject({ mimeType: "image/jpeg", width: 8, height: 8 });
@@ -445,9 +442,9 @@ describe("readFileFromTool images", () => {
 
   it("refuses an image over the image limit", async () => {
     const { sandbox, workspace } = fileWorkspace(new Uint8Array(TOOL_IMAGE_MAX_BYTES + 1));
-    await expect(
-      readFileFromTool(sandbox, workspace, { path: "huge.jpg" }, undefined, true),
-    ).resolves.toEqual({ error: "image is over 10 MB", path: "huge.jpg" });
+    await expect(readFileFromTool(sandbox, workspace, { path: "huge.jpg" }, true)).resolves.toEqual(
+      { error: "image is over 10 MB", path: "huge.jpg" },
+    );
   });
 
   it("still sends other binary files to open_path", async () => {
@@ -456,7 +453,6 @@ describe("readFileFromTool images", () => {
       sandbox,
       workspace,
       { path: "data.bin" },
-      undefined,
       true,
     )) as ReadFileResult;
     expect(maxBytesSeen).toEqual([TOOL_IMAGE_MAX_BYTES]);

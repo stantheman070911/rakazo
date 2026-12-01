@@ -6,7 +6,7 @@
 #     -f infra/compose/docker-compose.prod.docker.yml \
 #     up -d --build --wait --pull never
 #
-# The base file alone keeps the remote-provider (E2B) topology. Adding this file
+# The base file alone runs without bot computers. Adding this file
 # flips the default SANDBOX_PROVIDER to docker and adds the in-stack supervisor,
 # matching docker-compose.images.yml. List both files in STEWIE_COMPOSE_FILE so
 # the backup and deploy scripts use the same stack.

@@ -3,14 +3,13 @@
 Stewie keeps the agent runtime and the computer runtime separate:
 
 ```text
-chat/API -> one Pi agent session -> Stewie computer tools -> SandboxProvider -> E2B / Daytona / Boat
-                                                   |-> Docker
+chat/API -> one Pi agent session -> Stewie computer tools -> SandboxProvider -> Docker
                                                    |-> fake
 
 SandboxProvider workspace <-> AgentHomeStore <-> Stewie-owned DATA_DIR
 ```
 
-Pi runs in the Stewie API/worker process. It is not installed in, or executed by, E2B. The built-in tools are ordinary Pi tools, not Claude- or MCP-specific tools, so any model exposed through Pi can call them. Screen operation still requires a model that can accept image tool results and reason about screenshots.
+Pi runs in the Stewie API/worker process. It is not installed in, or executed by, the computer. The built-in tools are ordinary Pi tools, not Claude- or MCP-specific tools, so any model exposed through Pi can call them. Screen operation still requires a model that can accept image tool results and reason about screenshots.
 
 ## Computer-use model
 
@@ -43,9 +42,9 @@ Each active Team bot gets its own X display and Chrome process, with a persisten
 
 Every screen read and screen tool call first checks that the bot's Chrome answers DevTools within two seconds. A Chrome that is running but stops answering three times in a row is hung: it is killed and started again on the same profile, and `computer.browser_restarted` is logged. This happens at most once per screen in ten minutes; a Chrome that hangs again inside that window fails the screen (`computer.screen_not_ready`) instead of restarting in a loop. A page that hangs only its own tab is left to Chrome's own unresponsive-page prompt.
 
-Docker, E2B, Daytona, and Boat use the same Linux desktop lifecycle commands. Remote adapters share allocation, observation, actions, and control handling; provider code supplies command execution, persistent workspace paths, and screen URLs. Boat exposes the shared runtime through protected ports from its `hostPort` API instead of its default desktop API. View and control use separate revocable websocket capabilities; teardown disconnects clients before a display slot is reused. A failed teardown keeps the slot reserved for retry.
+Docker computers run the shared Linux desktop lifecycle commands; the provider supplies command execution, persistent workspace paths, and screen URLs. View and control use separate revocable websocket capabilities; teardown disconnects clients before a display slot is reused. A failed teardown keeps the slot reserved for retry.
 
-Desktop stacks start lazily when a bot uses graphical tools. There is no configured desktop cap by default; a computer can host 100 or more bot profiles, and simultaneous desktops are bounded by its RAM, CPU, process capacity, and available local debugger ports. Docker operators can set a positive `SANDBOX_TEAM_SCREEN_LIMIT` to cap active desktops (`0` leaves it unset). Requests beyond an explicit limit fail with the message "All N Team Computer screens are in use (SANDBOX_TEAM_SCREEN_LIMIT)", where N is the limit: the screen endpoint answers HTTP 409 (`CONFLICT`), and a screen tool call returns the message as its error. Shell and file tools remain available. All desktops share one token-protected screen gateway, so adding desktops does not require publishing more ports. Each view/control capability targets a unique local Unix socket; recycling a display cannot redirect an old connection to its next bot. Inactive bots do not each run Chrome. Closing a viewer leaves the desktop intact. On Docker and on the Linux desktops of Boat, E2B, Daytona, and Railway computers, successful run completion revokes the run's control but retains that bot's screen and browser for the next run, keeping the existing view open and its signed-in sessions. On a Docker Team Computer a retained screen is closed after 30 minutes idle. A run's release starts that time, a screen that only a preview opened is idle from the moment it opens, and releasing control starts it again. A run that takes the screen back cancels the timeout, and a screen that someone controls is kept. Closing keeps the browser profile: the next screen request starts Chromium again, which takes a few seconds and restores its last session. A viewer left open on that screen shows a connection error, and Retry opens it again. If a configured Team screen limit is reached, the oldest idle, uncontrolled screen may be torn down for a new bot, including a screen that only a preview opened. Failed or canceled runs and explicit computer deletion still tear down their screens. CreateOS screens are released as before. Whole-computer idle shutdown stops remaining processes while preserving the workspace. Persistent profiles consume disk but do not require a running Chrome process.
+Desktop stacks start lazily when a bot uses graphical tools. There is no configured desktop cap by default; a computer can host 100 or more bot profiles, and simultaneous desktops are bounded by its RAM, CPU, process capacity, and available local debugger ports. Docker operators can set a positive `SANDBOX_TEAM_SCREEN_LIMIT` to cap active desktops (`0` leaves it unset). Requests beyond an explicit limit fail with the message "All N Team Computer screens are in use (SANDBOX_TEAM_SCREEN_LIMIT)", where N is the limit: the screen endpoint answers HTTP 409 (`CONFLICT`), and a screen tool call returns the message as its error. Shell and file tools remain available. All desktops share one token-protected screen gateway, so adding desktops does not require publishing more ports. Each view/control capability targets a unique local Unix socket; recycling a display cannot redirect an old connection to its next bot. Inactive bots do not each run Chrome. Closing a viewer leaves the desktop intact. On Docker, successful run completion revokes the run's control but retains that bot's screen and browser for the next run, keeping the existing view open and its signed-in sessions. On a Docker Team Computer a retained screen is closed after 30 minutes idle. A run's release starts that time, a screen that only a preview opened is idle from the moment it opens, and releasing control starts it again. A run that takes the screen back cancels the timeout, and a screen that someone controls is kept. Closing keeps the browser profile: the next screen request starts Chromium again, which takes a few seconds and restores its last session. A viewer left open on that screen shows a connection error, and Retry opens it again. If a configured Team screen limit is reached, the oldest idle, uncontrolled screen may be torn down for a new bot, including a screen that only a preview opened. Failed or canceled runs and explicit computer deletion still tear down their screens. Whole-computer idle shutdown stops remaining processes while preserving the workspace. Persistent profiles consume disk but do not require a running Chrome process.
 
 `SandboxProvider` is the provider boundary. A backend must implement:
 
@@ -54,7 +53,7 @@ Desktop stacks start lazily when a bot uses graphical tools. There is no configu
 - execution: commands inside the machine;
 - files: list/read/write plus complete workspace import/export.
 
-On supported graphical computers the model gets `browser_navigate`, `browser_snapshot`, and `browser_act` for page text and element refs. The default `computer` browser provider drives the visible Chromium tab through the sandbox's optional `pageBrowser` contract. Docker implements that contract through the same managed-screen and lease checks as desktop controls; update the computer image to install the helper. Boat implements it on the bot's own screen: its saved base snapshot carries agent-browser, and each boot writes the helper from the API's own copy, so a computer always runs the helper its API was released with. instabox computers install agent-browser and the helper the same way each time they start. Other providers keep their existing desktop tools until they implement the contract. No hosted browser service or API key is required.
+On supported graphical computers the model gets `browser_navigate`, `browser_snapshot`, and `browser_act` for page text and element refs. The default `computer` browser provider drives the visible Chromium tab through the sandbox's optional `pageBrowser` contract. Docker implements that contract through the same managed-screen and lease checks as desktop controls; update the computer image to install the helper. No hosted browser service or API key is required.
 
 The computer container is the security boundary. Team bots share the OS user, workspace, browser profiles, and shell/X11 access; screen leases coordinate tool calls, not mutually untrusted processes inside that computer. CDP binds only to the container's loopback interface and is not published as a host port. Use separate computers when workloads require isolation.
 
@@ -78,9 +77,9 @@ The web and desktop computer view opens a terminal and a file browser from a doc
 - Without control (for example after it was released or expired), an "Open shell" button takes control again and switches to the shell.
 - A user holding control also gets a Shell tab with an interactive shell. It starts on first use, stays connected across tab switches, and reconnects to a fresh shell if the connection drops. `computer.terminalUrl` starts a small PTY server in the computer beside the screen gateway.
   - It is bound to the display's control token and reached through the same sealed capability and gateway as the control screen. Later sessions under the same lease (another tab, a reopened window) join that server with their own shell, so open shells keep running.
-  - It runs as the computer's workspace user (never root), with the same environment as the bot's `shell` tool. Docker execs inherit the container's non-root user; E2B, Daytona, and Boat use the same command runner as `shell`. When the computer runs as a host uid without a passwd entry (Docker on macOS), the terminal names it `stewie` through nss_wrapper for its own session, so prompts and `whoami` work; `/etc/passwd` stays unchanged.
+  - It runs as the computer's workspace user (never root), with the same environment as the bot's `shell` tool. Docker execs inherit the container's non-root user. When the computer runs as a host uid without a passwd entry (Docker on macOS), the terminal names it `stewie` through nss_wrapper for its own session, so prompts and `whoami` work; `/etc/passwd` stays unchanged.
   - Releasing control, expiry, or screen teardown stops it, disconnects every shell, and removes its session files.
-- Providers opt in through `SandboxProvider.connectTerminal`. Docker, E2B, Daytona, and Boat support it. Host (`desktop`) computers never expose a browser shell; other computers without it show only Activity.
+- Providers opt in through `SandboxProvider.connectTerminal`. Docker supports it; computers without it show only Activity.
 - The fake provider serves an emulated shell from a loopback websocket gateway that speaks the same frame protocol. Tests can then drive the browser terminal through the sealed capability and web proxy without exposing a host shell.
 
 **Files**
@@ -94,31 +93,17 @@ The web and desktop computer view opens a terminal and a file browser from a doc
 
 The web service logs `screen.proxy.target_rejected`, `screen.proxy.http_failed`, `screen.proxy.http_upstream_response`, `screen.proxy.websocket_handshake_failed`, `screen.proxy.websocket_error`, `screen.proxy.websocket_upgraded`, `screen.proxy.websocket_closed`, and revocation events. Each event includes a random `screen.connection_id` and a view/control policy. WebSocket close events include whether the upstream handshake completed, its duration, and the side that initiated the close (`client`, `upstream`, or `revoked`). Logs omit capability URLs, socket tokens, provider hostnames, cookies, and request headers.
 
-The web and Electron screen frame is sandboxed, so the app cannot look inside it. Before framing a proxied page the app fetches it once and shows a fixed, localized reason for a proxy refusal (for example "The screen did not respond.") in place of the screen. The proxy rewrites every noVNC page with a small reporter that posts `loading` as soon as the page runs and then `connecting`, `connected`, `failed` (whose status text is never displayed) or `disconnected` to the app; Stewie's own `embed.html` sets the same noVNC classes so Docker computers report too. A `failed` report, or nothing past `loading` within 15 seconds, shows the error and Retry instead of a blank frame. The mobile app follows the same screen reports and offers Retry on connection failure. A frame that stays silent means the document never executed in that browser; one that stops at `loading` means noVNC's modules never finished evaluating; a `failed` report means the page ran and noVNC could not connect.
+The web screen frame is sandboxed, so the app cannot look inside it. Before framing a proxied page the app fetches it once and shows a fixed, localized reason for a proxy refusal (for example "The screen did not respond.") in place of the screen. The proxy rewrites every noVNC page with a small reporter that posts `loading` as soon as the page runs and then `connecting`, `connected`, `failed` (whose status text is never displayed) or `disconnected` to the app; Stewie's own `embed.html` sets the same noVNC classes so Docker computers report too. A `failed` report, or nothing past `loading` within 15 seconds, shows the error and Retry instead of a blank frame. A frame that stays silent means the document never executed in that browser; one that stops at `loading` means noVNC's modules never finished evaluating; a `failed` report means the page ran and noVNC could not connect.
 
 The shim also removes `VideoDecoder` from the page. noVNC releases before 1.7 probe WebCodecs H.264 support with a top-level `await`, and on some Android devices `VideoDecoder.flush()` never returns, which leaves the page on `noVNC_loading` with no error. Screens never use H.264. Every proxied screen response is sent with `Cache-Control: no-transform`, so a CDN in front of the web service does not inject scripts into or minify the page.
 
 When the screen shows a connection error, check whether `computer.screenUrl` succeeded in the API logs, then inspect web-service `screen.proxy.*` events around the same time. On `screen.proxy.target_rejected`, read `reason`: `invalid_path` is not a session path (API not contacted); `authority_rejected` is a non-OK API response (expired, revoked, or an API error); `invalid_authority_response` is an OK response with an invalid or malformed target body; `authority_unavailable` is a request, connectivity, or timeout failure. An upstream error or non-101 handshake points to the provider screen gateway. An upgraded connection that closes quickly points to a transport drop after the handshake. If the API issued a URL but no web-service event appears, inspect the browser Network panel and its WebSocket request. Do not paste the full capability URL into an issue or log.
 
-## E2B backend
-
-The E2B adapter uses `@e2b/desktop` and the Novita adapter uses `novita-sandbox` for machine lifecycle, shell commands, files, and port URLs. Every bot desktop uses the shared Linux runtime, including the first bot. Its X display, screenshots, input, and view/control transports follow the same lifecycle as the other managed providers.
-
-## Daytona backend
-
-The Daytona adapter uses `@daytona/sdk` for lifecycle, commands, and files. It creates sandboxes from `DAYTONA_SNAPSHOT` when set, with Daytona's auto-stop and auto-delete turned off, so Stewie's idle timer decides when a computer stops and a leaked sandbox bills until it is removed. Waking a sandbox Daytona has archived copies its disk back first, so start allows up to 10 minutes. Bot commands run through Daytona's process API and return their output when they finish rather than streaming it. The shared Linux runtime installs the desktop if the snapshot lacks it, which makes the first start slower, and serves each bot's screen through a signed Daytona preview URL that expires after an hour and is revoked on stop.
-
-## Boat backend
-
-The Boat adapter uses Boat's official TypeScript SDK for lifecycle, command, and file operations. It creates and resumes sandboxes with `noEnv: true`, as required when a third party supplies the API key, and keeps a two-hour TTL refreshed while the computer is active. The shared runtime creates each bot's display and noVNC transports, exposed through protected Boat port hosting. Stewie's encrypted screen capability proxy binds the view/control policy and keeps the provider credentials out of browser-visible URLs. Observations and actions target the assigned bot display.
-
-Boat stop archives the machine and resume reconnects the same opaque sandbox id. Each bot’s Chrome profile lives under the portable workspace and is included in checkpoint/export. Boat states the API cannot recover from (deleted, cancelled, snapshot data expired, or an `error` that recover cannot fix) are reported as gone, so the computer is replaced and restored from its last checkpoint.
-
 ## Persistence
 
 The database stores the provider kind and opaque `providerRef`. That reference is an acceleration path, not durable data. It is passed back only to the same provider kind. A missing machine or a provider-kind change creates a replacement and restores its workspace through the provider-neutral contract.
 
-The portable computer workspace is the durable boundary. E2B uses `/home/user/stewie-home`; Docker and local providers expose the equivalent home. Browser profiles are rooted under `.browser-profiles` in that workspace on E2B. Stewie checkpoints transferred workspaces into `AgentHomeStore` at run completion or failure, before explicit stop, and before idle suspension. Docker mounts the Stewie-owned home directly and only advances its revision marker at those boundaries. New or replacement machines import the latest stored workspace before use.
+The portable computer workspace is the durable boundary. Browser profiles are rooted under `.browser-profiles` in that workspace. Stewie checkpoints transferred workspaces into `AgentHomeStore` at run completion or failure, before explicit stop, and before idle suspension. Docker mounts the Stewie-owned home directly and only advances its revision marker at those boundaries. New or replacement machines import the latest stored workspace before use.
 
 `LocalAgentHomeStore` keeps the latest workspace under `DATA_DIR/homes/<computer-home-key>` and checkpoint metadata separately under `DATA_DIR/home-revisions`. Replacements are staged before the current copy is swapped, and checkpoints are serialized per computer. This implementation is latest-only rather than an immutable revision archive. Deployments using it must put `DATA_DIR` on a Stewie-owned persistent volume, encrypt that volume at rest, and include it in off-host backups.
 
@@ -134,18 +119,9 @@ Docker computers include `uv` for rootless Python CLI installs. Run `uv tool ins
 
 The [agent verification guide](agent-verification.md) also describes a deterministic
 contacts-export replay through real Pi, with either a stateful fake computer or
-real Docker Chromium. It requires no inference and complements the vision
-acceptance test below.
+real Docker Chromium. It requires no inference.
 
-Offline tests cover tool-result images, action parsing, provider conformance (including the page-browser adapter and computer_act fallback), workspace checkpoint/restore, provider SDK translation, lifecycle integration, and the real Boat adapter against an in-memory Boat API. They never call a model or live sandbox.
-
-The explicit acceptance test requires Docker (for temporary Postgres), `E2B_API_KEY`, `OPENROUTER_API_KEY`, and a vision-capable OpenRouter model id:
-
-```bash
-COMPUTER_E2E_MODEL=<vision-capable-openrouter-model-id> pnpm test:computer --sandbox e2b
-```
-
-It starts the full API, provisions a real E2B desktop, serves a deterministic page inside the sandbox, and asks a real model to observe and click a button. The button creates a server-side marker; the test then requires the model to use terminal and file tools and verifies both the marker and recorded tool calls. Finally, it destroys the provider machine, boots a replacement through the stale provider reference, and verifies that the external checkpoint restored the model-created file. The command is opt-in and is not run by `pnpm test` or CI unless invoked explicitly.
+Offline tests cover tool-result images, action parsing, provider conformance (including the page-browser adapter and computer_act fallback), workspace checkpoint/restore, provider SDK translation, lifecycle integration, and lifecycle against the fake provider. They never call a model or live sandbox.
 
 ### Docker desktop lifecycle regression
 
@@ -156,8 +132,8 @@ Build the computer image, then run `VERIFY_DOCKER_TEAM_SCREENS=1 pnpm exec vites
 Update and recovery run as durable background jobs. A computer-wide reservation
 excludes new execution leases, stop, takeover, idle suspension, and computer-mode
 changes while the operation saves and replaces the workspace. Progress is stored
-separately from the computer's provisioning fence. Web and Electron show a dialog
-or compact background pill; mobile uses a native sheet. Reopening the app restores
+separately from the computer's provisioning fence. The web app shows a dialog
+or compact background pill. Reopening the app restores
 active operations and failures from the API.
 
 Update explicitly rebuilds with the configured provider/image; `canUpdate` means

@@ -13,7 +13,6 @@ import {
   Sun,
   Users,
 } from "lucide-react";
-import { computersAreUnavailable } from "../../lib/computers/computer-sandbox";
 import type { AppearancePreference } from "../../lib/preferences/ui-appearance";
 import { getUiAppearancePreference, setUiAppearance } from "../../lib/preferences/ui-appearance";
 import { useSettingsNavItems } from "../settings/settings-nav";
@@ -44,7 +43,7 @@ export function usePaletteActions({
   const settingsNavItems = useSettingsNavItems({
     messaging: messagingEnabled,
     wallet: Boolean(me?.paymentWalletProvider),
-    computer: me?.computerSettingsEnabled === true && computersAreUnavailable(me?.sandboxProvider),
+    computer: false,
     billing: me?.billingEnabled === true,
     labs: Boolean(me?.labsAvailable.length),
   });

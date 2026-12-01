@@ -27,7 +27,6 @@ import {
 } from "../../computers/computer-lifecycle.js";
 import { resolveComputerRunModel } from "../../computers/computer-model-settings.js";
 import { checkpointRunComputerWorkspace } from "../../computers/computer-workspace.js";
-import { sandboxKindCapabilities } from "../../computers/sandbox/sandbox-kind-capabilities.js";
 import { teamWorkspaceInstruction } from "../../computers/screens/computer-support.prompt.js";
 import type { RunMediaSources } from "../../media/media-sources.js";
 import { approvedModelCreditOffering } from "../../model-credits/offerings.js";
@@ -88,7 +87,6 @@ import {
   BOT_DIRECTORY_LIMIT,
   COMPUTER_USE_INSTRUCTION,
   dockerComputerToolInstruction,
-  hostComputerInstruction,
   PRIVATE_WORKSPACE_INSTRUCTION,
   persistentComputerInstruction,
 } from "./run-instructions.prompt.js";
@@ -285,8 +283,7 @@ export async function prepareRunComputer(
     },
     () => runAbortController?.abort(),
   );
-  const computerKind =
-    (await deps.sandbox.provisionKind?.(storedComputer.homeKey)) ?? storedComputer.kind;
+  const computerKind = storedComputer.kind;
   const workspaceCheckpoint = createRunWorkspaceCheckpoint(
     async () => {
       if (!runComputer.ready) return;
@@ -836,10 +833,8 @@ export async function loadComputerInstructions(
     tools: SelectedRunTools;
   },
 ) {
-  const { deps } = hold;
   const { heldForTakeover } = hold.takeover;
   const { bot } = parts.records;
-  const { context } = parts.connected;
   const { computerKind, computerMode, graphical, storedComputer } = parts.computer;
   const { disabledBuiltinTools, graphicalToolsAllowed } = parts.capabilities;
   const { tools } = parts.tools;
@@ -855,39 +850,18 @@ export async function loadComputerInstructions(
     disabledBuiltinTools,
     offeredToolNames,
   );
-  const hostEnvironment = sandboxKindCapabilities(computerKind).nativeShell
-    ? await deps.sandbox
-        .environment?.(
-          {
-            id: storedComputer.providerRef ?? storedComputer.id,
-            botId: storedComputer.homeKey,
-            kind: computerKind,
-            providerRef: storedComputer.providerRef ?? "",
-          },
-          {
-            ...context,
-            signal: AbortSignal.any([context.signal, AbortSignal.timeout(2000)]),
-          },
-        )
-        .catch(() => undefined)
-    : undefined;
-  const hostInstruction = hostEnvironment
-    ? hostComputerInstruction(computerKind, hostEnvironment)
-    : undefined;
   const computerInstruction = [
     COMPUTER_USE_INSTRUCTION,
-    hostInstruction
-      ? `${baseComputerInstruction} ${hostInstruction}`
-      : dockerToolInstruction
-        ? `${baseComputerInstruction} ${dockerToolInstruction}`
-        : baseComputerInstruction,
+    dockerToolInstruction
+      ? `${baseComputerInstruction} ${dockerToolInstruction}`
+      : baseComputerInstruction,
     diskNoteInstruction(storedComputer),
   ]
     .filter(Boolean)
     .join(" ");
   const workspaceInstruction =
     computerMode === "team" ? teamWorkspaceInstruction(bot.id) : PRIVATE_WORKSPACE_INSTRUCTION;
-  return { hostEnvironment, computerInstruction, workspaceInstruction };
+  return { computerInstruction, workspaceInstruction };
 }
 
 export type ComputerInstructions = Awaited<ReturnType<typeof loadComputerInstructions>>;

@@ -2,7 +2,7 @@
 
 Run the API, worker, web app, database and bot computers on a machine you control.
 
-The signed-in product is a long-running API, a Graphile Worker, Postgres, and a computer provider (Docker supervisor, E2B, Daytona, CreateOS, or Boat). It is not a static site.
+The signed-in product is a long-running API, a Graphile Worker, Postgres, and a computer provider (the Docker supervisor). It is not a static site.
 
 ## What you need
 
@@ -37,9 +37,7 @@ from that release instead of `main`.
 
 `SANDBOX_PROVIDER` defaults to `docker`. The images Compose file runs a sandbox supervisor
 (from the app image, on the internal network only) and pulls `ghcr.io/stantheman070911/stewie/computer`.
-Signup and local Docker computers work without an E2B account. Optional remote providers: set
-`SANDBOX_PROVIDER` to `e2b`, `novita`, `daytona`, `createos`, or `boat` and add the matching API key. The published-images
-Compose stack requires `SANDBOX_SUPERVISOR_TOKEN` for every provider; leave it empty and `compose up` fails closed.
+The published-images Compose stack requires `SANDBOX_SUPERVISOR_TOKEN` for every provider; leave it empty and `compose up` fails closed.
 
 Optional: set `OPENROUTER_API_KEY` or connect a model in the UI after signup. Claude Pro or Max
 and eligible ChatGPT plans connect with their own sign-in in **Settings → Models**
@@ -70,7 +68,7 @@ app.example.com {
 ```
 
 Open **Agent computer** on a bot, or send a message that uses the desktop, to see
-the local Docker computer. For in-stack Caddy plus remote E2B computers, use the
+the local Docker computer. For in-stack Caddy and automatic HTTPS, use the
 [production Compose](./self-host-production.md#public-single-vm-deployment) path and `infra/compose/Caddyfile.prod`
 instead of this host proxy.
 
@@ -165,8 +163,6 @@ Compose bot homes mount only their own subdirectory of the application volume us
 - [Computer providers](./self-host-sandbox-providers.md) and
   [Docker computers](./self-host-docker-computers.md): where bot computers run and how they are
   limited.
-- [Kubernetes / k3s installation](./self-host-kubernetes.md): a staged single-node recipe,
-  computer isolation and login-gate troubleshooting.
 - [Storage and encryption](./self-host-storage.md): content encryption, object storage and upload
   limits.
 - [Production deployment](./self-host-production.md): a public single-VM install with automatic

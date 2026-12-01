@@ -384,25 +384,6 @@ export async function removeAgentHome(home: AgentHomeStore, homeKey: string, dat
   await removeTree(resolveAgentHomePath(home, homeKey, dataDir));
 }
 
-/**
- * Deletes folders under `parent` in a stored home and saves the result, so a computer that boots
- * from it later, on any host, no longer has them.
- */
-export async function removeAgentHomeFolders(
-  home: AgentHomeStore,
-  homeKey: string,
-  parent: string,
-  names: readonly string[],
-  dataDir = "./data",
-): Promise<void> {
-  if (home instanceof LocalAgentHomeStore) {
-    await home.removeFolders(homeKey, parent, names);
-    return;
-  }
-  for (const name of names)
-    await removeContainedDirectory(resolveAgentHomePath(home, homeKey, dataDir), parent, name);
-}
-
 export function newRevision() {
   return `rev-${Date.now()}-${randomUUID().slice(0, 8)}`;
 }

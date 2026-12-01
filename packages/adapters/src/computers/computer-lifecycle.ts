@@ -9,7 +9,6 @@ import type {
 } from "@stewie/adapter-kit";
 import {
   computerControlExpireJobKey,
-  machineCleanupJobKey,
   SandboxAllowanceUsedError,
   SandboxRateLimitError,
   SandboxSizeUnavailableError,
@@ -51,11 +50,7 @@ import {
   restoreComputerWorkspace,
 } from "./computer-workspace.js";
 import { sandboxAllowanceUsedUp } from "./sandbox/sandbox-allowance.js";
-import {
-  isSandboxDamagedError,
-  isSandboxGoneError,
-  isSandboxUnsafeStopError,
-} from "./sandbox/sandbox-errors.js";
+import { isSandboxDamagedError, isSandboxGoneError } from "./sandbox/sandbox-errors.js";
 import { sandboxKindCapabilities } from "./sandbox/sandbox-kind-capabilities.js";
 import {
   clearInactiveUserComputerControl,
@@ -347,15 +342,7 @@ export async function provisionComputer(
   }
 
   // A computer that bills starts only while its organization has allowance left this period.
-  const startKind = (await deps.sandbox.provisionKind?.(existing.homeKey)) ?? existing.kind;
-  const ownConnection = (await deps.sandbox.ownConnection?.(existing.homeKey)) ?? false;
-  if (
-    await sandboxAllowanceUsedUp(deps, {
-      spaceId: existing.spaceId,
-      kind: startKind,
-      ownConnection,
-    })
-  )
+  if (await sandboxAllowanceUsedUp(deps, { spaceId: existing.spaceId, kind: existing.kind }))
     throw new SandboxAllowanceUsedError();
 
   // If we first observe abandoned "booting", remember that stamp before waiting. A concurrent
@@ -488,9 +475,7 @@ export async function provisionComputer(
     await cache?.forgetMissingCache(existing.homeKey);
     const hydrated =
       cache !== undefined &&
-      sandboxKindCapabilities(
-        (await deps.sandbox.provisionKind?.(existing.homeKey)) ?? deps.sandbox.describe().id,
-      ).serverHomeMount === "always";
+      sandboxKindCapabilities(deps.sandbox.describe().id).serverHomeMount === "always";
     if (hydrated)
       await cache.hydrate(existing.homeKey, {
         keepLiveCache:
@@ -582,17 +567,6 @@ export async function provisionComputer(
     };
     let ref = await provision();
     provisioned = ref;
-    // The account may have disconnected its own connection since the allowance check above.
-    if (
-      ownConnection &&
-      ref.ownConnection !== true &&
-      (await sandboxAllowanceUsedUp(deps, {
-        spaceId: existing.spaceId,
-        kind: ref.kind,
-        ownConnection: false,
-      }))
-    )
-      throw new SandboxAllowanceUsedError();
     await markReplacement(ref);
     let replacement: boolean;
     try {
@@ -683,8 +657,6 @@ export async function provisionComputer(
             : {}),
         },
       });
-      if (stored.count === 1)
-        await deps.jobs.cancelIn(tx, machineCleanupJobKey(ref.kind, ref.providerRef));
       return stored;
     });
     if (activated.count !== 1) {
@@ -725,12 +697,8 @@ export async function provisionComputer(
       provisioned && (!reconnecting || provisioned.fresh === true || damaged)
         ? await rollbackProvisionedComputer(deps.sandbox, provisioned, context, error)
         : undefined;
-    const unsafeStop = isSandboxUnsafeStopError(error) || isSandboxUnsafeStopError(rollbackError);
     // A machine that could not be rolled back stays the computer's, to be resumed or replaced.
-    const kept =
-      (!reconnecting || (unsafeStop && provisioned?.fresh === true)) && rollbackError
-        ? provisioned
-        : undefined;
+    const kept = !reconnecting && rollbackError ? provisioned : undefined;
     const parked = damaged && !rollbackError;
     let released = false;
     try {
@@ -744,12 +712,11 @@ export async function provisionComputer(
             maintenanceId: existing.maintenanceId ?? null,
           },
           data: {
-            state:
-              damaged || ((reconnecting || rollbackError) && unsafeStop)
-                ? "quarantined"
-                : reconnecting && !existing.restorePending && !incomplete
-                  ? "running"
-                  : "error",
+            state: damaged
+              ? "quarantined"
+              : reconnecting && !existing.restorePending && !incomplete
+                ? "running"
+                : "error",
             ...(kept
               ? {
                   providerRef: kept.providerRef,
@@ -766,9 +733,6 @@ export async function provisionComputer(
           },
         });
         released = parked && recorded.count === 1;
-        // Stored, so its record goes too. One this write did not store keeps its record.
-        if (kept && recorded.count === 1)
-          await deps.jobs.cancelIn(tx, machineCleanupJobKey(kept.kind, kept.providerRef));
       });
     } catch (recordError) {
       throw new AggregateError(

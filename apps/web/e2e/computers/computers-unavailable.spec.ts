@@ -34,7 +34,6 @@ test("unavailable computers say so plainly and link setup help", async ({ page }
     return patchJson(route, (body) => {
       if (!body.json) return;
       body.json.sandboxProvider = sandboxProvider;
-      body.json.computerSettingsEnabled = true;
     });
   });
   await page.route("**/rpc/bootstrap", (route) =>
@@ -42,7 +41,6 @@ test("unavailable computers say so plainly and link setup help", async ({ page }
       const me = asRecord(body.json?.me);
       if (me) {
         me.sandboxProvider = sandboxProvider;
-        me.computerSettingsEnabled = true;
       }
       const thread = asRecord(body.json?.thread);
       stopComputer(thread?.computer);
@@ -68,7 +66,6 @@ test("unavailable computers say so plainly and link setup help", async ({ page }
   await expect(hint).not.toContainText("SANDBOX_");
   await expect(hint).not.toContainText(".env");
   await expect(hint.getByRole("button", { name: "Check again" })).toBeVisible();
-  await expect(hint.getByRole("button", { name: "Open computer settings" })).toBeVisible();
   await expect(hint.getByRole("link", { name: "Setup help" })).toHaveAttribute(
     "href",
     "https://github.com/stantheman070911/stewie/blob/main/docs/self-host-sandbox-providers.md",
@@ -80,23 +77,9 @@ test("unavailable computers say so plainly and link setup help", async ({ page }
   await expect(hint.getByText("Computers are off on this server.", { exact: true })).toBeVisible();
   await expect(hint.getByRole("button", { name: "Check again" })).toBeEnabled();
 
-  await hint.getByRole("button", { name: "Open computer settings" }).click();
-  const settings = page.getByTestId("user-settings");
-  await expect(settings).toHaveAttribute("data-settings-section", "computer");
-  await expect(settings.getByTestId("settings-nav-computer")).toHaveAttribute(
-    "aria-current",
-    "page",
-  );
-  const settingsHint = settings.getByTestId("computers-unavailable-hint");
-  await expect(
-    settingsHint.getByText("Computers are off on this server.", { exact: true }),
-  ).toBeVisible();
-  await expect(settingsHint.getByRole("link", { name: "Setup help" })).toBeVisible();
-  await captureScreenshot(page, testInfo, "computers-unavailable-settings");
-
   meFails = true;
-  await settingsHint.getByRole("button", { name: "Check again" }).click();
-  const failure = settings.getByRole("alert");
+  await hint.getByRole("button", { name: "Check again" }).click();
+  const failure = preview.getByRole("alert");
   await expect(failure).toHaveAttribute("data-testid", "computers-unavailable-hint");
   await expect(
     failure.getByText(
@@ -109,21 +92,19 @@ test("unavailable computers say so plainly and link setup help", async ({ page }
   sandboxProvider = "docker";
   holdMe = true;
   try {
-    await settingsHint.getByRole("button", { name: "Check again" }).press("Enter");
-    const checking = settingsHint.getByRole("button", { name: "Checking…" });
+    await hint.getByRole("button", { name: "Check again" }).press("Enter");
+    const checking = hint.getByRole("button", { name: "Checking…" });
     await expect(checking).toBeVisible();
     await expect(checking).toBeDisabled();
     await expect(checking).toBeFocused();
-    await expect(settingsHint.getByRole("link", { name: "Setup help" })).toBeVisible();
+    await expect(hint.getByRole("link", { name: "Setup help" })).toBeVisible();
     await captureScreenshot(page, testInfo, "computers-unavailable-retrying-after-failure");
   } finally {
     holdMe = false;
     finishRetry.resolve();
   }
-  const recovered = settingsHint.getByText(
-    "Computers are available. Reload or open a bot to continue.",
-  );
+  const recovered = hint.getByText("Computers are available. Reload or open a bot to continue.");
   await expect(recovered).toBeVisible();
   await expect(recovered).toBeHidden({ timeout: 10_000 });
-  await expect(settingsHint).toHaveCount(0);
+  await expect(hint).toHaveCount(0);
 });

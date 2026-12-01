@@ -27,23 +27,6 @@ test("the supervisor refuses a page browser request with the code adapters recog
   );
 });
 
-test("Kubernetes computers use the published Compose image repository", () => {
-  const [image] = capture(
-    "infra/compose/docker-compose.images.yml",
-    /^ {4}image: (\$\{STEWIE_COMPUTER_IMAGE:-[^}]+\}:\$\{STEWIE_COMPUTER_IMAGE_TAG:-[^}]+\})$/m,
-  )
-    .match(/:-([^}]+)\}:\$\{STEWIE_COMPUTER_IMAGE_TAG:-([^}]+)\}/)
-    .slice(1);
-  assert.equal(
-    // Source/main deployments retain their development channel; published installs use stable.
-    capture(
-      "packages/adapters/src/providers/computer/kubernetes/kubernetes-sandbox.ts",
-      /DEFAULT_COMPUTER_IMAGE = "([^"]+)";/,
-    ).split(":")[0],
-    image,
-  );
-});
-
 test("table column widths are capped at the cell's own max-width", () => {
   assert.equal(
     `${capture("packages/chat-ui/src/table-utils.ts", /const MAX_WIDTH_CHARS = (\d+);/)}ch`,

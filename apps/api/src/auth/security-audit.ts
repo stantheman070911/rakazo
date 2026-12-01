@@ -94,16 +94,6 @@ export const AUDITED_PROCEDURES: Record<string, AuditedProcedure> = {
   // Starting a sign-in replaces any wallet already connected.
   "paymentWallet.connect": { type: "credential.changed", kind: "payment_wallet" },
   "paymentWallet.disconnect": { type: "credential.deleted", kind: "payment_wallet" },
-  "computerProvider.update": {
-    type: "credential.changed",
-    kind: "computer_provider",
-    fields: ["provider"],
-  },
-  "computerProvider.account.update": {
-    type: "credential.changed",
-    kind: "computer_provider",
-    fields: ["provider"],
-  },
   "mcp.assignments.approve": {
     type: "approval.decided",
     kind: "mcp",

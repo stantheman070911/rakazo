@@ -37,8 +37,6 @@ import {
 import { getLogger } from "@stewie/logging";
 import { scheduleComputerSleep } from "../computers/computer-idle.js";
 import { ComputerBusyError, provisionComputer } from "../computers/computer-lifecycle.js";
-import { nativeShellCommandArgv } from "../computers/native-shell.js";
-import { sandboxKindCapabilities } from "../computers/sandbox/sandbox-kind-capabilities.js";
 import {
   resolveBotWorkspaceCwd,
   teamBotWorkspaceDirectory,
@@ -378,11 +376,9 @@ async function readComputer(
   if (!bot?.computer) throw new RoutineWatchError("This bot has no computer to check.");
   const mode = parseComputerMode(bot.computer.scope);
   if (watch.kind === "command") {
-    // The guard reads bash, so it protects the Linux desktop and never a native shell.
-    const guarded =
-      !sandboxKindCapabilities(bot.computer.kind).nativeShell &&
-      deps.sandbox.describe().capabilities.graphical;
-    const refusal = guarded ? deps.commandRefusal?.(watch.command ?? "") : undefined;
+    const refusal = deps.sandbox.describe().capabilities.graphical
+      ? deps.commandRefusal?.(watch.command ?? "")
+      : undefined;
     if (refusal) {
       throw new RoutineWatchError(
         `The check command is refused by the desktop-protection guard: ${refusal}.`,
@@ -437,12 +433,7 @@ async function readComputer(
   if (watch.kind === "command") {
     // Runs this shell command on the bot's computer every interval, in its folder,
     // without a model or per-run approval: equivalent to the bot running it itself.
-    const shellEnvironment = sandboxKindCapabilities(bot.computer.kind).nativeShell
-      ? await deps.sandbox.environment?.(computer, ctx)
-      : undefined;
-    const argv = shellEnvironment
-      ? nativeShellCommandArgv(watch.command ?? "", shellEnvironment)
-      : ["sh", "-lc", watch.command ?? ""];
+    const argv = ["sh", "-lc", watch.command ?? ""];
     // The computer is sent the check with its variables here, so each is a use from then on,
     // recorded once the check ends, however it ends; a check refused or stopped before this got
     // none. It has no run or chat, and the audit log never throws, so the check never fails on it.

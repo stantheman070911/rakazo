@@ -1,27 +1,15 @@
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import type * as TimersPromises from "node:timers/promises";
-import type { AdapterContext } from "@stewie/adapter-kit";
+import type { AdapterContext, SandboxProvider } from "@stewie/adapter-kit";
 import { SandboxDamagedError } from "@stewie/adapter-kit";
 import type { PrismaClient, ThreadEvents } from "@stewie/db";
 import { createLogger, createTestSink, installLogger } from "@stewie/logging";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import {
-  FakeBoatApi,
-  fakeBoatProvider,
-} from "../providers/computer/boat/boat-sandbox.test-support.js";
+import { FakeSandboxProvider } from "../providers/computer/fake/fake-sandbox.js";
 import { InMemoryJobQueue } from "../runs/wakeups/wakeup.js";
 import { LocalAgentHomeStore } from "../storage/home.js";
 import { ComputerRecoveryRequiredError, provisionComputer } from "./computer-lifecycle.js";
-
-// Boat's polling waits advance a virtual clock instead of sleeping.
-vi.mock("node:timers/promises", async (importOriginal) => ({
-  ...(await importOriginal<typeof TimersPromises>()),
-  setTimeout: async (ms = 0) => {
-    vi.setSystemTime(Date.now() + ms);
-  },
-}));
 
 const context = {
   operationId: "auto-recover",
@@ -46,32 +34,27 @@ afterEach(async () => {
 });
 
 /**
- * A running Boat computer whose last save holds `saved.txt`, and whose Boat snapshot holds
- * `snapshot.txt` from a minute later. Then Boat's storage breaks under it.
+ * A running computer whose last save holds `saved.txt`. Then its system breaks: it fails to
+ * start programs until a stop heals it, or for good.
  */
 async function damagedComputer(damage: "resume_heals" | "persists" = "resume_heals") {
   const root = await mkdtemp(path.join(tmpdir(), "stewie-auto-recover-"));
   roots.push(root);
-  // The adapter binds the API's methods when it is built, so spy first.
-  const stop = vi.spyOn(FakeBoatApi.prototype, "stop");
-  const resume = vi.spyOn(FakeBoatApi.prototype, "resume");
-  const api = new FakeBoatApi();
-  const sandbox = fakeBoatProvider(api);
+  const sandbox = new FakeSandboxProvider();
   const home = new LocalAgentHomeStore(path.join(root, "homes"));
   const first = await sandbox.provision({ botId: "bot", homePath: root }, context);
-  const write = (name: string) =>
-    sandbox.writeFile(first, { path: name, content: new TextEncoder().encode(name) }, context);
   await home.writeFile("bot", "saved.txt", "saved.txt", context);
-  await write("saved.txt");
   const homeRevisionAt = new Date();
   vi.setSystemTime(Date.now() + 60_000);
-  await write("snapshot.txt");
-  api.saveSnapshot(first.id);
-  vi.setSystemTime(Date.now() + 60_000);
-  await write("unreadable.txt");
-  api.damage(first.id, damage);
-  stop.mockClear();
-  resume.mockClear();
+  let damaged = true;
+  const stopFake = sandbox.stop.bind(sandbox);
+  const stop = vi.spyOn(sandbox as SandboxProvider, "stop").mockImplementation(async (ref, ctx) => {
+    if (damage === "resume_heals") damaged = false;
+    return stopFake(ref, ctx);
+  });
+  const prepare = vi.spyOn(sandbox, "prepare").mockImplementation(async () => {
+    if (damaged) throw new SandboxDamagedError();
+  });
 
   const row = {
     id: "computer",
@@ -81,7 +64,7 @@ async function damagedComputer(damage: "resume_heals" | "persists" = "resume_hea
     scope: "dedicated",
     state: "running",
     providerRef: first.providerRef as string | null,
-    kind: "boat",
+    kind: "fake",
     controlHolder: "none",
     controlLeaseId: null,
     maintenanceId: null as string | null,
@@ -122,7 +105,7 @@ async function damagedComputer(damage: "resume_heals" | "persists" = "resume_hea
     events: {} as ThreadEvents,
     dataDir: root,
   };
-  return { api, deps, row, first, stop, resume };
+  return { sandbox, deps, row, first, stop, prepare };
 }
 
 function recoverySteps(sink: ReturnType<typeof createTestSink>) {
@@ -132,21 +115,19 @@ function recoverySteps(sink: ReturnType<typeof createTestSink>) {
 }
 
 describe("a computer whose system is damaged", () => {
-  it("is stopped to its provider's last good snapshot and started again", async () => {
+  it("is stopped without saving and started again", async () => {
     const sink = createTestSink();
     installLogger(createLogger({ service: "test", sinks: [sink] }));
-    const { api, deps, row, first, stop } = await damagedComputer();
+    const { deps, row, first, stop } = await damagedComputer();
 
     const ref = await provisionComputer(deps, row.id, context);
 
-    expect(ref).toMatchObject({ providerRef: first.providerRef, fresh: false, started: true });
-    expect(stop).toHaveBeenLastCalledWith(
-      { sandboxId: first.id, stopRequest: { force: true } },
+    expect(ref).toMatchObject({ providerRef: first.providerRef, fresh: false });
+    expect(stop).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ id: first.id }),
       expect.anything(),
+      { discardUnsaved: true },
     );
-    expect(api.state(first.id)).toBe("ready");
-    expect(text(await deps.sandbox.readFile(ref, "snapshot.txt", context))).toBe("snapshot.txt");
-    await expect(deps.sandbox.readFile(ref, "unreadable.txt", context)).rejects.toThrow();
     expect(row).toMatchObject({ state: "running", providerRef: first.providerRef });
     expect(row.autoRecoveredAt).toBeInstanceOf(Date);
     expect(recoverySteps(sink)).toEqual([
@@ -155,65 +136,29 @@ describe("a computer whose system is damaged", () => {
     ]);
   });
 
-  it("is recovered when its damage first shows while laying out the workspace", async () => {
-    const { api, deps, row, first } = await damagedComputer();
-    // Already prepared in this process, so only a team computer's layout runs a command.
-    vi.spyOn(deps.sandbox, "prepare").mockResolvedValueOnce(undefined);
-    row.scope = "team";
-
-    const ref = await provisionComputer(deps, row.id, context);
-
-    expect(ref).toMatchObject({ providerRef: first.providerRef, started: true });
-    expect(api.state(first.id)).toBe("ready");
-    expect(row).toMatchObject({ state: "running" });
-    expect(row.autoRecoveredAt).toBeInstanceOf(Date);
-  });
-
-  it("is replaced from its saved workspace when that is newer than the provider's snapshot", async () => {
-    const { api, deps, row, first } = await damagedComputer();
-    row.homeRevisionAt = new Date();
-
-    const ref = await provisionComputer(deps, row.id, context);
-
-    expect(ref.fresh).toBe(true);
-    expect(ref.providerRef).not.toBe(first.providerRef);
-    expect(text(await deps.sandbox.readFile(ref, "saved.txt", context))).toBe("saved.txt");
-    await expect(deps.sandbox.readFile(ref, "snapshot.txt", context)).rejects.toThrow();
-    expect(row).toMatchObject({ state: "running", providerRef: ref.providerRef });
-    // The older copy is stopped, not deleted.
-    expect(api.state(first.id)).toBe("archived");
-  });
-
   it("is replaced by one new computer when the one it just created is damaged", async () => {
-    // The adapter binds the API when it is built, so the spy goes on the prototype first.
-    const create = FakeBoatApi.prototype.create;
-    let created = 0;
-    vi.spyOn(FakeBoatApi.prototype, "create").mockImplementation(async function (
-      this: FakeBoatApi,
-      request,
-    ) {
-      const response = await create.call(this, request);
-      // The first create is the fixture's own computer; the next is the one provisioning makes.
-      if (++created === 2) this.damage(response.sandbox.id);
-      return response;
-    });
-    const { api, deps, row, first } = await damagedComputer();
-    api.delete(first.id);
-    const destroy = vi.spyOn(deps.sandbox, "destroy");
+    const { sandbox, deps, row, first, stop } = await damagedComputer("persists");
+    await sandbox.destroy(first, context);
+    row.providerRef = null;
+    const destroy = vi.spyOn(sandbox, "destroy");
+    // The replacement starts healthy.
+    vi.spyOn(sandbox, "prepare")
+      .mockRejectedValueOnce(new SandboxDamagedError())
+      .mockResolvedValue(undefined);
 
     const ref = await provisionComputer(deps, row.id, context);
 
-    expect(created).toBe(3);
     expect(destroy).toHaveBeenCalledOnce();
+    expect(stop).not.toHaveBeenCalled();
     expect(ref.fresh).toBe(true);
     expect(row.providerRef).toBe(ref.providerRef);
-    expect(text(await deps.sandbox.readFile(ref, "saved.txt", context))).toBe("saved.txt");
+    expect(text(await sandbox.readFile(ref, "saved.txt", context))).toBe("saved.txt");
   });
 
   it("is stopped and left to Recover when it comes back damaged, without trying again", async () => {
     const sink = createTestSink();
     installLogger(createLogger({ service: "test", sinks: [sink] }));
-    const { api, deps, row, first, stop, resume } = await damagedComputer("persists");
+    const { deps, row, first, stop, prepare } = await damagedComputer("persists");
 
     await expect(provisionComputer(deps, row.id, context)).rejects.toBeInstanceOf(
       SandboxDamagedError,
@@ -228,16 +173,14 @@ describe("a computer whose system is damaged", () => {
       providerRef: first.providerRef,
       restorePending: true,
     });
-    expect(api.state(first.id)).toBe("archived");
     const stops = stop.mock.calls.length;
-    const resumes = resume.mock.calls.length;
-    expect(resumes).toBe(1);
+    const prepares = prepare.mock.calls.length;
 
     await expect(provisionComputer(deps, row.id, context)).rejects.toBeInstanceOf(
       ComputerRecoveryRequiredError,
     );
     expect(stop).toHaveBeenCalledTimes(stops);
-    expect(resume).toHaveBeenCalledTimes(resumes);
+    expect(prepare).toHaveBeenCalledTimes(prepares);
     expect(recoverySteps(sink)).toHaveLength(2);
   });
 
@@ -267,18 +210,16 @@ describe("a computer whose system is damaged", () => {
   });
 
   it("is recovered once when it starts damaged from a stop, then left to Recover", async () => {
-    const { api, deps, row, first, resume } = await damagedComputer("persists");
-    await deps.sandbox.stop(first, context, { discardUnsaved: true });
+    const { sandbox, deps, row, first, prepare } = await damagedComputer("persists");
+    await sandbox.stop(first, context);
     row.state = "stopped";
-    resume.mockClear();
 
     await expect(provisionComputer(deps, row.id, context)).rejects.toBeInstanceOf(
       SandboxDamagedError,
     );
 
-    expect(resume).toHaveBeenCalledTimes(2);
+    expect(prepare).toHaveBeenCalledTimes(2);
     expect(row).toMatchObject({ state: "quarantined", restorePending: true });
-    expect(api.state(first.id)).toBe("archived");
   });
 
   it("is recovered again once a save after the last recovery shows it worked", async () => {
@@ -286,7 +227,7 @@ describe("a computer whose system is damaged", () => {
     row.autoRecoveredAt = new Date(row.homeRevisionAt.getTime() - 60_000);
 
     await expect(provisionComputer(deps, row.id, context)).resolves.toMatchObject({
-      started: true,
+      providerRef: row.providerRef,
     });
     expect(row.autoRecoveredAt.getTime()).toBeGreaterThan(row.homeRevisionAt.getTime());
   });

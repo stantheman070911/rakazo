@@ -17,9 +17,7 @@ import {
   redactBrowserResult,
 } from "../../browser/browser-tools.js";
 import { BACKGROUND_WORK_LAUNCH } from "../../computers/computer-idle.js";
-import { nativeShellCommandArgv } from "../../computers/native-shell.js";
 import { redactShellStreams } from "../../computers/sandbox/agent-environment.js";
-import { sandboxKindCapabilities } from "../../computers/sandbox/sandbox-kind-capabilities.js";
 import {
   isRunningShellCommand,
   observeShellCommand,
@@ -42,7 +40,6 @@ import {
   unchangedVisualStreakAfterPageBrowser,
 } from "../../computers/screens/computer-tools.js";
 import {
-  desktopGuardApplies,
   desktopGuardRefusalMessage,
   protectedComputerLifecycleRefusal,
 } from "../../computers/shared-desktop-guard.js";
@@ -537,7 +534,7 @@ export const computerTools: ToolHandlers = {
     const { name, args, executionId, observer } = call;
     const command = String(args.command ?? args.cmd ?? "");
     const refusal = protectedComputerLifecycleRefusal(command);
-    if (desktopGuardApplies(ctx.computer) && refusal) {
+    if (ctx.computer.graphical && refusal) {
       return call.finish({ error: desktopGuardRefusalMessage() });
     }
     const cwd = resolveBotWorkspaceCwd(
@@ -615,31 +612,24 @@ export const computerTools: ToolHandlers = {
         return `${safe.stdout}${safe.stderr}`;
       };
       const computer = await ctx.computer.get("tool", name);
-      const shellEnvironment =
-        ctx.computer.hostEnvironment ??
-        (sandboxKindCapabilities(computer.kind).nativeShell
-          ? await deps.sandbox.environment?.(computer, context)
-          : undefined);
       // The computer is sent the command with its variables here, so each is a use from then on,
       // recorded once the command answers, fails or runs on. One stopped before this got none.
       const observed = await observeShellCommand(
         deps.sandbox.execute(
           computer,
           {
-            argv: shellEnvironment
-              ? nativeShellCommandArgv(command, shellEnvironment)
-              : [
-                  "bash",
-                  "-c",
-                  BACKGROUND_WORK_LAUNCH,
-                  "stewie-background-launch",
-                  // Marker id must match sleepComputerIfIdle's probe (DB id), not ComputerRef.id
-                  // (providerRef via toComputerRef). Scope launches to this run for cancel teardown.
-                  ctx.computer.stored.id,
-                  runId,
-                  randomUUID(),
-                  command,
-                ],
+            argv: [
+              "bash",
+              "-c",
+              BACKGROUND_WORK_LAUNCH,
+              "stewie-background-launch",
+              // Marker id must match sleepComputerIfIdle's probe (DB id), not ComputerRef.id
+              // (providerRef via toComputerRef). Scope launches to this run for cancel teardown.
+              ctx.computer.stored.id,
+              runId,
+              randomUUID(),
+              command,
+            ],
             cwd,
             env:
               Object.keys(commandEnvironment.env).length > 0 ? commandEnvironment.env : undefined,

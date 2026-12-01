@@ -119,7 +119,7 @@ describe("toComputerStatus", () => {
     });
   });
 
-  it.each(["boxd", "railway"])("offers the terminal on a %s computer", (kind) => {
+  it.each(["docker", "fake"])("offers the terminal on a %s computer", (kind) => {
     expect(
       toComputerStatus("bot-1", {
         kind,
@@ -134,7 +134,7 @@ describe("toComputerStatus", () => {
   it("hides update on kinds that cannot update in place", () => {
     expect(
       toComputerStatus("bot-1", {
-        kind: "wuying",
+        kind: "none",
         state: "running",
         scope: "team",
         controlHolder: "none",
@@ -143,7 +143,7 @@ describe("toComputerStatus", () => {
     ).toBe(false);
     expect(
       toComputerStatus("bot-1", {
-        kind: "e2b",
+        kind: "docker",
         state: "running",
         scope: "team",
         controlHolder: "none",

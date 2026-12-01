@@ -42,7 +42,6 @@ export const MeSchema = z.object({
   hostCredentialSource: z.string().nullable(),
   sandboxProvider: z.string(),
   /** Whether Settings may choose where computers run. Absent from older servers. */
-  computerSettingsEnabled: z.boolean().optional(),
   /** Whether this account can add stdio MCP servers here. Absent from older servers. */
   mcpStdioEnabled: z.boolean().default(false),
   avatarStyle: AvatarStyleSchema,

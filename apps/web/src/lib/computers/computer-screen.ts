@@ -1,6 +1,5 @@
 import { t } from "@lingui/core/macro";
 import { isLocalhostOrLoopbackIp } from "@stewie/contracts";
-import { COMPUTER_SCREEN_PATH } from "@stewie/contracts/content-security-policy";
 import { sliceWellFormed } from "@stewie/core";
 import { errorText } from "../query/user-error";
 
@@ -38,18 +37,14 @@ export function embeddableScreenUrl(url: string | null): string | null {
   try {
     const parsed = new URL(url, window.location.href);
     const page = new URL(window.location.href);
-    // An embedded desktop is drawn by its Web SDK in a page this server serves. Its one-time login
-    // code rides in the fragment so it never reaches a server log.
-    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
-      return `${page.origin}${COMPUTER_SCREEN_PATH}#${parsed.searchParams.toString()}`;
-    }
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return null;
     // The server that served this page proxies /novnc/. Keep the frame on this origin even when the
     // API's WEB_ORIGIN names another host for it (localhost vs 127.0.0.1), as the CSP frames 'self'.
     if (parsed.pathname.startsWith("/novnc/")) {
       return `${page.origin}${parsed.pathname}${parsed.search}${parsed.hash}`;
     }
-    // Any other URL on this page's own origin would be framed same-origin. Only the proxy and the
-    // embedded screen page are documents this app frames from itself; anything else is refused
+    // Any other URL on this page's own origin would be framed same-origin. Only the proxy is a
+    // document this app frames from itself; anything else is refused
     // rather than trusted because a provider named a path.
     if (parsed.origin === page.origin) return null;
     const local = isLocalhostOrLoopbackIp(parsed.hostname);
@@ -68,9 +63,7 @@ function proxiedScreenSandbox(url: string | null) {
   if (!url) return undefined;
   try {
     const pathname = new URL(url, window.location.href).pathname;
-    return pathname.startsWith("/novnc/") || pathname === COMPUTER_SCREEN_PATH
-      ? "allow-scripts allow-pointer-lock"
-      : undefined;
+    return pathname.startsWith("/novnc/") ? "allow-scripts allow-pointer-lock" : undefined;
   } catch {
     return undefined;
   }

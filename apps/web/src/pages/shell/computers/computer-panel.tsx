@@ -25,7 +25,6 @@ type ComputerPanelProps = {
   sandboxProvider?: string | null;
   onRecovered: (sandboxProvider: string) => void;
   onRecoveryDismissed: () => void;
-  onOpenComputerSettings?: () => void;
   onOpen: () => void;
   cleaningUpDisk?: boolean;
   onCleanUpDisk?: () => void;
@@ -86,7 +85,6 @@ function ComputerPreview({
   sandboxProvider,
   onRecovered,
   onRecoveryDismissed,
-  onOpenComputerSettings,
   onOpen,
 }: Omit<ComputerPanelProps, "cleaningUpDisk" | "onCleanUpDisk" | "onDismissDiskWarning">) {
   // A clickable preview invites a boot that costs money, so an idle computer only wakes from its button.
@@ -170,7 +168,6 @@ function ComputerPreview({
                   sandboxProvider={sandboxProvider}
                   onRecovered={onRecovered}
                   onRecoveryDismissed={onRecoveryDismissed}
-                  onOpenComputerSettings={onOpenComputerSettings}
                 />
               ) : (
                 (computerBooting ?? computerPreviewPlaceholder(computer?.state, booting))

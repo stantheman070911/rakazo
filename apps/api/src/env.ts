@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import type { WorkspaceExportLimits } from "@stewie/adapter-kit";
-import type { MessagingEnvironmentValues, SandboxProviderOptions } from "@stewie/adapters";
+import type { MessagingEnvironmentValues } from "@stewie/adapters";
 import {
   absoluteHttpOrigin,
   autoReviewMinConfidence,
@@ -13,7 +13,6 @@ import {
   resolveCloudAgentProvider,
   resolveDeploymentModel,
   resolveSandboxProvider,
-  sandboxProviderOptionsFromEnv,
   secretStoreOptionsFromEnv,
   webOriginFromEnv,
   workspaceSaveLimits,
@@ -83,8 +82,6 @@ export interface AppEnv extends MessagingEnvironmentValues {
   piSessionRecording: boolean;
   /** Labs features this deployment turns on for every account. */
   deploymentLabs: LabFeature[];
-  /** COMPUTER_SETTINGS_ENABLED=true lets Settings choose where computers run. Default off. */
-  computerSettingsEnabled: boolean;
   /** Operator menu links that frame a same-origin page (STEWIE_NAV_LINKS). */
   navLinks?: NavLink[];
   /** Verified accounts that review plugin submissions, add stdio MCP servers, and grant access
@@ -118,7 +115,6 @@ export interface AppEnv extends MessagingEnvironmentValues {
   /** The deployment default model runs on the host's credentials rather than a key. */
   deploymentModelHostCredentials: boolean;
   /** Every computer provider's options, read through the provider's own environment bindings. */
-  sandboxOptions: SandboxProviderOptions;
   composioApiKey: string | undefined;
   /** Optional integrations.sh-compatible catalog base URL. */
   integrationsCatalogUrl: string | undefined;
@@ -171,15 +167,6 @@ export interface AppEnv extends MessagingEnvironmentValues {
     | undefined;
   /** Crisp chat on the paywall, for the hosted service; self-hosted installs leave it unset. */
   crispWebsiteId?: string | null;
-}
-
-/** Overrides win key by key inside `sandboxOptions`, so a partial one keeps the rest of the environment's. */
-export function withEnvOverrides(env: AppEnv, overrides: Partial<AppEnv>): AppEnv {
-  return {
-    ...env,
-    ...overrides,
-    sandboxOptions: { ...env.sandboxOptions, ...overrides.sandboxOptions },
-  };
 }
 
 export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
@@ -260,7 +247,6 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
   const sandboxProvider = resolveSandboxProvider(source);
   const cloudAgentProvider = resolveCloudAgentProvider(source);
   const deploymentModel = resolveDeploymentModel(source);
-  let sandboxOptions: SandboxProviderOptions | undefined;
   return {
     passwordAuth,
     breachedPasswordCheck: source.AUTH_BREACHED_PASSWORD_CHECK_ENABLED === "true",
@@ -291,7 +277,6 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
     dataDir: source.DATA_DIR ?? "./data",
     piSessionRecording: source.PI_SESSION_RECORDING === "true",
     deploymentLabs: deploymentLabsFromEnv(source),
-    computerSettingsEnabled: source.COMPUTER_SETTINGS_ENABLED === "true",
     navLinks: parseNavLinks(source.STEWIE_NAV_LINKS),
     adminEmails: list(source.STEWIE_ADMIN_EMAILS).map((email) => email.toLowerCase()),
     creditCodes: parseCreditCodes(source.CREDIT_CODES),
@@ -319,11 +304,6 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
     deploymentModelKey: deploymentModel.key,
     deploymentModelConfigured: deploymentModel.configured,
     deploymentModelHostCredentials: deploymentModel.hostCredentials,
-    // Read on first use, so a malformed computer setting stops only the services that build one.
-    get sandboxOptions() {
-      sandboxOptions ??= sandboxProviderOptionsFromEnv(source);
-      return sandboxOptions;
-    },
     composioApiKey: source.COMPOSIO_API_KEY,
     integrationsCatalogUrl: optional(source.INTEGRATIONS_CATALOG_URL),
     pipedreamClientId: optional(source.PIPEDREAM_CLIENT_ID),

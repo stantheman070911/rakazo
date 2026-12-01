@@ -56,11 +56,11 @@
             "patterns": [
               {
                 "group": [
-                  "@{alicloud,aws-sdk,axiomhq,azure,boatdev,boxd-sh,chat-adapter}/**",
-                  "@{composio,darabonba,daytona,e2b,insforge,kubernetes}/**",
+                  "@{aws-sdk,axiomhq,azure,chat-adapter}/**",
+                  "@{composio}/**",
                   "@{larksuiteoapi,opentelemetry,photon-ai,sentry,stripe}/**",
-                  "{chat-adapter-sendblue,mppx,novita-sandbox,railway,sendblue}",
-                  "{chat-adapter-sendblue,mppx,novita-sandbox,railway,sendblue}/**"
+                  "{chat-adapter-sendblue,mppx,sendblue}",
+                  "{chat-adapter-sendblue,mppx,sendblue}/**"
                 ],
                 "message": "This is a vendor SDK. Extend the provider-neutral interface in `@stewie/adapter-kit`, implement it in `packages/adapters`, and load the SDK there with `import()`."
               }

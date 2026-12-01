@@ -124,20 +124,11 @@ const FREE_DISK_CHECK_BYTES = 256 * 1024 * 1024;
 const FILE_DISK_OVERHEAD_BYTES = 4096;
 
 /** The computer already reads and writes the server's home directory, so there is nothing to copy. */
-async function homeIsMounted(
-  home: AgentHomeStore,
-  sandbox: SandboxProvider,
-  computer: ComputerRef,
-  context: AdapterContext,
-) {
-  if (!(home instanceof LocalAgentHomeStore)) return false;
-  const { serverHomeMount } = sandboxKindCapabilities(computer.kind);
-  // An "always" computer mounts the server's home directory whichever store keeps it.
-  if (serverHomeMount === "always") return true;
-  // Object-backed homes must hydrate and export even when a claim was configured.
-  if (home.describe().id !== "local-fs") return false;
+function homeIsMounted(home: AgentHomeStore, computer: ComputerRef) {
+  // An "always" computer mounts the server's home directory whichever local store keeps it.
   return (
-    serverHomeMount === "optional" && (await sandbox.hasMountedHome?.(computer, context)) === true
+    home instanceof LocalAgentHomeStore &&
+    sandboxKindCapabilities(computer.kind).serverHomeMount === "always"
   );
 }
 
@@ -148,7 +139,7 @@ export async function restoreComputerWorkspace(
   computer: ComputerRef,
   context: AdapterContext,
 ): Promise<void> {
-  if (await homeIsMounted(home, sandbox, computer, context)) return;
+  if (homeIsMounted(home, computer)) return;
   await sandbox.importWorkspace(computer, home.exportHome(homeKey, context), context);
 }
 
@@ -429,10 +420,7 @@ export async function checkpointComputerWorkspace(
     });
   const before = await lifecycle();
   if (before?.restorePending || before?.state === "booting") return undefined;
-  if (
-    home instanceof LocalAgentHomeStore &&
-    (await homeIsMounted(home, sandbox, computer, context))
-  ) {
+  if (home instanceof LocalAgentHomeStore && homeIsMounted(home, computer)) {
     return home.revise(homeKey);
   }
   // On the data volume, never a container's own disk, and removed later if this process dies.
@@ -499,8 +487,7 @@ export async function checkpointRunComputerWorkspace(
 ): Promise<string | undefined> {
   if (
     computerRecord.scope !== "team" ||
-    sandboxKindCapabilities(computer.kind).serverHomeMount === "always" ||
-    (await homeIsMounted(deps.home, deps.sandbox, computer, context))
+    sandboxKindCapabilities(computer.kind).serverHomeMount === "always"
   ) {
     return checkpointAndRecordComputerWorkspace(deps, computerRecord, computer, context);
   }

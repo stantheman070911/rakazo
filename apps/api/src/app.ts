@@ -39,13 +39,12 @@ import {
   createPaymentWalletProvider,
   createRunReconciler,
   createRunRuntime,
-  createRunSandbox,
+  createSandboxProvider,
   createTicketChangeNotifier,
   drainRuns,
   GraphileJobPublisher,
   InMemoryJobQueue,
   InMemoryRealtimeFanout,
-  machineCleanupRecords,
   messagingAddresses,
   ObjectAgentHomeStore,
   PiAgentRuntime,
@@ -123,7 +122,7 @@ import { lifecycleEmailScheduler } from "./email/lifecycle-email.js";
 import { marketingEmailRoutes, sendWelcomeEmail } from "./email/marketing-email.js";
 import { sendReferralEmails } from "./email/referral-email.js";
 import type { AppEnv } from "./env.js";
-import { loadEnv, withEnvOverrides } from "./env.js";
+import { loadEnv } from "./env.js";
 import type { AppLifecycle } from "./http/app-lifecycle.js";
 import {
   clientIpMiddleware,
@@ -232,7 +231,7 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
     now,
     ...envOverrides
   } = overrides;
-  const env = withEnvOverrides(loadEnv(process.env), envOverrides);
+  const env = { ...loadEnv(process.env), ...envOverrides };
   const runtimeEnv: RunRuntimeEnv = { ...env, inboundEmailDomain: env.inboundEmail?.domain };
   const logger = loggerOverride ?? createServiceLogger({ service: SERVICE_NAMES.api });
   installLogger(logger);
@@ -308,14 +307,9 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
   });
   const sandbox: SandboxProvider =
     sandboxOverride ??
-    (await createRunSandbox(env.sandboxProvider, {
-      ...env.sandboxOptions,
+    (await createSandboxProvider(env.sandboxProvider, {
       supervisorUrl: env.sandboxSupervisorUrl,
       supervisorToken: env.sandboxSupervisorToken,
-      dataDir: env.dataDir,
-      prisma,
-      secrets,
-      unreferencedMachines: machineCleanupRecords(jobs),
     }));
   const memoryProviders = new SpaceMemoryProviderResolver(prisma, secrets);
   const oauthLogins = new PiOAuthLogins<ModelCredential>(undefined, { prisma, secrets }, (ended) =>

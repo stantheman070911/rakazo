@@ -16,7 +16,7 @@ export const SCREEN_RECHECK_MS = 1_000;
  */
 export const SCREEN_UNCONFIRMED_MAX_MS = 6_000;
 /**
- * Remote seals stay the same until this much life remains. A public hop (E2B) can
+ * Remote seals stay the same until this much life remains. A public hop can
  * still be presenting the capability it started with; a new one on every poll
  * aborts that handshake.
  */

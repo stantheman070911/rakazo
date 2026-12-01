@@ -43,9 +43,7 @@ it("keeps the focused retry and its companion controls while checking after a fa
     retryResult.promise,
   );
   await act(async () => {
-    root.render(
-      <ComputersUnavailableHint sandboxProvider="none" onOpenComputerSettings={vi.fn()} />,
-    );
+    root.render(<ComputersUnavailableHint sandboxProvider="none" />);
   });
 
   await act(async () => buttonNamed("Check again")?.click());
@@ -53,10 +51,8 @@ it("keeps the focused retry and its companion controls while checking after a fa
     "Could not verify computer setup",
   );
   const retry = buttonNamed("Check again");
-  const settings = buttonNamed("Open computer settings");
   const help = host.querySelector("a");
   expect(retry).toBeDefined();
-  expect(settings).toBeDefined();
   expect(help?.textContent).toBe("Setup help");
   retry?.focus();
 
@@ -65,7 +61,6 @@ it("keeps the focused retry and its companion controls while checking after a fa
   expect(checking).toBe(retry);
   expect(checking?.getAttribute("aria-disabled")).toBe("true");
   expect(document.activeElement).toBe(retry);
-  expect(buttonNamed("Open computer settings")).toBe(settings);
   expect(host.querySelector("a")).toBe(help);
   expect(host.querySelector('[role="alert"]')).toBeNull();
   await act(async () => checking?.click());

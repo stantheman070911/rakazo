@@ -3,9 +3,8 @@ import {
   createAgentHomeStore,
   createArtifactStore,
   createMeetingServices,
-  createRunSandbox,
+  createSandboxProvider,
   GraphileJobPublisher,
-  machineCleanupRecords,
   PostgresRealtimeFanout,
   RunJobPublisher,
   RunStarter,
@@ -69,14 +68,9 @@ async function deleteAccount({ env, pool, prisma, secrets }: AdminContext, userI
   const starter = new RunStarter(realtime);
   const jobs = new RunJobPublisher(prisma, new GraphileJobPublisher(pool, prisma), starter);
   try {
-    const sandbox = await createRunSandbox(env.sandboxProvider, {
-      ...env.sandboxOptions,
+    const sandbox = await createSandboxProvider(env.sandboxProvider, {
       supervisorUrl: env.sandboxSupervisorUrl,
       supervisorToken: env.sandboxSupervisorToken,
-      dataDir: env.dataDir,
-      prisma,
-      secrets,
-      unreferencedMachines: machineCleanupRecords(jobs),
     });
     const events = createThreadEvents(prisma, realtime);
     const { installations: messagingInstallations } = configuredMessaging({

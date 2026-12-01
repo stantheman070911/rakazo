@@ -38,7 +38,6 @@ import {
   sleepComputerIfIdle,
 } from "../../computers/computer-idle.js";
 import { performComputerUpdate } from "../../computers/computer-update.js";
-import { retryMachineCleanup } from "../../computers/machine-cleanup.js";
 import {
   expireComputerControl,
   scheduleComputerControlExpiry,
@@ -225,10 +224,6 @@ export function createBackgroundJobHandlers(deps: {
       await runAsSystem("remove an unused organization authorization", () =>
         retryConnectionCleanup({ prisma: deps.prisma, connectors, jobs: deps.jobs }, payload),
       );
-    },
-    // The machine belongs to no Space: nothing stores it.
-    "computer.machine-cleanup": async (machine, _execution, attempt) => {
-      await retryMachineCleanup(deps, machine, attempt);
     },
     // The previous release's jobs, drained by this one. Jobs under this name can stay queued
     // across releases, so it goes only once none are left.

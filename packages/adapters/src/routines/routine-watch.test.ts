@@ -7,7 +7,6 @@ import { installAuditEventStore } from "@stewie/db";
 import * as Logging from "@stewie/logging";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ComputerBusyError, provisionComputer } from "../computers/computer-lifecycle.js";
-import { protectedComputerLifecycleRefusal } from "../computers/shared-desktop-guard.js";
 import { McpEventRequestError } from "../mcp/events/event-protocol.js";
 import { accountVault, fakeAuditLog, fakeDatabase } from "../secrets/bot-secrets.test-support.js";
 import type { RoutineWatchTickDeps } from "./routine-watch.js";
@@ -789,7 +788,6 @@ describe("tickRoutineWatch on a computer", () => {
     options?: {
       vault?: ReturnType<typeof fakeDatabase>;
       secretStore?: { load(ciphertext: string, recordId: string): Promise<string> };
-      shell?: { platform: string; shell: string; home: string };
     },
   ) {
     const updateMany = vi.fn(async () => ({ count: 1 }));
@@ -811,7 +809,6 @@ describe("tickRoutineWatch on a computer", () => {
       if (exec.stderr) yield { type: "stderr", data: exec.stderr };
       yield { type: "exit", code: exec.code ?? 0 };
     });
-    const environment = options?.shell ? vi.fn(async () => options.shell) : undefined;
     const deps = {
       prisma: {
         routine: { updateMany },
@@ -833,7 +830,6 @@ describe("tickRoutineWatch on a computer", () => {
       sandbox: {
         execute,
         describe: () => ({ capabilities: { graphical: true } }),
-        ...(environment ? { environment } : {}),
       },
       events: { notify: vi.fn(async () => undefined) },
       jobs: { enqueue: vi.fn(async () => undefined), cancel: vi.fn(async () => undefined) },
@@ -849,7 +845,7 @@ describe("tickRoutineWatch on a computer", () => {
       watch,
       watchState: { checkedAt: "x", outcome: "unchanged", fingerprint: "old", detail: null },
     };
-    return { deps, routine, updateMany, messages, execute, environment };
+    return { deps, routine, updateMany, messages, execute };
   }
 
   it.each(["team", "dedicated"])("checks files in a %s desktop workspace", async (scope) => {
@@ -942,7 +938,7 @@ describe("tickRoutineWatch on a computer", () => {
       kind: "fake",
       providerRef: "fake",
     });
-    const { deps, routine, execute, environment } = setupComputer(
+    const { deps, routine, execute } = setupComputer(
       { kind: "command", command: "gh api user" },
       { stdout: "ok\n" },
       { id: "computer-1", scope: "team", kind: "vm" },
@@ -954,8 +950,6 @@ describe("tickRoutineWatch on a computer", () => {
             throw new Error("unreadable");
           },
         },
-        // Present on purpose: a vm must not switch to this shell.
-        shell: { platform: "win32", shell: "powershell.exe", home: "C:\\Users\\stewie" },
       },
     );
     await checkRoutineWatch(deps, routine);
@@ -970,7 +964,6 @@ describe("tickRoutineWatch on a computer", () => {
       },
       expect.anything(),
     );
-    expect(environment).not.toHaveBeenCalled();
   });
 
   it("does not read the vault when watching files", async () => {
@@ -1414,68 +1407,6 @@ describe("tickRoutineWatch on a computer", () => {
     expect(JSON.stringify(tick.state)).not.toContain("ghp_quote");
     expect(updateMany).not.toHaveBeenCalled();
     expect(JSON.stringify(messages)).not.toContain("paused");
-  });
-
-  it("runs a native-shell command with the computer's shell", async () => {
-    const command = "gh api user";
-    const shells = [
-      {
-        shell: { platform: "win32", shell: "powershell.exe", home: "C:\\Users\\stewie" },
-        argv: ["powershell.exe", "-NoLogo", "-NoProfile", "-NonInteractive", "-Command", command],
-      },
-      {
-        shell: { platform: "linux", shell: "/bin/bash", home: "/home/stewie" },
-        argv: ["/bin/bash", "-lc", command],
-      },
-    ];
-    for (const { shell, argv } of shells) {
-      const computer = {
-        id: "wuying-computer-1",
-        botId: "computer-home",
-        kind: "wuying" as const,
-        providerRef: "ecd-1",
-      };
-      vi.mocked(provisionComputer).mockResolvedValueOnce(computer);
-      const { deps, routine, execute } = setupComputer(
-        { kind: "command", command },
-        { stdout: "ok\n" },
-        { id: "computer-1", scope: "team", kind: "wuying" },
-        { shell },
-      );
-      await checkRoutineWatch(deps, routine);
-      expect(execute).toHaveBeenCalledWith(
-        computer,
-        expect.objectContaining({ argv, cwd: "bots/bot-1" }),
-        expect.anything(),
-      );
-    }
-  });
-
-  it("runs a Windows check in PowerShell without the bash desktop guard", async () => {
-    const computer = {
-      id: "computer-1",
-      botId: "bot-1",
-      kind: "wuying" as const,
-      providerRef: "ecd-1",
-    };
-    vi.mocked(provisionComputer).mockResolvedValueOnce(computer);
-    const command = "kill -Name chromium";
-    expect(protectedComputerLifecycleRefusal(command)).toBeDefined();
-    const { deps, routine, execute } = setupComputer(
-      { kind: "command", command },
-      { stdout: "3\n" },
-      { id: "computer-1", scope: "team", kind: "wuying" },
-      { shell: { platform: "win32", shell: "powershell.exe", home: "C:\\Users\\stewie" } },
-    );
-    deps.commandRefusal = protectedComputerLifecycleRefusal;
-    await checkRoutineWatch(deps, routine);
-    expect(execute).toHaveBeenCalledWith(
-      computer,
-      expect.objectContaining({
-        argv: ["powershell.exe", "-NoLogo", "-NoProfile", "-NonInteractive", "-Command", command],
-      }),
-      expect.anything(),
-    );
   });
 
   it("retries in a minute without pausing when the computer is busy", async () => {

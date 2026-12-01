@@ -201,7 +201,6 @@ export async function readFileFromTool(
   sandbox: SandboxProvider,
   workspace: RunWorkspace,
   args: Record<string, unknown>,
-  readStoppedFile?: (storedPath: string, maxBytes: number) => Promise<Uint8Array | undefined>,
   modelSeesImages = false,
 ) {
   const { botId, computerMode, computer, context, runSecrets } = workspace;
@@ -216,9 +215,7 @@ export async function readFileFromTool(
       : fileTooLarge(computerMode, botId, storedPath);
   let bytes: Uint8Array;
   try {
-    bytes =
-      (await readStoppedFile?.(storedPath, maxBytes)) ??
-      (await sandbox.readFile(await computer(), storedPath, context, { maxBytes }));
+    bytes = await sandbox.readFile(await computer(), storedPath, context, { maxBytes });
   } catch (error) {
     if (error instanceof SandboxFileTooLargeError) {
       return { error: tooLarge(), path: filePath };

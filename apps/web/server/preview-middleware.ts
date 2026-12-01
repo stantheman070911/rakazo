@@ -9,10 +9,8 @@ import net from "node:net";
 import path from "node:path";
 import type { Duplex } from "node:stream";
 import tls from "node:tls";
-import { wuyingScreenPolicy } from "@stewie/adapters/wuying-screen-policy";
 import {
   appContentSecurityPolicy,
-  COMPUTER_SCREEN_RUNTIME_PATH,
   CSP_REPORTING_ENDPOINTS,
   contentSecurityPolicyFor,
   parseContentSecuritySources,
@@ -502,8 +500,8 @@ export function attachPreviewMiddleware(
   const { middlewares } = server;
   middlewares.use((req, res, next) => {
     const pathname = req.url?.split("?", 1)[0] ?? "/";
-    if (pathname !== COMPUTER_SCREEN_RUNTIME_PATH) res.setHeader("x-frame-options", "SAMEORIGIN");
-    const policy = contentSecurityPolicyFor(pathname, settings.appPolicy, wuyingScreenPolicy);
+    res.setHeader("x-frame-options", "SAMEORIGIN");
+    const policy = contentSecurityPolicyFor(pathname, settings.appPolicy);
     if (policy) {
       res.setHeader("content-security-policy", policy);
       res.setHeader("reporting-endpoints", CSP_REPORTING_ENDPOINTS);

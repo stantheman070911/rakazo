@@ -23,9 +23,7 @@ survive a restart, so each API and worker replica can use its own scratch direct
 | `pi-sessions/`                                 | Only with `PI_SESSION_RECORDING=true`. Each process keeps its own files, so leave it off or share the directory.                            |
 
 Docker computers mount their cached home straight from the Docker host's `DATA_DIR/homes`, so the
-API and worker that start them need that directory on the same host. Remote computer providers,
-including Kubernetes with `OBJECT_STORAGE_BUCKET` set, copy the workspace through the server and
-need no shared directory.
+API and worker that start them need that directory on the same host.
 
 ## Content encryption
 
@@ -49,7 +47,7 @@ It never prints the key. Store a copy somewhere other than the server and its ba
 
 | Install                                                                     | Unset means |
 | --------------------------------------------------------------------------- | ----------- |
-| Compose files, published images, Railway                                    | `on`        |
+| Compose files and published images                                          | `on`        |
 | Source checkout with `NODE_ENV=development` or `STEWIE_ALLOW_DEV_SECRETS=1` | `off`       |
 
 With `off`, new content and files are stored readable, so you can query your own database
@@ -193,7 +191,7 @@ The worker also logs `computer.sleep_deferred` with reason `too_large` or `too_m
 leave out rebuildable caches, dependencies (`node_modules` and `.venv`), build output (`.next`
 and `.turbo`), logs and core dump files. These files stay on the running computer but are absent
 on a fresh restore.
-Docker, Kubernetes and Railway put tool caches under `/tmp/stewie-cache`, outside the saved home.
+Docker computers put tool caches under `/tmp/stewie-cache`, outside the saved home.
 Staging left by a killed process is removed at startup and by the worker within minutes.
 
 `WORKSPACE_SAVE_MAX_GB` sets the size limit in GiB. It defaults to `5` and accepts a positive

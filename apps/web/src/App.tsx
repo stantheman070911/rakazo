@@ -2,11 +2,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { useTimeout } from "@stewie/chat-ui/hooks";
 import type { LinkFavicons } from "@stewie/chat-ui/web";
 import { LinkFaviconsContext, RemoteImagesContext } from "@stewie/chat-ui/web";
-import {
-  BOT_MCP_CONSENT_PATH,
-  COMPUTER_SIGN_IN_CALLBACK_PATH,
-  PAGE_WEB_APP_SPACE_PARAM,
-} from "@stewie/contracts";
+import { BOT_MCP_CONSENT_PATH, PAGE_WEB_APP_SPACE_PARAM } from "@stewie/contracts";
 import { analyticsScreen } from "@stewie/core";
 import { Button } from "@stewie/ui-web";
 import {
@@ -58,7 +54,6 @@ import { McpOAuthCallbackPage } from "./pages/integrations/McpOAuthCallback";
 import { SlackInstallCallbackPage } from "./pages/integrations/SlackInstallCallback";
 import { SharedPagePage } from "./pages/SharedPage";
 import { ShellPage } from "./pages/Shell";
-import { ComputerSignInCallbackPage } from "./pages/settings/ComputerSignInCallback";
 import { AppRailLayout } from "./pages/shell/app-rail";
 
 const PageAppPage = lazyComponent(() =>
@@ -316,19 +311,6 @@ function SessionApp() {
                 element={
                   user ? (
                     <McpOAuthCallbackPage />
-                  ) : (
-                    <Navigate
-                      to={`/sign-in?next=${encodeURIComponent(pathname + search)}`}
-                      replace
-                    />
-                  )
-                }
-              />
-              <Route
-                path={COMPUTER_SIGN_IN_CALLBACK_PATH}
-                element={
-                  user ? (
-                    <ComputerSignInCallbackPage />
                   ) : (
                     <Navigate
                       to={`/sign-in?next=${encodeURIComponent(pathname + search)}`}

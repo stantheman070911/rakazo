@@ -1,5 +1,3 @@
-import { sandboxKindCapabilities } from "./sandbox/sandbox-kind-capabilities.js";
-
 export { desktopGuardRefusalMessage } from "./shared-desktop-guard.prompt.js";
 
 // Processes of the shared desktop: the browser, the display, its window manager, the viewer, and
@@ -38,20 +36,4 @@ export function protectedComputerLifecycleRefusal(command: string): string | und
     return "change to a shared file";
   }
   return undefined;
-}
-
-/** Whether commands reach the Linux desktop this guard protects rather than a native shell. */
-export function desktopGuardApplies(computer: {
-  graphical: boolean;
-  stored: { kind: string };
-  kind?: string;
-  lazy?: { ready?: { kind: string } };
-}) {
-  if (!computer.graphical) return false;
-  // Before the run starts its computer it may reuse the one it has or start the new kind, so
-  // guard unless both have a native shell.
-  const kinds = computer.lazy?.ready
-    ? [computer.lazy.ready.kind]
-    : [computer.stored.kind, computer.kind ?? computer.stored.kind];
-  return kinds.some((kind) => !sandboxKindCapabilities(kind).nativeShell);
 }

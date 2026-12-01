@@ -119,13 +119,6 @@ const heldRef: Record<
   messaging_installation: async (prisma, id) =>
     (await prisma.messagingInstallation.findUnique({ where: { id }, select: { ciphertext: true } }))
       ?.ciphertext,
-  deployment_computer_provider: async (prisma) =>
-    (
-      await prisma.deploymentSettings.findUnique({
-        where: { id: "default" },
-        select: { computerProviderCipher: true },
-      })
-    )?.computerProviderCipher,
   deployment_model: async (prisma) =>
     (
       await prisma.deploymentSettings.findUnique({

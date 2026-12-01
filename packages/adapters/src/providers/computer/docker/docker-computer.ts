@@ -6,10 +6,8 @@ export const dockerComputer: ComputerProviderDefinition = {
   capabilities: {
     terminal: true,
     inPlaceUpdate: true,
-    nativeShell: false,
     screen: DEFAULT_COMPUTER_SCREEN,
     serverHomeMount: "always",
-    serverOwnsStoredTeamHome: false,
     storedHomeIsBackup: true,
   },
   // Production without a supervisor token cannot run Docker computers; boot as none instead of exiting.

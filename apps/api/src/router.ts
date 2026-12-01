@@ -14,7 +14,6 @@ import type {
 import type {
   CloudAgentConnection,
   CodexLiveCatalog,
-  ComputerSignInClient,
   ConnectorRegistry,
   createPageRevisions,
   EncryptedSecretStore,
@@ -39,7 +38,6 @@ import type {
   UserCloudAgents,
   verifyModelServesAgents,
 } from "@stewie/adapters";
-import { computerProviderRegistry, computerSignInClient } from "@stewie/adapters";
 import type { Auth } from "@stewie/auth";
 import type { LabFeature, ModelCredential, NavLink } from "@stewie/contracts";
 import type { BoardEvents, PrismaClient, ThreadEvents } from "@stewie/db";
@@ -57,7 +55,6 @@ import { boardsRoutes } from "./routes/boards.js";
 import { botsRoutes } from "./routes/bots.js";
 import { capabilitiesRoutes } from "./routes/capabilities.js";
 import { computerRoutes } from "./routes/computer.js";
-import { computerProviderRoutes } from "./routes/computer-provider.js";
 import { connectionsRoutes } from "./routes/connections.js";
 import { contentRoutes } from "./routes/content.js";
 import { createRouterContext } from "./routes/context.js";
@@ -182,11 +179,6 @@ export interface RouterDeps {
     gitSha?: string;
     integrationsCatalogUrl?: string;
     mcpAllowPrivateEndpoint?: boolean;
-    computerSettingsEnabled?: boolean;
-    /** The apps this deployment registered with computer providers, so accounts sign in to them. */
-    computerSignInClients?: ComputerSignInClient[];
-    /** Signs computer sign-in state, so only the person who started one can finish it. */
-    computerSignInKey?: string;
     mcpStdioEnabled?: boolean;
     mcpStdioAllowedCommands?: string[];
   };
@@ -207,7 +199,6 @@ export function createRouter(deps: RouterDeps) {
     ...botsRoutes(ctx),
     ...threadsRoutes(ctx),
     ...computerRoutes(ctx),
-    ...computerProviderRoutes(ctx),
     ...memoryRoutes(ctx),
     ...routinesRoutes(ctx),
     ...boardsRoutes(ctx),
@@ -255,13 +246,6 @@ export function routerEnv(env: AppEnv): RouterDeps["env"] {
     gitSha: env.gitSha,
     integrationsCatalogUrl: env.integrationsCatalogUrl,
     mcpAllowPrivateEndpoint: env.mcpAllowPrivateEndpoint,
-    computerSettingsEnabled: env.computerSettingsEnabled,
-    computerSignInClients: computerProviderRegistry.flatMap(
-      (provider) => computerSignInClient(provider.id, env.sandboxOptions) ?? [],
-    ),
-    computerSignInKey: createHmac("sha256", env.authSecret)
-      .update("computer-sign-in-state")
-      .digest("hex"),
     mcpStdioEnabled: env.mcpStdioEnabled,
     mcpStdioAllowedCommands: env.mcpStdioAllowedCommands,
   };

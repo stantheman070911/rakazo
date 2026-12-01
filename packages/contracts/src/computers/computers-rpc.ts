@@ -5,11 +5,8 @@ import { botId } from "../rpc/inputs.js";
 import {
   CloudComputersSchema,
   ComputerHomeVersionSchema,
-  ComputerProviderSettingsSchema,
-  ComputerProviderUpdateSchema,
   ComputerReleaseReasonSchema,
   ComputerScreenSchema,
-  ComputerSignInCompleteSchema,
   ComputerSizeSchema,
   ComputerStatusSchema,
   ComputerUpdateSchema,
@@ -17,23 +14,6 @@ import {
 import { ComputerCommandSchema } from "./computer-command.js";
 
 export const computersRpc = {
-  /** Admin choice of where new computers run, with that provider's connection settings. */
-  computerProvider: {
-    get: oc.output(ComputerProviderSettingsSchema),
-    update: oc.input(ComputerProviderUpdateSchema).output(ComputerProviderSettingsSchema),
-    /** The signed-in account's provider for Team Computers, over the default. */
-    account: {
-      get: oc.output(ComputerProviderSettingsSchema),
-      update: oc.input(ComputerProviderUpdateSchema).output(ComputerProviderSettingsSchema),
-      /** Connects a provider by signing in to it; `begin` answers where to send the browser. */
-      signIn: {
-        begin: oc
-          .input(z.object({ provider: z.string().trim().min(1).max(64) }))
-          .output(z.object({ url: z.string() })),
-        complete: oc.input(ComputerSignInCompleteSchema).output(ComputerProviderSettingsSchema),
-      },
-    },
-  },
   /** Null where sizes cannot be chosen: no plan prices them or the provider has one size. */
   cloudComputers: {
     list: oc.output(CloudComputersSchema.nullable()),
