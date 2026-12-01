@@ -3,8 +3,6 @@ import { decisionModel, decisionModelCatalog } from "./decision-models.js";
 
 it.each([
   ["openrouter", "typesafe/jev-1.14", "https://openrouter.ai/typesafe/jev-1.14"],
-  ["typesafe", "jev-latest", "https://help.typesafe.ai/articles/5187202169-how-much-does-jev-cost"],
-  ["typesafe", "jev-1.14", "https://help.typesafe.ai/articles/5187202169-how-much-does-jev-cost"],
   [
     "openrouter",
     "microsoft/microsoft-decision-1.1",

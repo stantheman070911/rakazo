@@ -311,17 +311,6 @@ export const MessageBlock = z.discriminatedUnion("kind", [
     status: z.enum(["created", "archived", "deleted"]),
   }),
   z.object({
-    /** Compact card for a remote cloud coding agent (not the bot computer). */
-    kind: z.literal("cloud_agent"),
-    agentId: z.string(),
-    title: z.string(),
-    status: z.enum(["running", "finished", "failed", "cancelled", "expired"]),
-    url: z.string(),
-    branch: z.string().optional(),
-    prUrl: z.string().optional(),
-    latestRunId: z.string().optional(),
-  }),
-  z.object({
     kind: z.literal("skill_draft"),
     skillId: Id,
     name: z.string(),
@@ -450,6 +439,11 @@ export const MessageBlock = z.discriminatedUnion("kind", [
   }),
 ]);
 export type MessageBlock = z.infer<typeof MessageBlock>;
+
+/** The block kinds this release reads; stored rows can still hold kinds an earlier one retired. */
+export const MESSAGE_BLOCK_KINDS: ReadonlySet<string> = new Set(
+  MessageBlock.options.map((option) => option.shape.kind.value),
+);
 
 /** One call a reply kept for the bot's later turns: what it was sent and what came back. */
 export const ToolStepCallSchema = z.object({

@@ -29,8 +29,8 @@ import {
   THREAD_LOCK_TRANSACTION_OPTIONS,
 } from "@stewie/db";
 import { getLogger } from "@stewie/logging";
-import { activeCodingAgent } from "../cloud-agents/coding-agent-activity.js";
 import { HomeSaveConflictError } from "../storage/home-object-store.js";
+import { activeCodingAgent } from "./coding-agent-activity.js";
 import { diskUpdate, measureComputerDisk } from "./computer-disk.js";
 import { EXECUTION_LEASE_MS, screenLeaseIdForRun, toComputerRef } from "./computer-lifecycle.js";
 import { checkpointComputerWorkspace } from "./computer-workspace.js";

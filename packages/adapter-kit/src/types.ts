@@ -1029,13 +1029,10 @@ export interface BackgroundJobPayloads {
     provider: string;
     ref?: string;
   };
-  /** Deletes a provider machine once no stored computer points at it and none may still keep it. */
   /** Backup for answering one inbound team-chat message, and the end of its routine routing. */
   "team_chat.engage": { externalMessageId: string };
   /** Decide whether a conversation's unanswered team-chat messages need the bot. */
   "team_chat.ambient": { conversationId: string };
-  /** Reconcile durable remote-agent intent; scope is loaded from the database. */
-  "cloud_agent.poll": { agentId: string };
   "meeting.calendar-sync": { connectionId: string };
   "meeting.work": {
     sessionId: string;
@@ -1615,53 +1612,6 @@ export type PageBrowserResult = Partial<BrowserSnapshotResult & BrowserActResult
   site?: string;
   purchase?: unknown;
 };
-
-export type CloudAgentStatus = "running" | "finished" | "failed" | "cancelled" | "expired";
-
-export interface CloudAgentCapabilities {
-  launch: boolean;
-  reply: boolean;
-  cancel: boolean;
-  /** True when the adapter never leaves the process (tests / Playwright). */
-  offline?: boolean;
-}
-
-export type CloudAgentImage = { data: string; mimeType: string } | { url: string };
-
-export interface CloudAgentLaunchRequest {
-  /** Repeated launches with this key must resolve to the same remote agent. */
-  idempotencyKey: string;
-  prompt: string;
-  repository?: string;
-  images?: CloudAgentImage[];
-  openPr?: boolean;
-  signal?: AbortSignal;
-}
-
-export interface CloudAgentHandle {
-  id: string;
-  url: string;
-  title: string;
-  status: CloudAgentStatus;
-  /** Latest remote run id when the vendor exposes one (needed for cancel). */
-  latestRunId?: string;
-}
-
-export interface CloudAgentSnapshot {
-  id: string;
-  url: string;
-  title: string;
-  status: CloudAgentStatus;
-  branch?: string;
-  prUrl?: string;
-  latestRunId?: string;
-}
-
-export interface CloudAgentReplyRequest {
-  prompt: string;
-  images?: CloudAgentImage[];
-  signal?: AbortSignal;
-}
 
 /**
  * Optional auto-allow check for a consequential tool call. Core still runs when

@@ -45,8 +45,6 @@ const NOT_PASSED: Record<string, string> = {
   OWNER_EMAIL: "bootstrap-owner CLI input, passed on its own command line",
   OWNER_PASSWORD: "bootstrap-owner CLI input, passed on its own command line",
   STEWIE_ALLOW_DEV_SECRETS: "development-only escape hatch for placeholder secrets",
-  STEWIE_CLAUDE_CODE_SETUP_TOKEN:
-    "the Claude Code CLI runs only from a source checkout; the images do not include it",
   EMAIL_EMULATOR: "ignored when NODE_ENV=production",
   BILLING_EMULATOR: "ignored when NODE_ENV=production",
   NODE_USE_ENV_PROXY:

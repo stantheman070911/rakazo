@@ -246,7 +246,7 @@ it.each([false, true])(
     const fetchMock = vi.fn(async () => {
       throw new TypeError("response lost");
     });
-    const provider = new HttpDecisionProvider("openrouter", {
+    const provider = new HttpDecisionProvider({
       apiKey: "fake-key",
       callObserver: observer,
       fetch: fetchMock,

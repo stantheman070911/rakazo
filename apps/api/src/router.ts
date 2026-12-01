@@ -12,7 +12,6 @@ import type {
   TransactionalEmailProvider,
 } from "@stewie/adapter-kit";
 import type {
-  CloudAgentConnection,
   CodexLiveCatalog,
   ConnectorRegistry,
   createPageRevisions,
@@ -34,7 +33,6 @@ import type {
   ProviderCatalogCache,
   RemoteConnectorDependencies,
   TicketChangeNotifier,
-  UserCloudAgents,
   verifyModelServesAgents,
 } from "@stewie/adapters";
 import type { Auth } from "@stewie/auth";
@@ -83,8 +81,6 @@ export interface RouterDeps {
   /** Hands a member's message to the notification provider, when the deployment has one. */
   notifications?: NotificationProvider;
   analytics?: ProductAnalytics;
-  cloudAgent?: CloudAgentConnection | null;
-  userCloudAgents?: UserCloudAgents;
   /** The deployment's wallet provider; absent hides purchases. */
   paymentWallet?: PaymentWalletProvider | null;
   prisma: PrismaClient;

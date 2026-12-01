@@ -2,7 +2,7 @@ import type { ConnectorTool } from "@stewie/adapter-kit";
 import { PAID_REQUEST_METHODS } from "@stewie/contracts";
 import { MAX_WEB_FETCH_OFFSET } from "../web/web-limits.js";
 
-/** Web, paid service, cloud agent and purchase tools. */
+/** Web, paid service and purchase tools. */
 export const serviceTools: ConnectorTool[] = [
   {
     name: "web_search",
@@ -76,71 +76,6 @@ export const serviceTools: ConnectorTool[] = [
       required: ["service", "max_cost_usd"],
     },
     readOnly: false,
-  },
-  {
-    name: "cloud_agent_launch",
-    description:
-      "Launch a remote cloud coding agent on a connected repository. Returns immediately with a tracking id and status; the agent link appears when launched. Opens a PR when openPr is true. Not the bot computer.",
-    inputSchema: {
-      type: "object",
-      properties: {
-        prompt: { type: "string", description: "Task for the remote agent." },
-        repository: {
-          type: "string",
-          description: "Git repository URL (optional for no-repo agents).",
-        },
-        openPr: {
-          type: "boolean",
-          description: "Open a pull request when the run finishes.",
-        },
-        images: {
-          type: "array",
-          description: "Optional images (data+mimeType or url).",
-          items: { type: "object" },
-        },
-      },
-      required: ["prompt"],
-    },
-  },
-  {
-    name: "cloud_agent_status",
-    description: "Get status, branch, and PR url for a cloud coding agent.",
-    inputSchema: {
-      type: "object",
-      properties: {
-        id: { type: "string", description: "Cloud agent id from launch." },
-      },
-      required: ["id"],
-    },
-    readOnly: true,
-  },
-  {
-    name: "cloud_agent_reply",
-    description: "Send a follow-up prompt to an existing cloud coding agent.",
-    inputSchema: {
-      type: "object",
-      properties: {
-        id: { type: "string", description: "Cloud agent id." },
-        prompt: { type: "string", description: "Follow-up instruction." },
-        images: {
-          type: "array",
-          description: "Optional images (data+mimeType or url).",
-          items: { type: "object" },
-        },
-      },
-      required: ["id", "prompt"],
-    },
-  },
-  {
-    name: "cloud_agent_cancel",
-    description: "Cancel the active run on a cloud coding agent.",
-    inputSchema: {
-      type: "object",
-      properties: {
-        id: { type: "string", description: "Cloud agent id." },
-      },
-      required: ["id"],
-    },
   },
   {
     name: "request_purchase",

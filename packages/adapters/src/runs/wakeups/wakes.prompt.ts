@@ -11,10 +11,3 @@ export function mediaVideoWakePrompt(jobId: string, completed: boolean): string 
     ? `Video job ${jobId} finished and is attached to the chat.`
     : `Video job ${jobId} failed. Do not resubmit unless the user asks.`;
 }
-
-export function cloudAgentWakePrompt(agentId: string, status: string): string {
-  return `Cloud agent ${agentId} is ${status}. Use cloud_agent_status to inspect its result.`;
-}
-
-/** Appended to a cloud agent's task when the bot asks it to open a pull request. */
-export const CLOUD_AGENT_OPEN_PR = "When you finish, open a pull request with your changes.";

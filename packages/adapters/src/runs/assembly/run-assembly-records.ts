@@ -9,7 +9,6 @@ import {
   teamChatRunFromOwner,
 } from "@stewie/db";
 import { bestEffort } from "@stewie/logging";
-import { cloudAgentForActor } from "../../cloud-agents/cloud-agent-service.js";
 import { screenLeaseIdForRun } from "../../computers/computer-lifecycle.js";
 import {
   computerCheckpointResolver,
@@ -365,12 +364,7 @@ export async function loadRunRecords(
 
 export type RunRecords = Awaited<ReturnType<typeof loadRunRecords>>;
 
-export async function connectRun(
-  services: RunExecutorServices,
-  hold: RunHold,
-  parts: { records: RunRecords },
-) {
-  const { executorDeps } = services;
+export async function connectRun(hold: RunHold, parts: { records: RunRecords }) {
   const { deps, run, runId, fence, computerLease, lease } = hold;
   const { bot, storedConnections, thread } = parts.records;
   const runAbortController = new AbortController();
@@ -438,18 +432,11 @@ export async function connectRun(
     : Promise.resolve([]);
   // Awaited steps later: if one before it throws, a rejection here would stop the process.
   void bestEffort("tool discovery", discoveredPromise);
-  // A connection that cannot be read now leaves the cloud-agent tools out of this turn only.
-  const cloudAgentPromise = cloudAgentForActor(executorDeps, {
-    spaceId: run.spaceId,
-    userId: run.userId,
-    botIds: [bot.id],
-  }).catch(() => null);
   return {
     runAbortController,
     connectedPlugins,
     context,
     discoveredPromise,
-    cloudAgentPromise,
   };
 }
 

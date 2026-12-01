@@ -1575,41 +1575,6 @@ model Attempt {
   @@map("attempts")
 }
 
-// Deliberately independent of chat/user cascades: the worker must still be able
-// to cancel remote work after its originating chat or account is deleted.
-model CloudAgent {
-  id                  String   @id @default(uuid())
-  operationKey        String   @unique
-  providerKey         String
-  spaceId             String
-  userId              String
-  botId               String
-  threadId            String
-  messageId           String?
-  remoteId            String?
-  latestRunId         String?
-  title               String
-  status              String   @default("running")
-  url                 String   @default("")
-  branch              String?
-  prUrl               String?
-  launchRequest       Json
-  launchDispatched    Boolean  @default(false)
-  followup            Json?
-  followupDispatchedAt DateTime?
-  cancelRequested     Boolean  @default(false)
-  generation          Int      @default(0)
-  wakeGeneration      Int      @default(-1)
-  version             Int      @default(0)
-  nextPollAt          DateTime? @default(now())
-  errorCount          Int      @default(0)
-  createdAt           DateTime @default(now())
-
-  @@index([providerKey, nextPollAt])
-  @@index([spaceId, userId, id])
-  @@map("cloud_agents")
-}
-
 /// The most a user's bots may spend in a period, across every bot and Space. Minor units.
 model SpendingLimit {
   userId    String   @id

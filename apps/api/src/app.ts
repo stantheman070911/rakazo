@@ -30,7 +30,6 @@ import {
   contentKeyProviderFromEnv,
   createAgentHomeStore,
   createArtifactStore,
-  createCloudAgentConnection,
   createConnectorRuntime,
   createDubPartnerProgram,
   createLifecycleEmailSender,
@@ -390,7 +389,7 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
       connectors: connectorOverrides,
     },
   );
-  const { mcpOAuth, mcp, pipedream, integrationSettings, stack, userCloudAgents } = connectors;
+  const { mcpOAuth, mcp, pipedream, integrationSettings, stack } = connectors;
   const baseRuntime =
     runtimeOverride ??
     (env.agentRuntime === "scripted"
@@ -470,12 +469,6 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
     .catch((error) => {
       if (!shutdown.signal.aborted) getLogger().error("mcp server arguments move failed", error);
     });
-  // One provider instance so emulator launches and polls share the same Map.
-  const cloudAgent = createCloudAgentConnection({
-    CLOUD_AGENT_PROVIDER: env.cloudAgentProvider,
-    CURSOR_API_KEY: env.cursorApiKey,
-    CLOUD_AGENT_SPACE_ID: env.cloudAgentSpaceId,
-  });
   const paymentWallet = await createPaymentWalletProvider({
     PAYMENT_WALLET_PROVIDER: env.paymentWalletProvider,
     PAYMENT_WALLET_CLIENT_ID: env.paymentWalletClientId,
@@ -521,7 +514,6 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
       isMessagingInstallationActive: messagingInstallations
         ? (id: string) => messagingInstallations.isActive(id)
         : undefined,
-      cloudAgent,
       paymentWallet,
       realtime,
       web,
@@ -543,8 +535,6 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
           jobs,
           events,
           notifications,
-          cloudAgent,
-          userCloudAgents,
           paymentWallet,
           mediaGeneration,
           billingEnabled: modelCreditsEnabled,
@@ -635,8 +625,6 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
     analytics,
     pluginRepoFetcher,
     pluginMarketplaceRead,
-    cloudAgent,
-    userCloudAgents,
     paymentWallet,
     codexCatalog,
     prisma,

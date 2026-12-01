@@ -15,7 +15,6 @@ function previousWorkerValues(source: NodeJS.ProcessEnv) {
     dataDir: source.DATA_DIR ?? "./data",
     encryptionKey: resolveEncryptionKey(source),
     composioApiKey: source.COMPOSIO_API_KEY,
-    cursorApiKey: source.CURSOR_API_KEY,
     deploymentModelKey: key,
     deploymentModelConfigured: configured,
     // The API's ambient team-chat judge settings, which the worker's jobs now use too.
@@ -51,7 +50,6 @@ describe("runRuntimeEnvFromProcess", () => {
       DATA_DIR: "/var/stewie",
       ENCRYPTION_KEY: "offline-encryption-key-at-least-32-chars",
       COMPOSIO_API_KEY: " composio-key ",
-      CURSOR_API_KEY: " cursor-key ",
       PI_DEFAULT_PROVIDER: "openrouter",
       OPENROUTER_API_KEY: "openrouter-key",
       MCP_STDIO_ENABLED: "true",

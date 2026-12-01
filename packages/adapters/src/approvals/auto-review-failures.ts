@@ -25,7 +25,7 @@ export class CheckerConnectionUnavailableError extends Error {
   }
 }
 
-/** The deployment's reviewer kind cannot be built: a missing verifier key or an unknown kind. */
+/** The deployment's reviewer kind cannot be built: a missing runtime checker or an unknown kind. */
 export class AutoReviewSetupError extends Error {
   constructor(message: string) {
     super(message);

@@ -1,5 +1,4 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { CLAUDE_CODE_PROVIDER_ID } from "../providers/cli-model/claude-code/provider.js";
 import { listAvailablePiCatalog } from "../runtime/pi/models/pi-catalog-availability.js";
 import type { CodexCatalogSpaceAuth } from "../runtime/pi/models/pi-codex-catalog.js";
 import { applyCodexLiveCatalog, parseCodexCatalog } from "../runtime/pi/models/pi-codex-catalog.js";
@@ -8,7 +7,6 @@ import { CHATGPT_OAUTH_PROVIDER } from "../runtime/pi/models/pi-oauth.js";
 import { resolveRuntimeModel } from "../runtime/pi/pi-runtime-models.js";
 import { builtinAgentTools } from "../tools/builtin.tool-definition.js";
 import {
-  catalogKnowsModel,
   filterImageReturningComputerTools,
   IMAGE_RETURNING_COMPUTER_TOOLS,
   knownModelImageInput,
@@ -38,14 +36,6 @@ describe("model vision gating for computer tools", () => {
   it("sees models the runtime adds to the bundled catalog", () => {
     expect(modelAcceptsImageInput("anthropic", "claude-sonnet-5-5")).toBe(true);
     expect(modelAcceptsImageInput("openai-codex", "gpt-6.1-sol")).toBe(true);
-  });
-
-  it("uses the CLI model lookup consistently for image capabilities", () => {
-    const provider = CLAUDE_CODE_PROVIDER_ID;
-    const id = "claude-sonnet-5-5";
-    expect(catalogKnowsModel(provider, id)).toBe(true);
-    expect(knownModelImageInput(provider, id)).toBe(true);
-    expect(modelAcceptsImageInput(provider, id)).toBe(true);
   });
 
   it.each([

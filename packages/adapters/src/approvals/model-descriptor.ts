@@ -13,7 +13,6 @@ export interface DecisionCalibration {
 export interface DecisionModelDescriptor {
   provider: string;
   id: string;
-  aliases?: readonly string[];
   inputUsdPerMillion: number;
   pricingVersion: string;
   pricingUrl: string;

@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { ComposioConnector, FakeComposioClient } from "@stewie/adapters";
 import type { PrismaClient } from "@stewie/db";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { discardBotIntroRun } from "../discard-bot-intro.js";
 import { sessionCookieHeader } from "../index.js";
 import type { ModelEmulatorRequest } from "../model-emulator.js";
@@ -209,6 +209,8 @@ describe.skipIf(!enabled)("history retrieval through executor", () => {
     const dataDir = await mkdtemp(path.join(tmpdir(), "stewie-history-redaction-"));
     let stop: (() => Promise<void>) | undefined;
     try {
+      // Read from the environment, as a deployment sets it; the run registers it as a secret.
+      vi.stubEnv("STEWIE_LOCAL_MODELS_API_KEY", fakeSecrets[2]);
       const { createApp } = await import("@stewie/api/app");
       const handles = await createApp({
         databaseUrl: process.env.DATABASE_URL!,
@@ -224,7 +226,6 @@ describe.skipIf(!enabled)("history retrieval through executor", () => {
         encryptionKey: "history-fixture-encryption-key",
         deploymentModelKey: fakeSecrets[0],
         composioApiKey: fakeSecrets[1],
-        cursorApiKey: fakeSecrets[2],
       });
       stop = handles.stop;
       const db = asSystem(handles.prisma);
@@ -456,6 +457,7 @@ describe.skipIf(!enabled)("history retrieval through executor", () => {
       );
       model.assertComplete();
     } finally {
+      vi.unstubAllEnvs();
       await stop?.();
       await model.close();
       await rm(dataDir, { recursive: true, force: true });

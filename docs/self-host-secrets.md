@@ -81,7 +81,6 @@ From `.env.images.example` (images installer). Leave blank if unused:
 | Key(s)                                                         | When needed                                                                                         |
 | -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
 | `OPENROUTER_API_KEY`                                           | Deployment-wide OpenRouter models                                                                   |
-| `TYPESAFE_API_KEY`                                             | Optional TypeSafe Jev Auto Review verifier (`STEWIE_AUTO_REVIEW_PROVIDER=jev`)                      |
 | `COMPOSIO_API_KEY`                                             | Composio managed catalog                                                                            |
 | `EMAIL_PROVIDER` / `EMAIL_API_KEY` / `SMTP_URL` / `EMAIL_FROM` | Optional account email via Resend API or SMTP                                                       |
 | `BOT_EMAIL_SMTP_URL`                                           | Separate TLS SMTP connection for bot sending; see [bot email](./self-host-inbound-email.md#sending) |

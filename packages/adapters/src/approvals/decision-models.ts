@@ -3,19 +3,15 @@ import {
   openRouterDecisionModel,
   openRouterMicrosoftDecisionModel,
 } from "../providers/decision/openrouter/decision-model.js";
-import { typesafeDecisionModel } from "../providers/decision/typesafe/decision-model.js";
 import type { DecisionCalibration, DecisionModelDescriptor } from "./model-descriptor.js";
 
 const models: readonly DecisionModelDescriptor[] = [
   openRouterDecisionModel,
   openRouterMicrosoftDecisionModel,
-  typesafeDecisionModel,
 ];
 
 export function decisionModel(provider: string, id: string) {
-  return models.find(
-    (model) => model.provider === provider && (model.id === id || model.aliases?.includes(id)),
-  );
+  return models.find((model) => model.provider === provider && model.id === id);
 }
 export function decisionModelCatalog(): ModelCatalogEntry[] {
   return models.flatMap((model) =>

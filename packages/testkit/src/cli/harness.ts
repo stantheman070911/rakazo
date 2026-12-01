@@ -70,9 +70,6 @@ async function main() {
         { id: "clients", label: "Clients", path: "/ext/clients/" },
       ]);
     }
-    // Playwright/E2E force the offline cloud-agent emulator; clear Cursor keys so cards never hit a live VM.
-    process.env.CLOUD_AGENT_PROVIDER = "emulator";
-    delete process.env.CURSOR_API_KEY;
     process.env.COMPOSIO_API_KEY = "";
     process.env.BETTER_AUTH_SECRET = "test-secret-test-secret-32chars!";
     process.env.ENCRYPTION_KEY = "test-encryption-key-test-encryption-key";

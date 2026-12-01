@@ -44,7 +44,6 @@ function input(overrides: Partial<DiagnosticsInput> = {}): DiagnosticsInput {
       nodeEnv: "production",
       agentRuntime: "pi",
       sandboxProvider: "docker",
-      cloudAgentProvider: "none",
       deploymentModelConfigured: true,
       contentEncryption: true,
       wakeupDriver: "graphile",

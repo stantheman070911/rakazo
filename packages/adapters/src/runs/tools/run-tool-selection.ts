@@ -9,7 +9,6 @@ import {
   isBackgroundRunTrigger,
   isOwnerStartedRun,
 } from "@stewie/core";
-import { selectCloudAgentTools } from "../../cloud-agents/cloud-agent-tools-select.js";
 import { READ_MEETING_TRANSCRIPT } from "../../meetings/meeting-chat.tool-definition.js";
 import { filterImageReturningComputerTools } from "../../models/model-vision.js";
 import { agentConnectionTools, builtinAgentTools } from "../../tools/builtin.tool-definition.js";
@@ -54,7 +53,6 @@ export const READ_ONLY_AGENT_TOOLS = new Set([
   "service_search",
   "browser_snapshot",
   "list_secrets",
-  "cloud_agent_status",
   "purchase_status",
 ]);
 
@@ -133,8 +131,6 @@ export function selectBuiltinToolsForRun(options: {
   pageBrowserAllowed?: boolean;
   groupId: string | null;
   trigger: string;
-  cloudAgentEnabled?: boolean;
-  cloudAgentCleanupEnabled?: boolean;
   /** The run's user connected a payment wallet. */
   paymentWalletEnabled?: boolean;
   mediaImagesEnabled?: boolean;
@@ -179,19 +175,15 @@ export function selectBuiltinToolsForRun(options: {
     : builtinAgentTools.map((tool) =>
         tool.name === "search_history" ? searchHistoryThisChat : tool,
       );
-  const offered = selectCloudAgentTools(
-    filterBuiltinToolsForRun(
-      filterBuiltinToolsForThread(
-        filterPageBrowserTools(
-          filterImageReturningComputerTools(builtins, options.graphicalToolsAllowed),
-          options.pageBrowserAllowed ?? options.graphicalToolsAllowed,
-        ),
-        options.groupId,
+  const offered = filterBuiltinToolsForRun(
+    filterBuiltinToolsForThread(
+      filterPageBrowserTools(
+        filterImageReturningComputerTools(builtins, options.graphicalToolsAllowed),
+        options.pageBrowserAllowed ?? options.graphicalToolsAllowed,
       ),
-      options.trigger,
+      options.groupId,
     ),
-    Boolean(options.cloudAgentEnabled),
-    Boolean(options.cloudAgentCleanupEnabled),
+    options.trigger,
   ).filter(
     (tool) =>
       !disabled.has(tool.name) &&

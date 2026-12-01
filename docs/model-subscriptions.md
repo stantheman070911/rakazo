@@ -24,9 +24,6 @@ Connecting an **Anthropic API key** instead uses separate API billing, not your 
 Your use remains subject to Anthropic's terms, including its
 [authentication and credential rules](https://code.claude.com/docs/en/legal-and-compliance#authentication-and-credential-use).
 
-If you self-host from a source checkout for yourself, you can also run models through the official
-[Claude Code CLI](./self-host-models.md#claude-code-cli), signed in on the host with your own account.
-
 ## OpenCode
 
 **Yes, for coding-agent workloads, through an OpenCode Go API key.** In **Settings → Models**, find **OpenCode Go**
@@ -40,18 +37,12 @@ bot's workflow.
 usage comes from your OpenCode credit balance rather than Go's allowance. Its free-tier chat
 models require the OpenCode app and are not offered as a connection. See [OpenCode's model documentation](https://opencode.ai/docs/console/models/).
 
-If you run Stewie from a source checkout for yourself, your bots can also run through the official
-[OpenCode CLI](./self-host-models.md#opencode-cli), which reaches its free models and the plans you
-sign in to there.
-
 ## Other subscriptions
 
 Check the exact plan before connecting or buying it:
 
 - **Gemini:** API keys use the Gemini API's own [billing tiers and limits](https://ai.google.dev/gemini-api/docs/billing).
-  Do not assume a Google AI app subscription funds API requests. If you run Stewie from a source
-  checkout for yourself, a Google plan that covers Antigravity can run your bots through the official
-  [Antigravity CLI](./self-host-models.md#antigravity-cli).
+  Do not assume a Google AI app subscription funds API requests.
 - **Kimi:** Code membership and Moonshot's general API have different keys, endpoints, and billing.
   Check the [Kimi account documentation](https://www.kimi.ai/help/kimi-code/faq) for your plan.
 - **Copilot, Grok, and other coding plans:** check the provider's current terms, eligible clients,

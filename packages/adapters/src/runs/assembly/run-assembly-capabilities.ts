@@ -17,7 +17,6 @@ import { getLogger } from "@stewie/logging";
 import { createApprovedEffectReplayQueue } from "../../approvals/approval-effect.js";
 import { appendOutsideText, taskPromptIsOutside } from "../../approvals/review-target-sources.js";
 import { loadGroupContext } from "../../bots/group-handoff.js";
-import { USER_CLOUD_AGENT_KEY_PREFIX } from "../../cloud-agents/cloud-agent-factory.js";
 import { diskNoteInstruction, recordComputerDisk } from "../../computers/computer-disk.js";
 import { scheduleComputerSleep } from "../../computers/computer-idle.js";
 import {
@@ -416,7 +415,6 @@ export async function resolveRunCapabilities(
   } = parts.saved;
   const { bot, messagingChannelRun, nonOwnerChatRun, conversationRun, conversationThread, origin } =
     parts.records;
-  const { cloudAgentPromise } = parts.connected;
   const { people } = parts.thread;
   const { credential, resolved, runModelId, runModelProvider, scripted, thinkingLevel } =
     parts.model;
@@ -553,25 +551,6 @@ export async function resolveRunCapabilities(
     run.trigger !== "bot_message" &&
     !conversationThread.groupId &&
     !nonOwnerChatRun;
-  const cloudAgent = await cloudAgentPromise;
-  // Revocation blocks new instructions, but existing owned agents still need cleanup.
-  const cloudAgentCleanupEnabled = Boolean(
-    !cloudAgent &&
-      deps.userCloudAgents &&
-      (await deps.prisma.cloudAgent
-        .findFirst({
-          where: {
-            spaceId: run.spaceId,
-            userId: run.userId,
-            providerKey: { startsWith: USER_CLOUD_AGENT_KEY_PREFIX },
-          },
-          select: { id: true },
-        })
-        .catch((error: unknown) => {
-          getLogger().warn("cloud_agent.cleanup_lookup_failed", { error });
-          return null;
-        })),
-  );
   return {
     groupContext,
     hasMessagingIdentity,
@@ -592,8 +571,6 @@ export async function resolveRunCapabilities(
     emailName,
     botEmail,
     emailInbox,
-    cloudAgent,
-    cloudAgentCleanupEnabled,
   };
 }
 
@@ -629,8 +606,6 @@ export async function selectRunTools(
   const { connectedPlugins } = parts.connected;
   const { discovered, groupReplyOptional, history } = parts.turnContext;
   const {
-    cloudAgent,
-    cloudAgentCleanupEnabled,
     disabledBuiltinTools,
     emailInbox,
     emailName,
@@ -703,8 +678,6 @@ export async function selectRunTools(
       mediaImagesEnabled: Boolean(deps.artifacts && parts.media.image),
       mediaVideoEnabled: Boolean(deps.artifacts && parts.media.video),
       paidServicesEnabled: Boolean(paidServices),
-      cloudAgentEnabled: Boolean(cloudAgent),
-      cloudAgentCleanupEnabled,
       paymentWalletEnabled,
       messagingChannelRun: nonOwnerChatRun,
       voiceCall,

@@ -1,6 +1,5 @@
 import type { AutoReviewProvider } from "@stewie/adapter-kit";
 import { describe, expect, it } from "vitest";
-import { JevAutoReviewProvider } from "../providers/decision/typesafe/jev-auto-review.js";
 import { LlmAutoReviewProvider } from "./auto-review.js";
 import { createAutoReviewProvider } from "./auto-review-factory.js";
 import { ScriptedAutoReviewProvider } from "./scripted-auto-review.js";
@@ -23,10 +22,7 @@ const request = {
 };
 
 describe("createAutoReviewProvider", () => {
-  it("constructs Jev, LLM, and scripted adapters", () => {
-    expect(createAutoReviewProvider("jev", { apiKey: "ts-key" })).toBeInstanceOf(
-      JevAutoReviewProvider,
-    );
+  it("constructs LLM and scripted adapters", () => {
     expect(
       createAutoReviewProvider("llm", {
         llm: {
@@ -46,7 +42,6 @@ describe("createAutoReviewProvider", () => {
     ).toBeInstanceOf(LlmAutoReviewProvider);
     expect(createAutoReviewProvider("scripted")).toBeInstanceOf(ScriptedAutoReviewProvider);
     expect(() => createAutoReviewProvider("unknown")).toThrow(/unknown auto-review provider/i);
-    expect(() => createAutoReviewProvider("jev", { env: {} })).toThrow(/TYPESAFE_API_KEY/);
     expect(() => createAutoReviewProvider("llm")).toThrow(/runtime checker/i);
   });
 
@@ -54,16 +49,6 @@ describe("createAutoReviewProvider", () => {
     expect(
       createAutoReviewProvider(undefined, {
         env: { STEWIE_AUTO_REVIEW_PROVIDER: "scripted", AGENT_RUNTIME: "scripted" },
-      }),
-    ).toBeInstanceOf(ScriptedAutoReviewProvider);
-    expect(
-      createAutoReviewProvider(undefined, {
-        env: { STEWIE_AUTO_REVIEW_PROVIDER: "jev", TYPESAFE_API_KEY: "ts-key" },
-      }),
-    ).toBeInstanceOf(JevAutoReviewProvider);
-    expect(
-      createAutoReviewProvider("scripted", {
-        env: { STEWIE_AUTO_REVIEW_PROVIDER: "jev", TYPESAFE_API_KEY: "ts-key" },
       }),
     ).toBeInstanceOf(ScriptedAutoReviewProvider);
   });

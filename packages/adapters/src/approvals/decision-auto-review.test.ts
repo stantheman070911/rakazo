@@ -190,10 +190,7 @@ function answering(confidence: number, model: { provider: string; id: string }) 
   });
 }
 
-it.each([
-  ["openrouter", "typesafe/jev-1.14"],
-  ["typesafe", "jev-1.14"],
-])(
+it.each([["openrouter", "typesafe/jev-1.14"]])(
   "keeps %s/%s passing from confidence 0.5 (p 0.75), as before calibration",
   async (provider, id) => {
     vi.stubEnv("STEWIE_AUTO_REVIEW_MIN_CONFIDENCE", "");

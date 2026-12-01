@@ -1,11 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  CLOUD_AGENT_OPEN_PR,
-  cloudAgentWakePrompt,
-  mediaVideoWakePrompt,
-  purchaseWakePrompt,
-  ticketWakePrompt,
-} from "./wakes.prompt.js";
+import { mediaVideoWakePrompt, purchaseWakePrompt, ticketWakePrompt } from "./wakes.prompt.js";
 
 describe("wake prompts", () => {
   it("renders each wake as the bot reads it", () => {
@@ -20,12 +14,6 @@ describe("wake prompts", () => {
     );
     expect(mediaVideoWakePrompt("job-1", false)).toMatchInlineSnapshot(
       `"Video job job-1 failed. Do not resubmit unless the user asks."`,
-    );
-    expect(cloudAgentWakePrompt("agent-1", "completed")).toMatchInlineSnapshot(
-      `"Cloud agent agent-1 is completed. Use cloud_agent_status to inspect its result."`,
-    );
-    expect(CLOUD_AGENT_OPEN_PR).toMatchInlineSnapshot(
-      `"When you finish, open a pull request with your changes."`,
     );
   });
 });

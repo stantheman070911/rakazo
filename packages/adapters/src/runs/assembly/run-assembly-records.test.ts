@@ -20,19 +20,15 @@ describe("connecting a run", () => {
         computerLease: null,
         lease: { valid: true },
         abort: { controller: null },
-      } as unknown as ConnectRunInput[1];
+      } as unknown as ConnectRunInput[0];
       const records = {
         bot: { id: "bot-1" },
         thread: { id: "thread-1" },
         configuredMemory: null,
         storedConnections: [],
-      } as unknown as ConnectRunInput[2]["records"];
+      } as unknown as ConnectRunInput[1]["records"];
 
-      const connected = await connectRun(
-        { executorDeps: {} } as unknown as ConnectRunInput[0],
-        hold,
-        { records },
-      );
+      const connected = await connectRun(hold, { records });
       // The steps that read history run here; one of them throwing leaves discovery unawaited.
       await new Promise((resolve) => setImmediate(resolve));
 

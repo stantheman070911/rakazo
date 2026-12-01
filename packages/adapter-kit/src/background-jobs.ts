@@ -109,7 +109,6 @@ const payloadSchemas = {
   }),
   "team_chat.engage": z.object({ externalMessageId: z.string().min(1) }),
   "team_chat.ambient": z.object({ conversationId: z.string().min(1) }),
-  "cloud_agent.poll": z.object({ agentId: z.string().min(1) }),
   "meeting.calendar-sync": z.object({ connectionId: z.string().min(1) }),
   "meeting.work": z.object({
     sessionId: z.string().min(1),
@@ -467,22 +466,6 @@ export function connectionCleanupJob(
         payload: { ...payload, organizationId: payload.organizationId },
       }
     : { ...options, name: "connection.cleanup", payload };
-}
-
-export function cloudAgentPollJobKey(agentId: string): string {
-  return `cloud_agent.poll:${agentId}`;
-}
-
-export function cloudAgentPollJob(
-  payload: BackgroundJobPayloads["cloud_agent.poll"],
-  availableAt?: Date,
-): BackgroundJob {
-  return {
-    name: "cloud_agent.poll",
-    payload,
-    replaceKey: cloudAgentPollJobKey(payload.agentId),
-    ...(availableAt ? { availableAt } : {}),
-  };
 }
 
 export function purchasePollJob(purchaseId: string, availableAt?: Date): BackgroundJob {

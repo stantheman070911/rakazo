@@ -17,7 +17,6 @@ import {
   contentKeyProviderFromEnv,
   createAgentHomeStore,
   createArtifactStore,
-  createCloudAgentConnection,
   createConnectorRuntime,
   createDeadJobPruner,
   createLifecycleEmailSender,
@@ -158,8 +157,6 @@ async function main() {
     prisma,
     deploymentLabs: env.deploymentLabs,
   });
-  // One provider instance so emulator launches and polls share the same Map.
-  const cloudAgent = createCloudAgentConnection();
   const paymentWallet = await createPaymentWalletProvider();
   const mediaGeneration = createMediaGenerationProvider();
   const email = configuredBotEmailProvider({
@@ -217,7 +214,6 @@ async function main() {
     isMessagingInstallationActive: messagingInstallations
       ? (id: string) => messagingInstallations.isActive(id)
       : undefined,
-    cloudAgent,
     paymentWallet,
     realtime,
     stoppingSignal: shutdown.signal,
@@ -239,8 +235,6 @@ async function main() {
       secretStore: secrets,
       jobs,
       events,
-      cloudAgent,
-      userCloudAgents: connectors.userCloudAgents,
       paymentWallet,
       mediaGeneration,
     },

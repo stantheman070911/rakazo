@@ -42,7 +42,6 @@ export const RUN_TRIGGERS = [
   "bot_message",
   "webhook",
   "messaging",
-  "cloud_agent",
   "purchase",
   "media",
   "created",
@@ -52,6 +51,10 @@ export const RUN_TRIGGERS = [
 ] as const;
 export const RunTriggerSchema = z.enum(RUN_TRIGGERS);
 export type RunTrigger = z.infer<typeof RunTriggerSchema>;
+/** Triggers no run starts with any more, which stored runs still carry and must read back. */
+const RETIRED_RUN_TRIGGERS = ["cloud_agent"] as const;
+/** A stored run's trigger, which can be one an earlier release retired. */
+const StoredRunTriggerSchema = z.enum([...RUN_TRIGGERS, ...RETIRED_RUN_TRIGGERS]);
 
 /**
  * Whose problem a failed run is. Every kind except "output" is the user's provider account,
@@ -123,7 +126,7 @@ export const RunActivityRowSchema = z.object({
   groupName: z.string().nullable(),
   threadId: Id,
   status: RunStatus,
-  trigger: RunTriggerSchema,
+  trigger: StoredRunTriggerSchema,
   notificationsEnabled: z.boolean(),
   promptSnippet: z.string(),
   agentMessage: z
@@ -152,7 +155,7 @@ export const RunSchema = z.object({
   threadId: Id,
   taskId: Id,
   status: RunStatus,
-  trigger: RunTriggerSchema,
+  trigger: StoredRunTriggerSchema,
   routineId: Id.nullable(),
   routineName: z.string().nullable().optional(),
   modelProvider: z.string().nullable(),

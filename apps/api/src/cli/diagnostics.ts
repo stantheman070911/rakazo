@@ -55,7 +55,6 @@ async function collect(env: AppEnv, prisma: PrismaClient): Promise<DiagnosticsIn
       nodeEnv: env.nodeEnv,
       agentRuntime: env.agentRuntime,
       sandboxProvider: env.sandboxProvider,
-      cloudAgentProvider: env.cloudAgentProvider,
       deploymentModelConfigured: env.deploymentModelConfigured,
       contentEncryption: env.contentEncryption,
       wakeupDriver: env.wakeupDriver,

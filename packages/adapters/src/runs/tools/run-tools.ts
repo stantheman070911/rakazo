@@ -34,7 +34,7 @@ import { emailTools } from "./run-tools-email.js";
 import { feedbackTools } from "./run-tools-feedback.js";
 import { fileTools } from "./run-tools-files.js";
 import { fleetTools } from "./run-tools-fleet.js";
-import { cloudAgentTool, connectorTool, integrationTools } from "./run-tools-integrations.js";
+import { connectorTool, integrationTools } from "./run-tools-integrations.js";
 import { memoryTools } from "./run-tools-memory.js";
 import { messagingTools } from "./run-tools-messaging.js";
 import { pageTools } from "./run-tools-pages.js";
@@ -76,9 +76,7 @@ const TOOL_HANDLERS = new Map<string, ToolHandler>([
 ]);
 
 function toolHandler(name: string): ToolHandler {
-  return (
-    TOOL_HANDLERS.get(name) ?? (name.startsWith("cloud_agent_") ? cloudAgentTool : connectorTool)
-  );
+  return TOOL_HANDLERS.get(name) ?? connectorTool;
 }
 
 /** Run one tool call of this run's model: gate it, then hand it to its tool family. */
@@ -257,7 +255,7 @@ async function dispatchTool(
   const request = await resolveToolRequest(ctx, name, args, executionId);
   if ("error" in request) return refuse(request);
   // A catalog call resolves to a connector tool after the checks above; one named like a local
-  // tool (message_agent, cloud_agent_*, ...) would otherwise run that local handler instead.
+  // tool (message_agent, ...) would otherwise run that local handler instead.
   if (request.catalogRemapped && toolHandler(request.name) !== connectorTool) {
     return refuse(
       refusal("connector_name_conflict", "Connector tool name conflicts with a built-in tool"),

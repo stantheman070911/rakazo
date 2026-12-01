@@ -109,7 +109,6 @@ export async function createRunContext(
     acceptsImages,
     callClientNonceForRun,
     callEndRun,
-    cloudAgent,
     disabledBuiltinTools,
     graphicalToolsAllowed,
     ownerStartedRun,
@@ -173,7 +172,7 @@ export async function createRunContext(
 
   const ctx: RunContext = {
     deps,
-    providers: { web, mediaGeneration, media: parts.media, paidServices, browser, cloudAgent },
+    providers: { web, mediaGeneration, media: parts.media, paidServices, browser },
     run,
     runId,
     workerId,

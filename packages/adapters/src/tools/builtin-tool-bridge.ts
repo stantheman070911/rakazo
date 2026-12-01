@@ -78,7 +78,6 @@ const AREAS: Array<[area: string, matches: (name: string) => boolean]> = [
     "media",
     (name) => name.startsWith("generate_") || name === "render_plot" || name === "save_page",
   ],
-  ["cloud agents", (name) => name.startsWith("cloud_agent_")],
   ["purchases", (name) => name.includes("purchase") || name === "paid_request"],
   ["email", (name) => name.includes("email")],
 ];

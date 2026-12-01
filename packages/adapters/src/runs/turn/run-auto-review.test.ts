@@ -212,74 +212,7 @@ it("keeps an explicitly credit-funded checker separate from the included checker
   );
 });
 
-it("retains direct self-hosted checker usage in the customer usage view", async () => {
-  vi.stubEnv("STEWIE_AUTO_REVIEW_PROVIDER", "jev");
-  vi.stubEnv("TYPESAFE_API_KEY", "fake-direct-checker-key");
-  vi.stubGlobal(
-    "fetch",
-    vi.fn(async () =>
-      Response.json({
-        answers: { decision: { type: "choice", choice: "pass", confidence: 0.99 } },
-        usage: { input_tokens: 100, output_tokens: 0, cost: 0.0001 },
-      }),
-    ),
-  );
-  const createMany = vi.fn();
-  const tx = { usageRecord: { createMany }, modelCreditEntry: { findUnique: async () => null } };
-  const deps = {
-    billingEnabled: false,
-    prisma: { $transaction: async (work: (value: unknown) => unknown) => work(tx) },
-  } as unknown as ExecutorDeps;
-  const scope = {
-    runId: "run",
-    spaceId: "space",
-    userId: "user",
-    botId: "bot",
-    threadId: "thread",
-    operationId: "auto-review:run:effect",
-  };
-  const checker = await autoReviewCheckerProvider(
-    deps,
-    scope,
-    { memberChecker: false, registerSecrets: vi.fn() },
-    { provider: "jev", model: "jev-latest" },
-  );
-  await checker.review(
-    {
-      toolName: "test_action",
-      connectorKind: "test",
-      args: {},
-      userTask: "Synthetic task",
-      botDescription: "Test bot",
-      matchingRules: [],
-    },
-    {
-      operationId: "review",
-      traceId: "review",
-      spaceId: "space",
-      userId: "user",
-      signal: new AbortController().signal,
-    },
-  );
-  expect(createMany).toHaveBeenCalledWith(
-    expect.objectContaining({
-      data: [
-        expect.objectContaining({
-          fundingSource: "customer",
-          provider: "typesafe",
-          costUsd: 0.0001,
-          operationId: "auto-review:run:effect",
-        }),
-      ],
-    }),
-  );
-});
-
 it.each([
-  ["typesafe", "jev-1.14", "https://api.typesafe.ai/v1/systemone", "personal"],
-  ["typesafe", "jev-1.14", "https://api.typesafe.ai/v1/systemone", "included"],
-  ["typesafe", "jev-latest", "https://api.typesafe.ai/v1/systemone", "personal"],
-  ["typesafe", "jev-latest", "https://api.typesafe.ai/v1/systemone", "self-hosted"],
   ["openrouter", "typesafe/jev-1.14", "https://openrouter.ai/api/alpha/decisions", "self-hosted"],
   ["openrouter", "typesafe/jev-1.14", "https://openrouter.ai/api/alpha/decisions", "personal"],
   ["openrouter", "typesafe/jev-1.14", "https://openrouter.ai/api/alpha/decisions", "included"],
@@ -290,7 +223,6 @@ it.each([
     const personal = funding === "personal";
     if (!included && !personal) vi.mocked(findConnectedModelCredential).mockResolvedValueOnce(null);
     vi.stubEnv("OPENROUTER_API_KEY", "fake-openrouter-operator-key");
-    vi.stubEnv("TYPESAFE_API_KEY", "fake-typesafe-operator-key");
     const fetchMock = vi.fn(async (_url: string, init: RequestInit) => {
       const body = JSON.parse(String(init.body));
       return Response.json({
@@ -408,7 +340,6 @@ function reviewEachCandidate(deps: ExecutorDeps) {
 
 it("gives a member with no connection and no credits a decision from the included reviewer", async () => {
   vi.stubEnv("OPENROUTER_API_KEY", "fake-operator-key");
-  vi.stubEnv("TYPESAFE_API_KEY", "");
   vi.stubEnv("STEWIE_AUTO_REVIEW_PROVIDER", "");
   vi.stubEnv("STEWIE_AUTO_REVIEW_MODEL", "");
   vi.mocked(findConnectedModelCredential).mockResolvedValueOnce(null);
@@ -510,24 +441,6 @@ it("keeps a decision-model checker on a data-retention connection to hosts that 
   expect(JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body))).toMatchObject({
     model: "typesafe/jev-1.14",
     provider: { zdr: true },
-  });
-});
-
-it("refuses a decision-model checker whose host cannot restrict data retention", async () => {
-  vi.mocked(resolveModelKey).mockResolvedValueOnce({
-    apiKey: "fixture-model-key",
-    zeroDataRetention: true,
-  } as Awaited<ReturnType<typeof resolveModelKey>>);
-  await expect(
-    autoReviewCheckerProvider(
-      checkerDeps,
-      reviewScope,
-      { memberChecker: true, registerSecrets: vi.fn() },
-      { provider: "typesafe", model: "jev-1.14" },
-    ),
-  ).rejects.toMatchObject({
-    code: "DATA_RETENTION_UNSUPPORTED",
-    message: expect.stringContaining("cannot restrict data retention"),
   });
 });
 

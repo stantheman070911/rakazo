@@ -8,18 +8,6 @@ import type {
 import { bestEffort } from "@stewie/logging";
 import type { MediaModelList } from "../media/media-models.js";
 import {
-  ANTIGRAVITY_CLI_CREDENTIAL_SOURCE,
-  ANTIGRAVITY_CLI_PROVIDER_ID,
-} from "../providers/agent-cli/antigravity/provider-id.js";
-import {
-  OPENCODE_CLI_CREDENTIAL_SOURCE,
-  OPENCODE_CLI_PROVIDER_ID,
-} from "../providers/agent-cli/opencode/provider-id.js";
-import {
-  CLAUDE_CODE_CREDENTIAL_SOURCE,
-  CLAUDE_CODE_PROVIDER_ID,
-} from "../providers/cli-model/claude-code/provider-id.js";
-import {
   OPENAI_IMAGE_MODELS,
   OpenAIMediaGenerationProvider,
 } from "../providers/media/openai/openai-media.js";
@@ -229,15 +217,6 @@ export const modelProviders = {
   azure: { displayName: "Azure OpenAI" },
   // Also resolves EC2 instance roles through IMDS at request time.
   "amazon-bedrock": { hostCredentials: { source: "AWS IAM", resolvedAtRequest: true } },
-  [CLAUDE_CODE_PROVIDER_ID]: {
-    hostCredentials: { source: CLAUDE_CODE_CREDENTIAL_SOURCE, resolvedAtRequest: true },
-  },
-  [OPENCODE_CLI_PROVIDER_ID]: {
-    hostCredentials: { source: OPENCODE_CLI_CREDENTIAL_SOURCE, resolvedAtRequest: true },
-  },
-  [ANTIGRAVITY_CLI_PROVIDER_ID]: {
-    hostCredentials: { source: ANTIGRAVITY_CLI_CREDENTIAL_SOURCE, resolvedAtRequest: true },
-  },
 } satisfies Record<string, ModelProviderDefinition>;
 
 export function modelProviderDefinition(id: string): ModelProviderDefinition | undefined {

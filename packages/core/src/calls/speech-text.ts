@@ -291,8 +291,6 @@ export function speechFromBlocks(blocks: MessageBlock[]): string {
         return block.text;
       if (block.kind === "ask") return block.text;
       if (block.kind === "feedback_receipt") return feedbackReceiptText(block);
-      if (block.kind === "cloud_agent")
-        return `${block.title}: ${block.status}${block.prUrl ? ` ${block.prUrl}` : ""}`;
       if (block.kind === "computer") return block.text;
       if (block.kind === "subagent") {
         if (block.status === "running") return `${block.name} is working on ${block.task}`;

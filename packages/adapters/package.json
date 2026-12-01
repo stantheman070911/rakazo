@@ -6,8 +6,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./meeting-media": "./src/meetings/meeting-media-grant.ts",
-    "./model-json": "./src/models/model-json.ts",
-    "./personal-cli-runtime": "./src/cli-models/personal-cli-runtime.ts"
+    "./model-json": "./src/models/model-json.ts"
   },
   "scripts": {
     "check": "tsrs --noEmit -p tsconfig.json",

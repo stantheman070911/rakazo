@@ -4,7 +4,7 @@ import type { DecisionModelDescriptor } from "../../../approvals/model-descripto
 const deploymentApiKey = (env: NodeJS.ProcessEnv) => env.OPENROUTER_API_KEY?.trim() || undefined;
 
 export const openRouterDecisionModel: DecisionModelDescriptor = {
-  create: (options) => new HttpDecisionProvider("openrouter", options),
+  create: (options) => new HttpDecisionProvider(options),
   deploymentApiKey,
   includedByDefault: true,
   dataRetentionControl: true,
@@ -26,7 +26,7 @@ export const openRouterDecisionModel: DecisionModelDescriptor = {
 };
 
 export const openRouterMicrosoftDecisionModel: DecisionModelDescriptor = {
-  create: (options) => new HttpDecisionProvider("openrouter", options),
+  create: (options) => new HttpDecisionProvider(options),
   deploymentApiKey,
   dataRetentionControl: true,
   provider: "openrouter",

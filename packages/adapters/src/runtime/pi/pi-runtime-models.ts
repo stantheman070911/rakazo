@@ -32,13 +32,12 @@ import {
   REASONING_MODEL_MAX_TOKENS,
   resolveCompletionMaxTokens,
 } from "./pi-runtime-limits.js";
-import { scopedRuntimeModels } from "./pi-runtime-scope.js";
 
 // Built on first use, not at module load: entry points call loadRootEnv() after
 // their imports, and ESM hoists those imports, so module-level env reads here
 // would run before .env is loaded and miss the local provider entirely.
 let catalogModelsCache: Models | undefined;
-export function createRuntimeModels(): MutableModels {
+function createRuntimeModels(): MutableModels {
   return registerOpenAiCompatibleCatalog(
     registerLocalProvider(applyPiModelCompatibility(builtinModels())),
   );
@@ -188,7 +187,7 @@ export function modelsForRequest(
       contextWindow: request.model.contextWindow,
     });
   }
-  return scopedRuntimeModels() ?? catalogModels();
+  return catalogModels();
 }
 
 export function modelForCompletion(model: Model<Api>, configuredMaxTokens?: number): Model<Api> {

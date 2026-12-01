@@ -155,7 +155,7 @@ Compose bot homes mount only their own subdirectory of the application volume us
 - [Models](./self-host-models.md): model providers, local models, approvals, media generation and
   voice.
 - [Tools and integrations](./self-host-integrations.md): web search, memory, MCP servers,
-  messaging apps, cloud coding agents and payments.
+  messaging apps and payments.
 - [Bot email addresses](./self-host-inbound-email.md): an address for each bot, so mail you
   forward or CC to it starts its routines.
 - [Webhooks on a private network](./self-host-webhooks.md): receive webhooks while the app stays

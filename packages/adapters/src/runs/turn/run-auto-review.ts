@@ -51,14 +51,10 @@ export async function autoReviewCheckerProvider(
   if (injectedReview) return injectedReview;
   const deploymentChoice = !memberChecker && !checker.credentialId && !checker.creditOfferingId;
   const kind =
-    memberChecker || (checker.provider !== "jev" && checker.provider !== "scripted")
-      ? "llm"
-      : resolveAutoReviewProviderKind();
+    memberChecker || checker.provider !== "scripted" ? "llm" : resolveAutoReviewProviderKind();
   const hosted =
     deploymentChoice &&
-    (Boolean(decisionModel(checker.provider, checker.model)) ||
-      kind === "jev" ||
-      kind === "scripted") &&
+    (Boolean(decisionModel(checker.provider, checker.model)) || kind === "scripted") &&
     (await modelCreditBillingEnabled(deps));
   // Only the included decision checker uses operator auth without a personal connection.
   const included =
@@ -66,7 +62,7 @@ export async function autoReviewCheckerProvider(
     Boolean(decisionModel(checker.provider, checker.model)) &&
     isAutoReviewCheckerConfigured({ checker });
   const reviewCredential =
-    checker.creditOfferingId || included || kind === "jev" || kind === "scripted"
+    checker.creditOfferingId || included || kind === "scripted"
       ? null
       : await findConnectedModelCredential(
           deps.prisma,
@@ -99,12 +95,7 @@ export async function autoReviewCheckerProvider(
       operationKind: "setup",
       fundingSource: operatorFunded ? "operator" : "customer",
     });
-  if (kind === "jev" || kind === "scripted") {
-    return createAutoReviewProvider(kind, {
-      callObserver: operatorObserver,
-      onUsage: operatorFunded ? undefined : onUsage,
-    });
-  }
+  if (kind === "scripted") return createAutoReviewProvider(kind);
   if (
     (memberChecker || checker.credentialId) &&
     !reviewCredential &&

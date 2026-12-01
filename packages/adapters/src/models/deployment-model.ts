@@ -28,9 +28,8 @@ export function hostCredentialSource(provider: string): string {
  *
  * Keyless host authentication requires explicit opt-in and a model id. Bedrock resolves
  * its credential chain (including instance roles) at request time; local models must be
- * declared by the operator; the Claude Code CLI uses the operator's own sign-in on this host;
- * other providers must report host credentials in the process environment. Host credentials
- * never become `key`.
+ * declared by the operator; other providers must report host credentials in the process
+ * environment. Host credentials never become `key`.
  *
  * Vendor env names and model ids live in the model provider registry, not in core.
  */

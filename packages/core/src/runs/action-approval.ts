@@ -48,7 +48,6 @@ const OUTSIDE_RUN_SAFE_BUILTIN_TOOLS = new Set([
   "ask_user",
   "attach_file",
   "browser_snapshot",
-  "cloud_agent_status",
   "computer_observe",
   "list_files",
   "list_fleet",
@@ -83,9 +82,6 @@ const APPROVAL_REQUIRED_BUILTIN_TOOLS = new Set([
   "remove_mcp_server",
   // Permanent, and only for mail the bot received; its owner may still want it.
   "delete_email",
-  "cloud_agent_launch",
-  "cloud_agent_reply",
-  "cloud_agent_cancel",
   "feedback",
   "send_email",
   "create_space",

@@ -61,7 +61,6 @@ export * from "./computers/home-versions.js";
 export * from "./computers/screen-reconnect.js";
 export * from "./deployment/env-flag.js";
 export * from "./integrations/app-connect.js";
-export * from "./integrations/cloud-agent.js";
 export * from "./integrations/connected-apps.js";
 export * from "./integrations/connection-catalog.js";
 export * from "./integrations/featured-connectors.js";

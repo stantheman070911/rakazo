@@ -125,7 +125,7 @@ describe("dispatchTool audit outcomes", () => {
     );
   });
 
-  it.each(["message_agent", "cloud_agent_launch"])(
+  it.each(["message_agent"])(
     "refuses a catalog call that resolves to the local tool name %s",
     async (local) => {
       const execute = vi.fn();

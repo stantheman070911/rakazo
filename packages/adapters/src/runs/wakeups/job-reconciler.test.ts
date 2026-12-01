@@ -56,8 +56,8 @@ describe("createJobReconciler", () => {
   it("continues the main scans when an auxiliary reconciler fails", async () => {
     const prisma = fakePrisma();
     const { jobs } = publisher();
-    const reconcileCloudAgents = vi.fn(async () => {
-      throw new Error("cloud unavailable");
+    const reconcilePurchases = vi.fn(async () => {
+      throw new Error("wallet unavailable");
     });
     const reconcileComputerUpdates = vi.fn(() => {
       throw new Error("queue unavailable");
@@ -67,11 +67,11 @@ describe("createJobReconciler", () => {
       prisma,
       jobs,
       reconcileRoutineRetryNotices,
-      reconcileCloudAgents,
+      reconcilePurchases,
       reconcileComputerUpdates,
     }).reconcileOnce();
     expect(reconcileRoutineRetryNotices).toHaveBeenCalledOnce();
-    expect(reconcileCloudAgents).toHaveBeenCalledOnce();
+    expect(reconcilePurchases).toHaveBeenCalledOnce();
     expect(reconcileComputerUpdates).toHaveBeenCalledOnce();
     expect(prisma.run.findMany).toHaveBeenCalled();
     expect(prisma.routine.findMany).toHaveBeenCalled();
@@ -545,7 +545,7 @@ describe("createJobReconciler", () => {
     }) as typeof prisma.routine.findMany);
     const { jobs, enqueue } = publisher();
     const auxiliary = vi.fn(async () => undefined);
-    await createJobReconciler({ prisma, jobs, reconcileCloudAgents: auxiliary }).reconcileOnce();
+    await createJobReconciler({ prisma, jobs, reconcilePurchases: auxiliary }).reconcileOnce();
     expect(enqueue).toHaveBeenCalledTimes(1_000);
     expect(new Set(enqueue.mock.calls.map(([job]) => job.replaceKey)).size).toBe(1_000);
     expect(findMany).toHaveBeenCalledTimes(10);

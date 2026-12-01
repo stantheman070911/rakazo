@@ -1,5 +1,6 @@
 import type { RealtimeFanout } from "@stewie/adapter-kit";
 import type { ProductEvent } from "@stewie/contracts";
+import { ProductEventType } from "@stewie/contracts";
 import { bestEffort, getLogger } from "@stewie/logging";
 import type { PrismaClient } from "../database/client.js";
 import { JsonObject, readJsonColumn } from "../database/json-column.js";
@@ -76,6 +77,8 @@ export async function* followThreadEvents(
         batchSize = events.length;
         for (const event of events) {
           seq = event.seq;
+          // Rows outlive the event types a later release retires; the stream would reject them.
+          if (!ProductEventType.safeParse(event.type).success) continue;
           yield mapProductEvent(event);
         }
       } while (batchSize === EVENT_BATCH_SIZE && !signal?.aborted);

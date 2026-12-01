@@ -309,7 +309,6 @@ export interface RunProviders {
   media: RunMediaSources;
   paidServices: PaidServiceProvider | undefined;
   browser: BrowserProvider;
-  cloudAgent: ExecutorDeps["cloudAgent"];
 }
 
 /**

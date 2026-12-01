@@ -6,7 +6,6 @@ import type {
   ToolStepCall,
 } from "@stewie/contracts";
 import { preserveIdentitySource } from "../bots/identity-source.js";
-import { cloudAgentBlockFromPayload } from "../integrations/cloud-agent.js";
 import { sliceWellFormed } from "../primitives/slice-well-formed.js";
 import { modelFallbackFailure, parseModelFallbackFailure } from "../runs/run-error.js";
 import { payloadAuthor } from "./message-replies.js";
@@ -96,16 +95,6 @@ export function projectMessages(
         runId: event.runId ?? undefined,
         createdAt,
       });
-      continue;
-    }
-    if (event.type === "thread.cloud_agent") {
-      const block = cloudAgentBlockFromPayload(payload);
-      for (const message of messages) {
-        if (message.id === payload.messageId)
-          message.blocks = message.blocks.map((old) =>
-            old.kind === "cloud_agent" && old.agentId === block.agentId ? block : old,
-          );
-      }
       continue;
     }
     if (event.type === "thread.progress") {

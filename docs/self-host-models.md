@@ -26,9 +26,6 @@ Google Vertex works the same way with `PI_DEFAULT_PROVIDER=google-vertex`, using
 application default credentials (`GOOGLE_APPLICATION_CREDENTIALS`, `GOOGLE_CLOUD_PROJECT`,
 `GOOGLE_CLOUD_LOCATION`). Runs on host credentials are billed to that cloud account.
 
-On a server only you use, the deployment model can also run through the
-[Claude Code CLI](#claude-code-cli) signed in on the host.
-
 The Compose files also pass the standard provider key variables the agent runtime reads itself
 (`OPENAI_API_KEY`, `GEMINI_API_KEY`, `MISTRAL_API_KEY`, `GROQ_API_KEY`, `XAI_API_KEY` and others) to
 the API and worker, for models that have no stored credential.
@@ -70,13 +67,11 @@ still requires a person.
 The deployment checker remains the default when no approval model is selected. For OpenRouter
 Jev, set `STEWIE_AUTO_REVIEW_PROVIDER=openrouter` and
 `STEWIE_AUTO_REVIEW_MODEL=typesafe/jev-1.14`; it uses `OPENROUTER_API_KEY` and the Decisions API.
-TypeSafe direct remains available through `STEWIE_AUTO_REVIEW_PROVIDER=jev` and
-`TYPESAFE_API_KEY`. Core runs without either hosted service.
+Core runs without it.
 
-With TypeSafe, `STEWIE_AUTO_REVIEW_MODEL` defaults to `jev-latest`, and
 `STEWIE_AUTO_REVIEW_MIN_CONFIDENCE` (0 to 1) is the confidence below which Auto asks the person
-instead. Unset, each decision model uses its own calibrated floor (`0.5` for Jev). `STEWIE_AUTO_REVIEW_TIMEOUT_MS` (200 to 30000, default `10000`) bounds each
-check.
+instead. Unset, each decision model uses its own calibrated floor. `STEWIE_AUTO_REVIEW_TIMEOUT_MS`
+(200 to 30000, default `10000`) bounds each check.
 
 ## Local models
 
@@ -143,133 +138,6 @@ bots run, or firewall / block that path. Linux does not get `host.docker.interna
 way by default.
 Only configure an endpoint you control: prompts, attachments, and tool results sent to that model
 leave Stewie through this URL. Leave `STEWIE_LOCAL_MODELS` blank to disable the provider.
-
-## Claude Code CLI
-
-Claude Pro and Max plans already work on any install through **Sign in with Claude** in
-**Settings → Models** ([model subscriptions](./model-subscriptions.md)). As an alternative, a server
-that only you use can run its deployment model through the official Claude Code CLI, signed in with your own account. For each model turn Stewie starts the
-`claude` command installed on the server and reads its reply. Stewie never reads, stores, forwards
-or refreshes your Claude sign-in, and every request to Anthropic is the CLI's own. Stewie keeps the
-conversation, tools, memory and approvals: the CLI only answers as the model, with its own tools,
-settings and project files turned off. Each model turn continues the CLI's saved session from the
-turn before, including the first turn of a new message in the same chat, so its prompt cache
-carries over, and Stewie removes each session once it moves on.
-
-What it needs:
-
-- The API and worker running from a source checkout on the same machine as the CLI, as the same
-  OS user. The official Docker images and the desktop app's local stack do not include Claude
-  Code, and adding it to them is not supported.
-- Claude Code 2.1.280 or newer on that user's `PATH`, signed in once in a terminal as that user
-  with `claude auth login`. On a server without a browser, the CLI can use the token
-  `claude setup-token` creates instead: set it as `CLAUDE_CODE_OAUTH_TOKEN` together with
-  `STEWIE_CLAUDE_CODE_SETUP_TOKEN=1` in the API's and worker's environment. Either way there is
-  no Claude sign-in inside Stewie. Prefer the token: with `claude auth login`, the CLI tells the
-  model the signed-in account's email, so bots may repeat it. With the token, the CLI runs with an
-  empty config directory of its own and the email stays out.
-- One account on the server. A Claude sign-in belongs to one person, so Stewie refuses Claude Code
-  runs while the server has more than one account (people who only message bots from chat apps do
-  not count) or bills for model usage.
-
-```env
-PI_DEFAULT_PROVIDER=claude-code
-PI_DEFAULT_CREDENTIALS=host
-PI_DEFAULT_MODEL=claude-sonnet-5
-```
-
-Use a full model id the CLI accepts with `claude --model`, so Stewie knows the model's context
-and output limits. Usage counts against your own Claude plan and its limits, which assume
-ordinary individual use; Stewie shows no cost for these runs, and once the plan's limit is reached
-runs fail with a rate-limit error until it resets. Your use of Claude Code is covered by
-Anthropic's terms; see [Legal and compliance](https://code.claude.com/docs/en/legal-and-compliance).
-
-The CLI runs in an empty private temporary directory with an allowlisted environment. API keys and
-other server secrets, including `ANTHROPIC_API_KEY`, are never passed to it, so it always uses its
-own sign-in. `STEWIE_CLAUDE_CODE_SETUP_TOKEN=1` adds only `CLAUDE_CODE_OAUTH_TOKEN`, which the CLI
-reads and Stewie does not. Only the deployment model runs on Claude Code; it is not offered as a
-connection in **Settings → Models**.
-
-## OpenCode CLI
-
-A server that only you use can run its bots through the official OpenCode CLI, so models and plans
-that OpenCode offers only in its own app, such as its free models, work for your bots. For each
-turn Stewie starts `opencode acp` on the server and talks to it over the Agent Client Protocol, the
-same way an editor does. OpenCode runs the bot's turn itself, and Stewie keeps the chat, memory and
-approvals: OpenCode gets the bot's instructions as its system prompt and Stewie's tools through a
-private connection on this machine, and every tool call goes through Stewie's approvals as usual.
-OpenCode's own tools, plugins, MCP servers, skills and instruction files are turned off, and a turn
-in which OpenCode tries to use one of its own tools is stopped. Stewie never reads, stores or
-refreshes your OpenCode sign-in.
-
-What it needs:
-
-- The API and worker running from a source checkout on your own computer, as the same OS user as
-  the CLI. OpenCode can reach that computer's files and network, so this is only for your own
-  machine: the official Docker images and hosted servers do not include it.
-- OpenCode on that user's `PATH`. Its free models need no sign-in; for a plan or provider, sign in
-  once in a terminal as that user with `opencode auth login`.
-- One account on the server. The CLI's sign-in and plan are one person's, and the CLI runs with
-  that person's access to the computer, so Stewie refuses OpenCode runs while the server has more
-  than one account (people who only message bots from chat apps do not count) or bills for model
-  usage.
-
-The desktop app's **This computer** server is not covered yet: it has no setting for a
-deployment model, and it looks for commands only in a few standard folders, which do not include
-where OpenCode's own installer puts it. Run from a source checkout instead.
-
-```env
-PI_DEFAULT_PROVIDER=opencode-cli
-PI_DEFAULT_CREDENTIALS=host
-PI_DEFAULT_MODEL=opencode/big-pickle
-```
-
-Use a model id from `opencode models`. Each chat continues OpenCode's session from its previous
-turn, so OpenCode keeps its context and prompt cache; after a restart, the next turn starts a new
-session with the recent chat. Bots on OpenCode can use their computer's screen and see the images
-people send, through the same tools and approvals as any bot, when the model OpenCode runs takes
-images. Stewie goes by its own model list where it knows the model, so a text-only model gets
-neither. Usage counts against your OpenCode plan or provider, and Stewie shows no cost
-for these runs. Your use of OpenCode and of the models it reaches is covered by their own terms.
-
-The CLI runs in a private working folder with an allowlisted environment: API keys and other server
-secrets are never passed to it. Only the deployment model runs on OpenCode; it is not offered as a
-connection in **Settings → Models**.
-
-## Antigravity CLI
-
-A server that only you use can run its bots through Google's official Antigravity CLI (`agy`), so
-a Google plan that covers Antigravity works for your bots. For each turn Stewie starts `agy acp`
-on the server and talks to it over the Agent Client Protocol, as described for
-[OpenCode](#opencode-cli): the CLI runs the bot's turn with Stewie's tools and approvals, and
-Stewie keeps the chat and memory. Every session turns off all of the CLI's built-in tools, and a
-turn in which it tries to use one is stopped. The CLI adds the bot's instructions to its own
-system prompt rather than replacing it. Stewie never reads or refreshes your Google sign-in.
-
-What it needs:
-
-- The API and worker running from a source checkout on your own computer, as the same OS user as
-  the CLI. As with OpenCode, this is only for your own machine.
-- `agy` on that user's `PATH`, signed in once in a terminal as that user with `agy acp --login`.
-  Stewie finds that sign-in in the default `~/.gemini`, so leave `GEMINI_HOME` unset when you sign
-  in.
-- One account on the server, as with the other CLI routes.
-
-```env
-PI_DEFAULT_PROVIDER=antigravity-cli
-PI_DEFAULT_CREDENTIALS=host
-PI_DEFAULT_MODEL=<a model the CLI offers>
-```
-
-The CLI runs with a home folder of Stewie's own in place of `~/.gemini`, linked only to the files
-it keeps its sign-in in, so your Antigravity hooks, MCP servers, skills and other settings stay out
-of the bot's turns. A sign-in the CLI saves there when it refreshes is replaced by the link again
-before the next turn, so signing out or switching accounts with `agy` reaches your bots.
-
-If the model id is not one the CLI offers, the run's error lists the ones it does. Bots on
-Antigravity can use their computer's screen and see the images people send, as on OpenCode. Usage
-counts against your Google plan, and Stewie shows no cost for these runs. Your use is covered by
-[Google's Antigravity terms](https://antigravity.google/terms).
 
 ## Ollama Cloud
 

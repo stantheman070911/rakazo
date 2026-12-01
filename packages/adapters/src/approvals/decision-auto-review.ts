@@ -32,9 +32,6 @@ export class DecisionAutoReviewProvider implements AutoReviewProvider {
       providerId: string;
       model: string;
       calibration: DecisionCalibration;
-      /** The operator's floor on the model's own confidence, instead of its calibration. */
-      minConfidence?: number;
-      timeoutMs?: number;
     },
   ) {}
   describe(): AdapterDescriptor<AutoReviewCapabilities> {
@@ -80,10 +77,7 @@ export class DecisionAutoReviewProvider implements AutoReviewProvider {
         },
         {
           ...context,
-          signal: AbortSignal.any([
-            context.signal,
-            AbortSignal.timeout(this.options.timeoutMs ?? autoReviewTimeoutMs()),
-          ]),
+          signal: AbortSignal.any([context.signal, AbortSignal.timeout(autoReviewTimeoutMs())]),
         },
       );
       const answer = result.answers.decision;
@@ -94,9 +88,7 @@ export class DecisionAutoReviewProvider implements AutoReviewProvider {
       if (
         typeof answer.confidence !== "number" ||
         answer.confidence <
-          (this.options.minConfidence ??
-            autoReviewMinConfidence() ??
-            passConfidenceFloor(this.options.calibration))
+          (autoReviewMinConfidence() ?? passConfidenceFloor(this.options.calibration))
       )
         // An unsure checker asks like any other ask: a reason saying so tells the person nothing.
         return { decision: "ask", model };

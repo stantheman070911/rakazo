@@ -35,7 +35,6 @@ still wins. A matching backup does not change the primary checker’s funding so
    STEWIE_AUTO_REVIEW_TIMEOUT_MS=10000
    ```
 
-   Legacy direct decision-provider configuration still works and now records expenses too.
    Each decision model's catalog entry sets the probability a pass needs, tuned in evals; setting
    `STEWIE_AUTO_REVIEW_MIN_CONFIDENCE` replaces it with one confidence floor for every model.
 3. Before rollout, review the rubric identified by
@@ -54,8 +53,7 @@ still wins. A matching backup does not change the primary checker’s funding so
 ## Economics and qualification
 
 The catalog snapshot checked on 2026-11-17 prices text input at $0.042 per million tokens and
-output at $0, from the [model catalog](https://openrouter.ai/typesafe/jev-1.14) and the
-[direct-provider price explanation](https://help.typesafe.ai/articles/5187202169-how-much-does-jev-cost).
+output at $0, from the [model catalog](https://openrouter.ai/typesafe/jev-1.14).
 For example, 2,000 input tokens estimate $0.000084 per check, before any account-specific fees.
 Reverify pricing and model access before rollout and after changing the model. Floating legacy
 aliases are estimates at the recorded snapshot, not a guarantee of the served model's tariff.

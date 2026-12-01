@@ -27,8 +27,6 @@ import {
   createSecurityEventPruner,
   securityEventRetentionDays,
 } from "@stewie/db";
-import { cliModelRuntime } from "../../cli-models/runtime.js";
-import { reconcileCloudAgents } from "../../cloud-agents/cloud-agent-service.js";
 import { createIdleComputerSweeper } from "../../computers/computer-idle.js";
 import { reconcileComputerUpdates } from "../../computers/computer-update.js";
 import { createConnectorStack } from "../../integrations/connector-registry.js";
@@ -51,7 +49,6 @@ import {
 } from "../../models/deployment-model.js";
 import { createPageRevisions } from "../../pages/page-revision.js";
 import { reconcilePurchases } from "../../payments/purchase-poll.js";
-import { T3CodeConnections } from "../../providers/cloud-agent/t3code/t3code-connections.js";
 import type { ComposioProvider } from "../../providers/integration/composio/composio-connector.js";
 import {
   ComposioConnector,
@@ -85,7 +82,6 @@ import { createJobReconciler } from "../wakeups/job-reconciler.js";
 export interface RunRuntimeEnv extends PipedreamEnvironmentValues {
   dataDir: string;
   composioApiKey: string | undefined;
-  cursorApiKey: string | undefined;
   deploymentModelKey: string | undefined;
   deploymentModelConfigured: boolean;
   /** The deployment model, which judges ambient team-chat messages unless overridden. */
@@ -119,7 +115,6 @@ export function runRuntimeEnvFromProcess(source: NodeJS.ProcessEnv): RunRuntimeE
     dataDir: source.DATA_DIR ?? "./data",
     encryptionKey: resolveEncryptionKey(source),
     composioApiKey: source.COMPOSIO_API_KEY,
-    cursorApiKey: source.CURSOR_API_KEY,
     deploymentModelKey: deploymentModel.key,
     deploymentModelConfigured: deploymentModel.configured,
     defaultProvider: deploymentModel.provider,
@@ -223,10 +218,6 @@ export function createConnectorRuntime(
     ...(overrides.connectors ?? []),
   ]);
   integrationSettings.warmDirectories();
-  const userCloudAgents = new T3CodeConnections(prisma, mcpOAuth, {
-    ...network,
-    allowPrivateEndpoint: env.mcpAllowPrivateEndpoint,
-  });
   return {
     mcpOAuth,
     mcp,
@@ -235,7 +226,6 @@ export function createConnectorRuntime(
     installed,
     integrationSettings,
     stack,
-    userCloudAgents,
   };
 }
 
@@ -245,7 +235,6 @@ type SetByRunRuntime =
   | "connector"
   | "connectors"
   | "mcpEvents"
-  | "userCloudAgents"
   | "listConnectedPlugins"
   | "secrets"
   | "mcpAllowPrivateEndpoint"
@@ -289,7 +278,7 @@ export function createRunRuntime(
     pageRevisionRuntime,
     ...executorDeps
   } = deps;
-  const runtime = cliModelRuntime(env, deps.runtime, deps);
+  const runtime = deps.runtime;
   const messagingDelivery = messaging
     ? new MessagingDelivery({
         prisma: deps.prisma,
@@ -331,14 +320,11 @@ export function createRunRuntime(
     connector: connectors.stack.connector,
     connectors: connectors.stack.connector,
     mcpEvents: connectors.mcpEvents,
-    userCloudAgents: connectors.userCloudAgents,
     listConnectedPlugins: (userId) => connectors.integrationSettings.listConnectedPlugins(userId),
     secrets: [
       env.deploymentModelKey ?? "",
       localModelsApiKey() ?? "",
       env.composioApiKey ?? "",
-      env.cursorApiKey ?? "",
-      process.env.TYPESAFE_API_KEY ?? "",
     ].filter(Boolean),
     mcpAllowPrivateEndpoint: env.mcpAllowPrivateEndpoint,
     deploymentModelKey: env.deploymentModelKey,
@@ -366,7 +352,7 @@ export function createRunRuntime(
     prisma: deps.prisma,
     events: deps.events,
     jobs: deps.jobs,
-    runtime: cliModelRuntime(env, pageRevisionRuntime, deps),
+    runtime: pageRevisionRuntime,
     resolveModel: executor.resolveModel,
   });
   const jobHandlers = createBackgroundJobHandlers({
@@ -387,8 +373,6 @@ export function createRunRuntime(
     messagingDelivery,
     teamChat,
     connectors: connectors.stack.connector,
-    cloudAgent: deps.cloudAgent,
-    userCloudAgents: connectors.userCloudAgents,
     paymentWallet: deps.paymentWallet,
     mediaGeneration: deps.mediaGeneration,
     maxUploadSizeBytes: env.maxUploadSizeBytes,
@@ -414,8 +398,6 @@ export function createRunReconciler(
     | "mediaGeneration"
     | "secretStore"
   > & {
-    cloudAgent: NonNullable<ExecutorDeps["cloudAgent"]> | null;
-    userCloudAgents?: ExecutorDeps["userCloudAgents"];
     paymentWallet: NonNullable<ExecutorDeps["paymentWallet"]> | null;
   },
   workerOnly: Pick<
@@ -424,7 +406,7 @@ export function createRunReconciler(
   > = {},
   chat: { messagingDelivery?: MessagingDelivery; teamChat?: TeamChat } = {},
 ) {
-  const { prisma, jobs, cloudAgent, paymentWallet, mediaGeneration } = deps;
+  const { prisma, jobs, paymentWallet, mediaGeneration } = deps;
   const { messagingDelivery, teamChat } = chat;
   const chatHistoryDays = chatHistoryRetentionDays();
   return createJobReconciler({
@@ -450,8 +432,6 @@ export function createRunReconciler(
       jobs,
       billingEnabled: deps.billingEnabled,
     }),
-    reconcileCloudAgents: () =>
-      reconcileCloudAgents({ prisma, jobs, cloudAgent, userCloudAgents: deps.userCloudAgents }),
     reconcilePurchases: () => reconcilePurchases({ prisma, jobs, paymentWallet }),
     reconcileMediaVideos: () => reconcileMediaVideos({ prisma, jobs, mediaGeneration }),
     reconcileComputerUpdates: () => reconcileComputerUpdates({ prisma, jobs, events: deps.events }),

@@ -2,7 +2,6 @@ import type { ConnectorApp } from "@stewie/adapter-kit";
 import { isBackgroundRunTrigger, redactSecrets } from "@stewie/core";
 import { normalizedHttpUrl } from "@stewie/core/egress";
 import { getLogger } from "@stewie/logging";
-import { executeCloudAgentTool } from "../../cloud-agents/cloud-agent-service.js";
 import { connectApp } from "../../integrations/connect-app.js";
 import {
   redactConnectorPayload,
@@ -25,20 +24,6 @@ import {
 import { modelCreditBillingEnabled } from "../turn/run-model.js";
 import type { ToolCall, ToolHandlers } from "./run-tool-gate.js";
 import { toolAskFor } from "./run-tool-questions.js";
-
-export async function cloudAgentTool(ctx: RunContext, call: ToolCall) {
-  const { deps, run, bot, context } = ctx;
-  const { name, args, effectKey } = call;
-  return call.finish(
-    await executeCloudAgentTool(
-      { ...deps, cloudAgent: ctx.providers.cloudAgent, deployment: deps.cloudAgent },
-      { ...context, operationId: effectKey, botId: bot.id },
-      run,
-      name,
-      args,
-    ),
-  );
-}
 
 export async function connectorTool(ctx: RunContext, call: ToolCall) {
   const { deps, run, bot, thread, context } = ctx;
@@ -156,7 +141,7 @@ export async function callPaidService(ctx: RunContext, call: ToolCall) {
   );
 }
 
-/** Web, cloud agents, MCP servers, app connections and connector tools. */
+/** Web, MCP servers, app connections and connector tools. */
 export const integrationTools: ToolHandlers = {
   async web_search(ctx, call) {
     const { context } = ctx;

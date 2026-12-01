@@ -25,7 +25,6 @@ import {
   BOT_SETTING_ARGS,
   dropUnchangedOwnBotArgs,
 } from "../../bots/update-bot-patch.js";
-import { validCloudAgentArgs } from "../../cloud-agents/cloud-agent-tools.js";
 import { sanitizeConnectorError } from "../../integrations/connector-safety.js";
 import { paidRequestEffect, restorePaidRequest } from "../../payments/paid-request.js";
 import type { PurchaseApproval, UncheckedPress } from "../../payments/purchase-gate.js";
@@ -141,12 +140,6 @@ export async function resolveToolRequest(
   if (approvedReplay.args) connectorCall.args = approvedReplay.args;
   let catalogRemapped = false;
   let resolvedTool: ConnectorTool | undefined;
-  if (name.startsWith("cloud_agent_") && !validCloudAgentArgs(name, args)) {
-    return refusal(
-      "invalid_cloud_agent_arguments",
-      "Invalid cloud agent arguments. Raw environment variables are not supported.",
-    );
-  }
   let effectRequest: unknown = name === "paid_request" ? paidRequestEffect(args) : args;
   if (connectorCall.route && deps.connector?.resolveCall) {
     try {

@@ -534,7 +534,6 @@ describe("prepareToolRequest: a saved login that asks first", () => {
     "spawn",
     "bot_message",
     "messaging",
-    "cloud_agent",
     "skill",
     "purchase",
     "resume",

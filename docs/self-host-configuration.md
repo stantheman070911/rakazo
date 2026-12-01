@@ -161,7 +161,7 @@ messaging identities and outbox, external conversations, steering messages, usag
 items and approval rules have row-level security. Each signed-in request sees only its Space's
 rows, plus the user's own account-level credentials. A query that leaves out its Space filter
 returns nothing from other Spaces. A background job that acts for one run, routine, computer,
-skill, thread or cloud agent runs as that row's Space and user, so agent tools get the same
+skill, thread or purchase runs as that row's Space and user, so agent tools get the same
 backstop. Security events are written and read only in system scope. Reconcilers, queue sweeps,
 chat delivery and webhooks run in a named system scope (`runAsSystem` in
 `packages/db`). That scope also sends a key derived from the app login's password, which

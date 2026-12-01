@@ -19,7 +19,7 @@ import {
   isBackgroundRunTrigger,
   QUEUE_HOLDING_RUN_STATUSES,
 } from "../runs/run-state.js";
-import { takeLiveMessage, updateCloudAgentMessages } from "./thread-message-updates.js";
+import { takeLiveMessage } from "./thread-message-updates.js";
 
 /** A thread event as a client receives it from the live stream. */
 export type ThreadSnapshotEvent = {
@@ -70,7 +70,6 @@ export function isThreadSnapshotEvent(event: { type: string }): boolean {
     event.type === "thread.cleared" ||
     event.type === "thread.progress" ||
     event.type === "thread.subagent" ||
-    event.type === "thread.cloud_agent" ||
     event.type === "agent.tool.called" ||
     event.type === "agent.tool.completed" ||
     event.type === "thread.message.created" ||
@@ -333,9 +332,6 @@ function reduce(prev: LiveThreadSnapshot, event: ThreadSnapshotEvent): LiveThrea
       }
     }
     return { ...prev, cursor, messages: [...without, next, ...kept] };
-  }
-  if (event.type === "thread.cloud_agent") {
-    return { ...prev, cursor, messages: updateCloudAgentMessages(prev.messages, payload) };
   }
   if (event.type === "thread.message.created" || event.type === "thread.message.updated") {
     const blocks = (payload.blocks as ThreadMessage["blocks"] | undefined) ?? [];

@@ -76,13 +76,6 @@ const messagePayload = fc.record(
       fc.oneof(
         textBlock,
         subagentPayload.map((block) => ({ kind: "subagent" as const, ...block })),
-        fc.constant({
-          kind: "cloud_agent" as const,
-          agentId: "cloud-1",
-          title: "Cloud agent",
-          status: "running" as const,
-          url: "",
-        }),
       ),
       { maxLength: 2 },
     ),
@@ -98,14 +91,6 @@ const settingEvent = fc.oneof(
   lifecycle("computer.takeover.released", empty),
   lifecycle("agent.tool.completed", empty),
   lifecycle("thread.subagent", subagentPayload),
-  lifecycle(
-    "thread.cloud_agent",
-    fc.record({
-      agentId: fc.constant("cloud-1"),
-      messageId: fc.constantFrom("m-1", "m-2"),
-      status: fc.constantFrom("running", "finished"),
-    }),
-  ),
   lifecycle("thread.message.created", messagePayload),
   lifecycle("thread.message.updated", messagePayload),
   fc.constant<ThreadSnapshotEvent>({ type: "thread.cleared" }),

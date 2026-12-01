@@ -1756,10 +1756,6 @@ msgstr "Cancel reply"
 msgid "Canceled"
 msgstr "Canceled"
 
-#: apps/web/src/components/messages/CloudAgentCard.tsx
-msgid "cancelled"
-msgstr "cancelled"
-
 #: apps/web/src/components/messages/AskCard.tsx
 #: packages/i18n/src/activity.ts
 msgid "Cancelled"
@@ -4076,10 +4072,6 @@ msgstr "Expand {0}"
 msgid "Expand table"
 msgstr "Expand table"
 
-#: apps/web/src/components/messages/CloudAgentCard.tsx
-msgid "expired"
-msgstr "expired"
-
 #: apps/web/src/components/messages/AskCard.tsx
 #: apps/web/src/components/messages/OutgoingDraftCard.tsx
 #: apps/web/src/components/messages/ToolQuestionCard.tsx
@@ -4132,10 +4124,6 @@ msgstr "Extra large"
 #: packages/i18n/src/computer-usage.ts
 msgid "Extra large (uses {rate}× hours)"
 msgstr "Extra large (uses {rate}× hours)"
-
-#: apps/web/src/components/messages/CloudAgentCard.tsx
-msgid "failed"
-msgstr "failed"
 
 #: apps/web/src/components/messages/SubagentCard.tsx
 #: packages/i18n/src/activity.ts
@@ -4226,10 +4214,6 @@ msgstr "Finish setting up"
 #: apps/web/src/pages/plugins/use-plugin-connections.ts
 msgid "Finish signing in to {0} in the browser. If the connection stays pending, select Reconnect."
 msgstr "Finish signing in to {0} in the browser. If the connection stays pending, select Reconnect."
-
-#: apps/web/src/components/messages/CloudAgentCard.tsx
-msgid "finished"
-msgstr "finished"
 
 #. js-lingui-explicit-id
 #: apps/web/src/lib/platform/browser-notifications.ts
@@ -6631,10 +6615,6 @@ msgstr "Publish revision"
 msgid "Published in revision {version}"
 msgstr "Published in revision {version}"
 
-#: apps/web/src/components/messages/CloudAgentCard.tsx
-msgid "Pull request"
-msgstr "Pull request"
-
 #: packages/i18n/src/activity.ts
 msgid "Queued"
 msgstr "Queued"
@@ -7311,10 +7291,6 @@ msgstr "Run now"
 #: apps/web/src/pages/shell/use-routine-editor.ts
 msgid "Run time must be in the future."
 msgstr "Run time must be in the future."
-
-#: apps/web/src/components/messages/CloudAgentCard.tsx
-msgid "running"
-msgstr "running"
 
 #: apps/web/src/components/messages/SubagentCard.tsx
 #: apps/web/src/pages/routines/RoutineList.tsx

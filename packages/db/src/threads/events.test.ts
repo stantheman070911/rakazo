@@ -843,6 +843,20 @@ describe("followThreadEvents", () => {
     abort.abort();
     await stream.return(undefined);
   });
+
+  it("skips stored events of a retired type and reads on past them", async () => {
+    const findMany = vi
+      .fn()
+      .mockResolvedValueOnce([{ ...event(0), type: "thread.retired_kind" }, event(1)])
+      .mockResolvedValue([]);
+    const prisma = { event: { findMany } } as unknown as PrismaClient;
+    const abort = new AbortController();
+    const stream = followThreadEvents(prisma, "thread-1", -1, undefined, abort.signal, 1);
+
+    await expect(stream.next()).resolves.toMatchObject({ value: { seq: 1 }, done: false });
+    abort.abort();
+    await stream.return(undefined);
+  });
 });
 
 function takeoverTx(runUpdates: Array<{ count: number }>) {

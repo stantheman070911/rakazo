@@ -47,7 +47,6 @@ export type DiagnosticsInput = {
     | "nodeEnv"
     | "agentRuntime"
     | "sandboxProvider"
-    | "cloudAgentProvider"
     | "deploymentModelConfigured"
     | "contentEncryption"
     | "wakeupDriver"
@@ -83,7 +82,6 @@ export function renderDiagnostics(input: DiagnosticsInput): string {
     `- NODE_ENV: ${word(env.nodeEnv)}`,
     `- AGENT_RUNTIME: ${word(env.agentRuntime)}`,
     `- Sandbox provider: ${word(env.sandboxProvider)}`,
-    `- Cloud agent provider: ${word(env.cloudAgentProvider)}`,
     `- Deployment model configured: ${onOff(env.deploymentModelConfigured)}`,
     `- Secret store: ${word(env.secretStore)}`,
     `- Content encryption: ${onOff(env.contentEncryption)}`,

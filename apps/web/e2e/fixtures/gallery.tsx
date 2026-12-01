@@ -521,26 +521,6 @@ const working: Scenario = {
         result: "The booking site timed out.",
       },
     ]),
-    bot([
-      {
-        kind: "cloud_agent",
-        agentId: "cloud-1",
-        title: "Fix flaky calendar test",
-        status: "running",
-        url: "https://example.test/agents/cloud-1",
-        branch: "fix/calendar-test",
-      },
-    ]),
-    bot([
-      {
-        kind: "cloud_agent",
-        agentId: "cloud-2",
-        title: "Add CSV export",
-        status: "finished",
-        url: "https://example.test/agents/cloud-2",
-        prUrl: "https://example.test/pull/42",
-      },
-    ]),
     bot(
       [
         {

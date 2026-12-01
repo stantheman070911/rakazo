@@ -266,7 +266,7 @@ export async function returnHelperOutcome(
       })
     : null;
   const committed = await deps.prisma.$transaction(async (tx) => {
-    // Same lock order as clearing chat (and the cloud-agent wake): thread first.
+    // Same lock order as clearing chat: thread first.
     if (source) await tx.$queryRaw`SELECT id FROM threads WHERE id = ${source.threadId} FOR UPDATE`;
     const claimed = await tx.run.updateMany({
       where: {
@@ -353,8 +353,8 @@ export async function returnHelperOutcome(
       (card.thread?.group && (card.thread.group.archivedAt || !card.thread.group.members.length))
     )
       return { threadId: card.threadId, eventSeq: event.seq };
-    // Like the cloud-agent wake: only for a person still in the space and a bot still active
-    // there. In a shared space that bot may be another member's; the turn runs as this person.
+    // Only for a person still in the space and a bot still active there. In a shared space that
+    // bot may be another member's; the turn runs as this person.
     const [member, bot] = await Promise.all([
       tx.spaceMember.findUnique({
         where: { spaceId_userId: { spaceId: run.spaceId, userId: run.userId } },

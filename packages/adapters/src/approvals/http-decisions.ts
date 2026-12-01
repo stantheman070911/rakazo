@@ -32,22 +32,12 @@ const responseSchema = z.object({
     .optional(),
 });
 
-/** The hosts that serve the decision protocol. */
-export const DECISION_HOSTS = ["openrouter", "typesafe"] as const;
-export type DecisionHost = (typeof DECISION_HOSTS)[number];
-export const isDecisionHost = (value: string): value is DecisionHost =>
-  (DECISION_HOSTS as readonly string[]).includes(value);
-
-/** Two implementations of the same decision protocol; endpoint and auth never come from model output. */
+/** OpenRouter's decision protocol; endpoint and auth never come from model output. */
 export class HttpDecisionProvider implements DecisionProvider {
-  constructor(
-    private readonly provider: DecisionHost,
-    private readonly options: DecisionProviderOptions,
-  ) {
+  private readonly provider = "openrouter";
+
+  constructor(private readonly options: DecisionProviderOptions) {
     if (!options.apiKey.trim()) throw new DecisionProviderError("authentication");
-    // Only OpenRouter can restrict routing; a host that cannot is never sent the request.
-    if (options.zeroDataRetention && provider !== "openrouter")
-      throw new DecisionProviderError("invalid");
   }
 
   async decide(request: DecisionRequest, context: AdapterContext): Promise<DecisionResult> {
@@ -86,9 +76,7 @@ export class HttpDecisionProvider implements DecisionProvider {
       context.signal.throwIfAborted();
       sent = true;
       const response = await (this.options.fetch ?? fetch)(
-        this.provider === "openrouter"
-          ? "https://openrouter.ai/api/alpha/decisions"
-          : "https://api.typesafe.ai/v1/systemone",
+        "https://openrouter.ai/api/alpha/decisions",
         {
           method: "POST",
           redirect: "error",

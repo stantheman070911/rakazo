@@ -21,10 +21,6 @@ import type {
 } from "@stewie/adapter-kit";
 import type { LabFeature } from "@stewie/contracts";
 import type { PrismaClient, RunLease, ThreadEvents } from "@stewie/db";
-import type {
-  CloudAgentConnection,
-  UserCloudAgents,
-} from "../../cloud-agents/cloud-agent-factory.js";
 import type { RemoteTransportDependencies } from "../../mcp/remote-mcp.js";
 import type { MessagingDelivery } from "../../messaging/messaging-delivery.js";
 import type { RoutineMcpEvents } from "../../routines/routine-mcp-watch.js";
@@ -90,13 +86,9 @@ export interface ExecutorDeps {
   secretHttp?: RemoteTransportDependencies;
   /** Allow RFC1918 / Docker-network MCP URLs when the operator enabled the escape. */
   mcpAllowPrivateEndpoint?: boolean;
-  /** Remote cloud coding agents. Null/omit means tools stay uninjected. */
-  cloudAgent?: CloudAgentConnection | null;
-  /** Environments users connected themselves; a run uses its user's before the deployment's. */
-  userCloudAgents?: UserCloudAgents;
   /** The deployment's payment wallet. Null/omit means purchase tools stay uninjected. */
   paymentWallet?: PaymentWalletProvider | null;
-  /** Optional Auto Review verifier. When omitted, the factory selects from env (llm | jev | scripted). */
+  /** Optional Auto Review verifier. When omitted, the factory selects from env (llm | scripted). */
   autoReview?: AutoReviewProvider;
   /**
    * Live Codex model catalog; when present, a statically excluded Codex model

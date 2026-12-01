@@ -25,11 +25,6 @@ import { getLogger } from "@stewie/logging";
 import { expireApprovalCard } from "../../approvals/approval-expiry.js";
 import { expireTaughtSkillTeaching } from "../../bots/teaching-session.js";
 import { settleCallRequest } from "../../calls/call-request.js";
-import type {
-  CloudAgentConnection,
-  UserCloudAgents,
-} from "../../cloud-agents/cloud-agent-factory.js";
-import { pollCloudAgent } from "../../cloud-agents/cloud-agent-poll.js";
 import {
   rateLimitEnds,
   scheduleComputerSleep,
@@ -56,7 +51,7 @@ import type { createRunExecutor } from "../executor/executor.js";
 type Tenant = { spaceId: string; userId: string };
 
 /**
- * A job that acts for one run, routine, computer, skill, thread, cloud agent or purchase runs
+ * A job that acts for one run, routine, computer, skill, thread or purchase runs
  * as that row's tenant, so row-level security keeps it, and every tool it runs, in
  * the owner's Space even where a query forgets to filter. Normally the owner comes from one
  * narrow system read. Server-created cleanup intent can capture that tenant before deletion.
@@ -96,8 +91,6 @@ export function createBackgroundJobHandlers(deps: {
   messagingDelivery?: MessagingDelivery;
   teamChat?: TeamChat;
   connectors?: Pick<ConnectorRegistry, "managed">;
-  cloudAgent?: CloudAgentConnection | null;
-  userCloudAgents?: UserCloudAgents;
   paymentWallet?: PaymentWalletProvider | null;
   mediaGeneration?: MediaGenerationProvider;
   maxUploadSizeBytes?: number;
@@ -123,8 +116,6 @@ export function createBackgroundJobHandlers(deps: {
     deps.prisma.taskCallback.findUnique({ where: { taskId }, select: OWNER });
   const skill = ({ skillId }: { skillId: string }) =>
     deps.prisma.taughtSkill.findUnique({ where: { id: skillId }, select: OWNER });
-  const cloudAgent = ({ agentId }: { agentId: string }) =>
-    deps.prisma.cloudAgent.findUnique({ where: { id: agentId }, select: OWNER });
   const purchase = ({ purchaseId }: { purchaseId: string }) =>
     deps.prisma.purchase.findUnique({ where: { id: purchaseId }, select: OWNER });
   const messagingIdentity = ({ identityId }: { identityId: string }) =>
@@ -292,18 +283,6 @@ export function createBackgroundJobHandlers(deps: {
     }),
     "call.expire": asOwner(thread, async (payload) => {
       await settleCallRequest(deps, { ...payload, from: ["ringing"], status: "missed" });
-    }),
-    "cloud_agent.poll": asOwner(cloudAgent, async (payload) => {
-      await pollCloudAgent(
-        {
-          prisma: deps.prisma,
-          jobs: deps.jobs,
-          events: deps.events,
-          cloudAgent: deps.cloudAgent,
-          userCloudAgents: deps.userCloudAgents,
-        },
-        payload,
-      );
     }),
     "meeting.calendar-sync": async (payload) => {
       if (!deps.meetingCalendarSync) throw new RetryJobLaterError(60_000);

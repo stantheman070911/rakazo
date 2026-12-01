@@ -67,6 +67,8 @@ describe("stored message blocks", () => {
       { kind: "retired_kind", extra: 1 },
     ];
     expect(readMessageBlocks({ id: "message-ok", blocks })).toEqual({ blocks, intact: true });
+    // Readers that only show blocks leave out a kind no longer in the schema.
+    expect(storedMessageBlocks({ id: "message-ok", blocks })).toEqual([blocks[0]]);
     expect(sink.events).toEqual([]);
   });
 

@@ -237,7 +237,6 @@ describe("tool step outcomes", () => {
       skill: false,
       bot_message: false,
       webhook: false,
-      cloud_agent: false,
       purchase: false,
       media: false,
       created: false,

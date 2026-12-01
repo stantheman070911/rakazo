@@ -55,45 +55,10 @@ describe("resolveAutoReviewChecker", () => {
       }),
     ).toEqual({ provider: "openrouter", model: "deepseek/deepseek-v4-flash-0731" });
   });
-
-  it("selects Jev when the provider is jev and a TypeSafe key is present", () => {
-    expect(
-      resolveAutoReviewChecker({
-        STEWIE_AUTO_REVIEW_PROVIDER: "jev",
-        TYPESAFE_API_KEY: "ts-key",
-        PI_DEFAULT_PROVIDER: "openrouter",
-        PI_DEFAULT_MODEL: "cheap/fast",
-      }),
-    ).toEqual({ provider: "jev", model: "jev-latest" });
-    expect(
-      resolveAutoReviewChecker({
-        STEWIE_AUTO_REVIEW_PROVIDER: "jev",
-        STEWIE_AUTO_REVIEW_MODEL: "jev-custom",
-        TYPESAFE_API_KEY: "ts-key",
-      }),
-    ).toEqual({ provider: "jev", model: "jev-custom" });
-  });
-
-  it("falls back to the LLM checker when Jev is selected without a key", () => {
-    expect(
-      resolveAutoReviewChecker({
-        STEWIE_AUTO_REVIEW_PROVIDER: "jev",
-        PI_DEFAULT_PROVIDER: "openrouter",
-        PI_DEFAULT_MODEL: "cheap/fast",
-      }),
-    ).toEqual({ provider: "openrouter", model: "cheap/fast" });
-  });
 });
 
 describe("resolveAutoReviewProviderKind", () => {
-  it("uses Jev only when a TypeSafe key is present", () => {
-    expect(resolveAutoReviewProviderKind({ STEWIE_AUTO_REVIEW_PROVIDER: "jev" })).toBe("llm");
-    expect(
-      resolveAutoReviewProviderKind({
-        STEWIE_AUTO_REVIEW_PROVIDER: "jev",
-        TYPESAFE_API_KEY: "ts-key",
-      }),
-    ).toBe("jev");
+  it("uses the scripted checker only under the scripted runtime", () => {
     expect(resolveAutoReviewProviderKind({ STEWIE_AUTO_REVIEW_PROVIDER: "openrouter" })).toBe(
       "llm",
     );
@@ -134,20 +99,6 @@ describe("isAutoReviewCheckerConfigured", () => {
         hasUserCredentialForProvider: (provider) => provider === "openrouter",
       }),
     ).toBe(true);
-    expect(
-      isAutoReviewCheckerConfigured({
-        env: { STEWIE_AUTO_REVIEW_PROVIDER: "jev", TYPESAFE_API_KEY: "ts-key" },
-      }),
-    ).toBe(true);
-    expect(
-      isAutoReviewCheckerConfigured({
-        env: {
-          STEWIE_AUTO_REVIEW_PROVIDER: "jev",
-          PI_DEFAULT_PROVIDER: "openrouter",
-          PI_DEFAULT_MODEL: "x",
-        },
-      }),
-    ).toBe(false);
     expect(
       isAutoReviewCheckerConfigured({
         env: { STEWIE_AUTO_REVIEW_PROVIDER: "scripted", AGENT_RUNTIME: "scripted" },

@@ -46,11 +46,9 @@ export type AutoReviewChecker = {
 
 export type AutoReviewJudgeResult = AutoReviewResult;
 
-export type AutoReviewProviderKind = "llm" | "jev" | "scripted";
+export type AutoReviewProviderKind = "llm" | "scripted";
 
-export const JEV_AUTO_REVIEW_PROVIDER = "jev";
 export const SCRIPTED_AUTO_REVIEW_PROVIDER = "scripted";
-export const DEFAULT_JEV_MODEL = "jev-latest";
 
 export function autoReviewTimeoutMs(env: NodeJS.ProcessEnv = process.env): number {
   const raw = env.STEWIE_AUTO_REVIEW_TIMEOUT_MS?.trim();
@@ -58,12 +56,6 @@ export function autoReviewTimeoutMs(env: NodeJS.ProcessEnv = process.env): numbe
   const value = Number(raw);
   if (!Number.isFinite(value) || value < 200 || value > 30_000) return DEFAULT_TIMEOUT_MS;
   return Math.floor(value);
-}
-
-/** TypeSafe Jev key. Optional; core Auto Review still uses the LLM checker without it. */
-export function typesafeApiKey(env: NodeJS.ProcessEnv = process.env): string | undefined {
-  const value = env.TYPESAFE_API_KEY?.trim();
-  return value || undefined;
 }
 
 /**
@@ -79,21 +71,18 @@ export function autoReviewMinConfidence(env: NodeJS.ProcessEnv = process.env): n
   return value;
 }
 
-function isVerifierKind(value: string | undefined): value is "jev" | "scripted" {
-  const normalized = value?.trim().toLowerCase();
-  return normalized === "jev" || normalized === "scripted";
+function isScriptedKind(value: string | undefined): boolean {
+  return value?.trim().toLowerCase() === SCRIPTED_AUTO_REVIEW_PROVIDER;
 }
 
 /**
- * `STEWIE_AUTO_REVIEW_PROVIDER=jev` selects TypeSafe Jev when a key is present;
- * otherwise the existing LLM checker. `scripted` is the offline test adapter.
- * Any other value remains the LLM provider id (openrouter, anthropic, …).
+ * `scripted` is the offline test adapter; any other value of `STEWIE_AUTO_REVIEW_PROVIDER` is the
+ * LLM provider id (openrouter, anthropic, …).
  */
 export function resolveAutoReviewProviderKind(
   env: NodeJS.ProcessEnv = process.env,
 ): AutoReviewProviderKind {
   const requested = env.STEWIE_AUTO_REVIEW_PROVIDER?.trim().toLowerCase();
-  if (requested === "jev") return typesafeApiKey(env) ? "jev" : "llm";
   if (requested === "scripted" && env.AGENT_RUNTIME === "scripted") return "scripted";
   return "llm";
 }
@@ -107,19 +96,13 @@ export function resolveAutoReviewChecker(
   included = false,
 ): AutoReviewChecker | null {
   const kind = resolveAutoReviewProviderKind(env);
-  if (kind === "jev") {
-    return {
-      provider: JEV_AUTO_REVIEW_PROVIDER,
-      model: env.STEWIE_AUTO_REVIEW_MODEL?.trim() || DEFAULT_JEV_MODEL,
-    };
-  }
   if (kind === "scripted") {
     return { provider: SCRIPTED_AUTO_REVIEW_PROVIDER, model: "scripted" };
   }
 
   const overrideProvider = env.STEWIE_AUTO_REVIEW_PROVIDER?.trim();
   const overrideModel = env.STEWIE_AUTO_REVIEW_MODEL?.trim();
-  if (overrideProvider && overrideModel && !isVerifierKind(overrideProvider)) {
+  if (overrideProvider && overrideModel && !isScriptedKind(overrideProvider)) {
     return { provider: overrideProvider, model: overrideModel };
   }
 
@@ -159,7 +142,7 @@ export function includedReviewChecker(
 
 /**
  * Whether the deployment pays for its default reviewer, as runs fund it for a member who chose
- * no approval model: with hosted credits on, a configured decision model or verifier.
+ * no approval model: with hosted credits on, a configured decision model or the scripted checker.
  */
 export function deploymentPaysForReview(
   checker: AutoReviewChecker,
@@ -169,7 +152,6 @@ export function deploymentPaysForReview(
   return (
     creditsEnabled &&
     (Boolean(decisionModel(checker.provider, checker.model)) ||
-      checker.provider === JEV_AUTO_REVIEW_PROVIDER ||
       checker.provider === SCRIPTED_AUTO_REVIEW_PROVIDER) &&
     isAutoReviewCheckerConfigured({ env, checker })
   );
@@ -187,7 +169,6 @@ export function isAutoReviewCheckerConfigured(input: {
   const env = input.env ?? process.env;
   const checker = input.checker ?? resolveAutoReviewChecker(env);
   if (!checker) return false;
-  if (checker.provider === JEV_AUTO_REVIEW_PROVIDER) return Boolean(typesafeApiKey(env));
   if (checker.provider === SCRIPTED_AUTO_REVIEW_PROVIDER) return true;
   if (checker.provider === LOCAL_PROVIDER_ID) return localModelIds(env).length > 0;
 
@@ -609,7 +590,7 @@ export type LlmAutoReviewOptions = {
   timeoutMs?: number;
 };
 
-/** JSON-text LLM checker, behind the same Auto Review interface as Jev. */
+/** JSON-text LLM checker, behind the same Auto Review interface as the decision models. */
 export class LlmAutoReviewProvider implements AutoReviewProvider {
   constructor(private readonly options: LlmAutoReviewOptions) {}
 

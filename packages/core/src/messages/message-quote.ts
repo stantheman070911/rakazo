@@ -187,7 +187,6 @@ function replyBlockText(block: MessageBlock): string {
     case "steps":
       return block.steps.map((step) => step.label).join(", ");
     case "voice_call":
-    case "cloud_agent":
     case "page":
       return block.title;
     case "call_request":

@@ -21,7 +21,6 @@ const RESPONSE_BLOCK_KINDS = new Set<string>([
   "skill_draft",
   "mcp_approval",
   "child_bot",
-  "cloud_agent",
 ] satisfies MessageBlock["kind"][]);
 
 /** Only actual reply output counts; working/activity placeholders do not. */

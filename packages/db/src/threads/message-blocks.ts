@@ -1,4 +1,5 @@
 import type { MessageBlock } from "@stewie/contracts";
+import { MESSAGE_BLOCK_KINDS } from "@stewie/contracts";
 import type { Prisma } from "../database/client.js";
 import { warnJsonColumnOnce } from "../database/json-column.js";
 
@@ -53,9 +54,12 @@ export function readMessageBlocks(message: StoredMessage): StoredMessageBlocks {
   return { blocks, intact: dropped === 0 };
 }
 
-/** The blocks of `readMessageBlocks`, for a reader that decides nothing from a missing block. */
+/**
+ * The blocks of `readMessageBlocks` of kinds this release knows, for a reader that decides nothing
+ * from a missing block. A retired kind is left out: a reply carrying it would fail its own schema.
+ */
 export function storedMessageBlocks(message: StoredMessage): MessageBlock[] {
-  return readMessageBlocks(message).blocks;
+  return readMessageBlocks(message).blocks.filter((block) => MESSAGE_BLOCK_KINDS.has(block.kind));
 }
 
 /**

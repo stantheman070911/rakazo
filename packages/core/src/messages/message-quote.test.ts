@@ -258,16 +258,6 @@ const visibleBlocks: Array<[MessageBlock, string]> = [
   [{ kind: "child_bot", botId: "child", name: "Helper", status: "created" }, "Helper"],
   [
     {
-      kind: "cloud_agent",
-      agentId: "agent",
-      title: "Fix",
-      status: "running",
-      url: "https://example.test",
-    },
-    "Fix",
-  ],
-  [
-    {
       kind: "skill_draft",
       skillId: "skill",
       name: "Release",
