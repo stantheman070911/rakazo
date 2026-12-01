@@ -40,4 +40,4 @@ Raising a count or adding a file is a hand edit that review will see. It is fine
 
 ## Compatibility shims
 
-Code kept only so the previous release keeps working during a deploy carries `compat-shim(after vX.Y.Z)` in a comment, naming the latest release in `CHANGELOG.md` when it was added. The shim ships in the next release; once a second one follows, nothing running needs it, and `compat-shims.test.mjs` fails until it is removed. That failure usually lands on the release pull request, which removes the shims it names.
+Code kept only so the previous release keeps working during a deploy carries `compat-shim(after vX.Y.Z)` in a comment, naming the latest release in `CHANGELOG.md` when it was added. `compat-shims.test.mjs` fails when a marker names a version that is not listed there, or once two newer releases follow it. Stewie cuts no releases, so the check never comes due on its own: remove the existing markers by hand (STATUS.md lists them).
