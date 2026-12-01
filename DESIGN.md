@@ -5,7 +5,6 @@ sources:
   colors-css: packages/ui-tokens/src/tokens.css # generated, do not edit
   tailwind-theme: packages/ui-web/src/styles.css # type scale, radius, color utilities
   sizes: packages/ui-tokens/src/layout.ts # control heights, read through packages/ui-web/src/lib/control-size.ts
-  icons: packages/ui-tokens/src/icons.ts
   components: packages/ui-web/src/components/ui
 default-theme: dark
 surfaces: [background, sidebar, dialog, card] # bottom to top in dark mode

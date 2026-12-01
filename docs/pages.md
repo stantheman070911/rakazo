@@ -24,14 +24,11 @@ from a link, they last until it reloads.
 
 ## Find your pages
 
-On web and desktop, select the bot or group name at the top of the chat to open its panel.
+Select the bot or group name at the top of the chat to open its panel.
 
 - In a bot chat, **Pages** appears once the bot has built a page. If the preview doesn't show all
   the pages, select its **Pages** heading to see the full list.
 - In a group chat, look for **Pages** in **Group settings**.
-
-On mobile, tap the bot or group name at the top of the chat. Select **Pages** in **Profile**
-for a bot chat or in **Group settings** for a group chat.
 
 Use the menu beside a page to rename, pin or delete it.
 

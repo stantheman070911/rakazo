@@ -86,7 +86,7 @@ homes live under `DATA_DIR/homes` on the server. Set `OBJECT_STORAGE_BUCKET` to 
 S3-compatible bucket or an Azure Blob Storage container instead, so `DATA_DIR` is only a cache and
 API and worker hosts no longer need a shared disk for homes. Leave it unset to keep homes on local disk, as before.
 The same connection also stores new artifacts; see [shared storage migration](#shared-storage-migration)
-for migrating existing files and push registrations.
+for migrating existing files.
 
 ```env
 OBJECT_STORAGE_BUCKET=stewie-homes
@@ -255,22 +255,15 @@ object storage to remain configured; old application versions cannot read their 
 The local content-encryption CLI operates on local artifacts only; object artifacts stay
 encrypted and retain access through the key versions referenced in their headers.
 
-The push import preserves registrations with a live session, skips missing/expired or
-sessionless registrations, accounts already registered in Postgres, and devices owned by any
-existing database registration. Import never hands a device back to an older account. It archives processed
-files with a `.migrated` suffix. Those archives are never used as a runtime fallback, so they
-cannot restore a registration after logout. Clients skipped during migration register again
-when they next open the app. Remove the archived token files after verifying the import.
-Restart API and worker processes after both commands finish. A schema-only rollback remains
-compatible with the previous release, but the old code does not read database registrations
-or object-backed artifacts.
+Restart API and worker processes after the migration finishes. A schema-only rollback remains
+compatible with the previous release, but the old code does not read object-backed artifacts.
 
 ## Upload size
 
 `MAX_UPLOAD_SIZE_MB` sets the per-file chat attachment and computer file transfer limit
 in MiB (1 MiB = 1,048,576 bytes). It defaults to `10` and must be a positive integer.
-Set it in `.env` and restart the API, worker, and Docker supervisor (when used). Web, desktop, and mobile use the
-limit advertised by the server. If a reverse proxy limits request bodies, allow
+Set it in `.env` and restart the API, worker, and Docker supervisor (when used). The web app uses
+the limit advertised by the server. If a reverse proxy limits request bodies, allow
 room for base64 encoding (about 4/3 of the file size) and the JSON envelope.
 
 Files sent in direct messages from chat apps download in the background, up to
@@ -278,6 +271,5 @@ Files sent in direct messages from chat apps download in the background, up to
 
 `MAX_ATTACHMENTS_PER_MESSAGE` sets the chat attachment count per message. It defaults
 to `10` and accepts integers from `1` to `100`. Set the same value for the API and
-worker, then restart both. Web, desktop, and mobile use the server's advertised
-count when both sides support it and fall back to four otherwise. Chat bridges
+worker, then restart both. The web app uses the server's advertised count. Chat bridges
 retain their platform limits, and model image budgets still apply.

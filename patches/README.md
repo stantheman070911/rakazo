@@ -2,9 +2,9 @@
 
 `pnpm patch` overrides wired through `patches:` in `pnpm-workspace.yaml`. Each
 one exists because the locked release ships a bug this repository hits; each
-entry says when the patch can go. The updater and sandbox-supervisor Dockerfiles
-copy this folder next to the lockfile, so a patch applies in production images
-too — removing one means editing `pnpm-workspace.yaml` and the lockfile
+entry says when the patch can go. The app and sandbox-supervisor Dockerfiles
+(`infra/compose/Dockerfile`, `infra/sandboxes/supervisor/Dockerfile`) copy this folder next to
+the lockfile, so a patch applies in production images too. Removing one means editing `pnpm-workspace.yaml` and the lockfile
 (`pnpm patch-remove <pkg>`).
 
 ## `dockerode@5.0.1.patch`

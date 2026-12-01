@@ -5,18 +5,15 @@ that needs more than a chat.
 
 ## Watch it work
 
-On web and desktop, select the bot's name at the top of its chat and find **Computer** in the bot
-panel. The preview shows the running screen beside the chat. Choose **Open** on the preview for a
+Select the bot's name at the top of its chat and find **Computer** in the bot panel. The preview shows the running screen beside the chat. Choose **Open** on the preview for a
 full-window view, or **Wake** if the computer is asleep. The computer also starts when the bot needs
 it and goes to sleep when idle. In the full-window view, choose **Save screenshot** to download a
 picture of what the screen shows right now, such as a code or an error you want to keep.
 
-On mobile, tap the bot's name at the top of its chat to open its profile, then tap **Computer**.
-
 ## Take control
 
 Choose **Take control** to use the screen yourself, for example to sign in to a site. The header
-shows **You have control** until you choose **Release control** (**Release** on mobile).
+shows **You have control** until you choose **Release control**.
 
 When the bot hits something only you can do, such as a CAPTCHA or a code texted to your phone, it
 asks you to take over. The header shows **Needs you**. Do the step, then choose **I’m done**, or
@@ -45,11 +42,8 @@ To have a bot react to files changing, use a [routine](./routines.md) that watch
 
 ## Fix a computer
 
-On web and desktop, open the bot's computer. If the screen cannot connect, try **Retry screen**.
-If a repair is available, its button appears with the error.
-
-On mobile, open the bot's profile and choose **Edit**, then **Advanced**. A repair action appears
-when the computer is in an error state.
+Open the bot's computer. If the screen cannot connect, try **Retry screen**. If a repair is
+available, its button appears with the error.
 
 - **Recover computer** rebuilds the computer and restores the last saved workspace. Unsaved work may be lost.
 - **Reset computer** restores the last saved workspace. Unsaved work is lost.

@@ -71,7 +71,7 @@ service key, separate from reasoning credentials. No provider purchase or key re
 
 All operator-funded speech checks the member's recorded consent for the actual operation's
 recipient and current disclosure version in that Space before dispatch or allowance admission.
-Web, Electron and mobile ask through their voice disclosure. Automatic messaging voice-note
+The web app asks through its voice disclosure. Automatic messaging voice-note
 transcription leaves the attachment without a transcript when that consent is absent.
 
 ## Allowance
