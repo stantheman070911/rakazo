@@ -2,7 +2,7 @@
 
 Persistent AI teammates with their own memory, routines and computer, running on your own server with your own models.
 
-Stewie is a trimmed fork of [Rakazo](https://github.com/elie222/rakazo) that keeps the load-bearing core: the web app, API, worker, Postgres and Docker computers. The mobile and desktop apps are removed; [AUDIT_REPORT.md](AUDIT_REPORT.md) tracks what is left to cut.
+Stewie is a trimmed fork of [Rakazo](https://github.com/elie222/rakazo) that keeps the load-bearing core: the web app, API, worker, Postgres and Docker computers. The mobile and desktop apps are removed; [STATUS.md](STATUS.md) tracks what is left to cut.
 
 ## Features
 
@@ -44,14 +44,7 @@ Before the first run, set these in `.env`:
 
 ## Develop
 
-```text
-apps/       api, worker, web, cli
-packages/   contracts, core, db, adapters, auth, UI and test tooling
-infra/      Compose files and computer images
-docs/       product and operations guides
-```
-
-Read [AGENTS.md](AGENTS.md) before changing code and [DESIGN.md](DESIGN.md) before changing UI. [CONTRIBUTING.md](CONTRIBUTING.md) lists the checks. [VISION.md](VISION.md) and [PRODUCT.md](PRODUCT.md) define what the product is.
+[ARCHITECTURE.md](ARCHITECTURE.md) maps the processes and packages and how a message becomes work. Read [AGENTS.md](AGENTS.md) before changing code and [DESIGN.md](DESIGN.md) before changing UI. [CONTRIBUTING.md](CONTRIBUTING.md) lists the checks. [VISION.md](VISION.md) and [PRODUCT.md](PRODUCT.md) define what the product is.
 
 Report vulnerabilities as [SECURITY.md](SECURITY.md) describes, never in a public issue.
 

@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Stewie is the Lean Core fork of Rakazo: `apps/api`, `apps/worker`, `apps/web` (plus `apps/cli`) on Postgres, with shared packages and Docker computers. The mobile and desktop apps are gone; their server-side and web leftovers are slated for removal (`AUDIT_REPORT.md`), so do not extend them. The first question for any change is whether it should exist at all. Removing code beats adding it.
+Stewie is the Lean Core fork of Rakazo: `apps/api`, `apps/worker`, `apps/web` (plus `apps/cli`) on Postgres, with shared packages and Docker computers. The mobile and desktop apps are gone; their leftovers and the vendor adapters slated for removal are listed in `STATUS.md`, so do not extend them. `ARCHITECTURE.md` maps the code. The first question for any change is whether it should exist at all. Removing code beats adding it.
 
 ## Safety
 
@@ -30,7 +30,7 @@ Stewie is the Lean Core fork of Rakazo: `apps/api`, `apps/worker`, `apps/web` (p
   - Web timers and listeners: `useTimeout` and `useNow` from `@stewie/chat-ui/hooks`, and `useEventListener`. Web saves: `useSave` from `apps/web/src/lib/query/query.ts`.
 - Use top-level `import type`. Keep startup code within the `bundle-size.mjs` budget by loading heavy or rare code with dynamic `import()`.
 - Folders hold at most 40 code files and source files at most 1,000 lines. Group files into topic folders.
-- Model-facing text lives in `*.prompt.ts` and `*.tool-definition.ts` (see `docs/prompts.md`). Prompt changes must be general, concise, and keep the cached prefix stable: nothing per-run in system prompts or tool definitions.
+- Model-facing text lives in `*.prompt.ts` and `*.tool-definition.ts` (see [ARCHITECTURE.md](ARCHITECTURE.md#model-facing-text)). Prompt changes must be general, concise, and keep the cached prefix stable: nothing per-run in system prompts or tool definitions.
 - Format with Biome (`pnpm format`); never run Prettier.
 
 ## UI
