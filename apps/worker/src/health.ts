@@ -3,17 +3,27 @@ import { getLogger, logSinkHealth } from "@stewie/logging";
 
 export const WORKER_HEALTH_FILE = "/tmp/stewie-worker-health.json";
 
+/** Longer than the relaunches a database blip causes, so those never count as down. */
+export const JOBS_DOWN_LIMIT_MS = 5 * 60_000;
+
 /** A separate Docker process can detect a dead or blocked worker even when it cannot log. */
-export function startWorkerHealth(lastReconciled: () => number) {
+export function startWorkerHealth(
+  status: { reconciled: () => number; jobsDownSince: () => number | undefined },
+  onJobsDown: (downMs: number) => void,
+) {
   let stopped = false;
   let writing: Promise<void> | undefined;
   const publish = () => {
     if (writing || stopped) return;
+    const now = Date.now();
+    const jobsDownSince = status.jobsDownSince();
+    if (jobsDownSince !== undefined && now - jobsDownSince > JOBS_DOWN_LIMIT_MS)
+      onJobsDown(now - jobsDownSince);
     writing = writeFile(
       WORKER_HEALTH_FILE,
       JSON.stringify({
-        heartbeat: Date.now(),
-        reconciled: lastReconciled(),
+        heartbeat: now,
+        reconciled: status.reconciled(),
         telemetry: logSinkHealth(),
       }),
       { mode: 0o600 },
