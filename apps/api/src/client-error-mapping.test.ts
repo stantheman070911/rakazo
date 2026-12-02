@@ -92,8 +92,6 @@ const REFUSALS: Array<[error: Error, code: string, status: number, message: stri
     "Review the current instructions before restoring.",
   ],
   [new BotSectionNameConflictError(), "CONFLICT", 409, "Section name already used"],
-  [new ComputerBusyError(), "CONFLICT", 409, "Computer is busy"],
-  [new ComputerSpaceDeletingError(), "CONFLICT", 409, "Computer is busy"],
   [new PageListCursorError(), "BAD_REQUEST", 400, "Invalid page list cursor"],
   [
     new PageShareConflictError(),
@@ -163,6 +161,15 @@ describe("domain refusals answered by the central mapping", () => {
       status: 400,
       body: { json: { code: "NAME_TAKEN", status: 400, message: "Pick another name" } },
     });
+  });
+
+  it("answers a busy computer with the code clients re-read its status on", async () => {
+    for (const busy of [new ComputerBusyError(), new ComputerSpaceDeletingError()]) {
+      await expect(answer(busy)).resolves.toMatchObject({
+        status: 409,
+        body: { json: { code: "COMPUTER_BUSY", status: 409, message: "Computer is busy" } },
+      });
+    }
   });
 
   it("answers an ended session exactly as a bare unauthorized answer", async () => {
