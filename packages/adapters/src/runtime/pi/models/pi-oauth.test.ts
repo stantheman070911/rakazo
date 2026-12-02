@@ -1824,6 +1824,38 @@ describe("PiOAuthLogins", () => {
     expect((await logins.complete(started.loginId, actor)).status).toBe("error");
   });
 
+  it("keeps a device-code sign-in the app left, and saves it with the person's choices", async () => {
+    const control = createControlledOAuthLogins();
+    const actor = { userId: "owner", spaceId: "workspace" };
+    const saved: PiOAuthConnected[] = [];
+    const started = await control.logins.begin({
+      ...actor,
+      provider: CHATGPT_OAUTH_PROVIDER,
+      makeDefault: true,
+      settingsScope: "space",
+      persist: async (login) => {
+        saved.push(login);
+        return login.credential.access;
+      },
+    });
+
+    await control.logins.cancel(started.loginId, actor, "left");
+    control.resolve(0, oauthCred({ access: "approved-after-leaving" }));
+    await flushMicrotasks();
+
+    expect(saved).toEqual([
+      expect.objectContaining({
+        credential: expect.objectContaining({ access: "approved-after-leaving" }),
+        makeDefault: true,
+        settingsScope: "space",
+      }),
+    ]);
+    await expect(control.logins.complete(started.loginId, actor)).resolves.toEqual({
+      status: "connected",
+      provider: CHATGPT_OAUTH_PROVIDER,
+    });
+  });
+
   it("only lets the owning user and workspace cancel a login", async () => {
     let aborted = false;
     const logins = new PiOAuthLogins<string>(async (_provider, _type, interaction) => {
@@ -2794,6 +2826,30 @@ describe("PiOAuthLogins across API processes", () => {
     expect(a.stopped).toBe(false);
     await vi.advanceTimersByTimeAsync(SIGN_IN_LEASE_RENEW_MS);
     expect(a.stopped).toBe(true);
+  });
+
+  it("keeps a device-code sign-in the app left through another process, and saves it", async () => {
+    vi.useFakeTimers();
+    const { rows, store } = handoffStore();
+    const a = deviceCodeProcess(store);
+    const started = await a.logins.begin({
+      ...member,
+      provider: CHATGPT_OAUTH_PROVIDER,
+      persist: keep,
+    });
+
+    await deviceCodeProcess(store).logins.cancel(started.loginId, member, "left");
+    await vi.advanceTimersByTimeAsync(SIGN_IN_LEASE_RENEW_MS);
+    expect(a.stopped).toBe(false);
+    a.answer(oauthCred({ access: "approved-after-leaving" }));
+
+    await vi.waitFor(() =>
+      expect(rows.get(started.loginId)).toMatchObject({
+        status: "connected",
+        result: "approved-after-leaving",
+      }),
+    );
+    await a.logins.abortAll();
   });
 
   it("does not save a sign-in cancelled elsewhere before its owner noticed", async () => {

@@ -4,6 +4,7 @@ import * as adapters from "@stewie/adapters";
 import { ModelSignInError } from "@stewie/adapters";
 import type { Actor } from "@stewie/contracts";
 import { MODEL_KEY_FORMAT_ERROR } from "@stewie/contracts";
+import { accountPreferencesChangesScope } from "@stewie/db";
 import { describe, expect, it, vi } from "vitest";
 import type { RouterDeps } from "../router.js";
 import type { RouterHandler } from "../router-test-support.js";
@@ -237,6 +238,26 @@ describe("model credential persistence", () => {
         modelId: persisted.create.modelId,
       }),
     });
+  });
+
+  it("tells the member's apps when a subscription sign-in saves", async () => {
+    const setup = persistDeps();
+    const publishSpaceChange = vi.fn(async () => undefined);
+    Object.assign(setup.deps, { events: { publishSpaceChange } });
+    await finishSignIn(setup, {
+      provider: "anthropic",
+      label: "Anthropic",
+      credential: {
+        type: "oauth",
+        access: "access-token",
+        refresh: "refresh-token",
+        expires: Date.now() + 60_000,
+      },
+    });
+    expect(publishSpaceChange).toHaveBeenCalledWith(
+      accountPreferencesChangesScope(actor.userId),
+      "preferences",
+    );
   });
 
   it("updates a saved legacy Azure credential when replacing its key", async () => {

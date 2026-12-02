@@ -91,15 +91,12 @@ describe("sign-ins that end without connecting", () => {
 
   it("reports the reason the app gave for stopping, and cancelled when it gave none", async () => {
     const { logins, begin, ended } = deviceCode();
-    const left = await begin("openai-codex");
-    await logins.cancel(left.loginId, member, "left");
     const replaced = await begin("github-copilot");
     await logins.cancel(replaced.loginId, member, "replaced");
     const older = await begin("xai");
     await logins.cancel(older.loginId, member);
 
     expect(ended.map((end) => [end.provider, end.reason])).toEqual([
-      ["openai-codex", "left"],
       ["github-copilot", "replaced"],
       ["xai", "cancelled"],
     ]);
