@@ -109,7 +109,7 @@ export function computerRoutes(ctx: RouterContext) {
         }
         const ctx = computerContext(context.actor, bot.id, "boot");
         const manualRunId = `boot:${randomUUID()}`;
-        const lease = await acquireBootLease(deps.prisma, {
+        const { lease, owned } = await acquireBootLease(deps.prisma, {
           computerId: bot.computer.id,
           runId: manualRunId,
           botId: bot.id,
@@ -130,7 +130,7 @@ export function computerRoutes(ctx: RouterContext) {
           }
           throw error;
         } finally {
-          await releaseComputerExecutionLease(deps.prisma, lease);
+          if (owned) await releaseComputerExecutionLease(deps.prisma, lease);
           await deps.events.publishSpaceChange?.(context.actor.spaceId, "computerUpdates");
         }
         return computerStatus(deps, context.actor, input.botId);
