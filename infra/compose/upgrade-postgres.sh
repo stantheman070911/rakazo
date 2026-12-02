@@ -12,6 +12,7 @@
 set -Eeuo pipefail
 umask 077
 
+HERE="$(cd "$(dirname "$0")" && pwd)"
 PROJECT_DIR="${STEWIE_DEPLOY_DIR:-/srv/stewie}"
 [[ "${PROJECT_DIR}" == /* ]] || { echo "STEWIE_DEPLOY_DIR must be an absolute path" >&2; exit 1; }
 ENV_FILE="${PROJECT_DIR}/.env"
@@ -26,6 +27,8 @@ STOPPED_FILE=/var/lib/postgresql/upgrade-stopped-services
 (($#)) || set -- infra/compose/docker-compose.prod.yml
 compose=(docker compose --env-file "${ENV_FILE}")
 for file in "$@"; do compose+=(-f "${PROJECT_DIR}/${file}"); done
+# shellcheck source=env-setting.sh
+source "${HERE}/env-setting.sh"
 
 # A shell in a throwaway container with the postgres service's own image, environment and volumes.
 in_volume() { "${compose[@]}" run --rm --no-deps -T --entrypoint sh postgres -c "$1"; }
@@ -79,9 +82,7 @@ if ((free_kb < used_kb + used_kb / 4 + 1048576)); then
   echo "Only $((free_kb / 1024))MB free; the upgrade needs about $((used_kb / 1024))MB plus 1GiB." >&2
   exit 1
 fi
-app_password="$(sed -n "s/^POSTGRES_APP_PASSWORD=//p" "${ENV_FILE}" | tail -n 1)"
-app_password="${app_password#[\"\']}"
-app_password="${app_password%[\"\']}"
+app_password="$(setting POSTGRES_APP_PASSWORD)"
 
 # The Compose project keeps helpers of runs on a shared Docker daemon apart (their PIDs can match).
 helper_suffix="${COMPOSE_PROJECT_NAME:+${COMPOSE_PROJECT_NAME}-}$$"

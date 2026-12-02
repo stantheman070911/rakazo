@@ -14,7 +14,8 @@ OLD_IMAGE="postgres:16@sha256:e17e86066e5ef83e0952a9347f5c792b7ece00972e2aa787a6
 fail() { echo "FAIL: $*" >&2; exit 1; }
 
 mkdir -p "${scratch}/infra/compose"
-cp "${root}/docker-compose.prod.yml" "${root}/upgrade-postgres.sh" "${scratch}/infra/compose/"
+cp "${root}/docker-compose.prod.yml" "${root}/upgrade-postgres.sh" "${root}/env-setting.sh" \
+  "${scratch}/infra/compose/"
 cat >"${scratch}/.env" <<'ENV'
 POSTGRES_PASSWORD=owner-test-password
 POSTGRES_APP_PASSWORD=app-test-password
