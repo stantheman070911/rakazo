@@ -27,7 +27,6 @@ import {
   CodexCatalogCache,
   closeServerFoundation,
   configuredMessaging,
-  contentKeyProviderFromEnv,
   createAgentHomeStore,
   createArtifactStore,
   createConnectorRuntime,
@@ -45,7 +44,6 @@ import {
   InMemoryJobQueue,
   InMemoryRealtimeFanout,
   messagingAddresses,
-  ObjectAgentHomeStore,
   PiAgentRuntime,
   PiOAuthLogins,
   PostgresRealtimeFanout,
@@ -109,7 +107,6 @@ import { mountBillingRoutes } from "./billing/billing-webhook.js";
 import { mountBotAccess, prepareMcpAuthorization } from "./bot-access/public-api-routes.js";
 import { createSpeechSummarizer } from "./calls/speech-summary.js";
 import { mountVoiceHttpRoutes } from "./calls/voice.js";
-import { homeRetentionSweep } from "./computers/home-retention.js";
 import { mountScreenTarget } from "./computers/screen-proxy.js";
 import { storeInboundAttachment } from "./content/artifacts.js";
 import { mountPageAppRoutes } from "./content/page-app-routes.js";
@@ -240,7 +237,6 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
     : createDb(env.databaseUrl, {
         poolMax,
         applicationName: "stewie-api",
-        keyProvider: contentKeyProviderFromEnv(),
         encryptContent: env.contentEncryption,
       });
   // Built before anything listens, so a bad TRUSTED_PROXIES entry stops startup.
@@ -312,7 +308,7 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
   const oauthLogins = new PiOAuthLogins<ModelCredential>(undefined, { prisma, secrets }, (ended) =>
     recordSignInEnded(analytics, ended),
   );
-  const home = createAgentHomeStore(env.dataDir, prisma, process.env, env.workspaceSaveLimits);
+  const home = createAgentHomeStore(env.dataDir, env.workspaceSaveLimits);
   void home.removeStaleStaging().catch((error) => getLogger().error("home staging cleanup", error));
   const artifacts = createArtifactStore(env.dataDir, prisma);
   const memory = new MarkdownMemoryStore(prisma);
@@ -556,22 +552,6 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
             onError: onEmailError,
           }),
           onEmailError,
-        )
-      : undefined;
-
-  // Self-hosted deployments without billing keep every saved home.
-  const onRetentionError = emailErrorLogger("saved home retention failed");
-  const stopHomeRetention =
-    email && billing && home instanceof ObjectAgentHomeStore
-      ? startHourlySweep(
-          homeRetentionSweep({
-            prisma,
-            email,
-            appUrl: new URL("/app", env.webOrigin).href,
-            syncBilling: (customerId) => billing.sync(customerId),
-            onError: onRetentionError,
-          }),
-          onRetentionError,
         )
       : undefined;
 
@@ -878,7 +858,6 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
         auth.disposeOidcDiscovery();
         await oauthLogins.abortAll();
         await stopReferralEmails?.();
-        await stopHomeRetention?.();
         await stopOrganizationDeletions();
         await reconciler?.stop();
         await oauthTokenUpgrade;

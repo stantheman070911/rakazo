@@ -151,11 +151,9 @@ export * from "./providers/integration/composio/composio-catalog-cache.js";
 export * from "./providers/integration/composio/composio-connector.js";
 export * from "./providers/integration/composio/composio-fake.js";
 export * from "./providers/integration/pipedream/pipedream-connector.js";
-export * from "./providers/key/aws-kms/aws-kms-key-provider.js";
 export * from "./providers/messaging/sendblue/sendblue-emulator.js";
 export * from "./providers/messaging/slack/slack-install-provider.js";
 export * from "./providers/partner-program/dub/dub-partner-program.js";
-export * from "./providers/secret-store/infisical/infisical-secret-store.js";
 export * from "./providers/voice/openai/openai-voice.js";
 export * from "./providers/voice/openai-compatible/openai-compatible-voice.js";
 export * from "./providers/voice/scripted/scripted-voice.js";
@@ -245,7 +243,6 @@ export {
   VaultItemRefusedError,
   VaultRetryError,
 } from "./secrets/bot-secrets.js";
-export * from "./secrets/key-provider-factory.js";
 export * from "./secrets/run-secret.js";
 export * from "./secrets/secret-cleanup.js";
 export * from "./secrets/secret-migration.js";
@@ -261,14 +258,10 @@ export {
   vaultItemsNotUnderKeys,
   vaultItemsUnderOlderKeys,
 } from "./secrets/vault/vault-values.js";
-export * from "./secrets/wrapped-env.js";
 export * from "./server/server-foundation.js";
 export * from "./storage/artifact-store-factory.js";
 export * from "./storage/artifacts.js";
 export * from "./storage/home.js";
-export * from "./storage/home-object-store.js";
-export { ObjectStorageUnavailableError } from "./storage/object-storage-common.js";
-export * from "./storage/storage-migration.js";
 export { workspaceSaveLimits } from "./storage/workspace-save-policy.js";
 export * from "./tasks/api-key-access.js";
 export { returnHelperOutcome, startBackgroundHelper } from "./tasks/background-helpers.js";

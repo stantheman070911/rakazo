@@ -52,7 +52,7 @@ describe("model settings notifications", () => {
         active--;
       },
     };
-    const store = new ComposedSecretStore(encrypted, undefined, fanout);
+    const store = new ComposedSecretStore(encrypted, fanout);
     const prisma = {
       $transaction: async (work: (tx: Prisma.TransactionClient) => Promise<boolean>) => {
         active++;

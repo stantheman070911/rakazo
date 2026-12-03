@@ -10,7 +10,6 @@ import {
   encryptText,
   VaultKeyOwnerGoneError,
 } from "@stewie/db";
-import { INFISICAL_REF_PREFIX } from "../../providers/secret-store/infisical/infisical-secret-store.js";
 
 type VaultRow = { id: string; userId: string; spaceId: string | null };
 
@@ -175,10 +174,7 @@ export async function migrateVaultValues(
       // A value in the previous format, not a sealed one naming no key: that one is damaged and
       // read, so it is reported.
       const previous = !row.ciphertext.startsWith(CIPHERTEXT_PREFIX);
-      if (
-        row.ciphertext.startsWith(INFISICAL_REF_PREFIX) ||
-        (previous && options.mode === "decrypt")
-      ) {
+      if (previous && options.mode === "decrypt") {
         counts.verified++;
         continue;
       }
@@ -260,16 +256,12 @@ export async function migrateVaultValues(
   return counts;
 }
 
-/**
- * Vault items `migrate` has yet to move: every value not under a vault key, apart from values in
- * an external store, which `migrate` leaves there. Read-only.
- */
+/** Vault items `migrate` has yet to move: every value not yet under a vault key. Read-only. */
 export async function vaultItemsNotUnderKeys(
   prisma: PrismaClient,
 ): Promise<{ rows: number; waiting: number }> {
   const [counts] = await prisma.$queryRaw<Array<{ rows: bigint; waiting: bigint }>>`
-    SELECT count(*) AS rows, count(*) FILTER (WHERE ciphertext NOT LIKE ${`${CIPHERTEXT_PREFIX}%`}
-      AND ciphertext NOT LIKE ${`${INFISICAL_REF_PREFIX}%`}) AS waiting FROM vault_credentials`;
+    SELECT count(*) AS rows, count(*) FILTER (WHERE ciphertext NOT LIKE ${`${CIPHERTEXT_PREFIX}%`}) AS waiting FROM vault_credentials`;
   return { rows: Number(counts!.rows), waiting: Number(counts!.waiting) };
 }
 

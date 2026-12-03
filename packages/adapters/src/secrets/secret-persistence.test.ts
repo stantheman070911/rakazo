@@ -1,5 +1,13 @@
+import { createHash, randomBytes, randomUUID } from "node:crypto";
 import type { OAuthClientProvider } from "@modelcontextprotocol/sdk/client/auth.js";
-import type { AdapterContext, BackgroundJobHandlers } from "@stewie/adapter-kit";
+import type {
+  AdapterContext,
+  BackgroundJobHandlers,
+  SecretContext,
+  SecretPutOptions,
+  SecretStore,
+} from "@stewie/adapter-kit";
+import { SecretNotFoundError, SecretStoreUnavailableError } from "@stewie/adapter-kit";
 import { BOT_SECRET_VALUE_MAX_LENGTH, encodeLoginSecret } from "@stewie/contracts";
 import type { Prisma, PrismaClient } from "@stewie/db";
 import { currentDbContext, runAsTenant, withTransactionRetry } from "@stewie/db";
@@ -8,16 +16,76 @@ import { McpConnector } from "../mcp/mcp-connector.js";
 import { McpOAuthBroker } from "../mcp/mcp-oauth.js";
 import { McpSession } from "../mcp/mcp-transport.js";
 import { retireToReconnectMarker } from "../models/model-credential-refresh.js";
-import { InfisicalSecretStore } from "../providers/secret-store/infisical/infisical-secret-store.js";
 import { InMemoryJobQueue } from "../runs/wakeups/wakeup.js";
 import { findRunLogin } from "./bot-secrets.js";
 import { createRunSecretWriter } from "./run-secret.js";
+import { SecretChanges } from "./secret-changes.js";
 import { retrySecretCleanup, secretCleanupJobKey, withSecretWriteAhead } from "./secret-cleanup.js";
 import { fakeCleanupJobs } from "./secret-cleanup.test-support.js";
 import { persistPreparedSecret, withSecretPersistence } from "./secret-persistence.js";
-import { ComposedSecretStore } from "./secret-store-factory.js";
-import { infisicalFake } from "./secret-store-fake.js";
 import { EncryptedSecretStore } from "./secrets.js";
+
+const REMOTE_PREFIX = "remote:v1:";
+
+/** Minimal in-memory remote SecretStore stub for testing persistence cleanup and write-ahead. */
+function remoteSecretStub(local?: SecretStore) {
+  const values = new Map<string, string>();
+  const state = { values, offline: false };
+  const recordTag = (recordId: string) =>
+    createHash("sha256").update(recordId).digest("hex").slice(0, 24);
+  const recordIdOf = (ctx: SecretContext) => (typeof ctx === "string" ? ctx : ctx.recordId);
+  class MemoryRemoteStore extends SecretChanges implements SecretStore {
+    describe() {
+      return {
+        id: "remote-stub",
+        contractVersion: "1",
+        adapterVersion: "0.1.0",
+        capabilities: { rotate: true },
+      };
+    }
+    async put(plaintext: string, ctx: AdapterContext, options: SecretPutOptions = {}) {
+      ctx.signal.throwIfAborted();
+      if (options.ephemeral && local) return local.put(plaintext, ctx, options);
+      const recordId = options.recordId ?? randomBytes(12).toString("hex");
+      const key = `stewie_${recordTag(recordId)}_${randomUUID()}`;
+      const ref = `${REMOTE_PREFIX}${key}`;
+      await options.beforeWrite?.({ recordId, ref });
+      if (state.offline) throw new SecretStoreUnavailableError();
+      values.set(key, plaintext);
+      this.changed(ref);
+      return { id: recordId, ref, ciphertext: ref };
+    }
+    async load(ref: string, ctx: SecretContext) {
+      if (!ref.startsWith(REMOTE_PREFIX) && local) return local.load(ref, ctx);
+      if (state.offline) throw new SecretStoreUnavailableError();
+      const key = ref.slice(REMOTE_PREFIX.length);
+      if (!key.startsWith(`stewie_${recordTag(recordIdOf(ctx))}_`)) throw new SecretNotFoundError();
+      const value = values.get(key);
+      if (value === undefined) throw new SecretNotFoundError();
+      return value;
+    }
+    async delete(ref: string, ctx: SecretContext) {
+      if (!ref.startsWith(REMOTE_PREFIX) && local) return local.delete(ref, ctx);
+      if (state.offline) throw new SecretStoreUnavailableError();
+      const key = ref.slice(REMOTE_PREFIX.length);
+      if (!key.startsWith(`stewie_${recordTag(recordIdOf(ctx))}_`)) throw new SecretNotFoundError();
+      values.delete(key);
+      this.changed(ref);
+    }
+    isRemote(ref: string) {
+      return ref.startsWith(REMOTE_PREFIX);
+    }
+    redact() {
+      return "[redacted]";
+    }
+    async start() {}
+    async close() {
+      await local?.close();
+      this.clearListeners();
+    }
+  }
+  return { fake: state, store: new MemoryRemoteStore() };
+}
 
 const context: AdapterContext = {
   operationId: "test",
@@ -238,8 +306,7 @@ function database() {
 
 describe("secret persistence cleanup", () => {
   it("deletes a replaced ref only after commit and removes refs on row deletion", async () => {
-    const fake = infisicalFake();
-    const store = new InfisicalSecretStore(fake.options);
+    const { fake, store } = remoteSecretStub();
     await store.start();
     const db = database();
     const prisma = withSecretPersistence(db.prisma, store);
@@ -262,8 +329,7 @@ describe("secret persistence cleanup", () => {
     }
   });
   it("cleans the losing retry write while the committed fresh key remains loadable", async () => {
-    const fake = infisicalFake();
-    const store = new InfisicalSecretStore(fake.options);
+    const { fake, store } = remoteSecretStub();
     const db = database();
     const prisma = withSecretPersistence(db.prisma, store);
     let attempts = 0;
@@ -293,8 +359,7 @@ describe("secret persistence cleanup", () => {
     }
   });
   it("rollbacks preserve committed values and clean the losing new write", async () => {
-    const fake = infisicalFake();
-    const store = new InfisicalSecretStore(fake.options);
+    const { fake, store } = remoteSecretStub();
     await store.start();
     const db = database();
     const prisma = withSecretPersistence(db.prisma, store);
@@ -316,8 +381,7 @@ describe("secret persistence cleanup", () => {
     }
   });
   it("cleans cascade deletions and uses the integration configuration AAD", async () => {
-    const fake = infisicalFake();
-    const store = new InfisicalSecretStore(fake.options);
+    const { fake, store } = remoteSecretStub();
     await store.start();
     const db = database();
     const prisma = withSecretPersistence(db.prisma, store);
@@ -341,8 +405,7 @@ describe("secret persistence cleanup", () => {
     }
   });
   it("captures organization cascades and cleans only after the enclosing transaction commits", async () => {
-    const fake = infisicalFake();
-    const store = new InfisicalSecretStore(fake.options);
+    const { fake, store } = remoteSecretStub();
     await store.start();
     const db = database();
     const prisma = withSecretPersistence(db.prisma, store);
@@ -359,8 +422,7 @@ describe("secret persistence cleanup", () => {
     }
   });
   it("preserves atomicity by rejecting secret mutations in batches that expose no transaction client", async () => {
-    const fake = infisicalFake();
-    const store = new InfisicalSecretStore(fake.options);
+    const { fake, store } = remoteSecretStub();
     await store.start();
     const db = database();
     const prisma = withSecretPersistence(db.prisma, store);
@@ -383,8 +445,7 @@ describe("secret persistence cleanup", () => {
 
 describe("secret persistence cleanup with a queue", () => {
   async function setup() {
-    const fake = infisicalFake();
-    const store = new InfisicalSecretStore(fake.options);
+    const { fake, store } = remoteSecretStub();
     await store.start();
     const db = database();
     const queue = fakeCleanupJobs();
@@ -595,7 +656,7 @@ describe("secret persistence cleanup with a queue", () => {
 
       await prisma.space.deleteMany({ where: { id: "space" } });
       expect(queue.queued.size).toBe(0);
-      expect([...fake.values.keys()]).toEqual([otherInstall.slice("infisical:v1:".length)]);
+      expect([...fake.values.keys()]).toEqual([otherInstall.slice(REMOTE_PREFIX.length)]);
       expect(remove).toHaveBeenCalledWith(
         request,
         expect.objectContaining({ recordId: "purchase-request:operation" }),
@@ -648,8 +709,7 @@ describe("secret persistence cleanup with a queue", () => {
   });
 
   it("runs a large delete's cleanups on the in-memory queue only after the delete commits", async () => {
-    const fake = infisicalFake();
-    const store = new InfisicalSecretStore(fake.options);
+    const { fake, store } = remoteSecretStub();
     await store.start();
     const db = database();
     const queue = new InMemoryJobQueue();
@@ -730,7 +790,7 @@ describe("secret persistence cleanup with a queue", () => {
     try {
       await expect(retire()).resolves.toBe(true);
       const marker = db.tables.get("secret")![0]!.ciphertext!;
-      expect([...fake.values.keys()]).toEqual([marker.slice("infisical:v1:".length)]);
+      expect([...fake.values.keys()]).toEqual([marker.slice(REMOTE_PREFIX.length)]);
       expect(queue.queued.size).toBe(0);
 
       // The sign-in is gone before this retirement commits, so its marker is never saved.
@@ -740,7 +800,7 @@ describe("secret persistence cleanup with a queue", () => {
       expect(fake.values.size).toBe(2);
       expect(queue.cleanups()).toEqual([expect.objectContaining({ recordId: "row", due: true })]);
       await queue.runQueued(worker);
-      expect([...fake.values.keys()]).toEqual([marker.slice("infisical:v1:".length)]);
+      expect([...fake.values.keys()]).toEqual([marker.slice(REMOTE_PREFIX.length)]);
     } finally {
       await store.close();
     }
@@ -774,8 +834,7 @@ describe("secret persistence cleanup with a queue", () => {
 
 describe("secret store write-ahead", () => {
   async function setup() {
-    const fake = infisicalFake();
-    const store = new InfisicalSecretStore(fake.options);
+    const { fake, store } = remoteSecretStub();
     await store.start();
     const db = database();
     const queue = fakeCleanupJobs();
@@ -935,8 +994,7 @@ describe("secret store write-ahead", () => {
   });
 
   it("writes as before while no queue exists yet", async () => {
-    const fake = infisicalFake();
-    const store = new InfisicalSecretStore(fake.options);
+    const { fake, store } = remoteSecretStub();
     await store.start();
     try {
       const written = await withSecretWriteAhead(store, () => undefined).put("early", context, {
@@ -950,14 +1008,12 @@ describe("secret store write-ahead", () => {
 });
 
 describe("MCP OAuth prepared persistence", () => {
-  it.each(["encrypted", "infisical"] as const)(
+  it.each(["encrypted", "remote"] as const)(
     "keeps %s sessions alive through their own connect and tool refresh",
     async (provider) => {
-      const fake = infisicalFake();
+      const stub = remoteSecretStub();
       const store =
-        provider === "encrypted"
-          ? new EncryptedSecretStore("fake-encryption-key")
-          : new InfisicalSecretStore(fake.options);
+        provider === "encrypted" ? new EncryptedSecretStore("fake-encryption-key") : stub.store;
       const db = database();
       const prisma = withSecretPersistence(db.prisma, store);
       const initial = await store.put(
@@ -1060,8 +1116,7 @@ describe("MCP OAuth prepared persistence", () => {
   );
 
   it("keeps slow provider I/O outside the five-second transaction and cleans CAS losers and pre-create failures", async () => {
-    const fake = infisicalFake();
-    const store = new InfisicalSecretStore(fake.options);
+    const { fake, store } = remoteSecretStub();
     const db = database();
     let clock = 0;
     let active = false;
@@ -1157,11 +1212,7 @@ describe("prepared run-secret writes", () => {
   it.each([false, true])(
     "prepares slow secret input outside the transaction (bot credential: %s)",
     async (credentialAsk) => {
-      const fake = infisicalFake();
-      const store = new ComposedSecretStore(
-        new EncryptedSecretStore("fake-key"),
-        new InfisicalSecretStore(fake.options),
-      );
+      const { fake, store } = remoteSecretStub(new EncryptedSecretStore("fake-key"));
       const db = database();
       const prisma = withSecretPersistence(db.prisma, store);
       const credential = credentialAsk
@@ -1233,11 +1284,7 @@ describe("prepared run-secret writes", () => {
   );
 
   it("keeps a login sent with Save to Vault off for this run only, encrypted locally", async () => {
-    const fake = infisicalFake();
-    const store = new ComposedSecretStore(
-      new EncryptedSecretStore("fake-key"),
-      new InfisicalSecretStore(fake.options),
-    );
+    const { fake, store } = remoteSecretStub(new EncryptedSecretStore("fake-key"));
     const db = database();
     const prisma = withSecretPersistence(db.prisma, store);
     const credential = {

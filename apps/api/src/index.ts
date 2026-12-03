@@ -1,11 +1,10 @@
 import type { Server } from "node:http";
-import { createIngressProvider, ingressPort, unwrapEnvFromKeyManager } from "@stewie/adapters";
+import { createIngressProvider, ingressPort } from "@stewie/adapters";
 import { deadlineSignal } from "@stewie/core";
 import { loadRootEnv } from "@stewie/core/node/load-root-env";
 import { stopOnShutdownSignals } from "@stewie/core/node/shutdown-signals";
 
 loadRootEnv();
-await unwrapEnvFromKeyManager();
 
 import { serve } from "@hono/node-server";
 import { bestEffort, SERVICE_NAMES } from "@stewie/logging";

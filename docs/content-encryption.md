@@ -5,19 +5,18 @@ directory, so a copied database dump, backup or disk does not reveal it.
 
 ## What is encrypted
 
-| Data                                                                                                                                                                                                                         | Where                                                                         |
-| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| Chat messages                                                                                                                                                                                                                | `messages.blocks`                                                             |
-| Thread events (they repeat message content)                                                                                                                                                                                  | `events.payload`                                                              |
-| Compacted history summaries                                                                                                                                                                                                  | `threads.historyCompactionSummary`                                            |
-| The text that starts each run, answers to a bot's questions included                                                                                                                                                         | `tasks.prompt`                                                                |
-| Text of a direct message whose files are still downloading, in its backup job                                                                                                                                                | `graphile_worker.jobs` (`payload.text`)                                       |
-| Memory documents and their revisions                                                                                                                                                                                         | `memory_documents.content`, `memory_revisions.content`                        |
-| What a reader set on a page's controls (ticks, notes, answers)                                                                                                                                                               | `page_reader_states.values`                                                   |
-| Uploaded and generated files, and pictures shown on pages                                                                                                                                                                    | `DATA_DIR/artifacts/<space>/<file>`                                           |
-| Bot computer homes kept in [object storage](./self-host-storage.md#bot-homes-in-object-storage) (always, whatever `CONTENT_ENCRYPTION` says)                                                                                 | `homes/<id>/<revision>` in the bucket                                         |
-| Vault items (logins, cards, contacts, API credentials and command variables) that `migrate` moved, and later saves to the same vault while encryption is on and `SECRET_STORE` is the default ([vault items](#how-it-works)) | `vault_credentials.ciphertext`                                                |
-| Other credentials, and vault items not yet moved (unchanged scheme)                                                                                                                                                          | `secrets`, `bot_secrets`, `integration_provider_configs`, `vault_credentials` |
+| Data                                                                                                                                                                                       | Where                                                                         |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------- |
+| Chat messages                                                                                                                                                                              | `messages.blocks`                                                             |
+| Thread events (they repeat message content)                                                                                                                                                | `events.payload`                                                              |
+| Compacted history summaries                                                                                                                                                                | `threads.historyCompactionSummary`                                            |
+| The text that starts each run, answers to a bot's questions included                                                                                                                       | `tasks.prompt`                                                                |
+| Text of a direct message whose files are still downloading, in its backup job                                                                                                              | `graphile_worker.jobs` (`payload.text`)                                       |
+| Memory documents and their revisions                                                                                                                                                       | `memory_documents.content`, `memory_revisions.content`                        |
+| What a reader set on a page's controls (ticks, notes, answers)                                                                                                                             | `page_reader_states.values`                                                   |
+| Uploaded and generated files, and pictures shown on pages                                                                                                                                  | `DATA_DIR/artifacts/<space>/<file>`                                           |
+| Vault items (logins, cards, contacts, API credentials and command variables) that `migrate` moved, and later saves to the same vault while encryption is on ([vault items](#how-it-works)) | `vault_credentials.ciphertext`                                                |
+| Other credentials, and vault items not yet moved (unchanged scheme)                                                                                                                        | `secrets`, `bot_secrets`, `integration_provider_configs`, `vault_credentials` |
 
 Not yet encrypted, planned next: external conversation messages, outbound
 messaging bodies, steering messages, ticket comments, agent skills, taught
@@ -77,10 +76,7 @@ read-only and runs across spaces.
   a value copied to another item, member or vault fails to decrypt. Only
   `migrate` creates a vault's key. Until it has, saves in that vault keep the
   format sealed with `ENCRYPTION_KEY` that earlier releases read; once it has,
-  saves use the key while `CONTENT_ENCRYPTION` is on and `SECRET_STORE` is the
-  default (with [Infisical](./infisical-secrets.md) they stay in Infisical).
-  With Infisical, `migrate` also moves items still stored locally to their
-  vault keys; run `secrets:infisical` first to move them to Infisical instead.
+  saves use the key while `CONTENT_ENCRYPTION` is on.
   `migrate` moves items whatever `CONTENT_ENCRYPTION` says, and they stay under
   the key if it is turned off later, until saved again or `decrypt` runs.
   Both formats always read. Deleting a member or a Space deletes its vault
@@ -145,10 +141,9 @@ Does not protect against:
 - A compromised running API or worker. The process holds the master keys and
   caches unwrapped space keys; whoever controls it can decrypt everything it
   can read.
-- Anyone who has both the database and the master keys. With the default
-  provider, the master keys live in the same environment as `DATABASE_URL`;
-  keep backups and environment secrets apart, or put the master keys in a key
-  management service (see below).
+- Anyone who has both the database and the master keys. The master keys live
+  in the same environment as `DATABASE_URL`; keep backups and environment
+  secrets apart.
 - Backups, WAL or old pages retaining wrapped keys from before a Space or
   member was deleted, or a master key was rotated: the corresponding master
   key still unwraps them. Retire an
@@ -190,7 +185,7 @@ Does not protect against:
    mounted so artifacts are encrypted too.
 
    The `vault_credentials` line of `status` counts every vault item not yet
-   under a vault key, apart from items in Infisical. The count does not always
+   under a vault key. The count does not always
    reach zero. It includes:
    - items saved while `migrate` ran, which can keep the older format;
    - vaults first used after `migrate` ran, such as a new member's;
@@ -263,85 +258,3 @@ After a suspected key exposure:
    that name no key, a key that no longer exists, or another vault's key,
    which no command can move. `status` lists those on their own line, and
    every command reports each as failed.
-
-## External key management
-
-`MASTER_KEY_PROVIDER=aws-kms` wraps space keys with an AWS KMS key instead of
-master keys held by the API and worker. The key never leaves KMS, and a process
-needs KMS each time it loads a space key (cached for up to ten minutes), so a
-copy of the database and environment stops being decryptable once that access
-is revoked. Set on the API and worker:
-
-```dotenv
-MASTER_KEY_PROVIDER=aws-kms
-AWS_KMS_KEY_ARN=arn:aws:kms:<region>:<account>:key/<key id>
-AWS_KMS_ACCESS_KEY_ID=replace-with-access-key-id
-AWS_KMS_SECRET_ACCESS_KEY=replace-with-secret-access-key
-```
-
-Use a symmetric key and its key ARN, not an alias. Allow the credentials only
-`kms:Encrypt` and `kms:Decrypt` on that key, and add an `aws:SourceIp` condition
-so leaked credentials do not work from elsewhere. Each wrap carries the space id
-and key version as encryption context, so CloudTrail records which space every
-unwrap was for.
-
-To move existing keys, deploy with these settings (keys wrapped by local master
-keys keep unwrapping), run `content-encryption rotate`, and check that `status`
-lists every space key under `aws-kms:<key id>`. Keep `ENCRYPTION_KEY`: stored
-credentials still use it, apart from vault items under a vault key
-([Infisical](./infisical-secrets.md) moves those out), and backups from before
-the rotation still unwrap with it.
-
-To replace the KMS key, point `AWS_KMS_KEY_ARN` at the new one, keep
-`kms:Decrypt` on the old key, and run `rotate` again.
-
-While KMS is unreachable, a process cannot read or write content in a space
-whose key it has not cached. Vault items under a vault key depend on it the
-same way: logins and cards cannot be filled, saving into a vault with a key
-fails, and runs whose saved logins, cards and command variables cannot be loaded
-do not start: an agent run retries its setup for about 18 minutes,
-then fails with that reason, and a command change check is retried, without
-waking the computer, until KMS is back. A run that had
-already started runs its later shell commands without a variable it cannot
-load. Startup logs master keys it cannot unwrap.
-
-To run CLIs such as `content-encryption export` from a laptop with short-lived
-credentials, set `AWS_KMS_PROFILE` to a named AWS profile (including one from
-`aws login` or SSO) instead of the access key pair. Exactly one of the two must
-be set, so leave the pair out of the laptop's `.env`, and the key policy must
-allow that principal:
-
-```bash
-aws login --profile stewie-kms
-AWS_KMS_PROFILE=stewie-kms pnpm -s --filter @stewie/api content-encryption export --bot <bot id> > stewie-export.jsonl
-```
-
-### Wrapped settings
-
-With a key manager configured, any setting the API and worker read can be
-stored in `.env` wrapped, so a copy of `.env` holds no usable application
-secret; the KMS credentials it still holds only work from the server's address
-(the `aws:SourceIp` condition above). Each
-process unwraps them once at startup. To wrap a value the API already has:
-
-```bash
-docker compose -f docker-compose.images.yml exec -T api \
-  sh -c 'printenv BETTER_AUTH_SECRET | node dist/cli/wrap-env.js BETTER_AUTH_SECRET'
-```
-
-For a new value, pipe it in instead of `printenv` (it is read from stdin, never
-arguments). Replace the line in `.env` with the printed `wrapped:v1:…` value and
-run `docker compose up -d`. The plaintext is unchanged, so nothing derived from
-it changes. A wrapped value only unwraps under its own variable name.
-
-`MASTER_KEY_PROVIDER` and the `AWS_KMS_*` settings cannot be wrapped, and
-neither can values Compose interpolates into other settings or other containers
-read, such as `POSTGRES_PASSWORD`, `POSTGRES_APP_PASSWORD` and `SCREEN_PROXY_SECRET`
-(the web container reads it too). A wrapped value
-without a key manager stops startup with the variable's name.
-
-Other key managers implement the `KeyProvider` interface in
-`@stewie/adapter-kit` (`activeKeyId`, `wrap`, `unwrap`), pass the shared suite in
-`packages/adapters/src/secrets/key-provider-conformance.test.ts`, and are selected in
-`keyManagerFromEnv`. A provider only wraps 32-byte data keys: one per space
-key and one per wrapped setting, never per stored message or file.

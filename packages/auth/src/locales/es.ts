@@ -49,12 +49,6 @@ export const ES_MESSAGES: Record<string, string> = {
     "{name} ya aparece en el marketplace de plugins de Stewie.",
   "We couldn't list {name} in the Stewie plugin marketplace.":
     "No pudimos publicar {name} en el marketplace de plugins de Stewie.",
-  "Your saved computer files will be deleted":
-    "Se eliminarán los archivos guardados de tu ordenador",
-  "Your saved computer files will be deleted on {date} unless you resubscribe.":
-    "Los archivos guardados de tu ordenador se eliminarán el {date} a menos que vuelvas a suscribirte.",
-  "Your saved computer files will be deleted on {date} unless you choose a plan.":
-    "Los archivos guardados de tu ordenador se eliminarán el {date} a menos que elijas un plan.",
   "{inviter} invited you to {organization} on Stewie":
     "{inviter} te invitó a {organization} en Stewie",
   "{inviter} invited you to join {organization} on Stewie.":

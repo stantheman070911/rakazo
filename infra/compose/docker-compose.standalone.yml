@@ -189,24 +189,7 @@ services:
       DATA_DIR: /data
       ENCRYPTION_KEY:
       ENCRYPTION_MASTER_KEYS:
-      MASTER_KEY_PROVIDER:
-      AWS_KMS_KEY_ARN:
-      AWS_KMS_ACCESS_KEY_ID:
-      AWS_KMS_SECRET_ACCESS_KEY:
       CONTENT_ENCRYPTION: ${CONTENT_ENCRYPTION:-on}
-      OBJECT_STORAGE_BUCKET:
-      OBJECT_STORAGE_PROTOCOL:
-      OBJECT_STORAGE_ENDPOINT:
-      OBJECT_STORAGE_REGION:
-      OBJECT_STORAGE_ACCESS_KEY_ID:
-      OBJECT_STORAGE_SECRET_ACCESS_KEY:
-      OBJECT_STORAGE_PREFIX:
-      OBJECT_STORAGE_PATH_STYLE:
-      OBJECT_STORAGE_AUTH:
-      OBJECT_STORAGE_TENANT:
-      OBJECT_STORAGE_CLIENT_ID:
-      OBJECT_STORAGE_CERTIFICATE:
-      OBJECT_STORAGE_FEDERATED_TOKEN_FILE:
       WAKEUP_DRIVER: graphile
       AGENT_RUNTIME: pi
       API_URL: ${API_URL:-${STEWIE_PUBLIC_URL:-http://127.0.0.1:5173}}
@@ -232,14 +215,6 @@ services:
       EMAIL_REPLY_TO:
       EMAIL_COPY_DIR: ${EMAIL_COPY_DIR:-/app/email-copy}
       STEWIE_SECRETS_ALLOW_PRIVATE_HTTP:
-      SECRET_STORE: ${SECRET_STORE:-encrypted}
-      INFISICAL_URL: ${INFISICAL_URL:-}
-      INFISICAL_ALLOW_INSECURE_HTTP: ${INFISICAL_ALLOW_INSECURE_HTTP:-false}
-      INFISICAL_CLIENT_ID: ${INFISICAL_CLIENT_ID:-}
-      INFISICAL_CLIENT_SECRET: ${INFISICAL_CLIENT_SECRET:-}
-      INFISICAL_PROJECT_ID: ${INFISICAL_PROJECT_ID:-}
-      INFISICAL_ENVIRONMENT: ${INFISICAL_ENVIRONMENT:-}
-      INFISICAL_FOLDER: ${INFISICAL_FOLDER:-}
       LOG_LEVEL:
       GRAPHILE_LOGGER_DEBUG:
       SECURITY_EVENT_RETENTION_DAYS:
@@ -307,10 +282,6 @@ services:
       INGRESS_PROVIDER:
       INGRESS_PUBLIC_URL:
       INGRESS_PORT:
-      TAILSCALE_INGRESS_HOSTNAME:
-      TAILSCALE_INGRESS_TAILNET:
-      TAILSCALE_INGRESS_SERVE_CONFIG:
-      TAILSCALE_INGRESS_SOCKET:
       MEETING_PROVIDER:
       MEETING_API_KEY:
       MEETING_REGION:
@@ -505,7 +476,6 @@ services:
       - 127.0.0.1:${STEWIE_API_PORT:-3100}:3100
     volumes:
       - appdata:/data
-      - ingress:/run/ingress
       - secrets-api:/run/stewie-secrets:ro
     networks:
       - app
@@ -570,24 +540,7 @@ services:
       DATA_DIR: /data
       ENCRYPTION_KEY:
       ENCRYPTION_MASTER_KEYS:
-      MASTER_KEY_PROVIDER:
-      AWS_KMS_KEY_ARN:
-      AWS_KMS_ACCESS_KEY_ID:
-      AWS_KMS_SECRET_ACCESS_KEY:
       CONTENT_ENCRYPTION: ${CONTENT_ENCRYPTION:-on}
-      OBJECT_STORAGE_BUCKET:
-      OBJECT_STORAGE_PROTOCOL:
-      OBJECT_STORAGE_ENDPOINT:
-      OBJECT_STORAGE_REGION:
-      OBJECT_STORAGE_ACCESS_KEY_ID:
-      OBJECT_STORAGE_SECRET_ACCESS_KEY:
-      OBJECT_STORAGE_PREFIX:
-      OBJECT_STORAGE_PATH_STYLE:
-      OBJECT_STORAGE_AUTH:
-      OBJECT_STORAGE_TENANT:
-      OBJECT_STORAGE_CLIENT_ID:
-      OBJECT_STORAGE_CERTIFICATE:
-      OBJECT_STORAGE_FEDERATED_TOKEN_FILE:
       WAKEUP_DRIVER: graphile
       AGENT_RUNTIME: pi
       API_URL: ${API_URL:-${STEWIE_PUBLIC_URL:-http://127.0.0.1:5173}}
@@ -613,14 +566,6 @@ services:
       EMAIL_REPLY_TO:
       EMAIL_COPY_DIR: ${EMAIL_COPY_DIR:-/app/email-copy}
       STEWIE_SECRETS_ALLOW_PRIVATE_HTTP:
-      SECRET_STORE: ${SECRET_STORE:-encrypted}
-      INFISICAL_URL: ${INFISICAL_URL:-}
-      INFISICAL_ALLOW_INSECURE_HTTP: ${INFISICAL_ALLOW_INSECURE_HTTP:-false}
-      INFISICAL_CLIENT_ID: ${INFISICAL_CLIENT_ID:-}
-      INFISICAL_CLIENT_SECRET: ${INFISICAL_CLIENT_SECRET:-}
-      INFISICAL_PROJECT_ID: ${INFISICAL_PROJECT_ID:-}
-      INFISICAL_ENVIRONMENT: ${INFISICAL_ENVIRONMENT:-}
-      INFISICAL_FOLDER: ${INFISICAL_FOLDER:-}
       LOG_LEVEL:
       GRAPHILE_LOGGER_DEBUG:
       SECURITY_EVENT_RETENTION_DAYS:
@@ -688,10 +633,6 @@ services:
       INGRESS_PROVIDER:
       INGRESS_PUBLIC_URL:
       INGRESS_PORT:
-      TAILSCALE_INGRESS_HOSTNAME:
-      TAILSCALE_INGRESS_TAILNET:
-      TAILSCALE_INGRESS_SERVE_CONFIG:
-      TAILSCALE_INGRESS_SOCKET:
       MEETING_PROVIDER:
       MEETING_API_KEY:
       MEETING_REGION:
@@ -903,28 +844,6 @@ services:
       - sh
       - /run/stewie-secrets/start
       - docker-entrypoint.sh
-  tailscale-ingress:
-    image: ${TAILSCALE_IMAGE:-tailscale/tailscale:v1.94.2@sha256:95e528798bebe75f39b10e74e7051cf51188ee615934f232ba7ad06a3390ffa1}
-    profiles:
-      - tailscale-ingress
-    restart: unless-stopped
-    security_opt:
-      - no-new-privileges:true
-    environment:
-      TS_AUTHKEY: ${TAILSCALE_INGRESS_AUTH_KEY:-}
-      TS_HOSTNAME: ${TAILSCALE_INGRESS_HOSTNAME:-}
-      TS_STATE_DIR: /var/lib/tailscale
-      TS_USERSPACE: "true"
-      TS_SOCKET: /var/run/tailscale/tailscaled.sock
-      TS_SERVE_CONFIG: /var/run/tailscale/serve.json
-    volumes:
-      - tailscale-ingress-state:/var/lib/tailscale
-      - ingress:/var/run/tailscale
-    networks:
-      - app
-    depends_on:
-      api:
-        condition: service_healthy
   tailscale:
     image: ${TAILSCALE_IMAGE:-tailscale/tailscale:v1.94.2@sha256:95e528798bebe75f39b10e74e7051cf51188ee615934f232ba7ad06a3390ffa1}
     profiles:
@@ -1020,8 +939,6 @@ services:
       - secrets-web:/services/web
       - secrets-supervisor:/services/supervisor
 volumes:
-  ingress:
-  tailscale-ingress-state:
   tailscale-state:
   pgdata:
   appdata:

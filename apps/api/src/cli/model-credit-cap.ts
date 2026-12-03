@@ -1,5 +1,4 @@
 // Operator control: model-credit-cap.js set <email> <total-usd> | clear|status <email>
-import { contentKeyProviderFromEnv, unwrapEnvFromKeyManager } from "@stewie/adapters";
 import { createDb, modelCreditCapStatus, runAsSystem, setModelCreditCap } from "@stewie/db";
 import { loadEnv } from "../env.js";
 
@@ -19,9 +18,8 @@ if (
   process.exit(2);
 }
 
-await unwrapEnvFromKeyManager();
 const env = loadEnv();
-const { prisma, pool } = createDb(env.databaseUrl, { keyProvider: contentKeyProviderFromEnv() });
+const { prisma, pool } = createDb(env.databaseUrl);
 try {
   await runAsSystem("manage an account's model credit cap", async () => {
     const email = address.trim().toLowerCase();

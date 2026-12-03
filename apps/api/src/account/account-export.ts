@@ -1,5 +1,5 @@
 import type { AdapterContext, AgentHomeStore, ArtifactStore } from "@stewie/adapter-kit";
-import { ObjectStorageUnavailableError, resolveBotWorkspacePath } from "@stewie/adapters";
+import { resolveBotWorkspacePath } from "@stewie/adapters";
 import type { Auth } from "@stewie/auth";
 import type {
   AccountExportExecutables,
@@ -112,9 +112,7 @@ export function zipStream(
           if (failure) throw failure;
         } catch (error) {
           if (error === failure || (!cancelled && !options.signal?.aborted)) {
-            // An outage was already logged as a warning where the store failed.
-            if (!(error instanceof ObjectStorageUnavailableError))
-              getLogger().error("account.export.failed", error);
+            getLogger().error("account.export.failed", error);
             throw error;
           }
           getLogger().warn("account.export.aborted", {
@@ -186,7 +184,6 @@ export async function* accountArchiveFiles(
           "space.id": space.id,
           error: error instanceof Error ? error.message : String(error),
         });
-        if (error instanceof ObjectStorageUnavailableError) throw error;
         continue;
       }
       yield { path: accountExportPaths.artifact(space.id, artifact.id), data: [bytes] };

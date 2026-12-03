@@ -42,11 +42,6 @@ export const ZH_TW_MESSAGES: Record<string, string> = {
   "Your Stewie page claim: {name}": "你在 Stewie 的頁面認領：{name}",
   "Your changes to the {name} page are approved.": "你對 {name} 頁面的修改已獲核准。",
   "We couldn't approve your changes to the {name} page.": "我們無法核准你對 {name} 頁面的修改。",
-  "Your saved computer files will be deleted": "你儲存的電腦檔案將被刪除",
-  "Your saved computer files will be deleted on {date} unless you resubscribe.":
-    "除非你重新訂閱，否則你儲存的電腦檔案將於 {date} 被刪除。",
-  "Your saved computer files will be deleted on {date} unless you choose a plan.":
-    "除非你選擇一個方案，否則你儲存的電腦檔案將於 {date} 被刪除。",
   "{inviter} invited you to {organization} on Stewie":
     "{inviter} 邀請你加入 Stewie 上的 {organization}",
   "{inviter} invited you to join {organization} on Stewie.":

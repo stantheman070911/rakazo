@@ -4,13 +4,13 @@ Where things live and how a message becomes work. [VISION.md](VISION.md) and [PR
 
 ## Processes
 
-| Process             | Code                                                      | Job                                                                                                                                              |
-| ------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `web`               | `apps/web/src` (Vite SPA), `apps/web/server`              | The only client. Its server serves the build on port 5173 and proxies `/api` and `/rpc` to the API, and computer screens to the computer the API authorizes. Compose publishes the API only on `127.0.0.1:3100`, so outside callers reach it through the web. |
-| `api`               | `apps/api/src`                                            | Hono, oRPC (`/rpc`) and Better Auth on port 3100. Owns every write and authorization check, starts the runs it makes due, takes webhooks and inbound email. Admin CLIs live in `src/cli`. |
-| `worker`            | `apps/worker/src`                                         | Runs Graphile jobs (scheduled routines, maintenance), recovers runs whose process died, and takes runs a stopping API hands over.               |
-| `supervisor`        | `infra/sandboxes/supervisor`                              | Creates, starts and stops computers from the image in `infra/sandboxes/computer` through the Docker socket, and serves screen sessions.            |
-| Postgres            | `packages/db/prisma`                                      | All state, the Graphile queue and the realtime signals between processes.                                                                        |
+| Process      | Code                                         | Job                                                                                                                                                                                                                                                           |
+| ------------ | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `web`        | `apps/web/src` (Vite SPA), `apps/web/server` | The only client. Its server serves the build on port 5173 and proxies `/api` and `/rpc` to the API, and computer screens to the computer the API authorizes. Compose publishes the API only on `127.0.0.1:3100`, so outside callers reach it through the web. |
+| `api`        | `apps/api/src`                               | Hono, oRPC (`/rpc`) and Better Auth on port 3100. Owns every write and authorization check, starts the runs it makes due, takes webhooks and inbound email. Admin CLIs live in `src/cli`.                                                                     |
+| `worker`     | `apps/worker/src`                            | Runs Graphile jobs (scheduled routines, maintenance), recovers runs whose process died, and takes runs a stopping API hands over.                                                                                                                             |
+| `supervisor` | `infra/sandboxes/supervisor`                 | Creates, starts and stops computers from the image in `infra/sandboxes/computer` through the Docker socket, and serves screen sessions.                                                                                                                       |
+| Postgres     | `packages/db/prisma`                         | All state, the Graphile queue and the realtime signals between processes.                                                                                                                                                                                     |
 
 `pnpm dev` (`scripts/dev.mjs`) runs these on the host; `pnpm compose:up` runs `infra/compose/docker-compose.yml`.
 
@@ -18,19 +18,19 @@ The protected browser (`infra/sandboxes/protected-browser`) is an image, not a s
 
 ## Packages
 
-| Package                            | Holds                                                                                                                                                        |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `contracts`                        | Zod schemas and the oRPC contract (`src/rpc/app-contract.ts`) that the API implements and the web calls.                                                     |
-| `core`                             | Domain rules and shared primitives (`retry`, `deadlineSignal`, `ClientError`, ...). Node-only modules sit under `@stewie/core/node/*`.                       |
-| `db`                               | Prisma schema and migrations, `createDb` (`src/database/client.ts`: content encryption, then row-level security, then sanitization), leases and queries.     |
-| `adapter-kit`                      | Provider-neutral interfaces and the background job types.                                                                                                     |
-| `adapters`                         | The runtime: runs, tools, computers, approvals, memory, storage, notifications, and each optional vendor under `src/providers/<family>/<id>/`.                |
-| `auth`                             | Better Auth setup, sign-in providers and trusted origins.                                                                                                     |
-| `memory`                           | Markdown memory store (`MarkdownMemoryStore`); folds into adapters in Batch 6.                                                                                 |
-| `ui-tokens`, `ui-web`, `chat-ui`   | Design tokens, shadcn/Base UI components, chat components and hooks ([DESIGN.md](DESIGN.md)).                                                                 |
-| `page-kit`                         | The runtime for pages bots build.                                                                                                                             |
-| `i18n`, `logging`                  | The English Lingui catalog; the logger and `bestEffort`.                                                                                                      |
-| `testkit`                          | The Postgres and Playwright harness, the model emulator and product journeys.                                                                                |
+| Package                          | Holds                                                                                                                                                    |
+| -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `contracts`                      | Zod schemas and the oRPC contract (`src/rpc/app-contract.ts`) that the API implements and the web calls.                                                 |
+| `core`                           | Domain rules and shared primitives (`retry`, `deadlineSignal`, `ClientError`, ...). Node-only modules sit under `@stewie/core/node/*`.                   |
+| `db`                             | Prisma schema and migrations, `createDb` (`src/database/client.ts`: content encryption, then row-level security, then sanitization), leases and queries. |
+| `adapter-kit`                    | Provider-neutral interfaces and the background job types.                                                                                                |
+| `adapters`                       | The runtime: runs, tools, computers, approvals, memory, storage, notifications, and each optional vendor under `src/providers/<family>/<id>/`.           |
+| `auth`                           | Better Auth setup, sign-in providers and trusted origins.                                                                                                |
+| `memory`                         | Markdown memory store (`MarkdownMemoryStore`); folds into adapters in Batch 6.                                                                           |
+| `ui-tokens`, `ui-web`, `chat-ui` | Design tokens, shadcn/Base UI components, chat components and hooks ([DESIGN.md](DESIGN.md)).                                                            |
+| `page-kit`                       | The runtime for pages bots build.                                                                                                                        |
+| `i18n`, `logging`                | The English Lingui catalog; the logger and `bestEffort`.                                                                                                 |
+| `testkit`                        | The Postgres and Playwright harness, the model emulator and product journeys.                                                                            |
 
 `scripts/checks/import-boundaries.test.mjs` enforces which code may import which; browser code never imports server code.
 

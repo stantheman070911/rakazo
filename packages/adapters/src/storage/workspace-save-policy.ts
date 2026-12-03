@@ -6,7 +6,7 @@ import { shellQuote } from "@stewie/core/node/desktop-runtime";
 import { bestEffort } from "@stewie/logging";
 
 const GIB = 1024 ** 3;
-/** Saved homes are read back within `DEFAULT_HOME_ARCHIVE_LIMITS`, so a save cannot exceed it. */
+/** Upper bound on a single workspace save. */
 const MAX_SAVE_GIB = 100;
 
 /** The default most one save copies; a larger home keeps running unsaved. */

@@ -32,7 +32,7 @@ describe.skipIf(!databaseUrl)("meeting transcript recovery in PostgreSQL", () =>
     const actor = { userId, spaceId, email, isDeploymentOwner: false };
     const teammate = { spaceId, userId: randomUUID() };
     const outsider = { spaceId: randomUUID(), userId: randomUUID() };
-    const artifactStore = createArtifactStore(".", prisma, {});
+    const artifactStore = createArtifactStore(".", prisma);
     try {
       await runAsSystem("seed meeting recovery fixture", async () => {
         const now = new Date();

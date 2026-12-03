@@ -28,47 +28,9 @@ one, they keep using the app's own address.
 Each inbound route still checks its own caller (a bearer key, a signature or a shared secret), as it
 does on the app's own address.
 
-## Tailscale Funnel from a separate node
-
-The bundled `tailscale-ingress` Compose service is a tailnet node of its own. It publishes only the
-inbound port through [Funnel](https://tailscale.com/kb/1223/funnel), so the app's own node stays
-tailnet-only.
-
-1. In the tailnet policy, allow Funnel for the node, for example with a tag:
-
-   ```json
-   "nodeAttrs": [{ "target": ["tag:webhooks"], "attr": ["funnel"] }]
-   ```
-
-   HTTPS certificates must be on for the tailnet (DNS settings).
-2. Create a reusable auth key with that tag.
-3. Pick a meaningless node name, such as `q7x2m`. It becomes public, as
-   `q7x2m.<tailnet>.ts.net`, and lands in certificate logs.
-4. Add to `.env`, with your tailnet's DNS name from the admin console:
-
-   ```bash
-   INGRESS_PROVIDER=tailscale
-   TAILSCALE_INGRESS_AUTH_KEY=tskey-auth-...
-   TAILSCALE_INGRESS_HOSTNAME=q7x2m
-   TAILSCALE_INGRESS_TAILNET=tail1234.ts.net
-   COMPOSE_PROFILES=tailscale-ingress
-   ```
-
-   If you already use a profile, list both: `COMPOSE_PROFILES=pitr,tailscale-ingress`.
-5. Run `docker compose --env-file .env -f docker-compose.images.yml up -d`, then check it:
-
-   ```bash
-   docker compose --env-file .env -f docker-compose.images.yml exec api \
-     node dist/cli/admin.js webhooks check
-   ```
-
-The API writes the node's serve config at startup; the node applies it whenever it changes.
-`admin.js webhooks unpublish` stops forwarding until the API next starts. To turn it off for
-good, unset `INGRESS_PROVIDER` and remove the profile.
-
 ## Your own tunnel or port forward
 
-A Cloudflare Tunnel, another tunnel or a port forward on your router works the same way: forward
+A Cloudflare Tunnel, another tunnel or a port forward on your router forwards
 a public HTTPS address to the API's inbound port (`http://api:3101` from a container on the Compose
 network), never to the web or app port. Then tell Stewie the address:
 
@@ -88,8 +50,7 @@ services:
 ```
 
 Forward the router to that port alone, never to `3100` or the web port, which serve the whole
-app. Use a hostname of its own for the public address, not the app's. `admin.js webhooks
-unpublish` cannot stop a tunnel Stewie does not run: stop the tunnel or forward itself.
+app. Use a hostname of its own for the public address, not the app's.
 
 ## Check it
 

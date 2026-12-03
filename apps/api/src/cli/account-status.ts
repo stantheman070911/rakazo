@@ -2,12 +2,10 @@
 // turns an account off or back on, as the identity provider would over SCIM.
 import {
   configuredMeetingProviders,
-  contentKeyProviderFromEnv,
   GraphileJobPublisher,
   MeetingCalendarService,
   meetingCalendarScope,
   PostgresRealtimeFanout,
-  unwrapEnvFromKeyManager,
 } from "@stewie/adapters";
 import { resolveMeetingSigningKey } from "@stewie/core/node/secrets-guard";
 import {
@@ -26,9 +24,8 @@ if ((action !== "deactivate" && action !== "reactivate") || !address) {
   process.exit(2);
 }
 
-await unwrapEnvFromKeyManager();
 const env = loadEnv();
-const { prisma, pool } = createDb(env.databaseUrl, { keyProvider: contentKeyProviderFromEnv() });
+const { prisma, pool } = createDb(env.databaseUrl);
 installSecurityEventStore(prisma);
 installAuditEventStore(prisma);
 // Publishing only: open chats of other people hear that the account's runs stopped.

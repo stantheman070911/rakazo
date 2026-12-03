@@ -5,7 +5,7 @@ import type { AdminCommand, AdminContext, AdminResult } from "./admin-command.js
 import { billingAnalyticsBackfillCommand } from "./billing-analytics-backfill.js";
 import { billingCancelCommand, billingRefundCommand } from "./billing-commands.js";
 import { botWebhookKeyCommand } from "./bot-webhook-key.js";
-import { webhooksCheckCommand, webhooksUnpublishCommand } from "./webhooks-commands.js";
+import { webhooksCheckCommand } from "./webhooks-commands.js";
 
 export const ADMIN_COMMANDS: readonly AdminCommand[] = [
   accessGrantCommand,
@@ -15,7 +15,6 @@ export const ADMIN_COMMANDS: readonly AdminCommand[] = [
   billingRefundCommand,
   botWebhookKeyCommand,
   webhooksCheckCommand,
-  webhooksUnpublishCommand,
 ];
 
 export const ADMIN_USAGE = `Usage: admin.js <command> [--json]\n${ADMIN_COMMANDS.map(

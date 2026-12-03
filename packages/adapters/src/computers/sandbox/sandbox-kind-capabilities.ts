@@ -11,7 +11,6 @@ const UNDECLARED_KIND_CAPABILITIES: SandboxKindCapabilities = {
   inPlaceUpdate: true,
   screen: DEFAULT_COMPUTER_SCREEN,
   serverHomeMount: "never",
-  storedHomeIsBackup: false,
 };
 
 /**

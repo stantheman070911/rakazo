@@ -1,6 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { existsSync } from "node:fs";
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import type {
@@ -13,26 +12,22 @@ import type {
 } from "@stewie/adapter-kit";
 import {
   checkpointAndRecordComputerWorkspace,
-  ObjectAgentHomeStore,
-  PrismaAgentHomeRecords,
+  LocalAgentHomeStore,
   teamBrowserProfileName,
 } from "@stewie/adapters";
-import type { PrismaClient, SpaceKeyRecord, SpaceKeyStore } from "@stewie/db";
+import type { PrismaClient } from "@stewie/db";
 import {
   asSystem,
-  ContentKeyRing,
   computerHomeKey,
   computerScopeKey,
   createDb,
   createThreadEvents,
-  LocalKeyProvider,
   legacyTeamHomeKey,
   lockSpaceForContentCreation,
   runAsSystem,
   SpaceDeletionInProgressError,
 } from "@stewie/db";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { MemoryObjectStorage } from "../../../../packages/adapters/src/storage/object-storage.test-support.js";
 import type { SpaceDeletionDeps } from "../spaces/space-deletion.js";
 import { deleteAccountContent } from "./account-deletion.js";
 
@@ -45,9 +40,7 @@ describePostgres("account deletion on bot computers (PostgreSQL)", () => {
   let close: () => Promise<void>;
   let suffix: string;
   let root: string;
-  let storage: MemoryObjectStorage;
-  let records: PrismaAgentHomeRecords;
-  let home: ObjectAgentHomeStore;
+  let home: LocalAgentHomeStore;
   let sandbox: ReturnType<typeof fakeSandbox>;
   let ids: ReturnType<typeof fixtureIds>;
 
@@ -74,17 +67,9 @@ describePostgres("account deletion on bot computers (PostgreSQL)", () => {
         userId,
       ),
     );
-  /** Another API or worker host: same bucket and database, its own empty cache. */
-  const freshHost = async () =>
-    new ObjectAgentHomeStore(
-      await mkdtemp(path.join(tmpdir(), "stewie-account-delete-host-")),
-      storage,
-      records,
-    );
   const storedFiles = async (homeKey: string) => {
     const files: string[] = [];
-    for await (const file of (await freshHost()).exportHome(homeKey, context))
-      files.push(file.path);
+    for await (const file of home.exportHome(homeKey, context)) files.push(file.path);
     return files.sort();
   };
 
@@ -106,9 +91,7 @@ describePostgres("account deletion on bot computers (PostgreSQL)", () => {
     suffix = `${process.pid}-${Date.now()}-${randomBytes(3).toString("hex")}`;
     ids = fixtureIds(suffix);
     root = await mkdtemp(path.join(tmpdir(), "stewie-account-delete-"));
-    storage = new MemoryObjectStorage();
-    records = new PrismaAgentHomeRecords(system, memoryRing());
-    home = new ObjectAgentHomeStore(root, storage, records);
+    home = new LocalAgentHomeStore(root);
     sandbox = fakeSandbox();
     await seed();
     return async () => {
@@ -250,12 +233,6 @@ describePostgres("account deletion on bot computers (PostgreSQL)", () => {
   }
 
   it("deletes every computer of the account and its own spaces, and not the other member's", async () => {
-    const legacyStorage = (
-      await system.computer.findUniqueOrThrow({
-        where: { homeKey: legacyTeamHomeKey(ids.sharedSpace) },
-      })
-    ).homeStorageId;
-
     await deleteAccount(ids.leaver);
 
     expect(sandbox.destroyed.sort()).toEqual(
@@ -280,13 +257,8 @@ describePostgres("account deletion on bot computers (PostgreSQL)", () => {
 
     expect(sandbox.destroyed).not.toContain(`sb-legacy-${suffix}`);
 
-    // Nothing of the leaver's homes is left on this host, and the sweep empties the bucket of
-    // them: only the stayer's home is still stored.
-    expect(existsSync(path.join(root, "homes"))).toBe(false);
-    await home.sweep();
-    expect(new Set([...storage.objects.keys()].map((key) => key.split("/")[1]))).toEqual(
-      new Set([legacyStorage]),
-    );
+    // Only the stayer's home remains on disk.
+    expect(await readdir(path.join(root, "homes"))).toEqual([legacyTeamHomeKey(ids.sharedSpace)]);
   });
 
   it("deletes the sealed link tokens of the account's pages with its spaces, and only those", async () => {
@@ -497,21 +469,6 @@ function fakeSandbox(exportedPaths: string[] = []) {
         yield { path: filePath, content: Buffer.from(filePath), executable: false };
     },
   };
-}
-
-function memoryRing() {
-  const keys: SpaceKeyRecord[] = [];
-  const store: SpaceKeyStore = {
-    forSpace: async (spaceId) => keys.filter((row) => row.spaceId === spaceId),
-    byId: async (id) => keys.find((row) => row.id === id),
-    insert: async (record) => {
-      keys.push(record);
-      return record;
-    },
-    rowContext: async () => undefined,
-    sampleByMasterKey: async () => [],
-  };
-  return new ContentKeyRing(new LocalKeyProvider([{ id: "k1", key: randomBytes(32) }]), store);
 }
 
 async function staged(files: readonly string[]) {

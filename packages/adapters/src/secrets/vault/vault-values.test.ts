@@ -11,7 +11,6 @@ import {
 } from "@stewie/db";
 import type { Mock } from "vitest";
 import { describe, expect, it, vi } from "vitest";
-import { InfisicalSecretStore } from "../../providers/secret-store/infisical/infisical-secret-store.js";
 import { computerTools } from "../../runs/tools/run-tools-computer.js";
 import {
   listVaultItems,
@@ -25,8 +24,6 @@ import {
   storeBotSecret,
 } from "../bot-secrets.js";
 import { fakeDatabase } from "../bot-secrets.test-support.js";
-import { ComposedSecretStore } from "../secret-store-factory.js";
-import { infisicalFake } from "../secret-store-fake.js";
 import { EncryptedSecretStore } from "../secrets.js";
 import {
   migrateVaultValues,
@@ -516,25 +513,6 @@ describe("vault values under the envelope keys", () => {
     await off.migrate();
     await save(off, card, JSON.stringify(fakeCard));
     expect(row(off, "visa").ciphertext).toMatch(/^v2:/);
-
-    const fake = infisicalFake();
-    const external = new ComposedSecretStore(
-      new EncryptedSecretStore("test-only-encryption-key"),
-      new InfisicalSecretStore(fake.options),
-    );
-    await external.start();
-    try {
-      const db = encryptedDatabase();
-      await save(db, card, JSON.stringify(fakeCard));
-      await db.migrate();
-      await save(db, login, loginValue(), external);
-      expect(row(db, "site").ciphertext).toMatch(/^infisical:/);
-      expect(
-        await revealBotSecret({ prisma: db.prisma, secretStore: external, scope, name: "site" }),
-      ).toMatchObject({ fields: expect.any(Array) });
-    } finally {
-      await external.close();
-    }
   });
 });
 
@@ -545,12 +523,6 @@ describe("moving vault values to the envelope keys", () => {
     await save(db, card, JSON.stringify(fakeCard));
     await save(db, { ...login, name: "broken" } as BotSecretDestination, loginValue());
     row(db, "broken").ciphertext = `v2:${Buffer.alloc(64).toString("base64")}`;
-    db.rows().push({
-      ...row(db, "broken"),
-      id: "remote",
-      name: "remote",
-      ciphertext: "infisical:v1:remote-ref",
-    });
     return db;
   }
 
@@ -574,8 +546,8 @@ describe("moving vault values to the envelope keys", () => {
     const before = structuredClone(db.rows());
     const keys = db.keys.length;
     db.reports.length = 0;
-    expect(await db.migrate("encrypt", true)).toMatchObject({ verified: 1, failed: 3 });
-    expect(await db.migrate()).toMatchObject({ migrated: 0, verified: 1, failed: 3 });
+    expect(await db.migrate("encrypt", true)).toMatchObject({ verified: 0, failed: 3 });
+    expect(await db.migrate()).toMatchObject({ migrated: 0, verified: 0, failed: 3 });
     expect(db.rows()).toEqual(before);
     expect(db.keys).toHaveLength(keys);
     expect(db.reports).toEqual(
@@ -618,17 +590,16 @@ describe("moving vault values to the envelope keys", () => {
   it("rewrites old rows once, keeps their dates, and leaves a failed row as it was", async () => {
     const db = await mixedVault();
     const before = structuredClone(db.rows());
-    expect(await db.migrate()).toMatchObject({ migrated: 2, verified: 1, failed: 1 });
+    expect(await db.migrate()).toMatchObject({ migrated: 2, verified: 0, failed: 1 });
     expect(row(db, "site").ciphertext).toMatch(/^rkz1:/);
     expect(row(db, "site").updatedAt).toEqual(before.find((r) => r.name === "site")!.updatedAt);
     expect(row(db, "broken").ciphertext).toBe(before.find((r) => r.name === "broken")!.ciphertext);
-    expect(row(db, "remote").ciphertext).toBe("infisical:v1:remote-ref");
     expect(db.reports).toContain(`${row(db, "broken").id} failed`);
     expect(JSON.stringify(db.reports)).not.toContain("fake-password-1");
     expect(await fillPassword(db)).toMatchObject({ text: "fake-password-1" });
 
     const after = structuredClone(db.rows());
-    expect(await db.migrate()).toMatchObject({ migrated: 0, verified: 3, failed: 1 });
+    expect(await db.migrate()).toMatchObject({ migrated: 0, verified: 2, failed: 1 });
     expect(db.rows()).toEqual(after);
   });
 
@@ -693,20 +664,6 @@ describe("moving vault values to the envelope keys", () => {
       ciphertext: expect.stringMatching(/^v2:/),
     });
     expect(row(db, "site").updatedAt!.getTime()).toBeGreaterThan(saved.getTime());
-  });
-
-  it("lets a value moved to Infisical during migrate stay there", async () => {
-    const db = await mixedVault();
-    const site = row(db, "site");
-    // secrets-infisical migrate keeps the item's date, so only the value tells the change apart.
-    between(db, () =>
-      db.prisma.vaultCredential.updateMany({
-        where: { id: site.id },
-        data: { ciphertext: "infisical:v1:moved", updatedAt: site.updatedAt },
-      }),
-    );
-    expect(await db.migrate()).toMatchObject({ migrated: 1, concurrent: 1 });
-    expect(row(db, "site").ciphertext).toBe("infisical:v1:moved");
   });
 
   it("visits every row once across batches, in both directions", async () => {
@@ -826,7 +783,7 @@ describe("moving vault values to the envelope keys", () => {
     expect(db.rows()).toEqual(before);
     expect(await db.migrate("reencrypt")).toMatchObject({
       migrated: 2,
-      verified: 2,
+      verified: 1,
       // The damaged item in the previous format waits for migrate, unread.
       notMigrated: 1,
       failed: 0,
@@ -837,7 +794,7 @@ describe("moving vault values to the envelope keys", () => {
     expect(await reveal(db, "later")).toMatchObject({ fields: [{}, { value: "fake-later" }] });
     // The old version stays, for backups taken before the rotation.
     expect(db.keys.map((key) => key.version)).toEqual([1, 2]);
-    expect(await db.migrate("reencrypt")).toMatchObject({ migrated: 0, verified: 4 });
+    expect(await db.migrate("reencrypt")).toMatchObject({ migrated: 0, verified: 3 });
   });
 
   it("lets a save made during the rewrite win", async () => {
@@ -1236,15 +1193,9 @@ describe("moving vault values to the envelope keys", () => {
 
   it("counts older and damaged items while new saves observe rotation across processes", async () => {
     const { db, other, versionOf } = await cachedElsewhere();
-    // Neither the previous format nor Infisical has a key version to count.
+    // The previous format has no key version to count.
     const { ciphertext } = await secretStore.put(loginValue(), context, { recordId: "old" });
     db.rows().push({ ...row(db, "site"), id: "old", name: "old", ciphertext });
-    db.rows().push({
-      ...row(db, "site"),
-      id: "remote",
-      name: "remote",
-      ciphertext: "infisical:v1:ref",
-    });
     await save(db, card, JSON.stringify(fakeCard)); // warms this process's cache too
     expect(await vaultItemsUnderOlderKeys(db.prisma)).toEqual({ older: 0, damaged: 0 });
 
@@ -1341,9 +1292,6 @@ describe("moving vault values to the envelope keys", () => {
         await toCurrentKey(db);
         await db.ring.rotate(vault);
       },
-      infisical: async (db) => {
-        row(db, "site").ciphertext = "infisical:v1:remote-ref";
-      },
       unreadable: async (db) => {
         await toCurrentKey(db);
         row(db, "site").ciphertext = `${row(db, "site").ciphertext.slice(0, -4)}AAAA`;
@@ -1439,7 +1387,6 @@ describe("moving vault values to the envelope keys", () => {
         reencrypt: "migrated: newest key",
         rotate: "migrated: newest key",
       },
-      infisical: all("verified: unchanged"),
       unreadable: all("failed: unchanged"),
       "sealed, no key named": all("failed: unchanged"),
       "key gone": all("failed: unchanged"),

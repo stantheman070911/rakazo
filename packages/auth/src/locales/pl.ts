@@ -48,11 +48,6 @@ export const PL_MESSAGES: Record<string, string> = {
     "Twoje zmiany na stronie {name} zostały zatwierdzone.",
   "We couldn't approve your changes to the {name} page.":
     "Nie mogliśmy zatwierdzić Twoich zmian na stronie {name}.",
-  "Your saved computer files will be deleted": "Zapisane pliki komputera zostaną usunięte",
-  "Your saved computer files will be deleted on {date} unless you resubscribe.":
-    "Zapisane pliki komputera zostaną usunięte {date}, jeśli nie wznowisz subskrypcji.",
-  "Your saved computer files will be deleted on {date} unless you choose a plan.":
-    "Zapisane pliki komputera zostaną usunięte {date}, jeśli nie wybierzesz planu.",
   "{inviter} invited you to {organization} on Stewie":
     "{inviter} zaprasza Cię do {organization} w Stewie",
   "{inviter} invited you to join {organization} on Stewie.":

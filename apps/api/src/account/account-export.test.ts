@@ -1,4 +1,3 @@
-import { ObjectStorageUnavailableError } from "@stewie/adapters";
 import type { AccountExportRecord } from "@stewie/contracts";
 import {
   ACCOUNT_EXPORT_MAX_HOME_FILE_BYTES,
@@ -203,16 +202,6 @@ describe("account export archive", () => {
       expect.anything(),
       expect.objectContaining({ maxFileBytes: ACCOUNT_EXPORT_MAX_HOME_FILE_BYTES }),
     );
-  });
-
-  it("fails the download if artifact storage is temporarily unavailable", async () => {
-    const fakes = stores();
-    fakes.artifacts.get = async () => {
-      throw new ObjectStorageUnavailableError();
-    };
-    await expect(
-      unzipStream(zipStream(accountArchiveFiles(source(), fakes))),
-    ).rejects.toBeInstanceOf(ObjectStorageUnavailableError);
   });
 
   it.skipIf(process.platform === "win32")(

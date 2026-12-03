@@ -1,12 +1,11 @@
 import { setTimeout as sleep } from "node:timers/promises";
 import type { JobPublisher, JobQueueOrder, JobWorkerHost } from "@stewie/adapter-kit";
-import { liveModelCatalogEnabled, unwrapEnvFromKeyManager } from "@stewie/adapters";
+import { liveModelCatalogEnabled } from "@stewie/adapters";
 import { loadRootEnv } from "@stewie/core/node/load-root-env";
 import { stopOnShutdownSignals } from "@stewie/core/node/shutdown-signals";
 import { startWorkerHealth } from "./health.js";
 
 loadRootEnv();
-await unwrapEnvFromKeyManager();
 
 import {
   CodexCatalogCache,
@@ -14,7 +13,6 @@ import {
   configuredBotEmailProvider,
   configuredEmailProvider,
   configuredMessaging,
-  contentKeyProviderFromEnv,
   createAgentHomeStore,
   createArtifactStore,
   createConnectorRuntime,
@@ -93,7 +91,6 @@ async function main() {
   const created = createDb(databaseUrl, {
     poolMax,
     applicationName: "stewie-worker",
-    keyProvider: contentKeyProviderFromEnv(),
   });
   const { pool } = created;
   const foundation = await startServerFoundation({
@@ -116,7 +113,7 @@ async function main() {
       ? new ScriptedAgentRuntime()
       : new PiAgentRuntime({ sessionRoot: resolvePiSessionRoot(env.dataDir) });
   const sandboxProvider = resolveSandboxProvider(process.env);
-  const home = createAgentHomeStore(env.dataDir, prisma, process.env, env.workspaceSaveLimits);
+  const home = createAgentHomeStore(env.dataDir, env.workspaceSaveLimits);
   void home.removeStaleStaging().catch((error) => logger.error("home staging cleanup", error));
   const artifacts = createArtifactStore(env.dataDir, prisma);
   const shutdown = new AbortController();

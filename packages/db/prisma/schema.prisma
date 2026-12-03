@@ -861,7 +861,6 @@ model Space {
   connections                 Connection[]
   capabilities                CapabilityInstall[]
   memoryDocuments             MemoryDocument[]
-  agentHomes                  AgentHome[]
   browserProfiles             BrowserProfile[]
   artifacts                   Artifact[]
   pages                       Page[]
@@ -1205,7 +1204,6 @@ model Bot {
   scratchpadItems   ScratchpadItem[]
   taughtSkills      TaughtSkill[]
   memoryDocuments   MemoryDocument[]
-  agentHome         AgentHome?
   browserProfile    BrowserProfile?
   artifacts         Artifact[]
   pages             Page[]
@@ -1965,20 +1963,6 @@ model MemoryRevision {
   @@map("memory_revisions")
 }
 
-model AgentHome {
-  id        String   @id @default(cuid())
-  spaceId   String
-  space     Space    @relation(fields: [spaceId], references: [id], onDelete: Cascade)
-  botId     String   @unique
-  bot       Bot      @relation(fields: [botId], references: [id], onDelete: Cascade)
-  userId    String
-  revision  String   @default("empty")
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@map("agent_homes")
-}
-
 model BrowserProfile {
   id        String   @id @default(cuid())
   spaceId   String
@@ -2027,11 +2011,6 @@ model Computer {
   /// The machine at `providerRef` came from a start whose restore never finished, so it holds no
   /// full copy of the saved home: nothing is saved from it, and the next start restores it.
   restorePending          Boolean                  @default(false)
-  /// Object storage only: random id naming the home's objects, its data key (wrapped by the
-  /// space key) and the revision stored there. Deleting the computer deletes the key.
-  homeStorageId           String?                  @unique
-  homeStorageKey          String?
-  homeStorageRevision     String?
   kind                    String
   providerRef             String?
   state                   String                   @default("stopped")
@@ -2059,35 +2038,9 @@ model Computer {
   executionLeases         ComputerExecutionLease[]
   maintenanceId           String?
   updates                 ComputerUpdate[]
-  homeDeletionNotice      HomeDeletionNotice?
-  homeVersions            ComputerHomeVersion[]
 
   @@index([spaceId, scope])
   @@map("computers")
-}
-
-model ComputerHomeVersion {
-  id         String   @id @default(cuid())
-  computerId String
-  computer   Computer @relation(fields: [computerId], references: [id], onDelete: Cascade)
-  storageId  String
-  revision   String
-  savedAt    DateTime
-
-  @@unique([storageId, revision])
-  @@index([computerId, savedAt])
-  @@map("computer_home_versions")
-}
-
-model HomeDeletionNotice {
-  computerId     String    @id
-  computer       Computer  @relation(fields: [computerId], references: [id], onDelete: Cascade)
-  /// When the owner was emailed; null until then, and nothing is deleted before it.
-  warnedAt       DateTime?
-  deleteAfter    DateTime?
-  createdAt      DateTime  @default(now())
-
-  @@map("home_deletion_notices")
 }
 
 /// One holder at a time for long work across processes. `withLease` in packages/db/src/database/leases.ts

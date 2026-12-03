@@ -118,20 +118,6 @@ export class LocalKeyProvider implements KeyProvider {
   }
 }
 
-/**
- * Wraps new space keys with an external key manager while keys wrapped by the local
- * master keys keep unwrapping, so `content-encryption rotate` can move them over.
- */
-export function withLocalMasterKeys(external: KeyProvider, local: LocalKeyProvider): KeyProvider {
-  const owner = (masterKeyId: string) => (local.has(masterKeyId) ? local : external);
-  return {
-    describe: () => external.describe(),
-    activeKeyId: () => external.activeKeyId(),
-    wrap: (dataKey, context) => external.wrap(dataKey, context),
-    unwrap: (wrapped, context) => owner(wrapped.masterKeyId).unwrap(wrapped, context),
-  };
-}
-
 /** Defers reading master keys until content is first encrypted or decrypted. */
 export function lazyKeyProvider(create: () => KeyProvider): KeyProvider {
   let provider: KeyProvider | undefined;

@@ -42,7 +42,6 @@ import {
 } from "@stewie/db";
 import { bestEffort, getLogger } from "@stewie/logging";
 import { resolveAgentHomePath } from "../storage/home.js";
-import { ObjectAgentHomeStore } from "../storage/home-object-store.js";
 import {
   checkpointComputerWorkspace,
   ensureComputerWorkspaceLayout,
@@ -465,22 +464,6 @@ export async function provisionComputer(
     existing.providerRef !== ref.providerRef ||
     existing.kind !== ref.kind;
   try {
-    // A computer that mounts the server's home boots on the object store's cached copy, so that
-    // copy must hold the stored revision before provision. The kind is the one provision will
-    // produce; any other computer downloads the revision only if a replacement restores it below.
-    // Only the reconnect of a computer that mounts it may find its live copy there.
-    const cache = deps.home instanceof ObjectAgentHomeStore ? deps.home : undefined;
-    // Once this start holds the claim and before anything recreates the folder, so a deleted
-    // cache comes back downloaded, never as an empty folder taken for the stored revision.
-    await cache?.forgetMissingCache(existing.homeKey);
-    const hydrated =
-      cache !== undefined &&
-      sandboxKindCapabilities(deps.sandbox.describe().id).serverHomeMount === "always";
-    if (hydrated)
-      await cache.hydrate(existing.homeKey, {
-        keepLiveCache:
-          reconnecting && sandboxKindCapabilities(existing.kind).serverHomeMount === "always",
-      });
     await mkdir(homePath, { recursive: true });
     await onProgress?.("recreating");
     const owner = await computerOwnerLocale(deps.prisma, existing.userId);
@@ -545,11 +528,6 @@ export async function provisionComputer(
     // Damage can surface in any setup command, not only in prepare, so all of setup is retried.
     const setUp = async (current: ComputerRef) => {
       await prepare(current);
-      // Provision chooses its kind again, so a host change since the check above can mount a
-      // cache that was not brought up to date. Failing rolls this computer back; the next start
-      // downloads.
-      if (cache && !hydrated && sandboxKindCapabilities(current.kind).serverHomeMount === "always")
-        throw new Error("Computer host changed while it was starting");
       const restores = replaces(current);
       if (restores) {
         await onProgress?.("restoring");

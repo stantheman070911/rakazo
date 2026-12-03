@@ -1,6 +1,5 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, afterEach, vi } from "vitest";
-import { pinLocalSecretStore } from "./pin-secret-store.js";
 
 // Files that share loaded modules must not leave fake timers behind for the next file. Vitest
 // undoes spies and stubs only before each test, so a file's last ones are undone here as well.
@@ -52,7 +51,6 @@ if (!process.env.VERIFY_PROVIDERS) {
   delete process.env.EMAIL_API_KEY;
   delete process.env.SMTP_URL;
   delete process.env.BOT_EMAIL_SMTP_URL;
-  pinLocalSecretStore();
   if (!process.env.VERIFY_DATABASE) {
     delete process.env.DATABASE_URL;
     delete process.env.REALTIME_DATABASE_URL;

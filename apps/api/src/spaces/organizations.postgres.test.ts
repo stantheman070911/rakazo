@@ -9,15 +9,14 @@ import type {
   JobPublisher,
   SandboxProvider,
 } from "@stewie/adapter-kit";
-import { BillingEmulator, ObjectAgentHomeStore, PrismaAgentHomeRecords } from "@stewie/adapters";
+import { BillingEmulator, LocalAgentHomeStore } from "@stewie/adapters";
 import type { Actor } from "@stewie/contracts";
 import { deferred } from "@stewie/core/test-async";
-import type { PrismaClient, SpaceKeyRecord, SpaceKeyStore } from "@stewie/db";
+import type { PrismaClient } from "@stewie/db";
 import {
   asSystem,
   billingAccountForOrganization,
   bootstrapUserSpace,
-  ContentKeyRing,
   claimOrganizationForDeletion,
   clearAccountIdentity,
   createDb,
@@ -27,14 +26,12 @@ import {
   IsolationError,
   installAuditEventStore,
   LeaseLostError,
-  LocalKeyProvider,
   personalOrganizationIds,
   requireMembership,
   runAsSystem,
   setOrganizationDeletionLease,
 } from "@stewie/db";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { MemoryObjectStorage } from "../../../../packages/adapters/src/storage/object-storage.test-support.js";
 import {
   deleteAccountContent,
   deleteOrganization,
@@ -55,7 +52,7 @@ describePostgres("organizations (PostgreSQL)", () => {
   let prisma: PrismaClient;
   let system: PrismaClient;
   let root: string;
-  let home: ObjectAgentHomeStore;
+  let home: LocalAgentHomeStore;
   let sandbox: ReturnType<typeof fakeSandbox>;
   let emulator: BillingEmulator;
   let billing: ReturnType<typeof createBillingService>;
@@ -117,11 +114,7 @@ describePostgres("organizations (PostgreSQL)", () => {
     system = asSystem(prisma);
     installAuditEventStore(prisma);
     root = await mkdtemp(path.join(tmpdir(), "stewie-organizations-"));
-    home = new ObjectAgentHomeStore(
-      root,
-      new MemoryObjectStorage(),
-      new PrismaAgentHomeRecords(system, memoryRing()),
-    );
+    home = new LocalAgentHomeStore(root);
   });
 
   beforeEach(() => {
@@ -1388,21 +1381,6 @@ function fakeSandbox() {
     },
     async releaseScreen() {},
   };
-}
-
-function memoryRing() {
-  const keys: SpaceKeyRecord[] = [];
-  const store: SpaceKeyStore = {
-    forSpace: async (spaceId) => keys.filter((row) => row.spaceId === spaceId),
-    byId: async (id) => keys.find((row) => row.id === id),
-    insert: async (record) => {
-      keys.push(record);
-      return record;
-    },
-    rowContext: async () => undefined,
-    sampleByMasterKey: async () => [],
-  };
-  return new ContentKeyRing(new LocalKeyProvider([{ id: "k1", key: randomBytes(32) }]), store);
 }
 
 /** `prisma`, recording each model query made while `recording()` is true. */

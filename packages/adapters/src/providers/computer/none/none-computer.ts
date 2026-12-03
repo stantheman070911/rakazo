@@ -8,7 +8,6 @@ export const noneComputer: ComputerProviderDefinition = {
     inPlaceUpdate: false,
     screen: DEFAULT_COMPUTER_SCREEN,
     serverHomeMount: "never",
-    storedHomeIsBackup: false,
   },
   async create() {
     return new NoneSandboxProvider();

@@ -55,7 +55,7 @@ export type DiagnosticsInput = {
     | "mcpAllowPrivateEndpoint"
     | "deploymentLabs"
     | "phoneCallsEnabled"
-  > & { secretStore: string };
+  >;
   nodeVersion: string;
   database:
     | { reachable: false }
@@ -83,7 +83,6 @@ export function renderDiagnostics(input: DiagnosticsInput): string {
     `- AGENT_RUNTIME: ${word(env.agentRuntime)}`,
     `- Sandbox provider: ${word(env.sandboxProvider)}`,
     `- Deployment model configured: ${onOff(env.deploymentModelConfigured)}`,
-    `- Secret store: ${word(env.secretStore)}`,
     `- Content encryption: ${onOff(env.contentEncryption)}`,
     `- Wakeup driver: ${word(env.wakeupDriver)}`,
     `- MCP_STDIO_ENABLED: ${onOff(env.mcpStdioEnabled)}`,

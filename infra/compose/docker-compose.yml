@@ -11,26 +11,8 @@ x-app-environment: &app-environment # Runtime
   DATA_DIR: /data
   ENCRYPTION_KEY:
   ENCRYPTION_MASTER_KEYS:
-  MASTER_KEY_PROVIDER:
-  AWS_KMS_KEY_ARN:
-  AWS_KMS_ACCESS_KEY_ID:
-  AWS_KMS_SECRET_ACCESS_KEY:
   # on encrypts new content at rest; off stores it readable (docs/self-host-storage.md#content-encryption).
   CONTENT_ENCRYPTION: ${CONTENT_ENCRYPTION:-on}
-  # Optional: keep computer homes and artifacts in S3-compatible or Azure Blob storage (docs/self-host-storage.md#shared-storage-migration).
-  OBJECT_STORAGE_BUCKET:
-  OBJECT_STORAGE_PROTOCOL:
-  OBJECT_STORAGE_ENDPOINT:
-  OBJECT_STORAGE_REGION:
-  OBJECT_STORAGE_ACCESS_KEY_ID:
-  OBJECT_STORAGE_SECRET_ACCESS_KEY:
-  OBJECT_STORAGE_PREFIX:
-  OBJECT_STORAGE_PATH_STYLE:
-  OBJECT_STORAGE_AUTH:
-  OBJECT_STORAGE_TENANT:
-  OBJECT_STORAGE_CLIENT_ID:
-  OBJECT_STORAGE_CERTIFICATE:
-  OBJECT_STORAGE_FEDERATED_TOKEN_FILE:
   WAKEUP_DRIVER: graphile
   AGENT_RUNTIME: pi
   API_URL:
@@ -58,15 +40,6 @@ x-app-environment: &app-environment # Runtime
   EMAIL_REPLY_TO:
   EMAIL_COPY_DIR: ${EMAIL_COPY_DIR:-/app/email-copy}
   STEWIE_SECRETS_ALLOW_PRIVATE_HTTP:
-  # Secret storage
-  SECRET_STORE: ${SECRET_STORE:-encrypted}
-  INFISICAL_URL: ${INFISICAL_URL:-}
-  INFISICAL_ALLOW_INSECURE_HTTP: ${INFISICAL_ALLOW_INSECURE_HTTP:-false}
-  INFISICAL_CLIENT_ID: ${INFISICAL_CLIENT_ID:-}
-  INFISICAL_CLIENT_SECRET: ${INFISICAL_CLIENT_SECRET:-}
-  INFISICAL_PROJECT_ID: ${INFISICAL_PROJECT_ID:-}
-  INFISICAL_ENVIRONMENT: ${INFISICAL_ENVIRONMENT:-}
-  INFISICAL_FOLDER: ${INFISICAL_FOLDER:-}
   # Logs, errors, traces and analytics
   LOG_LEVEL:
   GRAPHILE_LOGGER_DEBUG:
@@ -139,10 +112,6 @@ x-app-environment: &app-environment # Runtime
   INGRESS_PROVIDER:
   INGRESS_PUBLIC_URL:
   INGRESS_PORT:
-  TAILSCALE_INGRESS_HOSTNAME:
-  TAILSCALE_INGRESS_TAILNET:
-  TAILSCALE_INGRESS_SERVE_CONFIG:
-  TAILSCALE_INGRESS_SOCKET:
   MEETING_PROVIDER:
   MEETING_API_KEY:
   MEETING_REGION:
@@ -496,7 +465,6 @@ services:
       - "127.0.0.1:3100:3100"
     volumes:
       - ../../data:/data
-      - ingress:/run/ingress
     depends_on:
       postgres:
         condition: service_healthy
@@ -565,30 +533,6 @@ services:
     depends_on:
       - api
 
-  # Opt-in (COMPOSE_PROFILES=tailscale-ingress with INGRESS_PROVIDER=tailscale): a tailnet node of
-  # its own that publishes only the API's inbound listener through Funnel. The app keeps its
-  # private name; this node's name is public (docs/self-host-webhooks.md).
-  tailscale-ingress:
-    image: ${TAILSCALE_IMAGE:-tailscale/tailscale:v1.94.2@sha256:95e528798bebe75f39b10e74e7051cf51188ee615934f232ba7ad06a3390ffa1}
-    profiles: [tailscale-ingress]
-    restart: unless-stopped
-    security_opt:
-      - no-new-privileges:true
-    environment:
-      TS_AUTHKEY: ${TAILSCALE_INGRESS_AUTH_KEY:-}
-      TS_HOSTNAME: ${TAILSCALE_INGRESS_HOSTNAME:-}
-      TS_STATE_DIR: /var/lib/tailscale
-      TS_USERSPACE: "true"
-      # Shared with the API, which writes the serve config and reads the node's status here.
-      TS_SOCKET: /var/run/tailscale/tailscaled.sock
-      TS_SERVE_CONFIG: /var/run/tailscale/serve.json
-    volumes:
-      - tailscale-ingress-state:/var/lib/tailscale
-      - ingress:/var/run/tailscale
-    depends_on:
-      api:
-        condition: service_healthy
-
   # Opt-in (COMPOSE_PROFILES=tailscale): a tailnet node that serves the web app over HTTPS to
   # tailnet devices only, at https://<TAILSCALE_HOSTNAME>.<tailnet>.ts.net (docs/self-host-clients.md).
   tailscale:
@@ -614,8 +558,6 @@ services:
       - web
 
 volumes:
-  ingress:
-  tailscale-ingress-state:
   tailscale-state:
   postgres:
   pgdata:

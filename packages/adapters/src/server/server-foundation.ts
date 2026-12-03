@@ -65,13 +65,12 @@ export function webOriginFromEnv(source: Record<string, string | undefined>) {
   return absoluteHttpOrigin(source.WEB_ORIGIN, DEFAULT_WEB_ORIGIN, "WEB_ORIGIN");
 }
 
-/** A secret store that has finished starting; a remote store that is down starts degraded. */
+/** A secret store that has finished starting. */
 export async function startSecretStore(
   encryptionKey: string,
-  source: NodeJS.ProcessEnv,
   realtime?: RealtimeFanout,
 ): Promise<SecretStore> {
-  const store = createSecretStore(encryptionKey, source, realtime);
+  const store = createSecretStore(encryptionKey, realtime);
   await store.start();
   return store;
 }
@@ -104,7 +103,7 @@ export async function startServerFoundation(input: {
   const { realtime } = input;
   let secretCleanupJobs: JobPublisher | undefined;
   const secrets = withSecretWriteAhead(
-    await startSecretStore(input.encryptionKey, process.env, realtime),
+    await startSecretStore(input.encryptionKey, realtime),
     () => secretCleanupJobs,
   );
   if (secrets.describe().capabilities.degraded)

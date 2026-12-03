@@ -1,7 +1,6 @@
 {
   "apps/api/src/account/onboarding.ts": 1,
   "apps/api/src/calls/voice.ts": 1,
-  "apps/api/src/cli/home-storage.ts": 2,
   "apps/api/src/computers/screen-proxy.ts": 1,
   "apps/api/src/content/artifacts.ts": 2,
   "apps/api/src/http/client-ip.ts": 1,
@@ -106,7 +105,6 @@
   "packages/adapters/src/providers/integration/composio/composio-connector.ts": 2,
   "packages/adapters/src/providers/messaging/photon/lazy-adapter.ts": 1,
   "packages/adapters/src/providers/messaging/slack/slack-install-provider.ts": 1,
-  "packages/adapters/src/providers/object-storage/s3/s3-object-storage.ts": 1,
   "packages/adapters/src/providers/voice/openai-compatible/openai-compatible-voice.ts": 5,
   "packages/adapters/src/routines/routine-watch.ts": 2,
   "packages/adapters/src/runs/assembly/run-assembly-capabilities.ts": 4,
@@ -129,7 +127,6 @@
   "packages/adapters/src/runtime/pi/tools/pi-runtime-tools.ts": 1,
   "packages/adapters/src/secrets/secret-store-factory.ts": 1,
   "packages/adapters/src/storage/artifacts.ts": 2,
-  "packages/adapters/src/storage/home-object-store.ts": 3,
   "packages/adapters/src/storage/home.ts": 10,
   "packages/adapters/src/storage/thread-artifacts.ts": 2,
   "packages/adapters/src/storage/workspace-archive.ts": 1,

@@ -1,5 +1,4 @@
 import { randomUUID } from "node:crypto";
-import { contentKeyProviderFromEnv, unwrapEnvFromKeyManager } from "@stewie/adapters";
 import { createAuth } from "@stewie/auth";
 import { bootstrapUserSpace, createDb, runAsSystem } from "@stewie/db";
 
@@ -9,10 +8,7 @@ function required(name: string): string {
   return value;
 }
 
-await unwrapEnvFromKeyManager();
-const { prisma, pool } = createDb(required("DATABASE_URL"), {
-  keyProvider: contentKeyProviderFromEnv(),
-});
+const { prisma, pool } = createDb(required("DATABASE_URL"));
 try {
   await runAsSystem("private account bootstrap", bootstrap);
 } finally {

@@ -96,7 +96,7 @@ async function deleteAccount({ env, pool, prisma, secrets }: AdminContext, userI
         sandbox,
         jobs,
         dataDir: env.dataDir,
-        home: createAgentHomeStore(env.dataDir, prisma, process.env, env.workspaceSaveLimits),
+        home: createAgentHomeStore(env.dataDir, env.workspaceSaveLimits),
         artifacts: createArtifactStore(env.dataDir, prisma),
         messagingInstallations,
         meetings,

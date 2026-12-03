@@ -12,7 +12,6 @@ import {
   rename,
   rm,
   stat,
-  unlink,
   utimes,
   writeFile,
 } from "node:fs/promises";
@@ -28,10 +27,12 @@ import type {
   WorkspaceExportLimits,
 } from "@stewie/adapter-kit";
 import { SandboxFileTooLargeError } from "@stewie/adapter-kit";
+import { getLogger } from "@stewie/logging";
 import { fileHandlePath } from "./file-handle-path.js";
 import {
   isTaggedCacheDirectory,
   shouldSkipPortableWorkspaceFile,
+  workspaceSaveLimits,
 } from "./workspace-save-policy.js";
 
 const STAGING_PREFIX = "stewie-workspace-";
@@ -254,22 +255,6 @@ export class LocalAgentHomeStore implements AgentHomeStore {
     return listed.filter((entry): entry is NonNullable<typeof entry> => entry !== null);
   }
 
-  /**
-   * Deletes folders directly under `parent` (a Team Computer's bot folders or browser profiles)
-   * and returns whether any were there. Only for a home no running computer mounts: a symlinked
-   * parent is refused and a final symlink is unlinked.
-   */
-  async removeFolders(botId: string, parent: string, names: readonly string[]): Promise<boolean> {
-    return this.withBotWrite(botId, async () => {
-      await this.recoverInterruptedCommit(botId);
-      let removed = false;
-      for (const name of names) {
-        if (await removeContainedDirectory(this.botDir(botId), parent, name)) removed = true;
-      }
-      return removed;
-    });
-  }
-
   /** Deletes this host's copy of a home, an interrupted save's previous copy and its revision. */
   async remove(botId: string): Promise<void> {
     await this.withBotWrite(botId, () => this.removeCopy(botId));
@@ -282,36 +267,6 @@ export class LocalAgentHomeStore implements AgentHomeStore {
     await removeTree(`${dir}.previous`);
     await removeTree(dir);
     await rm(this.revisionFile(botId), { force: true });
-    await rm(this.downloadedFile(botId), { force: true });
-  }
-
-  /**
-   * Records that this host's copy came from object storage. A file beside the revision marker,
-   * rather than a change to its contents, so a previous release reading the marker keeps working.
-   */
-  protected async markDownloaded(botId: string) {
-    await mkdir(path.join(this.root, "home-downloads"), { recursive: true });
-    await writeFile(this.downloadedFile(botId), "");
-  }
-
-  protected async isDownloaded(botId: string): Promise<boolean> {
-    return stat(this.downloadedFile(botId)).then(
-      () => true,
-      () => false,
-    );
-  }
-
-  protected async touchRevision(botId: string) {
-    const now = new Date();
-    await utimes(this.revisionFile(botId), now, now).catch(() => undefined);
-  }
-
-  /** When the local copy was last saved, downloaded or used, if it has a revision. */
-  protected async revisionUsedAt(botId: string): Promise<number | undefined> {
-    return stat(this.revisionFile(botId)).then(
-      (info) => info.mtimeMs,
-      () => undefined,
-    );
   }
 
   protected async writeRevision(botId: string, revision = newRevision()) {
@@ -333,10 +288,6 @@ export class LocalAgentHomeStore implements AgentHomeStore {
       if (isMissing(error)) return undefined;
       throw error;
     });
-  }
-
-  private downloadedFile(botId: string) {
-    return path.join(this.root, "home-downloads", path.basename(this.botDir(botId)));
   }
 
   private revisionFile(botId: string) {
@@ -386,6 +337,29 @@ export async function removeAgentHome(home: AgentHomeStore, homeKey: string, dat
 
 export function newRevision() {
   return `rev-${Date.now()}-${randomUUID().slice(0, 8)}`;
+}
+
+const CACHE_SWEEP_INTERVAL_MS = 10 * 60_000;
+
+/** The local disk home store for this deployment. */
+export function createAgentHomeStore(
+  dataDir: string,
+  saveLimits: WorkspaceExportLimits = workspaceSaveLimits(),
+): LocalAgentHomeStore {
+  return new LocalAgentHomeStore(dataDir, saveLimits);
+}
+
+/** Home cleanup for the worker's reconciler: staging left by killed processes every ten minutes. */
+export function homeStorageSweeper(home: AgentHomeStore): (() => Promise<void>) | undefined {
+  if (!(home instanceof LocalAgentHomeStore)) return undefined;
+  let lastCache: number | undefined;
+  return async () => {
+    const now = Date.now();
+    if (lastCache !== undefined && now - lastCache < CACHE_SWEEP_INTERVAL_MS) return;
+    lastCache = now;
+    const staging = await home.removeStaleStaging(now);
+    if (staging) getLogger().info("home.cache.swept", { "home.staging.removed": staging });
+  };
 }
 
 function safeJoin(root: string, rel: string) {
@@ -463,41 +437,6 @@ function assertContained(root: string, candidate: string) {
 
 function isHiddenTopEntry(root: string, candidate: string) {
   return path.relative(root, candidate).split(path.sep)[0]!.startsWith(".");
-}
-
-/** Delete one folder in a home. A symlinked parent is refused; a final symlink is unlinked. */
-async function removeContainedDirectory(root: string, parent: string, name: string) {
-  const target = path.join(root, parent, name);
-  const info = await lstat(target).catch((error: unknown) => {
-    if (isMissing(error)) return null;
-    throw error;
-  });
-  if (!info) return false;
-  const parentInfo = await lstat(path.dirname(target)).catch((error: unknown) => {
-    if (isMissing(error)) return null;
-    throw error;
-  });
-  if (!parentInfo || parentInfo.isSymbolicLink() || !parentInfo.isDirectory()) {
-    throw new Error("folder escapes the team home");
-  }
-  if (info.isSymbolicLink()) {
-    await unlink(target);
-    return true;
-  }
-  const resolvedRoot = await realpath(root);
-  const resolvedTarget = await realpath(target);
-  const relative = path.relative(resolvedRoot, resolvedTarget);
-  if (
-    path.dirname(resolvedTarget) !== path.join(resolvedRoot, parent) ||
-    path.basename(resolvedTarget) !== name ||
-    relative === "" ||
-    relative.startsWith("..") ||
-    path.isAbsolute(relative)
-  ) {
-    throw new Error("folder escapes the team home");
-  }
-  await removeTree(resolvedTarget);
-  return true;
 }
 
 /**

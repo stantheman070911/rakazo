@@ -421,7 +421,6 @@ async function deleteClaimedSpaces(
         await recordComputerRunEnd(deps.prisma, computer, "deleted");
       }
       await removeAgentHome(deps.home, computer.homeKey, deps.dataDir);
-      // The row holds the stored home's key, so the stored copy is unreadable from here on.
       await deps.prisma.$transaction(async (tx) => {
         if (input.lease) await assertLeaseHeld(tx, input.lease);
         await tx.computer.deleteMany({

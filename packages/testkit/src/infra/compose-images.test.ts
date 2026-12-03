@@ -41,7 +41,6 @@ describe("the images compose file", () => {
       "postgres",
       "supervisor",
       "tailscale",
-      "tailscale-ingress",
       "web",
       "worker",
     ]);

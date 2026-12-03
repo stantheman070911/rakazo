@@ -2201,10 +2201,6 @@ msgstr "Computer"
 msgid "Computer failed to boot"
 msgstr "Computer failed to boot"
 
-#: apps/web/src/components/computers/ComputerHomeVersions.tsx
-msgid "Computer files"
-msgstr "Computer files"
-
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "Computer hours left"
 msgstr "Computer hours left"
@@ -2805,7 +2801,6 @@ msgstr "Could not leave space"
 
 #: apps/web/src/components/account/PasskeySettings.tsx
 #: apps/web/src/components/computers/CloudComputerSizes.tsx
-#: apps/web/src/components/computers/ComputerHomeVersions.tsx
 #: apps/web/src/components/ErrorBoundary.tsx
 #: apps/web/src/pages/space/KnowledgeSection.tsx
 msgid "Could not load"
@@ -3050,10 +3045,6 @@ msgstr "Could not reset password"
 #: apps/web/src/pages/shell/sidebar/archived-chats.tsx
 msgid "Could not restore chat. Try again."
 msgstr "Could not restore chat. Try again."
-
-#: apps/web/src/components/computers/ComputerHomeVersions.tsx
-msgid "Could not restore files"
-msgstr "Could not restore files"
 
 #: apps/web/src/pages/plugins/use-plugin-connections.ts
 msgid "Could not revoke connection"
@@ -7133,7 +7124,6 @@ msgstr "Resolved"
 msgid "Responses"
 msgstr "Responses"
 
-#: apps/web/src/components/computers/ComputerHomeVersions.tsx
 #: apps/web/src/pages/shell/bots/instruction-settings.tsx
 #: apps/web/src/pages/shell/sidebar/archived-chats.tsx
 msgid "Restore"
@@ -7142,10 +7132,6 @@ msgstr "Restore"
 #: apps/web/src/pages/shell/sidebar/archived-chats.tsx
 msgid "Restore {name}"
 msgstr "Restore {name}"
-
-#: apps/web/src/components/computers/ComputerHomeVersions.tsx
-msgid "Restore earlier version"
-msgstr "Restore earlier version"
 
 #: apps/web/src/components/computers/ComputerMaintenanceActions.tsx
 msgid "Restore the last saved workspace. Unsaved work on the computer is lost."
@@ -7158,10 +7144,6 @@ msgstr "Restored"
 #: apps/web/src/components/computers/ComputerUpdateProgress.tsx
 msgid "Restoring your workspace"
 msgstr "Restoring your workspace"
-
-#: apps/web/src/components/computers/ComputerHomeVersions.tsx
-msgid "Restoring…"
-msgstr "Restoring…"
 
 #: apps/web/src/components/account/AccountAccess.tsx
 #: apps/web/src/components/account/PasskeySettings.tsx
@@ -7383,10 +7365,6 @@ msgstr "Save to Vault"
 #: apps/web/src/pages/settings/ExternalConversationSettings.tsx
 msgid "Saved"
 msgstr "Saved"
-
-#: apps/web/src/components/computers/ComputerHomeVersions.tsx
-msgid "Saved at"
-msgstr "Saved at"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/vault.ts
@@ -8375,10 +8353,6 @@ msgstr "The bot's browser stays signed in for everyone in this space"
 #: apps/web/src/lib/calls/dictation.ts
 msgid "The browser keeps dropping the microphone. Start dictation again to retry."
 msgstr "The browser keeps dropping the microphone. Start dictation again to retry."
-
-#: apps/web/src/components/computers/ComputerHomeVersions.tsx
-msgid "The computer gets the files from the chosen time when it next starts. Its current files stay restorable."
-msgstr "The computer gets the files from the chosen time when it next starts. Its current files stay restorable."
 
 #: packages/i18n/src/bot-removal.ts
 msgid "The group {names} will be deleted too, including its messages, files, and pages."

@@ -14,28 +14,6 @@ export const webhooksCheckCommand: AdminCommand = {
   parse: (args) => (args.length ? null : (context) => webhooksCheck(ingress(), context.signal)),
 };
 
-export const webhooksUnpublishCommand: AdminCommand = {
-  path: ["webhooks", "unpublish"],
-  usage: "",
-  flags: [],
-  parse: (args) =>
-    args.length
-      ? null
-      : async (context) => {
-          const provider = ingress();
-          if (!provider.describe().canUnpublish) {
-            throw new AdminCommandError(
-              "Stewie does not run this tunnel: stop it or its port forward yourself",
-            );
-          }
-          await provider.unpublish(context.signal);
-          return {
-            text: `Unpublished ${provider.publicOrigin} until the API next starts. Unset INGRESS_PROVIDER to keep it off.`,
-            json: { origin: provider.publicOrigin, published: false },
-          };
-        },
-};
-
 function ingress(): IngressProvider {
   const provider = createIngressProvider();
   if (!provider) throw new AdminCommandError("INGRESS_PROVIDER is not set: nothing is published");

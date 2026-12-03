@@ -12,7 +12,6 @@ import {
   openAiCompatAllowPublicHosts,
   resolveDeploymentModel,
   resolveSandboxProvider,
-  secretStoreOptionsFromEnv,
   webOriginFromEnv,
   workspaceSaveLimits,
 } from "@stewie/adapters";
@@ -166,7 +165,6 @@ export interface AppEnv extends MessagingEnvironmentValues {
 }
 
 export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
-  secretStoreOptionsFromEnv(source);
   if (sandboxCommandTimeoutExceedsMax(source)) {
     getLogger().warn("SANDBOX_COMMAND_TIMEOUT_MS is above the maximum; using the maximum", {
       maximumMs: MAX_SANDBOX_COMMAND_TIMEOUT_MS,

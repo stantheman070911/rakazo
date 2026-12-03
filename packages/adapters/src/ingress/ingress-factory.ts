@@ -1,6 +1,5 @@
 import type { IngressProvider } from "@stewie/adapter-kit";
 import { ManualIngressProvider } from "../providers/ingress/manual/manual-ingress.js";
-import { TailscaleIngressProvider } from "../providers/ingress/tailscale/tailscale-ingress.js";
 
 /** Where the inbound listener runs when INGRESS_PORT leaves it unset. */
 export const DEFAULT_INGRESS_PORT = 3101;
@@ -18,20 +17,6 @@ export function createIngressProvider(
     const origin = env.INGRESS_PUBLIC_URL?.trim();
     if (!origin) throw new Error("INGRESS_PROVIDER=manual needs INGRESS_PUBLIC_URL");
     return new ManualIngressProvider(publicOrigin(origin));
-  }
-  if (kind === "tailscale") {
-    const hostname = env.TAILSCALE_INGRESS_HOSTNAME?.trim().toLowerCase();
-    const tailnet = env.TAILSCALE_INGRESS_TAILNET?.trim().toLowerCase().replace(/\.$/, "");
-    if (!hostname || !tailnet) {
-      throw new Error("This ingress provider needs TAILSCALE_INGRESS_HOSTNAME and _TAILNET");
-    }
-    return new TailscaleIngressProvider({
-      hostname,
-      tailnet,
-      // The directory the bundled Compose service shares with the API.
-      serveConfigPath: env.TAILSCALE_INGRESS_SERVE_CONFIG?.trim() || "/run/ingress/serve.json",
-      socketPath: env.TAILSCALE_INGRESS_SOCKET?.trim() || "/run/ingress/tailscaled.sock",
-    });
   }
   throw new Error(`Unknown ingress provider "${kind}"`);
 }

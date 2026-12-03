@@ -7,7 +7,6 @@ export const fakeComputer: ComputerProviderDefinition = {
     inPlaceUpdate: true,
     screen: DEFAULT_COMPUTER_SCREEN,
     serverHomeMount: "never",
-    storedHomeIsBackup: false,
   },
   async create() {
     const { FakeSandboxProvider } = await import("./fake-sandbox.js");

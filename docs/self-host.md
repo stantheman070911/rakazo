@@ -167,7 +167,7 @@ Compose bot homes mount only their own subdirectory of the application volume us
 - [Computer providers](./self-host-sandbox-providers.md) and
   [Docker computers](./self-host-docker-computers.md): where bot computers run and how they are
   limited.
-- [Storage and encryption](./self-host-storage.md): content encryption, object storage and upload
+- [Storage and encryption](./self-host-storage.md): content encryption and upload
   limits.
 - [Production deployment](./self-host-production.md): a public single-VM install with automatic
   HTTPS.

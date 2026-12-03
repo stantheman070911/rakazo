@@ -1,41 +1,11 @@
-import { mkdtemp } from "node:fs/promises";
-import { createServer } from "node:http";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import type { IngressProvider } from "@stewie/adapter-kit";
-import { afterAll, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { createIngressProvider } from "./ingress-factory.js";
-
-const dir = await mkdtemp(join(tmpdir(), "ingress-conformance-"));
-const socketPath = join(dir, "local.sock");
-// A stand-in for the node's local API: running, under the expected name, allowed to use Funnel.
-const node = createServer((request, response) => {
-  if (request.url !== "/localapi/v0/status") {
-    response.writeHead(404).end();
-    return;
-  }
-  response.setHeader("content-type", "application/json");
-  response.end(
-    JSON.stringify({
-      BackendState: "Running",
-      Self: { DNSName: "q7x2.tail1234.ts.net.", CapMap: { funnel: null, https: null } },
-    }),
-  );
-});
-await new Promise<void>((resolve) => node.listen(socketPath, resolve));
-afterAll(() => new Promise<void>((resolve) => node.close(() => resolve())));
 
 const providers: Record<string, IngressProvider | undefined> = {
   manual: createIngressProvider({
     INGRESS_PROVIDER: "manual",
     INGRESS_PUBLIC_URL: "https://hooks.example.test",
-  }),
-  tailscale: createIngressProvider({
-    INGRESS_PROVIDER: "tailscale",
-    TAILSCALE_INGRESS_HOSTNAME: "q7x2",
-    TAILSCALE_INGRESS_TAILNET: "tail1234.ts.net",
-    TAILSCALE_INGRESS_SERVE_CONFIG: join(dir, "serve.json"),
-    TAILSCALE_INGRESS_SOCKET: socketPath,
   }),
 };
 

@@ -52,7 +52,6 @@ function input(overrides: Partial<DiagnosticsInput> = {}): DiagnosticsInput {
       mcpAllowPrivateEndpoint: false,
       deploymentLabs: [],
       phoneCallsEnabled: false,
-      secretStore: "encrypted",
     },
     nodeVersion: "v24.0.0",
     database: {

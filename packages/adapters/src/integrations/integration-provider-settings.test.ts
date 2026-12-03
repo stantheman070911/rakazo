@@ -1,9 +1,6 @@
 import type { AdapterContext, ManagedConnectorProvider } from "@stewie/adapter-kit";
-import { deferred } from "@stewie/core/test-async";
 import type { PrismaClient } from "@stewie/db";
 import { describe, expect, it, vi } from "vitest";
-import { InfisicalSecretStore } from "../providers/secret-store/infisical/infisical-secret-store.js";
-import { infisicalFake } from "../secrets/secret-store-fake.js";
 import { EncryptedSecretStore } from "../secrets/secrets.js";
 import {
   IntegrationProviderSettings,
@@ -235,79 +232,5 @@ describe("integration provider settings", () => {
 
     expect(provider?.cancelAuthorizationRequest).toBeUndefined();
     await expect(resolve?.("user", "gmail", "request-1")).resolves.toBe("account-1");
-  });
-});
-
-describe("integration credentials with Infisical", () => {
-  it("reloads external rotation and does not retain credentials expired during a slow save", async () => {
-    vi.useFakeTimers();
-    const fake = infisicalFake();
-    const store = new InfisicalSecretStore({
-      ...fake.options,
-      cacheTtlMs: 100,
-      cacheMaxEntries: 1,
-    });
-    await store.start();
-    let row: { id: string; ciphertext: string } | undefined;
-    const gate = deferred();
-    const saving = deferred();
-    const prisma = {
-      integrationProviderConfig: {
-        findUnique: vi.fn(async () => row),
-        upsert: vi.fn(async ({ create }: { create: { id: string; ciphertext: string } }) => {
-          row = create;
-          saving.resolve();
-          await gate.promise;
-          return row;
-        }),
-      },
-    };
-    const adapter = {
-      listConnectedExternalIds: vi.fn(async () => []),
-    } as unknown as ManagedConnectorProvider;
-    const factory = vi.fn(() => adapter);
-    const settings = new IntegrationProviderSettings(
-      prisma as unknown as PrismaClient,
-      store,
-      "fake",
-      {},
-      factory,
-    );
-    try {
-      const pending = settings.save({ provider: "composio", apiKey: "fake-initial" }, context);
-      await saving.promise;
-      fake.values.set(
-        row!.ciphertext.split(":").at(-1)!,
-        JSON.stringify({ provider: "composio", apiKey: "fake-rotated" }),
-      );
-      await vi.advanceTimersByTimeAsync(100);
-      gate.resolve();
-      await pending;
-      const changed = vi.fn();
-      store.onChange(changed);
-      await settings.resolve("composio");
-      expect(changed).toHaveBeenCalledExactlyOnceWith(row!.ciphertext);
-      expect(factory).toHaveBeenLastCalledWith({ provider: "composio", apiKey: "fake-rotated" });
-      changed.mockClear();
-      const calls = factory.mock.calls.length;
-      await vi.advanceTimersByTimeAsync(100);
-      await settings.resolve("composio");
-      expect(factory).toHaveBeenCalledTimes(calls);
-      expect(changed).not.toHaveBeenCalled();
-      await store.put("unrelated", context);
-      changed.mockClear();
-      fake.values.set(
-        row!.ciphertext.split(":").at(-1)!,
-        JSON.stringify({ provider: "composio", apiKey: "fake-again" }),
-      );
-      await vi.advanceTimersByTimeAsync(100);
-      await settings.resolve("composio");
-      expect(factory).toHaveBeenLastCalledWith({ provider: "composio", apiKey: "fake-again" });
-      expect(changed).not.toHaveBeenCalled();
-    } finally {
-      gate.resolve();
-      await store.close();
-      vi.useRealTimers();
-    }
   });
 });

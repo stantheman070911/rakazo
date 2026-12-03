@@ -235,7 +235,6 @@ describePostgres("model OAuth refresh (PostgreSQL contract)", () => {
     const notified: string[] = [];
     const store = new owner.secretStores.ComposedSecretStore(
       new EncryptedSecretStore("test-only-encryption-key"),
-      undefined,
       new PostgresRealtimeFanout({
         connectionString: databaseUrl!,
         publisher: {

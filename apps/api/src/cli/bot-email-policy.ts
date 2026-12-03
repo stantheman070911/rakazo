@@ -1,5 +1,4 @@
 // Operator-only: bot-email-policy.js status <email> | limit <email> <0..1000> | replies <email> on|off | allow|deny <email> <recipient>
-import { contentKeyProviderFromEnv, unwrapEnvFromKeyManager } from "@stewie/adapters";
 import { BotEmailRecipientSchema } from "@stewie/contracts";
 import { createDb, runAsSystem } from "@stewie/db";
 import { loadEnv } from "../env.js";
@@ -22,9 +21,8 @@ if (
   process.exit(2);
 }
 
-await unwrapEnvFromKeyManager();
 const env = loadEnv();
-const { prisma, pool } = createDb(env.databaseUrl, { keyProvider: contentKeyProviderFromEnv() });
+const { prisma, pool } = createDb(env.databaseUrl);
 try {
   await runAsSystem("manage an account's bot email sending policy", () =>
     prisma.$transaction(async (tx) => {

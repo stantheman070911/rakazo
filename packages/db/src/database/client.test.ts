@@ -50,17 +50,6 @@ describe("createDb", () => {
 
     await expect(prisma.$transaction(async () => "done")).rejects.toThrow(released.message);
   });
-
-  it("refuses local master keys when a key manager is configured", () => {
-    vi.stubEnv("MASTER_KEY_PROVIDER", "aws-kms");
-    try {
-      expect(() => createDb("postgres://stewie:stewie@127.0.0.1:9/stewie")).toThrow(
-        "MASTER_KEY_PROVIDER needs createDb(url, { keyProvider })",
-      );
-    } finally {
-      vi.unstubAllEnvs();
-    }
-  });
 });
 
 describe("parsePositiveInteger", () => {

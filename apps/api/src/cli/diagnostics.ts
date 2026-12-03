@@ -2,7 +2,6 @@
 
 import { readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { contentKeyProviderFromEnv, unwrapEnvFromKeyManager } from "@stewie/adapters";
 import type { PrismaClient } from "@stewie/db";
 import { createDb, runAsSystem } from "@stewie/db";
 import { bestEffort } from "@stewie/logging";
@@ -37,9 +36,8 @@ try {
 }
 
 async function report(): Promise<string> {
-  await unwrapEnvFromKeyManager();
   const env = loadEnv();
-  const { prisma, pool } = createDb(env.databaseUrl, { keyProvider: contentKeyProviderFromEnv() });
+  const { prisma, pool } = createDb(env.databaseUrl);
   try {
     return renderDiagnostics(await runAsSystem("diagnostics report", () => collect(env, prisma)));
   } finally {
@@ -63,7 +61,6 @@ async function collect(env: AppEnv, prisma: PrismaClient): Promise<DiagnosticsIn
       mcpAllowPrivateEndpoint: env.mcpAllowPrivateEndpoint,
       deploymentLabs: env.deploymentLabs,
       phoneCallsEnabled: env.phoneCallsEnabled,
-      secretStore: process.env.SECRET_STORE?.trim() || "encrypted",
     },
     nodeVersion: process.version,
     bots: [],

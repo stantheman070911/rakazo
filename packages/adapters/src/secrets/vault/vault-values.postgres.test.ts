@@ -213,15 +213,6 @@ describePostgres("vault values under the content keys (PostgreSQL)", () => {
         revealBotSecret({ prisma: sealing.prisma, secretStore, scope, name: "new" }),
       ),
     ).toMatchObject({ fields: [{ value: "fake-new-password" }] });
-
-    // A value kept in an external store is not one migrate has yet to move.
-    const left = await waiting();
-    const item = (await rows()).find((row) => row.name === "broken")!;
-    const keep = (ciphertext: string) =>
-      system.vaultCredential.update({ where: { id: item.id }, data: { ciphertext } });
-    await keep("infisical:v1:fake-reference");
-    expect(await waiting()).toBeLessThanOrEqual(left - 1);
-    await keep(item.ciphertext);
   });
 
   it("keeps a save and migrate from undoing each other on the same item", async () => {

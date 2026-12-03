@@ -136,7 +136,7 @@ describePostgres("background video delivery (PostgreSQL)", () => {
         prisma,
         jobs,
         events: { notify: vi.fn(async () => undefined) },
-        artifacts: createArtifactStore(dataDir, prisma, {}),
+        artifacts: createArtifactStore(dataDir, prisma),
         mediaGeneration: media,
         secretStore: { load: async () => "" },
         ...limits,

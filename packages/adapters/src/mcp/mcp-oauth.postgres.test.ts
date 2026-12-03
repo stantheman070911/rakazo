@@ -262,7 +262,6 @@ describePostgres("MCP OAuth refresh (PostgreSQL contract)", () => {
     };
     const store = new ComposedSecretStore(
       new EncryptedSecretStore("test-only-encryption-key"),
-      undefined,
       new PostgresRealtimeFanout({ connectionString: databaseUrl!, publisher }),
     );
     const broker = new McpOAuthBroker(withSecretPersistence(db.prisma, store), store, {

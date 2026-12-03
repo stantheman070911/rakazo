@@ -6,15 +6,15 @@ For a new Git worktree, run `pnpm setup:worktree`. It copies the main checkout's
 
 ## Checks
 
-| Command                 | What it covers                                                                                    |
-| ----------------------- | ------------------------------------------------------------------------------------------------- |
-| `pnpm checks`           | Repository conventions in `scripts/checks/`                                                       |
-| `pnpm lint`             | Biome lint and format                                                                             |
-| `pnpm check`            | TypeScript across all workspaces                                                                  |
-| `pnpm test`             | Unit, property and in-process contract tests, offline with the scripted runtime and fake computer |
-| `pnpm test:integration` | Postgres suites: product journeys, authorization, run lifecycle, Graphile. Needs Docker           |
-| `pnpm test:e2e`         | Playwright against the emulated API. Needs Docker                                                 |
-| `pnpm build`           | Production builds. It does not check the startup budget: run `node scripts/checks/bundle-size.mjs` after it, as CI does |
+| Command                 | What it covers                                                                                                          |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `pnpm checks`           | Repository conventions in `scripts/checks/`                                                                             |
+| `pnpm lint`             | Biome lint and format                                                                                                   |
+| `pnpm check`            | TypeScript across all workspaces                                                                                        |
+| `pnpm test`             | Unit, property and in-process contract tests, offline with the scripted runtime and fake computer                       |
+| `pnpm test:integration` | Postgres suites: product journeys, authorization, run lifecycle, Graphile. Needs Docker                                 |
+| `pnpm test:e2e`         | Playwright against the emulated API. Needs Docker                                                                       |
+| `pnpm build`            | Production builds. It does not check the startup budget: run `node scripts/checks/bundle-size.mjs` after it, as CI does |
 
 Run `pnpm checks`, `pnpm lint` and `pnpm check` before every push, plus the tests that cover your change.
 

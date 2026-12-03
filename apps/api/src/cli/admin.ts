@@ -1,11 +1,5 @@
 // Operator-only: admin.js <command> [--json]. Runs with shell access to the server; it opens no listener.
-import {
-  contentKeyProviderFromEnv,
-  createSecretStore,
-  PostgresRealtimeFanout,
-  unwrapEnvFromKeyManager,
-  withSecretPersistence,
-} from "@stewie/adapters";
+import { createSecretStore, PostgresRealtimeFanout, withSecretPersistence } from "@stewie/adapters";
 import { ClientError } from "@stewie/core";
 import {
   createDb,
@@ -23,10 +17,8 @@ if (!invocation) {
   process.exit(2);
 }
 
-await unwrapEnvFromKeyManager();
 const env = loadEnv();
 const db = createDb(env.databaseUrl, {
-  keyProvider: contentKeyProviderFromEnv(),
   encryptContent: env.contentEncryption,
 });
 const secrets = createSecretStore(env.encryptionKey);

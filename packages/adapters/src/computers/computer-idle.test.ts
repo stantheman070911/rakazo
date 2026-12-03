@@ -15,7 +15,6 @@ import {
 import type { PrismaClient, ThreadEvents } from "@stewie/db";
 import { createLogger, createTestSink, installLogger } from "@stewie/logging";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { HomeSaveConflictError } from "../storage/home-object-store.js";
 import {
   ABANDONED_SUSPEND_CLAIM_MS,
   BACKGROUND_WORK_LAUNCH,
@@ -704,26 +703,6 @@ describe("sandbox idle", () => {
       }),
     );
     expect(sink.events.some((event) => event.level === "error")).toBe(false);
-  });
-
-  it("checks again later without an error when another save moved the home first", async () => {
-    const sink = createTestSink();
-    installLogger(createLogger({ service: "test", sinks: [sink] }));
-    const harness = idleHarness();
-    harness.home.commit.mockRejectedValueOnce(new HomeSaveConflictError());
-
-    await expect(sleepComputerIfIdle(harness.deps, harness.computer.id)).resolves.toBeUndefined();
-
-    expect(harness.sandbox.stop).not.toHaveBeenCalled();
-    expect(harness.computer.state).toBe("running");
-    expect(harness.jobs.enqueue).toHaveBeenCalledOnce();
-    expect(sink.events).toContainEqual(
-      expect.objectContaining({
-        level: "warn",
-        message: "computer.sleep_deferred",
-        reason: "saved_elsewhere",
-      }),
-    );
   });
 
   it("keeps a computer its provider is slow to stop running and checks again later", async () => {

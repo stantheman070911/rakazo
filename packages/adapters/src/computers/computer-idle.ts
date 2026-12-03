@@ -29,7 +29,6 @@ import {
   THREAD_LOCK_TRANSACTION_OPTIONS,
 } from "@stewie/db";
 import { getLogger } from "@stewie/logging";
-import { HomeSaveConflictError } from "../storage/home-object-store.js";
 import { activeCodingAgent } from "./coding-agent-activity.js";
 import { diskUpdate, measureComputerDisk } from "./computer-disk.js";
 import { EXECUTION_LEASE_MS, screenLeaseIdForRun, toComputerRef } from "./computer-lifecycle.js";
@@ -984,11 +983,9 @@ export function sleepDeferReason(error: unknown): string | undefined {
             : "too_many_files"
           : error instanceof WorkspaceSaveFailedError
             ? error.reason
-            : error instanceof HomeSaveConflictError
-              ? "saved_elsewhere"
-              : error instanceof BrowserStillRunningError
-                ? "browser_running"
-                : undefined;
+            : error instanceof BrowserStillRunningError
+              ? "browser_running"
+              : undefined;
 }
 
 /**

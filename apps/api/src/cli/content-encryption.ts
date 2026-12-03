@@ -2,13 +2,11 @@ import { createWriteStream } from "node:fs";
 import { pipeline } from "node:stream/promises";
 import { parseArgs } from "node:util";
 import {
-  contentKeyProviderFromEnv,
   createSecretStore,
   EncryptedSecretStore,
   LocalArtifactStore,
   migrateVaultValues,
   rotateVaultKeys,
-  unwrapEnvFromKeyManager,
   upgradeLegacySecrets,
   vaultItemsNotUnderKeys,
   vaultItemsUnderOlderKeys,
@@ -31,7 +29,6 @@ import { moveMcpArgsIntoSecrets } from "../integrations/mcp-args-migration.js";
 import { createSecretMigrationRepository } from "./secret-migration.js";
 
 loadRootEnv();
-await unwrapEnvFromKeyManager();
 
 const USAGE = `Usage: content-encryption <command> [--dry-run]
   status               Rows and artifacts still in plaintext, vault items under an older
@@ -97,7 +94,6 @@ if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is required");
 const encrypting = ["migrate", "rotate", "reencrypt"].includes(command);
 const { prisma, pool, contentKeys } = createDb(process.env.DATABASE_URL, {
   applicationName: "stewie-content-encryption",
-  keyProvider: contentKeyProviderFromEnv(),
   ...(encrypting ? { encryptContent: true } : {}),
 });
 const artifacts = new LocalArtifactStore(process.env.DATA_DIR ?? "./data", contentKeys);

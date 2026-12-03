@@ -15,24 +15,22 @@ type Row = [
   inPlaceUpdate: boolean,
   screen: { width: number; height: number },
   serverHomeMount: SandboxKindCapabilities["serverHomeMount"],
-  storedHomeIsBackup: boolean,
 ];
 
 const EXPECTED: Record<KnownSandboxKind, Row> = {
-  none: [false, false, DEFAULT_SCREEN, "never", false],
-  docker: [true, true, DEFAULT_SCREEN, "always", true],
-  fake: [true, true, DEFAULT_SCREEN, "never", false],
+  none: [false, false, DEFAULT_SCREEN, "never"],
+  docker: [true, true, DEFAULT_SCREEN, "always"],
+  fake: [true, true, DEFAULT_SCREEN, "never"],
 };
-const UNDECLARED: Row = [false, true, DEFAULT_SCREEN, "never", false];
+const UNDECLARED: Row = [false, true, DEFAULT_SCREEN, "never"];
 
 function capabilities([
   terminal,
   inPlaceUpdate,
   screen,
   serverHomeMount,
-  storedHomeIsBackup,
 ]: Row): SandboxKindCapabilities {
-  return { terminal, inPlaceUpdate, screen, serverHomeMount, storedHomeIsBackup };
+  return { terminal, inPlaceUpdate, screen, serverHomeMount };
 }
 
 describe("sandbox kind capabilities", () => {
@@ -55,6 +53,6 @@ describe("sandbox kind capabilities", () => {
   });
 
   it("lists the kinds with a capability", () => {
-    expect(sandboxKindsWhere((entry) => entry.storedHomeIsBackup)).toEqual(["docker"]);
+    expect(sandboxKindsWhere((entry) => entry.serverHomeMount === "always")).toEqual(["docker"]);
   });
 });

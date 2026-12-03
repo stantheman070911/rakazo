@@ -293,8 +293,6 @@ export interface SandboxKindCapabilities {
   screen: { width: number; height: number };
   /** Whether the computer works in the server's home directory itself rather than a copy. */
   serverHomeMount: "always" | "never";
-  /** The computer works in a copy on a host that outlives it; the stored home only backs it up. */
-  storedHomeIsBackup: boolean;
   /** The provider confirms machine size for size-based allowance accounting. */
   sizedUsage?: boolean;
 }
