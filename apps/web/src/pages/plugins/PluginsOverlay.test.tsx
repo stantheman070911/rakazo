@@ -10,11 +10,6 @@ import { PluginsOverlay } from "./PluginsOverlay";
 import { SourceFormView, useSourceForm } from "./source-form";
 
 const api = vi.hoisted(() => ({
-  connections: {
-    catalog: vi.fn(),
-    list: vi.fn(),
-    tools: vi.fn(),
-  },
   capabilities: { list: vi.fn(), catalogSearch: vi.fn(), sourcePresets: vi.fn() },
   mcp: { servers: { list: vi.fn() }, assignments: { list: vi.fn() } },
   marketplace: { catalog: vi.fn() },
@@ -125,9 +120,6 @@ beforeEach(() => {
   i18n.activate("en");
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  api.connections.catalog.mockReset().mockResolvedValue([]);
-  api.connections.list.mockReset().mockResolvedValue([]);
-  api.connections.tools.mockReset().mockResolvedValue([]);
   api.capabilities.list.mockReset().mockResolvedValue([]);
   api.capabilities.sourcePresets.mockReset().mockResolvedValue([]);
   api.capabilities.catalogSearch
@@ -261,8 +253,6 @@ it("shows progress while retrying a failed public directory search", async () =>
 });
 
 it("opens Manage for an already-added direct MCP source", async () => {
-  const managedCatalog = deferred<[]>();
-  api.connections.catalog.mockReturnValue(managedCatalog.promise);
   const url = "https://mcp.tracker.example.test/mcp";
   api.capabilities.sourcePresets.mockResolvedValue([
     { id: "tracker", name: "Tracker", url, featured: true },
@@ -277,100 +267,12 @@ it("opens Manage for an already-added direct MCP source", async () => {
       </QueryClientProvider>,
     ),
   );
-  await act(flush);
-  expect(api.capabilities.sourcePresets).toHaveBeenCalled();
-  expect(host.querySelector('button[aria-label="Add Tracker"]')).toBeNull();
-
-  await act(async () => managedCatalog.resolve([]));
   const added = () => host.querySelector<HTMLButtonElement>('button[aria-label="Added: Tracker"]');
   await vi.waitFor(() => expect(added()).not.toBeNull());
+  expect(host.querySelector('button[aria-label="Add Tracker"]')).toBeNull();
   await act(async () => added()?.click());
   expect(host.querySelector('[data-testid="integrations-source-form"]')).toBeNull();
   expect(host.textContent).toContain("Remove");
-});
-
-it("keeps complete Unicode initials in the connected-app marks", async () => {
-  api.connections.catalog.mockResolvedValue(
-    ["🦞 OpenClaw", "𠮷野", "notes"].map((name, i) => ({
-      connectorId: "fixture",
-      slug: `app-${i}`,
-      name,
-      logo: null,
-      connected: true,
-      noAuth: false,
-    })),
-  );
-  await act(async () =>
-    root.render(
-      <QueryClientProvider client={client}>
-        <PluginsOverlay onClose={() => {}} />
-      </QueryClientProvider>,
-    ),
-  );
-  await vi.waitFor(() => expect(searchBox().disabled).toBe(false));
-  const marks = [...host.querySelectorAll("span[aria-hidden] .place-items-center")].map(
-    (mark) => mark.textContent,
-  );
-  expect(marks).toEqual(["🦞", "𠮷", "N"]);
-});
-
-it("opens both Unicode fallback screenshot targets through browse and manage", async () => {
-  api.connections.catalog.mockResolvedValue([
-    {
-      connectorId: "fixture",
-      slug: "unicode",
-      name: "𠮷野",
-      logo: null,
-      connected: true,
-      noAuth: false,
-    },
-  ]);
-  api.marketplace.catalog.mockResolvedValue({
-    entries: [
-      {
-        id: "openclaw",
-        name: "openclaw",
-        displayName: "🦞 OpenClaw",
-        description: "Fixture integration",
-        keywords: [],
-        category: "productivity",
-        logo: null,
-        homepage: null,
-        domains: [],
-        registry: "fixture",
-        source: "https://example.test/plugin",
-        installedSource: "https://example.test/plugin",
-        hasConnector: true,
-        skillCount: 0,
-      },
-    ],
-    unavailableRegistries: [],
-    skippedEntries: 0,
-  });
-  await act(async () =>
-    root.render(
-      <QueryClientProvider client={client}>
-        <PluginsOverlay onClose={() => {}} />
-      </QueryClientProvider>,
-    ),
-  );
-  await vi.waitFor(() => expect(searchBox().disabled).toBe(false));
-  expect(
-    [...host.querySelectorAll(".place-items-center")].some((el) => el.textContent === "🦞"),
-  ).toBe(true);
-  const connected = host.querySelector("span[aria-hidden]")!.closest("button")!;
-  await act(async () => connected.click());
-  const apps = host.querySelector('[data-testid="connected-apps"]')!;
-  expect(
-    [...apps.querySelectorAll(".place-items-center")].some((el) => el.textContent === "𠮷"),
-  ).toBe(true);
-  const added = [...apps.querySelectorAll("button")].find(
-    (button) => button.textContent === "Added",
-  )!;
-  await act(async () => added.click());
-  expect(
-    host.querySelector('[data-testid="connection-detail"] .place-items-center')?.textContent,
-  ).toBe("𠮷");
 });
 
 it("opens a sign-in preset with its address filled in and no token to paste", async () => {
@@ -402,37 +304,6 @@ it("opens a sign-in preset with its address filled in and no token to paste", as
     "https://gateway.example.test/mcp",
   ]);
   expect(host.textContent).toContain("Save and sign in");
-});
-
-it("leads from an app that is also a chat app here to messaging, and says nothing for other apps", async () => {
-  api.connections.catalog.mockResolvedValue(
-    [
-      { slug: "chatty", name: "Chatty", chatApp: true },
-      { slug: "notes", name: "Notes" },
-    ].map((app) => ({
-      connectorId: "fixture",
-      logo: null,
-      connected: false,
-      noAuth: false,
-      ...app,
-    })),
-  );
-  const onOpenMessaging = vi.fn();
-  await act(async () =>
-    root.render(
-      <QueryClientProvider client={client}>
-        <PluginsOverlay onClose={() => {}} onOpenMessaging={onOpenMessaging} />
-      </QueryClientProvider>,
-    ),
-  );
-  await vi.waitFor(() => expect(host.textContent).toContain("Notes"));
-
-  const hints = host.querySelectorAll('[data-testid="chat-app-hint"]');
-  expect([...hints].map((hint) => hint.textContent)).toEqual([
-    "Tools for your bot.Chat from Chatty",
-  ]);
-  await act(async () => hints[0]!.querySelector("button")!.click());
-  expect(onOpenMessaging).toHaveBeenCalledOnce();
 });
 
 it("keeps Close outside the wrapping action group so narrow screens still reach it", async () => {

@@ -466,7 +466,6 @@ describe("parametersFor OpenAI wire fidelity", () => {
     const wire = JSON.parse(JSON.stringify(parametersFor(tool))) as Record<string, unknown>;
     expect(wire.type).toBe("object");
     expect(Object.keys(wire.properties as object).sort()).toEqual([
-      "connectionId",
       "credential",
       "fields",
       "label",

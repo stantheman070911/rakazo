@@ -37,7 +37,6 @@ describe("built-in tool bridge", () => {
     expect(listed.map((tool) => tool.name).sort()).toEqual([
       "ask_user",
       "attach_file",
-      "connect_app",
       "find_tool",
       "list_files",
       "message_bot",
@@ -187,7 +186,7 @@ describe("bridge tool definitions", () => {
       {
         name: "find_tool",
         description:
-          "Find tools, apps and paid services by name or query. Each result's next is the tool to call.\nmedia:\n  render_plot\nsecrets:\n  list_secrets",
+          "Find tools and paid services by name or query. Each result's next is the tool to call.\nmedia:\n  render_plot\nsecrets:\n  list_secrets",
         inputSchema: {
           type: "object",
           properties: {

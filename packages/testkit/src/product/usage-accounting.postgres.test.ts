@@ -2,7 +2,6 @@ import { randomUUID } from "node:crypto";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { ComposioConnector, FakeComposioClient } from "@stewie/adapters";
 import { deferred } from "@stewie/core/test-async";
 import { recordUsage, runAsSystem } from "@stewie/db";
 import { describe, expect, it } from "vitest";
@@ -97,7 +96,6 @@ describe.skipIf(!enabled)("persisted Pi usage accounting", () => {
         contextStrategy: "current",
         wakeupDriver: "memory",
         signupsEnabled: "true",
-        composio: new ComposioConnector({ client: new FakeComposioClient() }),
         encryptionKey: "usage-fixture-encryption-key",
       });
       stop = handles.stop;

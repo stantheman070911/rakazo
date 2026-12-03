@@ -1,7 +1,5 @@
 {
   "apps/api/src/billing/billing.ts": 1,
-  "packages/adapter-kit/src/types.ts": 1,
   "packages/contracts/src/clients/content-security-policy.ts": 1,
-  "packages/core/src/node/shutdown-signals.ts": 1,
-  "packages/core/src/runs/action-approval.ts": 8
+  "packages/core/src/runs/action-approval.ts": 1
 }

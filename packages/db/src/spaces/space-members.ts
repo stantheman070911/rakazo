@@ -839,7 +839,6 @@ async function departSpace(
           await tx.vaultCredentialBot.deleteMany({ where: own });
           await tx.mcpOAuthSession.deleteMany({ where: own });
           await tx.modelOAuthSession.deleteMany({ where: own });
-          await tx.connection.deleteMany({ where: own });
           await tx.messagingIdentity.deleteMany({ where: own });
           await tx.messagingLinkCode.deleteMany({ where: own });
           await tx.messagingInstallation.deleteMany({ where: own });

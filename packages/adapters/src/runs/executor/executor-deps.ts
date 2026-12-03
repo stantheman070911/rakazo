@@ -7,7 +7,6 @@ import type {
   BrowserProvider,
   ConnectorProvider,
   JobPublisher,
-  ManagedConnectorProvider,
   MediaGenerationProvider,
   MemoryStore,
   NotificationProvider,
@@ -42,10 +41,6 @@ export interface ExecutorDeps {
   artifacts?: ArtifactStore;
   connector?: ConnectorProvider;
   mcpEvents?: RoutineMcpEvents;
-  connectors?: {
-    managed(id: string): ManagedConnectorProvider | undefined;
-    managedProviders?(): ManagedConnectorProvider[];
-  };
   secrets: string[];
   secretStore: SecretStore;
   billingEnabled?: boolean;
@@ -74,9 +69,6 @@ export interface ExecutorDeps {
   };
   /** Sends what runs say to the chat apps their turns came from; absent without one. */
   messagingDelivery?: MessagingDelivery;
-  listConnectedPlugins?: (
-    userId: string,
-  ) => Promise<{ slugs: string[]; refs?: string[]; refsFailed?: boolean }>;
   /** Builtin web_search / web_fetch. Defaults to keyless HTTP when omitted. */
   web?: WebProvider;
   mediaGeneration?: MediaGenerationProvider;

@@ -74,7 +74,7 @@ function gate(options: {
     thread: { id: "thread-1" },
     context: { signal: new AbortController().signal },
     source: { ownerStartedRun: true },
-    tools: { connector: new Map(), connectedPlugins: [] },
+    tools: { connector: new Map() },
     state: {
       tainted: false,
       effects: { consumedIds: new Set(), counts: new Map(), occurrences: [] },
@@ -154,7 +154,7 @@ describe("gateToolCall: typing into a page after outside content, in Auto", () =
       thread: { id: "thread-1" },
       context: { signal: new AbortController().signal },
       source: { ownerStartedRun: true },
-      tools: { connector: new Map(), connectedPlugins: [] },
+      tools: { connector: new Map() },
       state: {
         ...state,
         tainted: true,
@@ -243,7 +243,7 @@ describe("MCP resume explicit approval", () => {
         thread: { id: "thread-1" },
         context: { signal: new AbortController().signal },
         source: { ownerStartedRun: true },
-        tools: { connector: new Map(), connectedPlugins: [] },
+        tools: { connector: new Map() },
         state: {
           tainted: false,
           effects: { consumedIds: new Set(), counts: new Map(), occurrences: [] },

@@ -35,7 +35,6 @@ import {
 import { appendOutsideText } from "../../approvals/review-target-sources.js";
 import type { ComputerExecutionLease } from "../../computers/computer-lifecycle.js";
 import type { UnchangedVisualStreak } from "../../computers/screens/computer-tools.js";
-import type { selectRunConnections } from "../../integrations/connection-context.js";
 import type { RunMediaSources } from "../../media/media-sources.js";
 import type { loadBotMessageContext } from "../../messaging/bot-messages.js";
 import { namedAgentTools } from "../../runtime/pi/tools/pi-runtime-tools.js";
@@ -293,7 +292,6 @@ export interface RunTools {
   builtins: ConnectorTool[];
   connector: Map<string, ConnectorTool>;
   disabled: Set<string>;
-  connectedPlugins: ReturnType<typeof selectRunConnections>;
   approvedReplays: ApprovedEffectReplayQueue;
 }
 
@@ -637,7 +635,7 @@ export function restoreTurnCheckpointEffects(
           if (call.type !== "toolCall" || unresolved.has(call)) continue;
           const tool = namedTools.find((tool) => tool.name === call.name)?.tool;
           // A code request counts like any tool: each one is its own card.
-          const single = tool?.name === "connect_app" || tool?.name === "request_secret";
+          const single = tool?.name === "request_secret";
           if (tool && (!single || call.arguments.oneTimeCode !== undefined))
             nextMutatingEffectOccurrence(
               ctx,

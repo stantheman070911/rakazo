@@ -27,7 +27,6 @@ import {
 import type { ComputerMode, PrismaClient, ThreadEvents } from "@stewie/db";
 import {
   appendEventInTransaction,
-  connectionIn,
   createThreadMessageInTransaction,
   JsonColumnMismatchError,
   listApprovalRules,
@@ -41,7 +40,6 @@ import {
   resolveBotWorkspaceCwd,
   teamBotWorkspaceDirectory,
 } from "../computers/screens/computer-support.js";
-import { connectedContext, selectRunConnections } from "../integrations/connection-context.js";
 import { isEgressRefused } from "../network/network-address.js";
 import { loadPurchaseRedactions } from "../payments/purchase-service.js";
 import {
@@ -313,25 +311,6 @@ function context(routine: RoutineWatchTarget): AdapterContext {
   };
 }
 
-async function toolContext(
-  prisma: PrismaClient,
-  routine: RoutineWatchTarget,
-): Promise<AdapterContext> {
-  const rows = await prisma.connection.findMany({
-    where: connectionIn(routine),
-    select: {
-      id: true,
-      connectorId: true,
-      organizationId: true,
-      provider: true,
-      providerRef: true,
-      displayName: true,
-      status: true,
-    },
-  });
-  return { ...context(routine), ...connectedContext(selectRunConnections(rows, [])) };
-}
-
 // Lists every file under each path as "path<TAB>size<TAB>mtime". A path that
 // does not exist is reported rather than read as "no files", which would make
 // a deleted folder look unchanged forever.
@@ -554,7 +533,7 @@ async function readTool(
 ): Promise<Reading> {
   const connector = deps.connector;
   if (!connector) throw new RoutineWatchError("No integrations are available to check.");
-  const ctx = await toolContext(deps.prisma, routine);
+  const ctx = context(routine);
   const toolName = watch.tool ?? "";
   let tools: Awaited<ReturnType<ConnectorProvider["discoverTools"]>>;
   try {
@@ -580,10 +559,7 @@ async function readTool(
   const refusal = watchToolRefusal({
     toolName: approval.name,
     toolAliases: approval.aliases,
-    connectorKind: connectorKindFromToolName(
-      approval.name,
-      ctx.connectedConnections?.map((row) => row.externalId),
-    ),
+    connectorKind: connectorKindFromToolName(approval.name),
     readOnly: declaredRead(resolved.tool),
     rules: (await listApprovalRules(deps.prisma, {
       userId: routine.userId,
@@ -845,7 +821,7 @@ export async function validateRoutineWatch(
   // Without that provider, tool metadata must be checked by readTool at runtime.
   if (watch.kind !== "tool" || !deps.connector) return;
   const routine = { ...target, id: "validate", watch, watchState: null };
-  const ctx = deps.prisma ? await toolContext(deps.prisma, routine) : context(routine);
+  const ctx = context(routine);
   const name = watch.tool ?? "";
   const args = resolveWatchArgs(watch.args ?? {}, new Date());
   const tool =

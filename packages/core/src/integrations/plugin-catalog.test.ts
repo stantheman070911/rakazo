@@ -1,16 +1,12 @@
 import type { CapabilityInstall, PluginMarketplaceEntry } from "@stewie/contracts";
 import { describe, expect, it } from "vitest";
 import {
-  browsablePlugins,
   comparePlugins,
-  filterPluginBrands,
   filterPlugins,
   installedPluginParts,
-  managedAppFor,
   matchesPluginQuery,
   matchesWordPrefixes,
   OTHER_PLUGINS,
-  pluginBrands,
   pluginCategories,
   pluginCategory,
   pluginSite,
@@ -104,71 +100,11 @@ describe("matchesWordPrefixes", () => {
   });
 });
 
-describe("managedAppFor", () => {
-  it("matches a plugin to the managed app of the same brand", () => {
-    const apps = [
-      { name: "Google Calendar", slug: "googlecalendar" },
-      { name: "Vercel", slug: "VERCEL" },
-    ];
-    expect(managedAppFor(entry({ name: "vercel", displayName: "Vercel" }), apps)).toBe(apps[1]);
-    expect(managedAppFor(entry({ name: "google-calendar" }), apps)).toBe(apps[0]);
-    expect(managedAppFor(entry({ name: "calcom", displayName: "Calcom" }), apps)).toBeUndefined();
-  });
-
-  it("matches non-Latin names without colliding with unrelated apps", () => {
-    const apps = [
-      { name: "日历", slug: "calendar" },
-      { name: "笔记", slug: "notes" },
-    ];
-    expect(managedAppFor(entry({ name: "plugin", displayName: "笔 记" }), apps)).toBe(apps[1]);
-    expect(managedAppFor(entry({ name: "plugin", displayName: "相册" }), apps)).toBeUndefined();
-    expect(
-      managedAppFor(entry({ name: "plugin", displayName: "α\u0301" }), [{ name: "ά", slug: "a" }]),
-    ).toBeDefined();
-    expect(
-      managedAppFor(entry({ name: "plugin", displayName: "ος" }), [{ name: "ΟΣ", slug: "o" }]),
-    ).toBeDefined();
-  });
-
-  it("does not match empty, punctuation-only or emoji-only names", () => {
-    const apps = [{ name: "\u2708\uFE0F", slug: "calendar" }];
-    for (const displayName of ["", "---", "\u2615\uFE0F"]) {
-      expect(managedAppFor(entry({ name: "notes", displayName }), apps)).toBeUndefined();
-    }
-  });
-});
-
 describe("browsing plugins", () => {
-  const app = (name: string) => ({
-    connectorId: "managed",
-    slug: name.toLowerCase(),
-    name,
-    logo: null,
-    connected: false,
-    noAuth: false,
-  });
-  const vercelApp = app("Vercel");
-  const linearApp = app("Linear");
-  const vercel = entry({ name: "vercel", displayName: "Vercel", skillCount: 3, category: "ops" });
-  const vercelCopy = entry({ name: "vercel-two", displayName: "Vercel", skillCount: 1 });
-  const linear = entry({ name: "linear", displayName: "Linear" });
   const sentry = entry({ name: "sentry", description: "Error monitoring", category: "ops" });
   const calcom = entry({ name: "calcom", keywords: ["scheduling"], category: "productivity" });
   const loose = entry({ name: "loose" });
-  const pack = entry({ name: "teaching", hasConnector: false, skillCount: 2 });
   const label = (name: string) => (name === "ops" ? "Security & Ops" : name);
-
-  it("lends a managed app its brand's first skills and keeps skill packs out", () => {
-    const { plugins, pluginForApp } = browsablePlugins(
-      [vercel, vercelCopy, linear, sentry, pack],
-      [vercelApp, linearApp],
-    );
-    expect(plugins.map((row) => row.name)).toEqual(["sentry"]);
-    expect([...pluginForApp]).toEqual([["managed:vercel", vercel]]);
-    expect(pluginBrands([linearApp, vercelApp], pluginForApp)).toEqual([
-      { item: vercelApp, entry: vercel },
-    ]);
-  });
 
   it("lists only present categories in product order", () => {
     expect(pluginCategories([sentry, calcom, loose])).toEqual(["productivity", "ops"]);
@@ -182,16 +118,6 @@ describe("browsing plugins", () => {
     expect(names(filterPlugins(plugins, "", OTHER_PLUGINS, label))).toEqual(["loose"]);
     expect(names(filterPlugins(plugins, "secu", null, label))).toEqual(["sentry"]);
     expect(filterPlugins(plugins, "error", "productivity", label)).toEqual([]);
-  });
-
-  it("lists brands only under their plugin's category, by app name or plugin text", () => {
-    const brands = [{ item: vercelApp, entry: vercel }];
-    expect(filterPluginBrands(brands, "", null, label)).toEqual([]);
-    expect(filterPluginBrands(brands, "", "ops", label)).toEqual(brands);
-    expect(filterPluginBrands(brands, "verc", "ops", label)).toEqual(brands);
-    expect(filterPluginBrands(brands, "secu", "ops", label)).toEqual(brands);
-    expect(filterPluginBrands(brands, "", "productivity", label)).toEqual([]);
-    expect(filterPluginBrands(brands, "stripe", "ops", label)).toEqual([]);
   });
 });
 

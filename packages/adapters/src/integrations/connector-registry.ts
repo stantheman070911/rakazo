@@ -4,20 +4,11 @@ import type {
   ConnectorEvent,
   ConnectorProvider,
   ConnectorTool,
-  ManagedConnectorProvider,
 } from "@stewie/adapter-kit";
 import { getLogger } from "@stewie/logging";
-import type { ComposioProvider } from "../providers/integration/composio/composio-connector.js";
-import { sanitizeIntegrationError } from "../providers/integration/composio/composio-connector.js";
-
-/**
- * The connector a request, card or tool call means when it names none. Stored cards and older
- * clients predate connector ids, so this cannot change.
- */
-export const DEFAULT_CONNECTOR_ID = "composio";
+import { sanitizeIntegrationError } from "./connector-safety.js";
 
 export class ConnectorRegistry implements ConnectorProvider {
-  readonly defaultConnectorId = DEFAULT_CONNECTOR_ID;
   private readonly providers = new Map<string, ConnectorProvider>();
 
   constructor(providers: ConnectorProvider[]) {
@@ -26,15 +17,6 @@ export class ConnectorRegistry implements ConnectorProvider {
       if (this.providers.has(id)) throw new Error(`Duplicate connector id ${id}`);
       this.providers.set(id, provider);
     }
-  }
-
-  managedProviders(): ManagedConnectorProvider[] {
-    return [...this.providers.values()].filter(isManagedConnectorProvider);
-  }
-
-  managed(id: string): ManagedConnectorProvider | undefined {
-    const provider = this.providers.get(id);
-    return provider && isManagedConnectorProvider(provider) ? provider : undefined;
   }
 
   /** Release run-scoped state of every provider that keeps it. */
@@ -87,36 +69,17 @@ export class ConnectorRegistry implements ConnectorProvider {
   }
 
   async *execute(call: ConnectorCall, context: AdapterContext): AsyncIterable<ConnectorEvent> {
-    const connectorId = call.route?.connectorId ?? this.defaultConnectorId;
+    const connectorId = call.route?.connectorId;
+    if (!connectorId) {
+      yield { type: "error", message: `unknown tool ${call.tool}` };
+      return;
+    }
     const provider = this.providers.get(connectorId);
     if (!provider) {
       yield { type: "error", message: `unknown connector ${connectorId}` };
       return;
     }
-    const connectionId = call.route?.connectionId ?? call.connectionId;
-    if (
-      connectionId &&
-      !context.connectedConnections?.some(
-        (connection) => connection.id === connectionId && connection.connectorId === connectorId,
-      )
-    ) {
-      yield { type: "error", message: "The selected connected account is unavailable." };
-      return;
-    }
-    const scopedContext = connectionId
-      ? {
-          ...context,
-          connectedConnections: context.connectedConnections!.filter(
-            (connection) =>
-              connection.id === connectionId && connection.connectorId === connectorId,
-          ),
-          connectedProviders: undefined,
-        }
-      : context;
-    yield* provider.execute(
-      { ...call, connectionId, tool: call.route?.toolName ?? call.tool },
-      scopedContext,
-    );
+    yield* provider.execute({ ...call, tool: call.route?.toolName ?? call.tool }, context);
   }
 
   async resolveCall(
@@ -134,28 +97,4 @@ export class ConnectorRegistry implements ConnectorProvider {
     const provider = this.providers.get(connectorId);
     return provider?.resolveCall?.({ ...call, tool: call.route?.toolName ?? call.tool }, context);
   }
-}
-
-function isManagedConnectorProvider(
-  provider: ConnectorProvider,
-): provider is ManagedConnectorProvider {
-  const candidate = provider as Partial<ManagedConnectorProvider>;
-  return (
-    typeof candidate.catalog === "function" &&
-    typeof candidate.begin === "function" &&
-    typeof candidate.complete === "function" &&
-    typeof candidate.connectionReady === "function" &&
-    typeof candidate.listConnectedExternalIds === "function" &&
-    typeof candidate.revoke === "function"
-  );
-}
-
-export function createConnectorStack(
-  composio: ComposioProvider | undefined,
-  providers: ConnectorProvider[] = [],
-) {
-  return {
-    composio,
-    connector: new ConnectorRegistry([...(composio ? [composio] : []), ...providers]),
-  };
 }

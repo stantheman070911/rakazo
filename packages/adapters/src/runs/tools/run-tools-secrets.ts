@@ -33,9 +33,7 @@ import {
 import {
   commitConsumedRunSecret,
   normalizeSecretAskPurpose,
-  reconcileManagedConnection,
   resolveMissingRunSecretAction,
-  tryCompleteConnectionWithCode,
 } from "../../secrets/run-secret.js";
 import { scheduleRunSecretsExpiry } from "../../secrets/run-secrets-expiry.js";
 import {
@@ -112,13 +110,12 @@ export const secretTools: ToolHandlers = {
     }
   },
   async request_secret(ctx, call) {
-    const { deps, run, runId, bot, thread, context } = ctx;
+    const { deps, run, runId, bot, thread } = ctx;
     const { name, args, executionId, effectKey, applied } = call;
     const { reply } = ctx.state;
     const resolvedSecret = resolveRequestSecretDestination(args);
     if (resolvedSecret.error) return call.finish({ error: resolvedSecret.error });
     let destination = resolvedSecret.destination;
-    const connectionId = resolvedSecret.connectionId;
     const codeOrigin = resolvedSecret.oneTimeCodeOrigin;
     const loginFields =
       destination?.auth.type === "login" ? requestedLoginFields(args.fields) : undefined;
@@ -277,27 +274,15 @@ export const secretTools: ToolHandlers = {
           note: "The user entered the code. Type it with browser_act fill_code {ref}; you never see it.",
         });
       }
-      // Claim executing (above), take the secret, then connector complete().
-      // Retries without a secret reconcile via connectionReady / settle_attempt.
+      // Claim executing (above) and take the secret.
       return commitConsumedRunSecret({
         deleteSecret: async () => {
           await deps.prisma.secret.delete({
             where: { id: storedSecret.id },
           });
         },
-        afterSecretTaken: async () => {
-          let connectionResult: { connected: boolean; error?: string } | undefined;
-          if (connectionId) {
-            connectionResult = await tryCompleteConnectionWithCode(
-              deps.prisma,
-              deps.connectors,
-              run,
-              context,
-              connectionId,
-              plaintext,
-            );
-          }
-          return purpose === "password" && !connectionId
+        afterSecretTaken: async () =>
+          purpose === "password"
             ? {
                 ok: true,
                 submitted: true,
@@ -306,16 +291,7 @@ export const secretTools: ToolHandlers = {
             : {
                 ok: true,
                 submitted: true,
-                ...(connectionResult
-                  ? {
-                      connected: connectionResult.connected,
-                      ...(connectionResult.error
-                        ? { connectionError: connectionResult.error }
-                        : {}),
-                    }
-                  : {}),
-              };
-        },
+              },
         persist: (secretResult) =>
           applied?.duplicate && applied.effect.status === "completed"
             ? replaceCompletedExternalEffectResult(deps.prisma, applied.effect.id, secretResult)
@@ -326,44 +302,12 @@ export const secretTools: ToolHandlers = {
     const recordedForAsk = await recordEffect(deps, run, name, effectKey, args);
     const missingSecretAction = resolveMissingRunSecretAction(recordedForAsk.effect);
     if (missingSecretAction.action === "return") return missingSecretAction.result;
-    if (connectionId) {
-      const connectionStatus = await reconcileManagedConnection(
-        deps.prisma,
-        deps.connectors,
-        run,
-        context,
-        connectionId,
-      );
-      if (connectionStatus === "connected") {
-        const connectedResult = {
+    if (missingSecretAction.action === "settle_attempt") {
+      if (recordedForAsk.effect.status === "executing") {
+        const failedAttempt = {
           ok: true,
           submitted: true,
-          connected: true,
         };
-        if (recordedForAsk.effect.status === "executing") {
-          return (await completeExternalEffect(
-            deps.prisma,
-            recordedForAsk.effect.id,
-            "executing",
-            connectedResult,
-          ))
-            ? connectedResult
-            : uncertainEffectResult(name);
-        }
-        return (await call.persistEffectResult(connectedResult))
-          ? connectedResult
-          : uncertainEffectResult(name);
-      }
-    }
-    if (missingSecretAction.action === "settle_attempt") {
-      // Secret was taken and connector may have consumed the OTP; do not re-ask.
-      const failedAttempt = {
-        ok: true,
-        submitted: true,
-        connected: false,
-        connectionError: "Connection could not be completed.",
-      };
-      if (recordedForAsk.effect.status === "executing") {
         return (await completeExternalEffect(
           deps.prisma,
           recordedForAsk.effect.id,

@@ -21,8 +21,7 @@ describeFast("pnpm test emulator pin", () => {
     expect(process.env.PAID_SERVICES_API_KEY).toBeUndefined();
   });
 
-  it("does not keep a live Composio key in the test process", () => {
-    expect(process.env.COMPOSIO_API_KEY).toBeUndefined();
+  it("does not keep a live integrations catalog URL in the test process", () => {
     expect(process.env.INTEGRATIONS_CATALOG_URL).toBeUndefined();
   });
 

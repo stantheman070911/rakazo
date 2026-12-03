@@ -14,8 +14,8 @@ More in [Bots and chats](./bots-and-chats.md).
 
 ## Connect your apps
 
-Bots work in the apps you already use, such as Gmail, Notion and GitHub. Ask a bot to connect one
-and approve the sign-in it sends you. See [Connect apps](./integrations.md).
+Bots work with MCP servers, plugins, and custom APIs such as GitHub, Linear and Notion. Open
+**Connect apps** in the sidebar to add one. See [Connect apps](./integrations.md).
 
 ## Give it a schedule
 

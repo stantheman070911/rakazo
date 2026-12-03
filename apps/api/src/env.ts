@@ -109,14 +109,8 @@ export interface AppEnv extends MessagingEnvironmentValues {
   deploymentModelConfigured: boolean;
   /** The deployment default model runs on the host's credentials rather than a key. */
   deploymentModelHostCredentials: boolean;
-  /** Every computer provider's options, read through the provider's own environment bindings. */
-  composioApiKey: string | undefined;
   /** Optional integrations.sh-compatible catalog base URL. */
   integrationsCatalogUrl: string | undefined;
-  pipedreamClientId: string | undefined;
-  pipedreamClientSecret: string | undefined;
-  pipedreamProjectId: string | undefined;
-  pipedreamEnvironment: "development" | "production";
   smtpUrl: string | undefined;
   botEmailSmtpUrl?: string;
   emailProvider?: string;
@@ -294,13 +288,7 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
     deploymentModelKey: deploymentModel.key,
     deploymentModelConfigured: deploymentModel.configured,
     deploymentModelHostCredentials: deploymentModel.hostCredentials,
-    composioApiKey: source.COMPOSIO_API_KEY,
     integrationsCatalogUrl: optional(source.INTEGRATIONS_CATALOG_URL),
-    pipedreamClientId: optional(source.PIPEDREAM_CLIENT_ID),
-    pipedreamClientSecret: optional(source.PIPEDREAM_CLIENT_SECRET),
-    pipedreamProjectId: optional(source.PIPEDREAM_PROJECT_ID),
-    pipedreamEnvironment:
-      source.PIPEDREAM_ENVIRONMENT === "production" ? "production" : "development",
     smtpUrl: optional(source.SMTP_URL),
     botEmailSmtpUrl: optional(source.BOT_EMAIL_SMTP_URL),
     emailProvider: optional(source.EMAIL_PROVIDER),

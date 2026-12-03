@@ -609,7 +609,6 @@ model Organization {
   referrals    Referral[]          @relation("ReferrerOrganization")
   organizationLogins OrganizationLogin[]
   mcpServers   McpServer[]
-  connections  Connection[]
   secrets      Secret[]
 
   @@unique([slug])
@@ -858,7 +857,6 @@ model Space {
   taughtSkills                TaughtSkill[]
   agentSkills                 AgentSkill[]
   agentImports                AgentImport[]
-  connections                 Connection[]
   capabilities                CapabilityInstall[]
   memoryDocuments             MemoryDocument[]
   browserProfiles             BrowserProfile[]
@@ -1879,29 +1877,6 @@ model AgentSkill {
   @@map("agent_skills")
 }
 
-model Connection {
-  id             String        @id @default(cuid())
-  spaceId        String?
-  space          Space?        @relation(fields: [spaceId], references: [id], onDelete: Cascade)
-  userId         String?
-  organizationId String?
-  organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  connectorId    String
-  provider       String
-  displayName    String
-  status         String
-  secretId       String?
-  providerRef    String?
-  metadata       Json          @default("{}")
-  createdAt      DateTime      @default(now())
-  updatedAt      DateTime      @updatedAt
-
-  @@index([spaceId, userId, connectorId])
-  // Active organization connection labels have a case-insensitive unique index in SQL.
-  @@index([organizationId])
-  @@map("connections")
-}
-
 model CapabilityInstall {
   id        String   @id @default(cuid())
   spaceId   String?
@@ -2784,15 +2759,6 @@ model AgentSecret {
   @@unique([spaceId, name])
   @@index([spaceId, updatedAt])
   @@map("agent_secrets")
-}
-
-// Deployment-owned integration credentials; never exposed through read DTOs.
-model IntegrationProviderConfig {
-  id         String @id
-  ciphertext String
-  updatedAt  DateTime @updatedAt
-
-  @@map("integration_provider_configs")
 }
 
 model Board {

@@ -1,13 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import type { NavLink } from "@stewie/contracts";
-import {
-  AppMarkStack,
-  Button,
-  buttonVariants,
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@stewie/ui-web";
+import { Button, buttonVariants, Popover, PopoverContent, PopoverTrigger } from "@stewie/ui-web";
 import {
   BookOpen,
   Building2,
@@ -25,7 +18,7 @@ import {
   UserPlus,
   UserRound,
 } from "lucide-react";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useState } from "react";
 import type { Organization } from "../../../lib/spaces/organizations";
 
 type Props = {
@@ -33,7 +26,6 @@ type Props = {
   name: string;
   initials: string | null;
   image?: string | null;
-  logos?: Array<{ name: string; logo?: string | null }>;
   email?: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -58,17 +50,11 @@ type Props = {
   onCreateOrganization?: () => void;
 };
 
-// Marks are 24px wide, overlap by 2px, and need 2px for the outer ring.
-export function sidebarMarkCount(availableWidth: number) {
-  return Math.max(0, Math.min(3, Math.floor((availableWidth - 26) / 22) + 1));
-}
-
 export function SidebarFooter({
   mini = false,
   name,
   initials,
   image,
-  logos = [],
   email,
   open,
   onOpenChange,
@@ -93,29 +79,6 @@ export function SidebarFooter({
 }: Props) {
   const { t } = useLingui();
   const [failedImage, setFailedImage] = useState<string | null>(null);
-  const pillRef = useRef<HTMLButtonElement>(null);
-  const labelRef = useRef<HTMLSpanElement>(null);
-  const [markCount, setMarkCount] = useState(3);
-  useLayoutEffect(() => {
-    const pill = pillRef.current;
-    const label = labelRef.current;
-    if (!pill || !label || typeof ResizeObserver === "undefined") return;
-    const measure = () => {
-      const style = getComputedStyle(pill);
-      const available =
-        pill.clientWidth -
-        Number.parseFloat(style.paddingLeft) -
-        Number.parseFloat(style.paddingRight) -
-        label.scrollWidth -
-        Number.parseFloat(style.columnGap);
-      setMarkCount(sidebarMarkCount(available));
-    };
-    const observer = new ResizeObserver(measure);
-    observer.observe(pill);
-    observer.observe(label);
-    measure();
-    return () => observer.disconnect();
-  }, [mini]);
   return (
     <div
       data-testid="sidebar-footer"
@@ -293,22 +256,16 @@ export function SidebarFooter({
       {!mini ? (
         <Button
           variant="secondary"
-          ref={pillRef}
           onClick={onIntegrations}
           size="lg"
-          className="min-w-0 flex-1 justify-between"
+          className="min-w-0 flex-1 justify-start"
         >
-          <span ref={labelRef} className="flex min-w-0 items-center gap-2">
+          <span className="flex min-w-0 items-center gap-2">
             <Plug className="text-muted-foreground" strokeWidth={1.75} aria-hidden="true" />
             <span className="truncate">
               <Trans>Connect apps</Trans>
             </span>
           </span>
-          <AppMarkStack
-            marks={logos.slice(0, markCount)}
-            // The secondary button's surface, at rest and on hover.
-            ringClassName="ring-secondary group-hover/button:ring-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)]"
-          />
         </Button>
       ) : null}
     </div>

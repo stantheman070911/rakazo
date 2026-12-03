@@ -316,9 +316,6 @@ function toolUsageLine(parts: {
     builtinOffered(disabled, "ask_user")
       ? "When you would end your reply asking the user to choose, call ask_user with the two to four best options instead of listing them in text."
       : undefined,
-    builtinOffered(disabled, "connect_app")
-      ? "Use connect_app when an app needs connecting or the user asks to connect one, then wait for them."
-      : undefined,
     builtinOffered(disabled, "remember")
       ? "Save lasting facts the user mentions about themselves, people they know, their work or decisions with remember in the same turn, even unasked: using a fact in your answer does not keep it. When the user sets an instruction or a state for a period (a pause until they're back, someone away until the 18th, nothing booked before the 20th), save it with until: the last date it holds, or the event that ends it. A detail of one task, such as a code, tracking number or budget, is not worth saving because it ends; save it only when asked. Each entry shows the date it was saved; work out relative dates from that. Remove a temporary entry as soon as the user lifts it or its event happens; dated ones drop out by themselves."
       : undefined,
@@ -330,15 +327,6 @@ function toolUsageLine(parts: {
     "Use destination_write only for connected destination records.",
   ].filter((clause): clause is string => Boolean(clause));
   return `${parts.computerInstruction} ${clauses.join(" ")}`;
-}
-
-/** Names connected plugins and points the run at each plugin's own tools, rather than a connector catalog or the browser. */
-export function connectedPluginsInstruction(
-  plugins: readonly { displayName: string; connectorId: string; provider: string }[],
-): string {
-  return plugins.length > 0
-    ? `Connected plugins: ${plugins.map((row) => `${row.displayName} (${row.connectorId}:${row.provider})`).join(", ")}. Find and run their actions with each plugin's own tools; a connector search only covers the sources it lists. Prefer those plugin tools over the computer browser or web search when reading app data (repos, releases, mail, calendar, and similar).`
-    : "No plugins are connected yet.";
 }
 
 export function taughtSkillsInstruction(
@@ -406,7 +394,6 @@ export function userTurnInstructions(parts: {
   workspaceInstruction: string;
   agentEnvironmentInstruction: string | undefined;
   botDirectory: string | undefined;
-  pluginLine: string | undefined;
   agentSkillsLine: string | undefined;
   taughtSkillsLine: string | undefined;
   replyGuidance: string;
@@ -460,7 +447,6 @@ export function userTurnInstructions(parts: {
       Boolean(parts.backgroundHelpersAllowed) &&
         builtinOffered(parts.disabledBuiltinTools, "run_subagent"),
     ),
-    parts.pluginLine,
     parts.agentSkillsLine,
     parts.agentSkillsLine &&
       offeredBuiltinClause(

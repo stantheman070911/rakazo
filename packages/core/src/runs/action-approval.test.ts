@@ -182,7 +182,7 @@ describe("resolveActionApprovalDetail", () => {
     expect(resolveActionApprovalDetail({ ...base, readOnly: false }).decision).toBe("ask");
   });
 
-  it("pipedream-connector-rule", () => {
+  it("hyphenated-connector-rule", () => {
     const deny = (matchValue: string) => [
       { effect: "deny" as const, matchKind: "connector" as const, matchValue },
     ];
@@ -342,7 +342,7 @@ describe("connectorKindFromToolName", () => {
     expect(connectorKindFromToolName("gmail-find-email")).toBe("gmail");
     expect(connectorKindFromToolName("google_calendar-list-events")).toBe("google_calendar");
     expect(connectorKindFromToolName("gmail_send_email")).toBe("gmail");
-    expect(connectorKindFromToolName("COMPOSIO_MULTI_EXECUTE_TOOL")).toBe("composio");
+    expect(connectorKindFromToolName("BATCH_MULTI_EXECUTE_TOOL")).toBe("batch");
     expect(connectorKindFromToolName("mcp__server__tool")).toBe("mcp");
     expect(connectorKindFromToolName("mcp__server-tool")).toBe("mcp");
   });
@@ -589,22 +589,6 @@ describe("block rules", () => {
     ).toMatchObject({ decision: "deny", source: "deny" });
   });
 
-  it("blocks Composio's code tools, which can call any action, unless it is for a site", () => {
-    const resolve = (deny: ActionApprovalRule) =>
-      resolveActionApprovalDetail({
-        toolName: "COMPOSIO_REMOTE_WORKBENCH",
-        rules: [deny],
-      }).decision;
-    expect(resolve(rule("deny", "tool", "GMAIL_SEND_EMAIL"))).toBe("deny");
-    expect(resolve(rule("deny", "site", "example.com"))).toBe("allow");
-    expect(
-      resolveActionApprovalDetail({
-        toolName: "COMPOSIO_REMOTE_WORKBENCH",
-        rules: [rule("always_allow", "tool", "GMAIL_SEND_EMAIL")],
-      }),
-    ).toMatchObject({ decision: "allow", source: "default" });
-  });
-
   it("refuses a blocked tool in a change watch", () => {
     expect(
       watchToolRefusal({
@@ -672,7 +656,7 @@ describe("decisiveActionApprovalRules", () => {
   });
 });
 
-const BATCH_TOOL = "COMPOSIO_MULTI_EXECUTE_TOOL";
+const BATCH_TOOL = "BATCH_MULTI_EXECUTE_TOOL";
 
 describe("batches", () => {
   const shape = { items: "tools", action: "tool_slug" };
@@ -727,8 +711,8 @@ describe("batches", () => {
     expect(
       resolveActionApprovalForTools({
         tools: [{ name: "GMAIL_SEND_EMAIL" }],
-        wrapper: { name: BATCH_TOOL, connectorKind: "composio" },
-        rules: [...rules, { effect: "deny", matchKind: "connector", matchValue: "composio" }],
+        wrapper: { name: BATCH_TOOL, connectorKind: "batch" },
+        rules: [...rules, { effect: "deny", matchKind: "connector", matchValue: "batch" }],
       }).decision,
     ).toBe("deny");
   });
@@ -772,7 +756,7 @@ describe("batches", () => {
     expect(
       resolveActionApprovalForTools({
         tools: [tool("GMAIL_SEND_EMAIL")],
-        wrapper: { name: BATCH_TOOL, connectorKind: "composio" },
+        wrapper: { name: BATCH_TOOL, connectorKind: "batch" },
         rules: [{ effect: "require_approval", matchKind: "tool", matchValue: "GMAIL_SEND_EMAIL" }],
       }).decision,
     ).toBe("ask");
@@ -782,14 +766,14 @@ describe("batches", () => {
     expect(
       resolveActionApprovalForTools({
         tools: [tool("GMAIL_SEND_EMAIL")],
-        wrapper: { name: BATCH_TOOL, connectorKind: "composio" },
+        wrapper: { name: BATCH_TOOL, connectorKind: "batch" },
         rules: email,
       }).decision,
     ).toBe("ask");
     expect(
       resolveActionApprovalForTools({
         tools: [tool("GMAIL_LIST_THREADS")],
-        wrapper: { name: BATCH_TOOL, connectorKind: "composio" },
+        wrapper: { name: BATCH_TOOL, connectorKind: "batch" },
         rules: email,
       }).decision,
     ).toBe("allow");
@@ -1177,9 +1161,6 @@ it("requires human confirmation to approve an agent connection", () => {
 });
 
 describe("repeatsDeniedAction", () => {
-  const WRAPPER = "COMPOSIO_MULTI_EXECUTE_TOOL";
-  const sent = { tools: [{ tool_slug: "GMAIL_SEND_EMAIL" }] };
-
   it("matches a plain tool whatever its arguments", () => {
     expect(
       repeatsDeniedAction({
@@ -1189,21 +1170,6 @@ describe("repeatsDeniedAction", () => {
       }),
     ).toBe(true);
     expect(repeatsDeniedAction({ toolName: "shell", args: {}, denied: [] })).toBe(false);
-  });
-
-  it("matches a multi-execute on any shared slug, ignoring case", () => {
-    const args = (...slugs: string[]) => ({ tools: slugs.map((tool_slug) => ({ tool_slug })) });
-    expect(
-      repeatsDeniedAction({
-        toolName: WRAPPER,
-        args: args("GMAIL_LIST", "gmail_send_email"),
-        denied: [sent],
-      }),
-    ).toBe(true);
-    expect(
-      repeatsDeniedAction({ toolName: WRAPPER, args: args("GMAIL_SEND_DRAFT"), denied: [sent] }),
-    ).toBe(false);
-    expect(repeatsDeniedAction({ toolName: WRAPPER, args: {}, denied: [sent] })).toBe(false);
   });
 });
 

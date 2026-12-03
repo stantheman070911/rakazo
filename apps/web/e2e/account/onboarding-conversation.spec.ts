@@ -1,12 +1,7 @@
-import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
-import { captureScreenshot, completeOnboarding, rpc, signup } from "../helpers/helpers";
+import { captureScreenshot, completeOnboarding, signup } from "../helpers/helpers";
 
-function slackCard(page: Page) {
-  return page.getByRole("group", { name: "Slack connection" });
-}
-
-test("focus choice suggests apps and preserves a completed connection", async ({
+test("focus choice preserves the bot name and asks what to work on first", async ({
   page,
 }, testInfo) => {
   const stamp = Date.now();
@@ -22,60 +17,20 @@ test("focus choice suggests apps and preserves a completed connection", async ({
   await captureScreenshot(page, testInfo, "choice-card-onboarding");
 
   await page.getByRole("button", { name: /Day-to-day work/ }).click();
-  // The focus step suggests apps but must not rename the bot: the name the
-  // user chose during creation ("Chief") is preserved.
+  // The focus step must not rename the bot: the name the user chose during
+  // creation ("Chief") is preserved.
   await expect(page.locator("main").getByText("Chief", { exact: true })).toBeVisible();
   await expect(page.getByPlaceholder("Message Chief")).toBeVisible();
-  await expect(page.getByText("Slack", { exact: true })).toBeVisible();
-  await expect(page.getByText("Gmail", { exact: true })).toBeVisible();
-  const connectionCards = page.getByRole("group", { name: / connection$/ });
-  await expect(connectionCards).toHaveCount(3);
-  const cardBoxes = await connectionCards.evaluateAll((cards) =>
-    cards.map((card) => {
-      const { bottom, top } = card.getBoundingClientRect();
-      return { bottom, top };
-    }),
-  );
-  expect(cardBoxes[1]!.top - cardBoxes[0]!.bottom).toBeGreaterThanOrEqual(8);
-  expect(cardBoxes[2]!.top - cardBoxes[1]!.bottom).toBeGreaterThanOrEqual(8);
-  await page
-    .getByTestId("transcript")
-    .getByText("Hit those three and I’ll start pulling the picture.")
-    .scrollIntoViewIfNeeded();
+  await expect(
+    page.getByTestId("transcript").getByText("What would you like to work on first?"),
+  ).toBeVisible();
   await page.mouse.move(1, 1);
-  await captureScreenshot(page, testInfo, "02-app-suggestions");
-  const authorizeButton = slackCard(page).getByRole("button", { name: "Connect", exact: true });
-  const restingBackground = await authorizeButton.evaluate(
-    (button) => getComputedStyle(button).backgroundColor,
-  );
-  await authorizeButton.hover();
-  await expect
-    .poll(() => authorizeButton.evaluate((button) => getComputedStyle(button).backgroundColor))
-    .not.toBe(restingBackground);
-  await captureScreenshot(page, testInfo, "02-app-suggestions-authorize-hover");
-
-  await authorizeButton.click();
-  await expect(slackCard(page).getByText("Connected", { exact: true })).toBeVisible();
-  await expect(slackCard(page).getByText("Connected", { exact: true })).toHaveCSS("opacity", "1");
-  await expect
-    .poll(async () => {
-      const connections = await rpc<Array<{ provider: string; status: string }>>(
-        page,
-        "connections/list",
-        {},
-      );
-      return connections.some(
-        (connection) => connection.provider === "SLACK" && connection.status === "connected",
-      );
-    })
-    .toBe(true);
-  await page.mouse.move(1, 1);
-  await captureScreenshot(page, testInfo, "03-slack-connected");
+  await captureScreenshot(page, testInfo, "02-focus-selected");
 
   await page.reload();
-  await expect(slackCard(page).getByText("Connected", { exact: true })).toBeVisible();
-  await page.mouse.move(1, 1);
-  await captureScreenshot(page, testInfo, "04-connected-after-reload");
+  await expect(
+    page.getByTestId("transcript").getByText("What would you like to work on first?"),
+  ).toBeVisible();
 });
 
 test("choice refresh failures leave options available for retry", { tag: "@nightly" }, async ({

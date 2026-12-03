@@ -8,8 +8,7 @@ import {
   RemoteRequestSentError,
   TLS_CERTIFICATE_CODES,
 } from "../mcp/remote-mcp.js";
-import { sanitizeIntegrationError } from "../providers/integration/composio/composio-connector.js";
-import { sanitizeConnectorError } from "./connector-safety.js";
+import { sanitizeConnectorError, sanitizeIntegrationError } from "./connector-safety.js";
 
 /** Socket, DNS and TLS failures reaching the host the person entered. */
 const UNREACHABLE_CODES = new Set([

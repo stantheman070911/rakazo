@@ -110,17 +110,15 @@ export const NOT_HTTPS_CODE =
 export type RequestSecretDestinationResult = {
   /** Metadata only. The protected value is never part of this result. */
   destination?: BotSecretDestination;
-  connectionId?: string;
   /** The HTTPS origin a texted or emailed code is for. */
   oneTimeCodeOrigin?: string;
   error?: string;
 };
 
 /**
- * The model-facing schema is one object, so a credential often arrives beside
- * `connectionId`, as a JSON string, or as top-level `name` / `origin` / `auth`
- * instead of a nested `credential`. A destination that normalizes is the masked
- * reusable path. `connectionId` applies only when no credential was supplied.
+ * The model-facing schema is one object, so a credential may arrive as a JSON
+ * string or as top-level `name` / `origin` / `auth` instead of a nested
+ * `credential`. A destination that normalizes is the masked reusable path.
  */
 export function resolveRequestSecretDestination(
   args: Record<string, unknown>,
@@ -138,8 +136,6 @@ export function resolveRequestSecretDestination(
       };
     }
   }
-  const connectionId = connectionIdArgument(args.connectionId);
-  if (connectionId) return { connectionId };
   if (args.oneTimeCode !== undefined) {
     const target = OneTimeCodeTarget.safeParse(args.oneTimeCode);
     if (target.success) return { oneTimeCodeOrigin: target.data.origin };
@@ -153,7 +149,7 @@ export function resolveRequestSecretDestination(
   }
   return {
     error:
-      "Provide either a reusable credential destination, a connectionId, or oneTimeCode for a code the page asked for.",
+      "Provide either a reusable credential destination or oneTimeCode for a code the page asked for.",
   };
 }
 
@@ -188,8 +184,7 @@ const destinationFields = ["name", "origin", "auth"] as const;
 
 /**
  * Credential object from `credential`, a JSON string of that object, or top-level fields.
- * Only destination metadata is returned. A partial `name` / `origin` / `auth` set is still
- * a credential attempt so it cannot fall through to `connectionId`.
+ * Only destination metadata is returned.
  */
 export function credentialArgument(args: Record<string, unknown>): unknown {
   if (Object.hasOwn(args, "credential") && args.credential != null && args.credential !== "") {
@@ -199,13 +194,6 @@ export function credentialArgument(args: Record<string, unknown>): unknown {
     return destinationMetadata(args);
   }
   return undefined;
-}
-
-export function connectionIdArgument(value: unknown): string | undefined {
-  if (typeof value !== "string") return undefined;
-  const trimmed = value.trim();
-  if (!trimmed || trimmed === "null" || trimmed === "undefined") return undefined;
-  return trimmed;
 }
 
 /**

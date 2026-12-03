@@ -2,7 +2,6 @@ import { randomUUID } from "node:crypto";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { ComposioConnector, FakeComposioClient } from "@stewie/adapters";
 import { describe, expect, it } from "vitest";
 import { discardBotIntroRun } from "../discard-bot-intro.js";
 import { sessionCookieHeader } from "../index.js";
@@ -92,7 +91,6 @@ describe.skipIf(!databaseAvailable)("group history keeps roles and speakers", ()
         agentRuntime: "pi",
         wakeupDriver: "memory",
         signupsEnabled: "true",
-        composio: new ComposioConnector({ client: new FakeComposioClient() }),
         encryptionKey: "offline-model-fixture-encryption-key",
       });
       stop = handles.stop;

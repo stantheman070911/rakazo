@@ -1969,17 +1969,9 @@ describe("tracked result regressions", () => {
   });
 });
 
-it("loads authorized connection context for discovery, creation validation and connector rules", async () => {
-  const connection = {
-    id: "connection-1",
-    connectorId: "pipedream",
-    provider: "google_drive",
-    providerRef: "fake-account",
-    displayName: "Drive",
-    status: "connected",
-  };
+it("checks connector rules during routine tool discovery and validation", async () => {
   const discoverTools = vi.fn(async () => [
-    { name: "google_drive_list_files", readOnly: true, description: "List", inputSchema: {} },
+    { name: "drive_list_files", readOnly: true, description: "List", inputSchema: {} },
   ]);
   const rules: unknown[] = [];
   const execute = vi.fn(async function* () {
@@ -1987,12 +1979,6 @@ it("loads authorized connection context for discovery, creation validation and c
   });
   const deps = {
     prisma: {
-      connection: {
-        findMany: vi.fn(async () => [
-          connection,
-          { ...connection, id: "revoked", status: "revoked" },
-        ]),
-      },
       spaceSettingOverride: { findUnique: vi.fn(async () => null) },
       actionApprovalRule: { findMany: vi.fn(async () => []) },
       userActionApprovalRule: { findMany: vi.fn(async () => rules) },
@@ -2004,26 +1990,13 @@ it("loads authorized connection context for discovery, creation validation and c
     spaceId: "s",
     userId: "u",
     botId: "b",
-    watch: { kind: "tool", tool: "google_drive_list_files" },
+    watch: { kind: "tool", tool: "drive_list_files" },
     watchState: null,
   };
   await checkRoutineWatch(deps, routine);
   await validateRoutineWatch(deps, RoutineWatchSchema.parse(routine.watch), routine);
   expect(discoverTools).toHaveBeenCalledTimes(2);
-  for (const call of vi.mocked(deps.connector!.discoverTools).mock.calls) {
-    expect(call[0]).toMatchObject({
-      connectedConnections: [
-        {
-          id: "connection-1",
-          connectorId: "pipedream",
-          externalId: "google_drive",
-          providerRef: "fake-account",
-        },
-      ],
-      connectedProviders: [],
-    });
-  }
-  rules.push({ effect: "require_approval", matchKind: "connector", matchValue: "google_drive" });
+  rules.push({ effect: "require_approval", matchKind: "connector", matchValue: "drive" });
   await expect(checkRoutineWatch(deps, routine)).rejects.toThrow("needs approval");
   expect(execute).toHaveBeenCalledOnce();
 });

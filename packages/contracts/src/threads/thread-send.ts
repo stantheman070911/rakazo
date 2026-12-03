@@ -24,7 +24,6 @@ const structuredMentionTarget = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("bot"), id: Id }),
   z.object({ kind: z.literal("group"), id: Id }),
   z.object({ kind: z.literal("routine"), id: Id }),
-  z.object({ kind: z.literal("connector"), id: Id }),
 ]);
 
 const threadSendFields = threadTarget.safeExtend({

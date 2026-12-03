@@ -147,23 +147,12 @@ function sourceHref(source: string, sha: string | undefined) {
 
 const SKILLS_SHOWN = 5;
 
-/** The managed app a plugin page connects instead of the plugin's own connector. */
-export type ManagedAppLink = {
-  name: string;
-  logo: string | null;
-  connected: boolean;
-  connecting: boolean;
-  onConnect: () => void;
-  onManage: () => void;
-};
-
 export function PluginDetail({
   selection,
   installs,
   servers: allServers,
   assigned,
   activeBotId,
-  managed: managedApp,
   skillsOnly = false,
   onBack,
   onChanged,
@@ -173,7 +162,6 @@ export function PluginDetail({
   servers: McpServer[];
   assigned: Set<string>;
   activeBotId?: string;
-  managed?: ManagedAppLink;
   /** Opened from Skills: only the plugin's skills are added here; its connector belongs to Integrations. */
   skillsOnly?: boolean;
   onBack: () => void;
@@ -305,8 +293,6 @@ export function PluginDetail({
       t`Could not enable tools`,
     );
 
-  // A plugin connector already installed stays manageable here until it is removed.
-  const managed = parts.includes("connector") ? undefined : managedApp;
   // Installed plugin skills are read-only, so their saved instructions open in place.
   async function toggleRecipe(name: string) {
     if (recipe?.name === name) return setRecipe(null);
@@ -343,7 +329,7 @@ export function PluginDetail({
   const shownSkills = allSkills ? skills : skills.slice(0, SKILLS_SHOWN);
   const connectorCount = detail?.mcpServers.length ?? 0;
   // Without a connector there is nothing to connect, so the page adds the skills instead.
-  const skillPack = skillsOnly || (!managed && !connectorCount && Boolean(detail));
+  const skillPack = skillsOnly || (!connectorCount && Boolean(detail));
   const headerPart: PluginPart = skillPack ? "skills" : "connector";
   const headerOn = parts.includes(headerPart);
   const skillsOn = parts.includes("skills");
@@ -354,21 +340,6 @@ export function PluginDetail({
 
   function headerAction() {
     if (readOnly) return null;
-    if (managed)
-      return managed.connected ? (
-        <Button variant="secondary" disabled={busy} onClick={managed.onManage}>
-          <Trans>Added</Trans>
-        </Button>
-      ) : (
-        <Button
-          size="lg"
-          className="px-5"
-          disabled={busy || managed.connecting}
-          onClick={managed.onConnect}
-        >
-          {managed.connecting ? <Trans>Connecting…</Trans> : <Trans>Connect</Trans>}
-        </Button>
-      );
     if (headerOn)
       return confirmRemove ? (
         <>
@@ -434,16 +405,9 @@ export function PluginDetail({
         >
           <ChevronLeft />
         </Button>
-        <PluginLogo
-          name={selection.name}
-          logo={managed?.logo ?? selection.logo}
-          site={selection.site}
-          large
-        />
+        <PluginLogo name={selection.name} logo={selection.logo} site={selection.site} large />
         <div className="min-w-0 flex-1 pt-1">
-          <h2 className="truncate text-heading2 font-semibold text-foreground">
-            {managed?.name ?? selection.name}
-          </h2>
+          <h2 className="truncate text-heading2 font-semibold text-foreground">{selection.name}</h2>
           <a
             href={sourceHref(selection.installedSource, detail?.resolvedSha)}
             target="_blank"
@@ -464,7 +428,7 @@ export function PluginDetail({
         </p>
       ) : null}
 
-      {!managed && canShare && !selection.installId ? (
+      {canShare && !selection.installId ? (
         <Field orientation="horizontal">
           <Checkbox
             id={organizationScopeId}
@@ -507,95 +471,80 @@ export function PluginDetail({
         </div>
       ) : null}
 
-      {!skillsOnly && (managed || connectorCount) ? (
+      {!skillsOnly && connectorCount ? (
         <section>
           <h3 className="mb-2 flex gap-2 px-1 text-body font-medium text-foreground">
             <Trans>Apps</Trans>
-            <span className="text-muted-foreground">{managed ? 1 : connectorCount}</span>
+            <span className="text-muted-foreground">{connectorCount}</span>
           </h3>
           <ul className="divide-y divide-border/60 rounded-xl border border-border/70">
-            {managed ? (
-              <li className="flex items-center gap-3 px-4 py-3">
-                <Plug size={16} className="shrink-0 text-muted-foreground" />
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-body-lg font-medium">{managed.name}</span>
-                  <span className="block truncate text-body-sm text-muted-foreground">
-                    <Trans>Connector</Trans>
-                  </span>
-                </span>
-                {managed.connected ? (
-                  <Check role="img" aria-label={t`Connected`} className="size-4 text-success" />
-                ) : null}
-              </li>
-            ) : servers.length ? (
-              servers.map((server) => (
-                <li
-                  key={server.id}
-                  aria-label={server.name}
-                  className="flex items-center gap-3 px-4 py-3"
-                >
-                  <Plug size={16} className="shrink-0 text-muted-foreground" />
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-body-lg font-medium">
-                      {server.name.startsWith(prefix)
-                        ? server.name.slice(prefix.length)
-                        : server.name}
-                    </span>
-                    <span className="block truncate text-body-sm text-muted-foreground">
-                      {server.endpoint}
-                    </span>
-                  </span>
-                  {mcpServerConnection(server) === "connected" ? (
-                    <Check role="img" aria-label={t`Connected`} className="size-4 text-success" />
-                  ) : server.manageable === false ||
-                    noAuth.has(server.id) ||
-                    !mcpServerNeedsSignIn(server) ? null : (
-                    <Button
-                      size="sm"
-                      variant="secondary"
-                      disabled={busy}
-                      onClick={() => void signIn(server)}
-                    >
-                      {pending === server.id ? (
-                        <Trans>Connecting…</Trans>
-                      ) : server.oauthStatus === "reconnect" ? (
-                        <Trans>Reconnect</Trans>
-                      ) : (
-                        <Trans>Sign in</Trans>
-                      )}
-                    </Button>
-                  )}
-                  {activeBotId && !server.organization ? (
-                    assigned.has(server.id) ? (
-                      <span className="text-body-sm text-muted-foreground">
-                        <Trans>In this bot</Trans>
+            {servers.length
+              ? servers.map((server) => (
+                  <li
+                    key={server.id}
+                    aria-label={server.name}
+                    className="flex items-center gap-3 px-4 py-3"
+                  >
+                    <Plug size={16} className="shrink-0 text-muted-foreground" />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-body-lg font-medium">
+                        {server.name.startsWith(prefix)
+                          ? server.name.slice(prefix.length)
+                          : server.name}
                       </span>
-                    ) : (
+                      <span className="block truncate text-body-sm text-muted-foreground">
+                        {server.endpoint}
+                      </span>
+                    </span>
+                    {mcpServerConnection(server) === "connected" ? (
+                      <Check role="img" aria-label={t`Connected`} className="size-4 text-success" />
+                    ) : server.manageable === false ||
+                      noAuth.has(server.id) ||
+                      !mcpServerNeedsSignIn(server) ? null : (
                       <Button
                         size="sm"
                         variant="secondary"
                         disabled={busy}
-                        onClick={() => void enable(server)}
+                        onClick={() => void signIn(server)}
                       >
-                        <Trans>Use in this bot</Trans>
+                        {pending === server.id ? (
+                          <Trans>Connecting…</Trans>
+                        ) : server.oauthStatus === "reconnect" ? (
+                          <Trans>Reconnect</Trans>
+                        ) : (
+                          <Trans>Sign in</Trans>
+                        )}
                       </Button>
-                    )
-                  ) : null}
-                </li>
-              ))
-            ) : (
-              detail?.mcpServers.map((server) => (
-                <li key={server.name} className="flex items-center gap-3 px-4 py-3">
-                  <Plug size={16} className="shrink-0 text-muted-foreground" />
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-body-lg font-medium">{server.name}</span>
-                    <span className="block truncate text-body-sm text-muted-foreground">
-                      {server.endpoint}
+                    )}
+                    {activeBotId && !server.organization ? (
+                      assigned.has(server.id) ? (
+                        <span className="text-body-sm text-muted-foreground">
+                          <Trans>In this bot</Trans>
+                        </span>
+                      ) : (
+                        <Button
+                          size="sm"
+                          variant="secondary"
+                          disabled={busy}
+                          onClick={() => void enable(server)}
+                        >
+                          <Trans>Use in this bot</Trans>
+                        </Button>
+                      )
+                    ) : null}
+                  </li>
+                ))
+              : detail?.mcpServers.map((server) => (
+                  <li key={server.name} className="flex items-center gap-3 px-4 py-3">
+                    <Plug size={16} className="shrink-0 text-muted-foreground" />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-body-lg font-medium">{server.name}</span>
+                      <span className="block truncate text-body-sm text-muted-foreground">
+                        {server.endpoint}
+                      </span>
                     </span>
-                  </span>
-                </li>
-              ))
-            )}
+                  </li>
+                ))}
           </ul>
         </section>
       ) : null}

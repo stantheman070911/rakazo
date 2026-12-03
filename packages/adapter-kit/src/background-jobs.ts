@@ -82,31 +82,6 @@ const payloadSchemas = {
     installationId: z.string().min(1),
     ref: z.string().min(1),
   }),
-  "connection.cleanup": z.object({
-    spaceId: z.string().min(1),
-    userId: z.string().min(1),
-    connectorId: z.string().min(1),
-    provider: z.string().min(1),
-    ref: z.string().min(1).optional(),
-  }),
-  "connection.hosted-sign-in-cleanup": z.object({
-    organizationId: z.string().min(1),
-    spaceId: z.string().min(1),
-    userId: z.string().min(1),
-    connectorId: z.string().min(1),
-    provider: z.string().min(1),
-    connectionId: z.string().min(1),
-    removeUnreferenced: z.literal(true).optional(),
-    legacyIssuedAt: z.iso.datetime().optional(),
-  }),
-  "connection.organization-cleanup": z.object({
-    organizationId: z.string().min(1),
-    spaceId: z.string().min(1),
-    userId: z.string().min(1),
-    connectorId: z.string().min(1),
-    provider: z.string().min(1),
-    ref: z.string().min(1).optional(),
-  }),
   "team_chat.engage": z.object({ externalMessageId: z.string().min(1) }),
   "team_chat.ambient": z.object({ conversationId: z.string().min(1) }),
   "meeting.calendar-sync": z.object({ connectionId: z.string().min(1) }),
@@ -430,42 +405,6 @@ export function historyCompactJob(threadId: string, userId?: string): Background
     replaceKey: historyCompactJobKey(threadId),
     maxAttempts: HISTORY_COMPACT_MAX_ATTEMPTS,
   };
-}
-
-type ConnectionCleanupPayload = BackgroundJobPayloads["connection.cleanup"] & {
-  organizationId?: string;
-};
-
-export function connectionCleanupJobKey(payload: ConnectionCleanupPayload): string {
-  if (payload.organizationId)
-    return `connection.organization-cleanup:${JSON.stringify([payload.organizationId, payload.connectorId, payload.provider, payload.ref ?? null])}`;
-  return `connection.cleanup:${JSON.stringify([payload.spaceId, payload.userId, payload.connectorId, payload.provider, payload.ref ?? null])}`;
-}
-
-/**
- * Tries of one cleanup before it is given up and reported. An authorization nobody removes
- * stays active at the provider, so the job has to outlast a long provider outage: the queue's
- * backoff grows to about six hours between tries, which makes this many span about a month.
- */
-export const CONNECTION_CLEANUP_MAX_ATTEMPTS = 125;
-
-/** Without `availableAt` it runs now, which is how a failed direct attempt hands over. */
-export function connectionCleanupJob(
-  payload: ConnectionCleanupPayload,
-  availableAt?: Date,
-): BackgroundJob {
-  const options = {
-    ...(availableAt ? { availableAt } : {}),
-    replaceKey: connectionCleanupJobKey(payload),
-    maxAttempts: CONNECTION_CLEANUP_MAX_ATTEMPTS,
-  };
-  return payload.organizationId
-    ? {
-        ...options,
-        name: "connection.organization-cleanup",
-        payload: { ...payload, organizationId: payload.organizationId },
-      }
-    : { ...options, name: "connection.cleanup", payload };
 }
 
 export function purchasePollJob(purchaseId: string, availableAt?: Date): BackgroundJob {

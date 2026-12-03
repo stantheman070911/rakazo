@@ -35,8 +35,6 @@ import {
   expireComputerControl,
   scheduleComputerControlExpiry,
 } from "../../computers/screens/computer-control.js";
-import { retryConnectionCleanup } from "../../integrations/connection-cleanup.js";
-import type { ConnectorRegistry } from "../../integrations/connector-registry.js";
 import { pollMediaVideo } from "../../media/media-video-poll.js";
 import { settleInboundMessage } from "../../messaging/intake/settle-inbound.js";
 import type { MessagingDelivery } from "../../messaging/messaging-delivery.js";
@@ -90,7 +88,6 @@ export function createBackgroundJobHandlers(deps: {
   deploymentModelConfigured?: boolean;
   messagingDelivery?: MessagingDelivery;
   teamChat?: TeamChat;
-  connectors?: Pick<ConnectorRegistry, "managed">;
   paymentWallet?: PaymentWalletProvider | null;
   mediaGeneration?: MediaGenerationProvider;
   maxUploadSizeBytes?: number;
@@ -172,32 +169,6 @@ export function createBackgroundJobHandlers(deps: {
     }),
     "secret.cleanup": async (cleanup) => {
       await retrySecretCleanup(cleanupDeps, cleanup);
-    },
-    "connection.cleanup": asOwner(
-      async (payload: BackgroundJobPayloads["connection.cleanup"]) => payload,
-      async (payload) => {
-        // Fail rather than finish, so the queue keeps the job for a process that has connectors.
-        if (!deps.connectors) throw new Error("connection cleanup has no connector registry");
-        await retryConnectionCleanup(
-          { prisma: deps.prisma, connectors: deps.connectors, jobs: deps.jobs },
-          payload,
-        );
-      },
-    ),
-    "connection.hosted-sign-in-cleanup": async (payload) => {
-      const connectors = deps.connectors;
-      if (!connectors) throw new Error("connection cleanup has no connector registry");
-      await runAsSystem("remove a cancelled hosted sign-in", () =>
-        retryConnectionCleanup({ prisma: deps.prisma, connectors, jobs: deps.jobs }, payload),
-      );
-    },
-    "connection.organization-cleanup": async (payload) => {
-      const connectors = deps.connectors;
-      if (!connectors) throw new Error("connection cleanup has no connector registry");
-      // The admin or Space that started this authorization can be gone by the time it is retried.
-      await runAsSystem("remove an unused organization authorization", () =>
-        retryConnectionCleanup({ prisma: deps.prisma, connectors, jobs: deps.jobs }, payload),
-      );
     },
     // The previous release's jobs, drained by this one. Jobs under this name can stay queued
     // across releases, so it goes only once none are left.

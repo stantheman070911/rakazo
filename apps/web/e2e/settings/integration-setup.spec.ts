@@ -10,9 +10,6 @@ test("ordinary accounts can add personal MCP connections without server setup", 
   await expect(page.getByRole("heading", { name: "Add MCP server" })).toBeVisible();
   await expect(page.getByRole("textbox", { name: "Search apps", exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Server integrations" })).toBeHidden();
-  for (const name of ["Composio", "Pipedream", "Executor"]) {
-    await expect(page.getByRole("button", { name, exact: true })).toBeHidden();
-  }
   await page.route("**/rpc/capabilities/catalogSearch", (route) =>
     route.fulfill({
       json: {
@@ -81,10 +78,9 @@ test("ordinary accounts can add personal MCP connections without server setup", 
   await captureScreenshot(page, testInfo, "personal-mcp-without-server-admin");
 });
 
-test("GitHub is discoverable without a managed app catalog", async ({ page }, testInfo) => {
+test("GitHub is discoverable from direct MCP presets", async ({ page }, testInfo) => {
   await signup(page, `direct-mcp-${Date.now()}@stewie.test`, "password12", "Direct MCP");
   await completeOnboarding(page);
-  await page.route("**/rpc/connections/catalog", (route) => route.fulfill({ json: { json: [] } }));
   await page.getByRole("button", { name: "Connect apps", exact: true }).click();
   await page
     .getByRole("dialog", { name: "Integrations" })

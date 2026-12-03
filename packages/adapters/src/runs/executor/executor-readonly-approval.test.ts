@@ -109,7 +109,6 @@ function fixture({
   fleetBots = [] as { id: string; name: string; thread?: { id: string } }[],
   secondResource = false,
   routines = [] as { name: string; prompt: string }[],
-  connectedApps = [] as string[],
   botUserId = "user-1",
   routineId,
   batch,
@@ -139,7 +138,6 @@ function fixture({
   botUserId?: string;
   /** The routine a routine run belongs to; none is a check-in. */
   routineId?: string;
-  connectedApps?: string[];
   routines?: { name: string; prompt: string }[];
   /** Adds `demo_get_other`, a read on a separate installed resource with the same name prefix. */
   secondResource?: boolean;
@@ -445,18 +443,6 @@ function fixture({
     task: {
       findUniqueOrThrow: vi.fn(async () => ({ id: run.taskId, prompt: taskPrompt })),
       findUnique: vi.fn(async () => ({ id: run.taskId, prompt: taskPrompt })),
-    },
-    connection: {
-      findMany: vi.fn(async () =>
-        connectedApps.map((provider) => ({
-          id: `conn-${provider}`,
-          connectorId: "composio",
-          provider,
-          providerRef: null,
-          displayName: provider,
-          status: "connected",
-        })),
-      ),
     },
     userModelPreference: { findFirst: vi.fn(async () => null), findMany: vi.fn(async () => []) },
     userModelCredential: {
@@ -1566,7 +1552,7 @@ describe("connector read-only metadata and approval enforcement", () => {
   });
 
   it("catalog-load-no-card", async () => {
-    for (const prefix of ["pipedream", "connectors"]) {
+    for (const prefix of ["custom", "connectors"]) {
       const load = fixture({ catalogPrefix: prefix, name: "gmail-find-email" });
       load.setCalls([
         {
@@ -1600,7 +1586,7 @@ describe("connector read-only metadata and approval enforcement", () => {
   });
 });
 
-describe("Composio batches", () => {
+describe("Tool batches", () => {
   beforeEach(() => reviewMock.mockReset());
   // `id` satisfies the fixture tool's schema, which a catalog call checks.
   const batch = (...slugs: Array<string | undefined>) => ({
@@ -1611,7 +1597,7 @@ describe("Composio batches", () => {
   });
   const batchFixture = (options: Parameters<typeof fixture>[0] = {}) =>
     fixture({
-      name: "COMPOSIO_MULTI_EXECUTE_TOOL",
+      name: "BATCH_MULTI_EXECUTE_TOOL",
       readOnly: undefined,
       batch: { items: "tools", action: "tool_slug", arguments: "arguments" },
       ...options,
@@ -1639,7 +1625,7 @@ describe("Composio batches", () => {
     const f = batchFixture({
       autoReview: true,
       rules: [
-        { effect: "always_allow", matchKind: "tool", matchValue: "COMPOSIO_MULTI_EXECUTE_TOOL" },
+        { effect: "always_allow", matchKind: "tool", matchValue: "BATCH_MULTI_EXECUTE_TOOL" },
       ],
     });
     f.setCalls([{ args: batch("GMAIL_SEND_EMAIL"), executionId: "call-1" }]);
@@ -1655,7 +1641,7 @@ describe("Composio batches", () => {
       { effect: "require_approval", matchKind: "category", matchValue: "email" },
     ] as ActionApprovalRule[]) {
       const f = batchFixture({
-        name: "mcp__composio__COMPOSIO_MULTI_EXECUTE_TOOL",
+        name: "mcp__batch__BATCH_MULTI_EXECUTE_TOOL",
         autoReview: true,
         rules: [rule],
       });
@@ -1683,7 +1669,7 @@ describe("Composio batches", () => {
   it("asks when the batch lists no actions", async () => {
     const f = batchFixture({
       rules: [
-        { effect: "always_allow", matchKind: "tool", matchValue: "COMPOSIO_MULTI_EXECUTE_TOOL" },
+        { effect: "always_allow", matchKind: "tool", matchValue: "BATCH_MULTI_EXECUTE_TOOL" },
       ],
     });
     f.setCalls([{ args: {}, executionId: "call-1" }]);
@@ -1731,7 +1717,7 @@ describe("Composio batches", () => {
   it("never lets an allow rule on the batch tool cover the actions in it", async () => {
     const f = batchFixture({
       rules: [
-        { effect: "always_allow", matchKind: "tool", matchValue: "composio_multi_execute_tool" },
+        { effect: "always_allow", matchKind: "tool", matchValue: "batch_multi_execute_tool" },
       ],
     });
     f.setCalls([{ args: batch("GMAIL_SEND_EMAIL"), executionId: "call-1" }]);
@@ -1765,7 +1751,7 @@ describe("Composio batches", () => {
 
   it("keeps read trust to the app a batch reached", async () => {
     reviewMock.mockResolvedValue({ decision: "ask", reason: "Unexpected lookup", model: "mock" });
-    const f = batchFixture({ autoReview: true, connectedApps: ["gmail", "slack"] });
+    const f = batchFixture({ autoReview: true });
     f.setCalls([
       { args: batch("GMAIL_LIST_THREADS"), executionId: "call-1" },
       { name: "web_search", args: { query: "news" }, executionId: "call-2" },
@@ -1775,7 +1761,7 @@ describe("Composio batches", () => {
     // The Gmail read runs untainted. After the search, Slack is a new app, so its read is checked.
     expect(reviewMock).toHaveBeenCalledOnce();
     expect(reviewMock.mock.calls[0]?.[0]).toMatchObject({
-      toolName: "COMPOSIO_MULTI_EXECUTE_TOOL",
+      toolName: "BATCH_MULTI_EXECUTE_TOOL",
     });
   });
 });
@@ -4301,12 +4287,7 @@ it("uses the OpenRouter environment key for a decision checker on another deploy
 });
 
 describe("retry of an action a person denied in the same run", () => {
-  const WRAPPER = "COMPOSIO_MULTI_EXECUTE_TOOL";
   const DENIED = { error: DENIED_ACTION_ERROR };
-  const batch = (...slugs: string[]) => ({
-    args: { tools: slugs.map((tool_slug) => ({ tool_slug, arguments: {} })) },
-    executionId: "call-2",
-  });
   const denied = (kind: string, args: unknown, extra: Partial<Effect> = {}): Effect => ({
     id: "effect-0",
     kind,
@@ -4326,41 +4307,6 @@ describe("retry of an action a person denied in the same run", () => {
     expect(f.execute).not.toHaveBeenCalled();
     expect(f.pauseRunForInput).not.toHaveBeenCalled();
     expect(f.effects.map((effect) => effect.status)).toEqual(["denied", "denied"]);
-  });
-
-  it("refuses a multi-execute that shares a tool slug with the denied one", async () => {
-    const f = fixture({ name: WRAPPER, readOnly: false });
-    f.effects.push(denied(WRAPPER, { tools: [{ tool_slug: "GMAIL_SEND_EMAIL", arguments: {} }] }));
-    f.setCalls([batch("GMAIL_LIST_THREADS", "gmail_send_email")]);
-    await f.run();
-    expect(f.results).toEqual([DENIED]);
-    expect(f.execute).not.toHaveBeenCalled();
-    expect(f.pauseRunForInput).not.toHaveBeenCalled();
-  });
-
-  it("still asks for a multi-execute with other slugs", async () => {
-    const f = fixture({
-      name: WRAPPER,
-      rules: [{ effect: "require_approval", matchKind: "tool", matchValue: WRAPPER }],
-    });
-    f.effects.push(denied(WRAPPER, { tools: [{ tool_slug: "GMAIL_SEND_EMAIL" }] }));
-    // A refused retry stores its slugs too; only the person's deny counts.
-    f.effects.push(
-      denied(
-        WRAPPER,
-        { tools: [{ tool_slug: "GMAIL_SEND_DRAFT" }] },
-        {
-          id: "effect-r",
-          idempotencyKey: "refused",
-          result: { refused: "repeat" },
-        },
-      ),
-    );
-    f.setCalls([batch("GMAIL_SEND_DRAFT")]);
-    await f.run();
-    expect(f.execute).not.toHaveBeenCalled();
-    expect(isApprovalPausedResult(f.results[0])).toBe(true);
-    expect(f.pauseRunForInput).toHaveBeenCalledOnce();
   });
 
   it("refuses a retry whose card was stored before the worker stopped", async () => {

@@ -1,6 +1,5 @@
 import type { Bot, BotAvatarSet, LabFeature, Me, Space } from "@stewie/contracts";
 import { parseLabs } from "@stewie/contracts";
-import type { connectedAppMarks } from "@stewie/core";
 import type { RefObject } from "react";
 import { lazyOverlay } from "../../components/ErrorBoundary";
 import { setLabs } from "../../lib/bootstrap";
@@ -41,17 +40,12 @@ export function AppOverlays({
   setOverlay,
   activeBotId,
   stdioEnabled,
-  messagingEnabled,
-  onConnectedAppsChange,
   onOpenBot,
 }: {
   overlay: ShellOverlay;
   setOverlay: (next: ShellOverlay) => void;
   activeBotId: string | undefined;
   stdioEnabled: boolean;
-  /** Messaging settings can be opened; a link there is shown only then. */
-  messagingEnabled: boolean;
-  onConnectedAppsChange: (apps: ReturnType<typeof connectedAppMarks>) => void;
   onOpenBot: (bot: Bot) => void;
 }) {
   const openTemplates = () => setOverlay({ kind: "templates" });
@@ -59,16 +53,10 @@ export function AppOverlays({
     <>
       {overlay?.kind === "integrations" ? (
         <PluginsOverlay
-          onConnectedAppsChange={onConnectedAppsChange}
           activeBotId={activeBotId}
           onClose={() => setOverlay(null)}
           onOpenMcp={() => setOverlay({ kind: "mcp" })}
           onOpenTemplates={openTemplates}
-          onOpenMessaging={
-            messagingEnabled
-              ? () => setOverlay({ kind: "settings", section: "messaging", spaceId: null })
-              : undefined
-          }
         />
       ) : null}
       {overlay?.kind === "skills" ? (

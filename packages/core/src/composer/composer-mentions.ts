@@ -1,10 +1,10 @@
-import type { BotAvatarSet, Connection, ConnectionCatalogItem } from "@stewie/contracts";
+import type { BotAvatarSet } from "@stewie/contracts";
 import { displayName } from "../bots/display-name.js";
 import type { CronLabels } from "../routines/schedule.js";
 import { ENGLISH_CRON_LABELS, formatCron } from "../routines/schedule.js";
 import { CJK_CHAR, everyoneWords, mentionSpans } from "./group-mentions.js";
 
-export const COMPOSER_MENTION_KINDS = ["bot", "group", "routine", "connector", "everyone"] as const;
+export const COMPOSER_MENTION_KINDS = ["bot", "group", "routine", "everyone"] as const;
 
 export type ComposerMentionKind = (typeof COMPOSER_MENTION_KINDS)[number];
 
@@ -22,9 +22,6 @@ export type ComposerMention = {
   avatarSet?: BotAvatarSet;
   /** Owning bot for routine chips (test-run lands on that bot). */
   botId?: string;
-  /** Connected connection row id when kind is connector + connected. */
-  connectionId?: string;
-  authStatus?: "connected" | "needs_auth";
   /** On `everyone`: the words that name it in this group (see everyoneWords). */
   aliases?: readonly string[];
 };
@@ -43,47 +40,6 @@ export type MentionPickerRoutine = {
   botId: string;
   botName?: string;
 };
-export type MentionPickerConnector = {
-  id: string;
-  name: string;
-  authStatus: "connected" | "needs_auth";
-  connectionId?: string;
-};
-
-/**
- * Connected apps first, then catalog apps the user could still connect. A catalog
- * entry already covered by a connected row (same provider or name) is skipped.
- */
-export function mentionConnectorsFrom(
-  connections: readonly Pick<Connection, "id" | "displayName" | "provider" | "status">[],
-  catalog: readonly Pick<
-    ConnectionCatalogItem,
-    "connectorId" | "slug" | "name" | "connected" | "noAuth"
-  >[],
-): MentionPickerConnector[] {
-  const connected = connections.filter((row) => row.status === "connected");
-  const options: MentionPickerConnector[] = connected.map((row) => ({
-    id: row.id,
-    name: row.displayName,
-    authStatus: "connected",
-    connectionId: row.id,
-  }));
-  for (const item of catalog) {
-    if (item.connected || item.noAuth) continue;
-    const covered = connected.some(
-      (row) =>
-        row.provider.toLowerCase() === item.slug.toLowerCase() ||
-        row.displayName.toLowerCase() === item.name.toLowerCase(),
-    );
-    if (covered) continue;
-    options.push({
-      id: `catalog:${item.connectorId}:${item.slug}`,
-      name: item.name,
-      authStatus: "needs_auth",
-    });
-  }
-  return options;
-}
 
 export function mentionChipKey(mention: Pick<ComposerMention, "kind" | "id">): string {
   return `${mention.kind}:${mention.id}`;
@@ -295,24 +251,21 @@ export function partitionComposerMentions(mentions: readonly ComposerMention[]) 
   const bots: ComposerMention[] = [];
   const groups: ComposerMention[] = [];
   const routines: ComposerMention[] = [];
-  const connectors: ComposerMention[] = [];
   let everyone = false;
   for (const mention of mentions) {
     if (mention.kind === "bot") bots.push(mention);
     else if (mention.kind === "group") groups.push(mention);
     else if (mention.kind === "routine") routines.push(mention);
-    else if (mention.kind === "connector") connectors.push(mention);
     else if (mention.kind === "everyone") everyone = true;
   }
-  return { bots, groups, routines, connectors, everyone };
+  return { bots, groups, routines, everyone };
 }
 
 /** Payload entries for `threads/send` mentions (legacy bare bot ids still accepted). */
 export function toThreadMentionPayload(
   mentions: readonly ComposerMention[],
-): Array<string | { kind: "bot" | "group" | "routine" | "connector"; id: string }> {
-  const payload: Array<string | { kind: "bot" | "group" | "routine" | "connector"; id: string }> =
-    [];
+): Array<string | { kind: "bot" | "group" | "routine"; id: string }> {
+  const payload: Array<string | { kind: "bot" | "group" | "routine"; id: string }> = [];
   for (const mention of mentions) {
     if (mention.kind === "everyone") continue;
     if (mention.kind === "bot") {
@@ -325,36 +278,9 @@ export function toThreadMentionPayload(
     }
     if (mention.kind === "routine") {
       payload.push({ kind: "routine", id: mention.id });
-      continue;
-    }
-    if (mention.kind === "connector") {
-      const connectionId = mention.connectionId ?? mention.id;
-      if (mention.authStatus === "needs_auth" && !mention.connectionId) continue;
-      if (!connectionId || connectionId.startsWith("catalog:")) continue;
-      payload.push({ kind: "connector", id: connectionId });
     }
   }
   return payload;
-}
-
-export function connectorIntentLine(names: readonly string[]): string {
-  const unique = [...new Set(names.map((name) => name.trim()).filter(Boolean))];
-  if (unique.length === 0) return "";
-  return `Use these connectors if relevant: ${unique.join(", ")}.`;
-}
-
-/** Names that need a client-side connector line (not yet a owned connection row). */
-export function needsAuthConnectorNames(mentions: readonly ComposerMention[]): string[] {
-  return mentions
-    .filter((mention) => mention.kind === "connector" && mention.authStatus === "needs_auth")
-    .map((mention) => mention.name);
-}
-
-export function appendConnectorIntent(text: string, names: readonly string[]): string {
-  const line = connectorIntentLine(names);
-  if (!line) return text.trim();
-  const trimmed = text.trim();
-  return trimmed ? `${trimmed}\n\n${line}` : line;
 }
 
 export function routineScheduleSubtitle(
@@ -373,7 +299,6 @@ export function buildComposerMentionOptions(input: {
   bots: readonly MentionPickerBot[];
   groups: readonly MentionPickerGroup[];
   routines: readonly MentionPickerRoutine[];
-  connectors: readonly MentionPickerConnector[];
   currentGroupId?: string | null;
   includeEveryone?: boolean;
   /**
@@ -449,18 +374,6 @@ export function buildComposerMentionOptions(input: {
     });
   }
 
-  for (const connector of input.connectors) {
-    if (!matches(connector.name)) continue;
-    options.push({
-      kind: "connector",
-      id: connector.id,
-      name: connector.name,
-      connectionId: connector.connectionId,
-      authStatus: connector.authStatus,
-      subtitle: connector.authStatus === "connected" ? "Connected" : "Needs auth",
-    });
-  }
-
   if (input.limit == null) return options;
   return options.slice(0, input.limit);
 }
@@ -488,11 +401,7 @@ export function resolveComposerSendPlan(input: {
 } {
   const parts = partitionComposerMentions(input.mentions);
   const mentionedGroup = parts.groups[0];
-  let trimmed = stripMentionKinds(input.text, input.mentions, ["group", "routine", "connector"]);
-  trimmed = appendConnectorIntent(trimmed, needsAuthConnectorNames(input.mentions));
-  if (!trimmed && parts.connectors.length) {
-    trimmed = parts.connectors.map((mention) => `@${mention.name}`).join(" ");
-  }
+  const trimmed = stripMentionKinds(input.text, input.mentions, ["group", "routine"]);
   const routineIds = [...new Set(parts.routines.map((routine) => routine.id))];
   const shouldSend = Boolean(trimmed) || input.hasAttachments;
   const shouldOpenGroup = Boolean(mentionedGroup);

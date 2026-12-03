@@ -102,9 +102,6 @@ describePostgres("secret persistence cleanup (PostgreSQL)", () => {
     if (!owner) return;
     for (const ref of refs) await jobs.cancel(secretCleanupJobKey(ref));
     await asSystem(owner.prisma).user.deleteMany({ where: { id: { in: [userId, otherUserId] } } });
-    await asSystem(owner.prisma).integrationProviderConfig.deleteMany({
-      where: { id: { endsWith: suffix } },
-    });
     await jobs.close();
     await pool.end();
     for (const handle of [owner, db]) {
@@ -250,15 +247,10 @@ describePostgres("secret persistence cleanup (PostgreSQL)", () => {
         ciphertext: shared,
       },
     });
-    const config = await asSystem(owner.prisma).integrationProviderConfig.create({
-      data: { id: `shared-config-${suffix}`, ciphertext: shared },
-    });
-
     // The first drop is the user's own request, which cannot see the other user's row.
     const drops = [
       () => asUser(() => prisma.secret.deleteMany({ where: { id: first.id } })),
       () => asApp(() => prisma.secret.deleteMany({ where: { id: second.id } })),
-      () => asApp(() => prisma.vaultCredential.deleteMany({ where: { id: vault.id } })),
     ];
     for (const drop of drops) {
       await drop();
@@ -269,10 +261,10 @@ describePostgres("secret persistence cleanup (PostgreSQL)", () => {
       expect(entries.has(shared)).toBe(true);
     }
 
-    await asApp(() => prisma.integrationProviderConfig.deleteMany({ where: { id: config.id } }));
+    await asApp(() => prisma.vaultCredential.deleteMany({ where: { id: vault.id } }));
     expect(store.delete).toHaveBeenCalledWith(
       shared,
-      expect.objectContaining({ recordId: `integration-provider:${config.id}` }),
+      expect.objectContaining({ recordId: vault.id }),
     );
     expect(entries.has(shared)).toBe(false);
     expect(await queued(shared)).toEqual([]);

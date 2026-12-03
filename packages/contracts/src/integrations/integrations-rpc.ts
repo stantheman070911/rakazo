@@ -9,17 +9,7 @@ import {
   ApprovalModeSchema,
   EffectiveApprovalTargetSchema,
 } from "./approvals.js";
-import {
-  CATALOG_SEARCH_QUERY_MAX_LENGTH,
-  ConnectionCatalogItemSchema,
-  ConnectionLabelSchema,
-  ConnectionSchema,
-  IntegrationCatalogResultSchema,
-} from "./connections.js";
-import {
-  IntegrationProviderConfigSchema,
-  IntegrationSetupStateSchema,
-} from "./integration-settings.js";
+import { CATALOG_SEARCH_QUERY_MAX_LENGTH, IntegrationCatalogResultSchema } from "./connections.js";
 import {
   BotMcpServerSchema,
   McpRemoteEndpointSchema,
@@ -70,16 +60,6 @@ const McpServerAccessInput = z.object({
 const approvalRuleWriteInput = settingsScopeInput.extend({
   /** When supplied, edit only if this copy still applies in the same Space. */
   expectedTarget: EffectiveApprovalTargetSchema.optional(),
-});
-
-const ConnectionBeginInput = z.object({
-  connectorId: z.string().optional(),
-  provider: z.string(),
-  displayName: ConnectionLabelSchema,
-});
-const ConnectionBeginOutput = z.object({
-  connectionId: Id,
-  authorizationUrl: z.string().nullable(),
 });
 
 export const integrationsRpc = {
@@ -221,43 +201,6 @@ export const integrationsRpc = {
         .output(z.object({ ok: z.literal(true) })),
       disconnect: oc.input(z.object({ serverId: Id })).output(z.object({ ok: z.literal(true) })),
     },
-  },
-  integrationSetup: {
-    get: oc.output(IntegrationSetupStateSchema),
-    save: oc.input(IntegrationProviderConfigSchema).output(z.object({ ok: z.literal(true) })),
-  },
-  connections: {
-    catalog: oc
-      .input(z.object({ query: z.string().optional(), connectorId: z.string().optional() }))
-      .output(z.array(ConnectionCatalogItemSchema)),
-    list: oc.output(z.array(ConnectionSchema)),
-    begin: oc.input(ConnectionBeginInput).output(ConnectionBeginOutput),
-    beginForOrganization: oc.input(ConnectionBeginInput).output(ConnectionBeginOutput),
-    reconnectOrganization: oc.input(z.object({ connectionId: Id })).output(ConnectionBeginOutput),
-    complete: oc
-      .input(z.object({ connectionId: Id, code: z.string().optional() }))
-      .output(ConnectionSchema),
-    rename: oc
-      .input(
-        z.object({
-          connectionId: Id,
-          displayName: ConnectionLabelSchema,
-        }),
-      )
-      .output(ConnectionSchema),
-    revoke: oc.input(z.object({ connectionId: Id })).output(z.object({ ok: z.literal(true) })),
-    /** Tools the connected provider exposes. Read-only; no per-tool allowlist yet. */
-    tools: oc.input(z.object({ connectorId: z.string(), provider: z.string() })).output(
-      z.array(
-        z.object({
-          name: z.string(),
-          description: z.string(),
-          /** The provider's own read-only hint; the name decides when it is absent. */
-          readOnly: z.boolean().optional(),
-          approvalKey: z.string().optional(),
-        }),
-      ),
-    ),
   },
   /** External messaging surface: link state, group channels, agent connections. */
   messaging: {

@@ -19,6 +19,25 @@ function errorMessage(error: unknown, depth = 0): string {
     : `${error.name} without a message`;
 }
 
+const INTEGRATION_CREDENTIAL_FIELD_NAME =
+  "access[_-]?token|refresh[_-]?token|id[_-]?token|session[_-]?token|client[_-]?secret|api[_-]?key|password|passwd|secret";
+
+const INTEGRATION_CREDENTIAL_ASSIGNMENT = new RegExp(
+  `(["']?\\b(?:${INTEGRATION_CREDENTIAL_FIELD_NAME})\\b["']?\\s*[=:]\\s*)` +
+    `(?:"(?:\\\\.|[^"\\\\])*"|'(?:\\\\.|[^'\\\\])*'|[^\\s,&;}]+(?:;(?![A-Za-z0-9_]+[=:])[^\\s,&;}]+)*)`,
+  "gi",
+);
+
+export function sanitizeIntegrationError(error: unknown): string {
+  const message = error instanceof Error ? error.message : String(error);
+  return message
+    .replace(INTEGRATION_CREDENTIAL_ASSIGNMENT, '$1"[redacted]"')
+    .replace(/ak_[A-Za-z0-9]+/g, "[redacted]")
+    .replace(/ck_[A-Za-z0-9]+/g, "[redacted]")
+    .replace(/sk-or-v1-[A-Za-z0-9]+/g, "[redacted]")
+    .replace(/Bearer\s+\S+/gi, "Bearer [redacted]");
+}
+
 export function sanitizeConnectorError(error: unknown, secrets: string[] = []): string {
   const message = errorMessage(error);
   return redactSecrets(

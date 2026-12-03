@@ -311,7 +311,6 @@ describe("Pi outgoing provider prefixes", () => {
               hasHistoricalContext: true,
               agentEnvironmentInstruction: undefined,
               botDirectory: undefined,
-              pluginLine: undefined,
               agentSkillsLine: undefined,
               taughtSkillsLine: undefined,
             })

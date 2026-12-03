@@ -4,9 +4,7 @@ import type {
   AgentImportPlan,
   BotTemplate,
   BotTemplateListing,
-  ConnectionCatalogItem,
   CreateRoutineInput as CreateRoutineInputType,
-  MessageBlock,
 } from "@stewie/contracts";
 import {
   BOT_TEMPLATE_CHANGED,
@@ -14,9 +12,7 @@ import {
   CreateRoutineInput,
 } from "@stewie/contracts";
 import {
-  appConnectCard,
   BOT_TEMPLATES,
-  botTemplateApps,
   buildSkillMd,
   findBotTemplate,
   renameRoutineSkillMentions,
@@ -117,23 +113,12 @@ export function templatePlan(template: BotTemplate, timezone: string): Built {
   };
 }
 
-/** Cards for the template's apps that aren't connected yet; apps this server lacks are skipped. */
-export function templateAppCards(
-  template: BotTemplate,
-  catalog: ConnectionCatalogItem[],
-): MessageBlock[] {
-  return botTemplateApps(template, catalog)
-    .filter((entry) => !entry.connected)
-    .map(appConnectCard);
-}
-
 /**
- * Creates the template's bot like an agent import: one transaction, paused routines, a setup
- * checklist, and cards for missing apps. Nothing is connected or run for the user.
+ * Creates the template's bot like an agent import: one transaction, paused routines, and a setup
+ * checklist. Nothing is connected or run for the user.
  */
 export async function createBotFromTemplate<PreparedKey>(
   services: AgentImportServices<PreparedKey>,
-  appCatalog: () => Promise<ConnectionCatalogItem[]>,
   actor: Actor,
   input: { templateId: string; version: number; name?: string },
   signal?: AbortSignal,
@@ -165,7 +150,6 @@ export async function createBotFromTemplate<PreparedKey>(
           data: { reason: BOT_TEMPLATE_CHANGED },
         });
       }
-      request.cards = templateAppCards(template, template.apps.length ? await appCatalog() : []);
       const built = templatePlan(template, await savedTimeZone(services.prisma, actor));
       // A skill an earlier copy of this bot added, still unchanged (perhaps renamed on a clash),
       // is reused rather than added again; the routines' mentions are pointed at it.

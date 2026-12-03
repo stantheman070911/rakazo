@@ -7,11 +7,6 @@ import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const calls = vi.hoisted(() => ({
-  list: vi.fn(async () => [] as Array<{ id: string; status: string; manageable: boolean }>),
-  reconnect: vi.fn(async () => ({ connectionId: "shared-connection", authorizationUrl: null })),
-  begin: vi.fn(async () => ({ connectionId: "connection", authorizationUrl: null })),
-  complete: vi.fn(async () => ({ status: "connected" })),
-  mark: vi.fn(async () => ({ ok: true })),
   oauthBegin: vi.fn(async () => ({
     status: "authorization_required" as const,
     sessionId: "session",
@@ -23,14 +18,7 @@ const calls = vi.hoisted(() => ({
 }));
 vi.mock("../../../lib/query/rpc", () => {
   const rpc = {
-    connections: {
-      begin: calls.begin,
-      complete: calls.complete,
-      list: calls.list,
-      reconnectOrganization: calls.reconnect,
-    },
     onboarding: {
-      appConnected: calls.mark,
       choose: calls.choose,
       dismissFocus: calls.dismissFocus,
     },
@@ -47,7 +35,7 @@ vi.mock("@lingui/react/macro", () => ({
 }));
 
 import { connectMcpOauth } from "../../../lib/integrations/mcp-connect";
-import { AppConnectCard, ChoiceCard, McpApprovalCard } from "./message-cards";
+import { ChoiceCard, McpApprovalCard } from "./message-cards";
 
 function popupFlow({ focused }: { focused: boolean }) {
   const channels: FakeChannel[] = [];
@@ -132,115 +120,6 @@ it("cancels once the popup is closed and the app has focus again", async () => {
   await expect(flow).resolves.toBe("cancelled");
   expect(channels[0]?.close).toHaveBeenCalledOnce();
   expect(vi.getTimerCount()).toBe(0);
-});
-
-it("authorizes a card in a normal chat and marks its thread connected", async () => {
-  const host = document.createElement("div");
-  document.body.append(host);
-  const root = createRoot(host);
-  try {
-    await act(async () =>
-      root.render(
-        <AppConnectCard
-          botId="bot"
-          threadId="normal-chat"
-          block={{
-            kind: "app_connect",
-            connectorId: "fake",
-            provider: "gmail",
-            name: "Gmail",
-            description: "",
-            logo: null,
-            status: "pending",
-          }}
-        />,
-      ),
-    );
-    expect(host.querySelector("button")?.textContent).toBe("Connect");
-    await act(async () => host.querySelector("button")?.click());
-    expect(calls.mark).toHaveBeenCalledWith({
-      botId: "bot",
-      threadId: "normal-chat",
-      connectorId: "fake",
-      provider: "gmail",
-    });
-    expect(host.textContent).toContain("Connected");
-    expect(host.querySelector("button")).toBeNull();
-  } finally {
-    await act(async () => root.unmount());
-    host.remove();
-  }
-});
-
-it("reconnects the organization account named by a chat card", async () => {
-  calls.list.mockResolvedValueOnce([
-    { id: "shared-connection", status: "error", manageable: true },
-  ]);
-  const host = document.createElement("div");
-  const root = createRoot(host);
-  try {
-    await act(async () =>
-      root.render(
-        <AppConnectCard
-          botId="bot"
-          threadId="normal-chat"
-          block={{
-            kind: "app_connect",
-            organizationConnectionId: "shared-connection",
-            connectorId: "fixture",
-            provider: "mail",
-            name: "Mail",
-            description: "",
-            logo: null,
-            status: "pending",
-          }}
-        />,
-      ),
-    );
-    await vi.waitFor(() => expect(host.querySelector("button")?.textContent).toBe("Reconnect"));
-    await act(async () => host.querySelector("button")?.click());
-    expect(calls.reconnect).toHaveBeenCalledWith({ connectionId: "shared-connection" });
-    expect(calls.begin).not.toHaveBeenCalled();
-    expect(calls.mark).toHaveBeenCalledWith(
-      expect.objectContaining({
-        organizationConnectionId: "shared-connection",
-      }),
-    );
-  } finally {
-    await act(async () => root.unmount());
-  }
-});
-
-it.each([
-  ["Gmail", "G"],
-  ["🦞 OpenClaw", "🦞"],
-  ["𠮷野", "𠮷"],
-])("starts a logo-less %s card with a whole first character", async (name, initial) => {
-  const host = document.createElement("div");
-  const root = createRoot(host);
-  try {
-    await act(async () =>
-      root.render(
-        <AppConnectCard
-          botId="bot"
-          threadId="normal-chat"
-          block={{
-            kind: "app_connect",
-            connectorId: "fake",
-            provider: "custom",
-            name,
-            description: "",
-            logo: null,
-            status: "pending",
-          }}
-        />,
-      ),
-    );
-    expect(host.querySelector("span.grid")?.textContent).toBe(initial);
-  } finally {
-    await act(async () => root.unmount());
-    host.remove();
-  }
 });
 
 it("links OAuth failures in chat to the shared recovery guide without approving the server", async () => {

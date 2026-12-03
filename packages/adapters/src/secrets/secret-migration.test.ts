@@ -28,8 +28,8 @@ describe("legacy credential upgrade", () => {
     const rows: SecretMigrationRow[] = [
       {
         id: "old",
-        recordId: "integration-provider:old",
-        label: "integrationProviderConfig",
+        recordId: "old",
+        label: "botSecret",
         ref: legacyCiphertext("key", "legacy value"),
       },
       { id: "new", recordId: "new", label: "secret", ref: current.ref },
@@ -52,8 +52,8 @@ describe("legacy credential upgrade", () => {
     expect(rows[0]!.ref.startsWith("v2:")).toBe(false);
     expect(await upgrade()).toMatchObject({ migrated: 1, verified: 2, failed: 1 });
     expect(rows[0]!.ref.startsWith("v2:")).toBe(true);
-    expect(await encrypted.load(rows[0]!.ref, "integration-provider:old")).toBe("legacy value");
-    await expect(encrypted.load(rows[0]!.ref, "old")).rejects.toThrow();
+    expect(await encrypted.load(rows[0]!.ref, "old")).toBe("legacy value");
+    await expect(encrypted.load(rows[0]!.ref, "other")).rejects.toThrow();
     expect(rows[2]!.ref.startsWith("v2:")).toBe(false);
     expect(await upgrade()).toMatchObject({ migrated: 0, verified: 3, failed: 1 });
   });

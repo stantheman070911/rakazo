@@ -160,8 +160,7 @@ export async function gateToolCall(
     toolName === approvalName || toolName === name || declaredReadOnly === false
       ? declaredReadOnly
       : ctx.tools.connector.get(toolName)?.readOnly;
-  const connectorProviders = ctx.tools.connectedPlugins.map((plugin) => plugin.provider);
-  const connectorKind = connectorKindFromToolName(approvalName, connectorProviders);
+  const connectorKind = connectorKindFromToolName(approvalName, []);
   const watch = name === "schedule_create" ? watchFromTool(args.watch) : undefined;
   const httpWatch = watch?.kind === "http";
   // paid_request with only a purchase id sends the request its approval already named.
@@ -189,7 +188,7 @@ export async function gateToolCall(
     batch?.actions,
     connectorCall.route,
     connectorKind,
-    connectorProviders,
+    [],
   );
   const siteGate =
     fetchUrl && fetchSite
@@ -208,8 +207,8 @@ export async function gateToolCall(
     ? connectorTrustKeys(
         undefined,
         ctx.tools.connector.get(watchedTool)?.route,
-        connectorKindFromToolName(watchedTool, connectorProviders),
-        connectorProviders,
+        connectorKindFromToolName(watchedTool, []),
+        [],
       )
     : viaConnector &&
         !unidentifiedAction &&
@@ -335,9 +334,7 @@ export async function gateToolCall(
       name: toolName,
       aliases: toolName === approvalName ? approvalAliases : undefined,
       connectorKind:
-        toolName === approvalName
-          ? connectorKind
-          : connectorKindFromToolName(toolName, connectorProviders),
+        toolName === approvalName ? connectorKind : connectorKindFromToolName(toolName, []),
       readOnly: declaredReadOnlyFor(toolName),
     })),
     wrapper: batch ? { name, connectorKind } : undefined,
@@ -448,7 +445,7 @@ export async function gateToolCall(
   // a wrong or expired one needs a new card, so each request counts, and a retry still finds its
   // own through the saved turn.
   const occurrence =
-    (name === "request_secret" && args.oneTimeCode === undefined) || name === "connect_app"
+    name === "request_secret" && args.oneTimeCode === undefined
       ? 0
       : nextMutatingEffectOccurrence(
           ctx,
@@ -486,15 +483,15 @@ export async function gateToolCall(
 
   // Refuse a repeat of a tool the user denied earlier in this run. Refusals carry a result,
   // so only real denies match. A stored row is checked only while it still waits for an
-  // answer. web_fetch and secret_request target one site per call; request_secret and
-  // connect_app name their own target.
+  // answer. web_fetch and secret_request target one site per call; request_secret
+  // names its own target.
   // Browsing goes on after a denied purchase: a purchase is checked against earlier denied purchases
   // on the same site, and other page work against earlier denied page work that bought nothing.
   const pageAction = PURCHASE_CHECKED_TOOLS.has(name);
   const repeatChecked =
     applied &&
     (!applied.duplicate || applied.effect.status === "intended") &&
-    !["web_fetch", "secret_request", "request_secret", "connect_app"].includes(name);
+    !["web_fetch", "secret_request", "request_secret"].includes(name);
   const deniedEarlier = repeatChecked
     ? (
         await deps.prisma.externalEffect.findMany({

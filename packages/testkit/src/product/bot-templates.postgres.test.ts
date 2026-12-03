@@ -1,7 +1,6 @@
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { ComposioConnector, FakeComposioClient } from "@stewie/adapters";
 import type { Bot, BotTemplateListing, MessageBlock } from "@stewie/contracts";
 import { BOT_TEMPLATE_CHANGED } from "@stewie/contracts";
 import { buildSkillMd, findBotTemplate } from "@stewie/core";
@@ -24,7 +23,6 @@ describeIntegration("bot templates", () => {
   let app: App;
   let db: PrismaClient;
   let stop: () => Promise<void>;
-  const composio = new ComposioConnector({ client: new FakeComposioClient() });
   const stamp = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
   const dataDir = mkdtempSync(path.join(tmpdir(), "stewie-bot-templates-"));
 
@@ -36,7 +34,6 @@ describeIntegration("bot templates", () => {
       sandboxProvider: "fake",
       agentRuntime: "scripted",
       wakeupDriver: "memory",
-      composio,
     });
     app = handles.app;
     db = asSystem(handles.prisma);
@@ -48,19 +45,9 @@ describeIntegration("bot templates", () => {
     rmSync(dataDir, { recursive: true, force: true });
   });
 
-  it("creates the bot, its skill and a paused routine, and asks only for missing apps", async () => {
+  it("creates the bot, its skill and a paused routine", async () => {
     const cookie = await signup(app, `template-${stamp}@stewie.test`);
     const owner = await ownerOf(cookie);
-    // Gmail is already connected, so only the calendar is asked for.
-    await composio.begin(
-      { provider: "gmail", redirectUrl: "http://127.0.0.1.invalid/callback" },
-      {
-        operationId: "template-test",
-        traceId: "template-test",
-        ...owner,
-        signal: new AbortController().signal,
-      },
-    );
 
     const before = await rpc<BotTemplateListing[]>(app, cookie, "bots/templates");
     expect(before.find((item) => item.id === briefing.id)).toEqual({ ...briefing, botId: null });
@@ -93,9 +80,8 @@ describeIntegration("bot templates", () => {
       orderBy: { createdAt: "asc" },
     });
     const blocks = messages.flatMap((message) => message.blocks as MessageBlock[]);
-    expect(blocks.map((block) => block.kind)).toEqual(["app_connect", "import_setup"]);
-    expect(blocks[0]).toMatchObject({ kind: "app_connect", name: "Google Calendar" });
-    expect(blocks[1]).toEqual({
+    expect(blocks.map((block) => block.kind)).toEqual(["import_setup"]);
+    expect(blocks[0]).toEqual({
       kind: "import_setup",
       items: [{ kind: "routine", routineId: routines[0]!.id, name: "Morning briefing" }],
     });

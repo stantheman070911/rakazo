@@ -1,7 +1,7 @@
 import type { SecretMigrationRepository, SecretMigrationRow } from "@stewie/adapters";
 import type { PrismaClient } from "@stewie/db";
 
-const tables = ["secret", "botSecret", "vaultCredential", "integrationProviderConfig"] as const;
+const tables = ["secret", "botSecret", "vaultCredential"] as const;
 
 export function createSecretMigrationRepository(prisma: PrismaClient): SecretMigrationRepository {
   return {
@@ -26,8 +26,7 @@ export function createSecretMigrationRepository(prisma: PrismaClient): SecretMig
               id: row.id,
               label,
               ref: row.ciphertext,
-              recordId:
-                label === "integrationProviderConfig" ? `integration-provider:${row.id}` : row.id,
+              recordId: row.id,
               ...(label === "vaultCredential" && row.updatedAt ? { updatedAt: row.updatedAt } : {}),
             };
           }

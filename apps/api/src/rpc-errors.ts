@@ -1,6 +1,5 @@
 import { ORPCError, ValidationError } from "@orpc/server";
 import {
-  ConnectorAuthUnavailableError,
   SandboxAllowanceUsedError,
   SandboxDamagedError,
   SandboxDiskTooLargeError,
@@ -92,9 +91,6 @@ export function handleRpcError(
   // What the person entered for a connection, or how their server answered its check.
   if (error instanceof ConnectionSetupError) {
     throw new ORPCError("BAD_REQUEST", { message: error.message, cause: error });
-  }
-  if (error instanceof ConnectorAuthUnavailableError) {
-    throw new ORPCError(error.code, { status: 400, message: error.message, cause: error });
   }
   // The user's own voice account refused the request: theirs to fix.
   if (error instanceof VoiceAccountError) {

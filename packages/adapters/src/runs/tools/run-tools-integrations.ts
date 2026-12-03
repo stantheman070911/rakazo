@@ -2,7 +2,6 @@ import type { ConnectorApp } from "@stewie/adapter-kit";
 import { isBackgroundRunTrigger, redactSecrets } from "@stewie/core";
 import { normalizedHttpUrl } from "@stewie/core/egress";
 import { getLogger } from "@stewie/logging";
-import { connectApp } from "../../integrations/connect-app.js";
 import {
   redactConnectorPayload,
   sanitizeConnectorError,
@@ -10,17 +9,10 @@ import {
 import { mcpAppViewArguments, mcpAppViewResult } from "../../mcp/mcp-app.js";
 import { addMcpServerFromTool, removeMcpServerFromTool } from "../../mcp/mcp-server-tool.js";
 import { serviceCallFromTool, serviceSearchFromTool } from "../../payments/paid-service-tools.js";
-import { collectLogIds } from "../../providers/integration/composio/composio-connector.js";
 import { storeMcpAppHtml } from "../../storage/thread-artifacts.js";
 import { webFetchFromTool, webSearchFromTool } from "../../web/web-tools.js";
 import type { RunContext } from "../assembly/run-context.js";
 import { publishMessage } from "../assembly/run-messages.js";
-import { runScopedToolExecutionId } from "../lifecycle/run-effects.js";
-import {
-  flushProgress,
-  publishMidTurnNarration,
-  showNarrationStatus,
-} from "../lifecycle/run-progress.js";
 import { modelCreditBillingEnabled } from "../turn/run-model.js";
 import type { ToolCall, ToolHandlers } from "./run-tool-gate.js";
 import { toolAskFor } from "./run-tool-questions.js";
@@ -42,17 +34,6 @@ export async function connectorTool(ctx: RunContext, call: ToolCall) {
       }
       if (event.type === "result") {
         result = event.data;
-        const logIds = collectLogIds(event.data);
-        for (const logId of logIds) {
-          await deps.events.append({
-            spaceId: run.spaceId,
-            threadId: thread.id,
-            botId: bot.id,
-            runId: run.id,
-            type: "effect.recorded",
-            payload: { tool: name, logId },
-          });
-        }
       }
       if (event.type === "error") {
         result = { error: event.message };
@@ -186,21 +167,5 @@ export const integrationTools: ToolHandlers = {
   },
   async remove_mcp_server(ctx, call) {
     return call.finish(await removeMcpServerFromTool(ctx.deps, ctx.run, call.args));
-  },
-  async connect_app(ctx, call) {
-    const { deps, run, runId, context } = ctx;
-    const { args, executionId, applied } = call;
-    await flushProgress(ctx);
-    await showNarrationStatus(ctx, await publishMidTurnNarration(ctx, true));
-    return call.finish(
-      await connectApp(
-        deps,
-        deps.connectors?.managedProviders?.() ?? [],
-        context,
-        run,
-        args.app,
-        applied?.effect.id ?? runScopedToolExecutionId(runId, executionId),
-      ),
-    );
   },
 };

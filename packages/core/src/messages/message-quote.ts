@@ -196,7 +196,6 @@ function replyBlockText(block: MessageBlock): string {
     case "child_bot":
     case "skill_draft":
     case "connect":
-    case "app_connect":
     case "mcp_approval":
     case "chart":
     case "routine_event":

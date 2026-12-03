@@ -34,7 +34,7 @@ if (dom) {
 
 /**
  * `pnpm test` must stay emulator-only even when a developer .env points at
- * Pi, Docker, Graphile, or live Composio. Opt-in canaries set VERIFY_PROVIDERS.
+ * Pi, Docker, or Graphile. Opt-in canaries set VERIFY_PROVIDERS.
  */
 if (!process.env.VERIFY_PROVIDERS) {
   process.env.STEWIE_LIVE_MODEL_CATALOG = "off";
@@ -45,7 +45,6 @@ if (!process.env.VERIFY_PROVIDERS) {
   process.env.PAID_SERVICES_PROVIDER = "disabled";
   delete process.env.PAID_SERVICES_API_KEY;
   process.env.WAKEUP_DRIVER = "memory";
-  delete process.env.COMPOSIO_API_KEY;
   delete process.env.INTEGRATIONS_CATALOG_URL;
   delete process.env.EMAIL_PROVIDER;
   delete process.env.EMAIL_API_KEY;

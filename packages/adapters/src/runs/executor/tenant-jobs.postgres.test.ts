@@ -62,14 +62,14 @@ describePostgres("tenant-scoped background jobs (PostgreSQL)", () => {
       await o.message.create({
         data: { threadId: t.threadId, seq: 1, role: "user", blocks: [{ text: t.name }] },
       });
-      await o.connection.create({
+      await o.routine.create({
         data: {
           spaceId: t.spaceId,
+          botId: t.botId,
           userId: t.userId,
-          connectorId: "composio",
-          provider: "test",
-          displayName: t.name,
-          status: "connected",
+          name: t.name,
+          prompt: "p",
+          crons: [],
         },
       });
       const task = await o.task.create({
@@ -109,7 +109,7 @@ describePostgres("tenant-scoped background jobs (PostgreSQL)", () => {
 
   /** A run whose tool forgets every filter: it sees only what the database lets it. */
   function careless(prisma: PrismaClient, afterHandoff?: Promise<void>, claim = false) {
-    const seen = new Map<string, { messages: string[]; connections: string[] }>();
+    const seen = new Map<string, { messages: string[]; routines: string[] }>();
     const ours = (ids: string[], key: "threadId" | "spaceId") =>
       [...new Set(ids)].filter((id) => tenants.some((t) => t[key] === id));
     const continueRun = vi.fn(
@@ -124,14 +124,14 @@ describePostgres("tenant-scoped background jobs (PostgreSQL)", () => {
         onRunStarted?.();
         await afterHandoff;
         const messages = await prisma.message.findMany({ select: { threadId: true } });
-        const connections = await prisma.connection.findMany({ select: { spaceId: true } });
+        const routines = await prisma.routine.findMany({ select: { spaceId: true } });
         seen.set(runId, {
           messages: ours(
             messages.map((row) => row.threadId),
             "threadId",
           ),
-          connections: ours(
-            connections.flatMap((row) => (row.spaceId ? [row.spaceId] : [])),
+          routines: ours(
+            routines.map((row) => row.spaceId),
             "spaceId",
           ),
         });
@@ -156,8 +156,8 @@ describePostgres("tenant-scoped background jobs (PostgreSQL)", () => {
     const { handlers, seen } = careless(app.prisma);
     await handlers["run.continue"]({ runId: a.runId });
     await handlers["run.continue"]({ runId: b.runId });
-    expect(seen.get(a.runId)).toEqual({ messages: [a.threadId], connections: [a.spaceId] });
-    expect(seen.get(b.runId)).toEqual({ messages: [b.threadId], connections: [b.spaceId] });
+    expect(seen.get(a.runId)).toEqual({ messages: [a.threadId], routines: [a.spaceId] });
+    expect(seen.get(b.runId)).toEqual({ messages: [b.threadId], routines: [b.spaceId] });
   });
 
   it("preserves tenant scope after direct wakeup handoff without a queue job", async () => {
@@ -195,8 +195,8 @@ describePostgres("tenant-scoped background jobs (PostgreSQL)", () => {
       expect(seen.size).toBe(0);
       pending.resolve();
       await vi.waitFor(() => expect(seen.size).toBe(2));
-      expect(seen.get(a.runId)).toEqual({ messages: [a.threadId], connections: [a.spaceId] });
-      expect(seen.get(b.runId)).toEqual({ messages: [b.threadId], connections: [b.spaceId] });
+      expect(seen.get(a.runId)).toEqual({ messages: [a.threadId], routines: [a.spaceId] });
+      expect(seen.get(b.runId)).toEqual({ messages: [b.threadId], routines: [b.spaceId] });
     } finally {
       pending.resolve();
       await host.stop();
@@ -244,8 +244,8 @@ describePostgres("tenant-scoped background jobs (PostgreSQL)", () => {
       expect(seen.size).toBe(0);
       afterHandoff.resolve();
       await vi.waitFor(() => expect(seen.size).toBe(2), { timeout: 10_000, interval: 25 });
-      expect(seen.get(a.runId)).toEqual({ messages: [a.threadId], connections: [a.spaceId] });
-      expect(seen.get(b.runId)).toEqual({ messages: [b.threadId], connections: [b.spaceId] });
+      expect(seen.get(a.runId)).toEqual({ messages: [a.threadId], routines: [a.spaceId] });
+      expect(seen.get(b.runId)).toEqual({ messages: [b.threadId], routines: [b.spaceId] });
       expect(continueRun).toHaveBeenCalledTimes(2);
     } finally {
       afterHandoff.resolve();

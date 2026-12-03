@@ -2,7 +2,6 @@ import { randomUUID } from "node:crypto";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { ComposioConnector, FakeComposioClient } from "@stewie/adapters";
 import type { PrismaClient } from "@stewie/db";
 import { describe, expect, it, vi } from "vitest";
 import { discardBotIntroRun } from "../discard-bot-intro.js";
@@ -17,7 +16,7 @@ const origin = "http://127.0.0.1:5173";
 describe.skipIf(!enabled)("history retrieval through executor", () => {
   it("preserves saved constraints, redacts history and pages group outcomes", async () => {
     let historyDb: PrismaClient;
-    const fakeSecrets = ['synthetic"quoted-secret', "synthetic\nnewline-secret", "987654321"];
+    const fakeSecrets = ['synthetic"quoted-secret\nnewline-secret', "987654321"];
     const proposalCallId = "constraint-proposal";
     const messageId = `synthetic-history-${randomUUID()}`;
     const seenArtifacts = new Set<string>();
@@ -38,7 +37,7 @@ describe.skipIf(!enabled)("history retrieval through executor", () => {
         (message: { messageId: string }) => message.messageId === messageId,
       )?.text;
       expect(excerpt).toContain("history redaction canary");
-      expect(excerpt.match(/\[redacted\]/g)).toHaveLength(3);
+      expect(excerpt.match(/\[redacted\]/g)).toHaveLength(fakeSecrets.length);
       for (const secret of fakeSecrets) expect(excerpt).not.toContain(secret);
     };
     const model = await startModelEmulator({
@@ -184,7 +183,7 @@ describe.skipIf(!enabled)("history retrieval through executor", () => {
                   .size,
               ).toBe("[redacted]");
             for (const artifact of artifacts) seenArtifacts.add(artifact.id);
-            expect(JSON.stringify(decoded)).not.toContain(fakeSecrets[2]);
+            expect(JSON.stringify(decoded)).not.toContain(fakeSecrets[1]);
           },
           response: (request: ModelEmulatorRequest) => {
             const result = request.messages.findLast((message) => message.role === "tool");
@@ -210,7 +209,7 @@ describe.skipIf(!enabled)("history retrieval through executor", () => {
     let stop: (() => Promise<void>) | undefined;
     try {
       // Read from the environment, as a deployment sets it; the run registers it as a secret.
-      vi.stubEnv("STEWIE_LOCAL_MODELS_API_KEY", fakeSecrets[2]);
+      vi.stubEnv("STEWIE_LOCAL_MODELS_API_KEY", fakeSecrets[1]);
       const { createApp } = await import("@stewie/api/app");
       const handles = await createApp({
         databaseUrl: process.env.DATABASE_URL!,
@@ -222,10 +221,8 @@ describe.skipIf(!enabled)("history retrieval through executor", () => {
         agentRuntime: "pi",
         wakeupDriver: "memory",
         signupsEnabled: "true",
-        composio: new ComposioConnector({ client: new FakeComposioClient() }),
         encryptionKey: "history-fixture-encryption-key",
         deploymentModelKey: fakeSecrets[0],
-        composioApiKey: fakeSecrets[1],
       });
       stop = handles.stop;
       const db = asSystem(handles.prisma);
@@ -411,7 +408,7 @@ describe.skipIf(!enabled)("history retrieval through executor", () => {
           runId: historicalRun.id,
           name: "group-report.txt",
           mimeType: "text/plain",
-          size: Number(fakeSecrets[2]),
+          size: Number(fakeSecrets[1]),
           hash: "synthetic-hash",
           storageKey: "synthetic-storage",
         },

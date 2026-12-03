@@ -1,9 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useLinkPrompt } from "@stewie/chat-ui/web";
 import type { MessageBlock } from "@stewie/contracts";
-import { appConnectedInput, appConnectRequest, appConnectState, waitForSignIn } from "@stewie/core";
 import { Button, Dialog, DialogClose, DialogContent, DialogTitle } from "@stewie/ui-web";
-import { useQuery } from "@tanstack/react-query";
 import { X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { BuiCard, SuccessPop } from "../../../components/ai/primitives";
@@ -14,8 +12,7 @@ import type { ArtifactTarget } from "../../../lib/pages/artifact-open";
 import { chartViewport } from "../../../lib/pages/chart-viewport";
 import { useArtifactImage } from "../../../lib/pages/use-artifact-image";
 import { importChunk } from "../../../lib/platform/preload-recovery";
-import { queryClient, useSave, useSpaceQueries } from "../../../lib/query/query";
-import { rpc } from "../../../lib/query/rpc";
+import { useSave } from "../../../lib/query/query";
 import { useBoundSpaceId, useSpaceRpc } from "../../../lib/query/space-rpc";
 import type { ErrorDetails } from "../../../lib/query/user-error";
 import { errorDetails, errorText } from "../../../lib/query/user-error";
@@ -136,120 +133,6 @@ function OnboardingFocusOptionLabel({
     default:
       return label;
   }
-}
-
-export function AppConnectCard({
-  botId,
-  threadId,
-  messageId,
-  block,
-}: {
-  botId: string;
-  threadId: string;
-  messageId?: string;
-  block: Extract<MessageBlock, { kind: "app_connect" }>;
-}) {
-  const { t } = useLingui();
-  const [busy, setBusy] = useState(false);
-  const [localStatus, setLocalStatus] = useState<"pending" | "connected">(block.status);
-  const [error, setError] = useState<string | null>(null);
-  const connectionAttempt = useRef<AbortController | null>(null);
-  const readOnReturn = useRef<(() => void) | null>(null);
-  const queries = useSpaceQueries();
-  const connections = useQuery(
-    queries.connections.list.queryOptions({ enabled: Boolean(block.organizationConnectionId) }),
-    queryClient,
-  ).data;
-  const { canAuthorize, status } = appConnectState(block, connections, localStatus);
-  useEffect(() => () => connectionAttempt.current?.abort(), []);
-  useEventListener(window, "focus", () => readOnReturn.current?.());
-
-  async function authorize() {
-    if (!canAuthorize) return;
-    connectionAttempt.current?.abort();
-    const controller = new AbortController();
-    connectionAttempt.current = controller;
-    setBusy(true);
-    setError(null);
-    try {
-      const request = appConnectRequest(block);
-      const started =
-        request.procedure === "connections/reconnectOrganization"
-          ? await rpc.connections.reconnectOrganization(request.input)
-          : await rpc.connections.begin(request.input);
-      if (started.authorizationUrl) {
-        window.open(started.authorizationUrl, "stewie-app-connect", "popup,width=560,height=720");
-      }
-      const result = await waitForSignIn(
-        started.connectionId,
-        (input) => rpc.connections.complete(input, { signal: controller.signal }),
-        {
-          signal: controller.signal,
-          onSlow: () => setBusy(false),
-          whenBack: (read) => {
-            readOnReturn.current = read;
-            return () => {
-              if (readOnReturn.current === read) readOnReturn.current = null;
-            };
-          },
-        },
-      );
-      if (result.status === "connected") {
-        setLocalStatus("connected");
-        await rpc.onboarding
-          .appConnected(appConnectedInput(botId, threadId, block, messageId))
-          .catch(() => undefined);
-      }
-    } catch (error) {
-      if (!controller.signal.aborted) {
-        setError(errorText(error, t`Could not authorize this app`));
-      }
-    } finally {
-      if (connectionAttempt.current === controller) {
-        connectionAttempt.current = null;
-        setBusy(false);
-      }
-    }
-  }
-  return (
-    <BuiCard
-      role="group"
-      aria-label={t`${block.name} connection`}
-      className="w-full max-w-[440px] px-4 py-3.5"
-    >
-      <div className="flex items-center gap-3.5">
-        {block.logo ? (
-          <img
-            src={block.logo}
-            alt=""
-            className="h-10 w-10 rounded-md bg-favicon-plate object-contain p-1"
-          />
-        ) : (
-          <span className="grid h-10 w-10 place-items-center rounded-md bg-muted text-body-lg text-foreground">
-            {Array.from(block.name)[0]?.toUpperCase()}
-          </span>
-        )}
-        <span className="min-w-0 flex-1">
-          <span className="block text-body-lg font-medium text-foreground">{block.name}</span>
-          <span className="block truncate text-body-sm text-muted-foreground">
-            {block.organizationConnectionId ? <Trans>Organization</Trans> : block.description}
-          </span>
-        </span>
-        {status === "connected" ? (
-          <SuccessPop label={t`Connected`} />
-        ) : canAuthorize ? (
-          <Button disabled={busy} onClick={() => void authorize()}>
-            {busy ? t`Waiting…` : block.organizationConnectionId ? t`Reconnect` : t`Connect`}
-          </Button>
-        ) : (
-          <span className="text-body-sm text-muted-foreground">
-            <Trans>Needs sign-in</Trans>
-          </span>
-        )}
-      </div>
-      {error ? <p className="mt-2 text-label text-destructive">{error}</p> : null}
-    </BuiCard>
-  );
 }
 
 function ChartCanvas({

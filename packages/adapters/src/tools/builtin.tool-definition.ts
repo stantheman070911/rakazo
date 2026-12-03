@@ -1,7 +1,6 @@
 import type { ConnectorTool } from "@stewie/adapter-kit";
 import { FLEET_TOOL_NAMES } from "@stewie/contracts";
 import { meetingTranscriptTool } from "../meetings/meeting-chat.tool-definition.js";
-import { personalCalendarTools } from "../personal-calendar/personal-calendar.tool-definition.js";
 import { computerTools } from "./builtin-computer.tool-definition.js";
 import { conversationTools } from "./builtin-conversation.tool-definition.js";
 import { fleetTools } from "./builtin-fleet.tool-definition.js";
@@ -25,7 +24,6 @@ export const builtinAgentTools: ConnectorTool[] = [
   ...serviceTools,
   ...memoryTools,
   ...workTools,
-  ...personalCalendarTools,
   ...fleetTools,
 ];
 
@@ -37,7 +35,7 @@ export function bridgeToolDefinitions(nameIndex: string): ConnectorTool[] {
   return [
     {
       name: FIND_TOOL,
-      description: `Find tools, apps and paid services by name or query. Each result's next is the tool to call.\n${nameIndex}`,
+      description: `Find tools and paid services by name or query. Each result's next is the tool to call.\n${nameIndex}`,
       inputSchema: {
         type: "object",
         properties: {

@@ -59,16 +59,10 @@ export * from "./email/email-provider.js";
 export * from "./email/inbound-email.js";
 export * from "./email/lifecycle-email.js";
 export * from "./ingress/ingress-factory.js";
-export * from "./integrations/connection-cleanup.js";
-export {
-  connectedContext,
-  loadOrganizationReconnectCheck,
-} from "./integrations/connection-context.js";
-export * from "./integrations/connector-catalog.js";
 export * from "./integrations/connector-registry.js";
+export { sanitizeIntegrationError } from "./integrations/connector-safety.js";
 export * from "./integrations/graphql-connectors.js";
 export * from "./integrations/installed-connectors.js";
-export * from "./integrations/integration-provider-settings.js";
 export * from "./integrations/plugin-connectors.js";
 export * from "./integrations/plugin-marketplace.js";
 export * from "./integrations/third-party-connector-emulator.js";
@@ -147,10 +141,6 @@ export * from "./providers/computer/fake/fake-sandbox.js";
 export * from "./providers/computer/none/none-sandbox.js";
 export * from "./providers/email/resend/resend-email.js";
 export * from "./providers/email/smtp/smtp-email.js";
-export * from "./providers/integration/composio/composio-catalog-cache.js";
-export * from "./providers/integration/composio/composio-connector.js";
-export * from "./providers/integration/composio/composio-fake.js";
-export * from "./providers/integration/pipedream/pipedream-connector.js";
 export * from "./providers/messaging/sendblue/sendblue-emulator.js";
 export * from "./providers/messaging/slack/slack-install-provider.js";
 export * from "./providers/partner-program/dub/dub-partner-program.js";

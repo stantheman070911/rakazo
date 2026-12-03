@@ -13,11 +13,9 @@ import type {
 } from "@stewie/adapter-kit";
 import type {
   CodexLiveCatalog,
-  ConnectorRegistry,
   createPageRevisions,
   EncryptedSecretStore,
   FaviconResolver,
-  IntegrationProviderSettings,
   McpConnector,
   McpEventClient,
   McpOAuthBroker,
@@ -52,7 +50,6 @@ import { boardsRoutes } from "./routes/boards.js";
 import { botsRoutes } from "./routes/bots.js";
 import { capabilitiesRoutes } from "./routes/capabilities.js";
 import { computerRoutes } from "./routes/computer.js";
-import { connectionsRoutes } from "./routes/connections.js";
 import { contentRoutes } from "./routes/content.js";
 import { createRouterContext } from "./routes/context.js";
 import { mcpRoutes } from "./routes/mcp.js";
@@ -116,12 +113,10 @@ export interface RouterDeps {
     secretId: string,
     provider: string,
   ) => void;
-  integrationSettings?: IntegrationProviderSettings;
   mcpOAuth?: McpOAuthBroker;
   /** Probes MCP server health; without it servers are never probed from here. */
   mcp?: Pick<McpConnector, "probe">;
   mcpEvents?: Pick<McpEventClient, "servers" | "types" | "validate">;
-  connectors: ConnectorRegistry;
   remoteConnectors?: RemoteConnectorDependencies;
   pluginRepoFetcher?: PluginRepoFetcher;
   pluginMarketplaceRead?: PluginTextReader;
@@ -200,7 +195,6 @@ export function createRouter(deps: RouterDeps) {
     ...mcpRoutes(ctx),
     ...onboardingRoutes(ctx),
     ...availabilityRoutes(ctx),
-    ...connectionsRoutes(ctx),
     ...messagingRoutes(ctx),
     ...contentRoutes(ctx),
     ...pagesRoutes(ctx),

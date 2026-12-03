@@ -392,15 +392,13 @@ function SpaceShell({ sidebarScrollRef }: { sidebarScrollRef: Ref<HTMLDivElement
     meId: userId,
   });
   const { activeSnapshot, transcript, composerRunning } = view;
-  const { composerMentionTargets, footerLogos, setFooterLogos } = useComposerMentions({
+  const { composerMentionTargets } = useComposerMentions({
     rpc,
     queries,
     bots,
     groups,
     inGroup,
     groupId,
-    integrationsOpen: overlay?.kind === "integrations",
-    initialBotsLoaded,
   });
   // Not while the shell is leaving: a roster with nothing anywhere is on its way to onboarding,
   // and a reopened group chat is on its way to that group.
@@ -701,7 +699,6 @@ function SpaceShell({ sidebarScrollRef }: { sidebarScrollRef: Ref<HTMLDivElement
             />
           </>
         }
-        footerLogos={footerLogos}
         user={session.data?.user}
         boardEnabled={hasLab(bootstrapMe?.labs, "board")}
         navLinks={bootstrapMe?.navLinks ?? []}
@@ -881,8 +878,6 @@ function SpaceShell({ sidebarScrollRef }: { sidebarScrollRef: Ref<HTMLDivElement
           setOverlay={setOverlay}
           activeBotId={activeBotId.current}
           stdioEnabled={bootstrapMe?.mcpStdioEnabled === true}
-          messagingEnabled={messagingSurfaceEnabled}
-          onConnectedAppsChange={setFooterLogos}
           onOpenBot={(bot) => {
             openCreatedBot(bot);
             void bestEffort("refresh bots after opening one", refreshBots());

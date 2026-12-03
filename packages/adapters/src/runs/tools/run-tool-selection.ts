@@ -37,8 +37,6 @@ export const READ_ONLY_AGENT_TOOLS = new Set([
   "read_history",
   READ_MEETING_TRANSCRIPT,
   "read_email",
-  "list_calendars",
-  "list_calendar_events",
   "search_history",
   "request_takeover",
   "run_subagent",

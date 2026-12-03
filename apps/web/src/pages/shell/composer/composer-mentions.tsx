@@ -2,7 +2,7 @@ import { t } from "@lingui/core/macro";
 import type { ComposerMention, ComposerMentionBinding, SlashActionId } from "@stewie/core";
 import { composerMentionSegments, mentionChipKey } from "@stewie/core";
 import { BotAvatar, resolvePersonaColorDef } from "@stewie/ui-web";
-import { Clock, Puzzle, X } from "lucide-react";
+import { Clock, X } from "lucide-react";
 import type { ComponentProps, ReactNode, Ref } from "react";
 import { Fragment } from "react";
 import { FALLBACK_BOT_COLOR } from "../chat/chat-shared";
@@ -21,9 +21,6 @@ export function slashActionLabel(id: SlashActionId) {
 export function MentionOptionIcon({ mention }: { mention: ComposerMention }) {
   if (mention.kind === "routine") {
     return <Clock size={16} strokeWidth={1.7} className="shrink-0 text-muted-foreground" />;
-  }
-  if (mention.kind === "connector") {
-    return <Puzzle size={16} strokeWidth={1.7} className="shrink-0 text-muted-foreground" />;
   }
   if (mention.kind === "group") {
     return (
@@ -58,9 +55,6 @@ export function MentionOptionIcon({ mention }: { mention: ComposerMention }) {
 function MentionCardIcon({ mention }: { mention: ComposerMention }) {
   if (mention.kind === "routine") {
     return <Clock size={12} strokeWidth={1.7} className="text-muted-foreground/70" />;
-  }
-  if (mention.kind === "connector") {
-    return <Puzzle size={12} strokeWidth={1.7} className="text-muted-foreground/70" />;
   }
   if (mention.kind === "group" || mention.kind === "everyone") {
     return (

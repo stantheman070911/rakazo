@@ -1,14 +1,7 @@
-import { ORPCError } from "@orpc/server";
 import type { Actor, Bot } from "@stewie/contracts";
 import { signupSurveyAsksTeamSize } from "@stewie/contracts";
 import { ensureFirstBot } from "../account/first-bot.js";
-import {
-  chooseFocus,
-  dismissFocus,
-  markAppConnected,
-  promptFocus,
-  startOnboarding,
-} from "../account/onboarding.js";
+import { chooseFocus, dismissFocus, promptFocus, startOnboarding } from "../account/onboarding.js";
 import { enqueueBotIntroRun } from "./bots.js";
 import type { RouterContext } from "./context.js";
 
@@ -65,30 +58,6 @@ export function onboardingRoutes(ctx: RouterContext) {
       dismissFocus: authed.onboarding.dismissFocus.handler(async ({ context, input }) => {
         await dismissFocus(onboardingDeps, context.actor, input.botId);
         return { ok: true as const };
-      }),
-      appConnected: authed.onboarding.appConnected.handler(async ({ context, input }) => {
-        await markAppConnected(
-          onboardingDeps,
-          context.actor,
-          input.botId,
-          input.provider,
-          input.connectorId,
-          input.threadId,
-          input.messageId,
-          input.organizationConnectionId,
-        );
-        return { ok: true as const };
-      }),
-    },
-    integrationSetup: {
-      get: authed.integrationSetup.get.handler(() => ({
-        canConfigure: false,
-        needsSetup: false,
-        webUrl: new URL("/integrations/setup", deps.env.webOrigin).toString(),
-        providers: [],
-      })),
-      save: authed.integrationSetup.save.handler(() => {
-        throw new ORPCError("FORBIDDEN");
       }),
     },
   };

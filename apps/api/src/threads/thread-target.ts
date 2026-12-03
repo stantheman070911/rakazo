@@ -32,7 +32,6 @@ import {
   answerWaitingRunWithTextInTransaction,
   appendEventInTransaction,
   clearEndedRunState,
-  connectionIn,
   createGroupRepos,
   createRepos,
   createThreadMessageInTransaction,
@@ -108,13 +107,12 @@ function steersMessageFrom(
   return steersUserMessage(run) && run.userId === actor.userId;
 }
 
-type MentionTargetInput = string | { kind: "bot" | "group" | "routine" | "connector"; id: string };
+type MentionTargetInput = string | { kind: "bot" | "group" | "routine"; id: string };
 
 function splitMentionTargets(mentions: MentionTargetInput[] | undefined) {
   const botMentionIds = new Set<string>();
   const groupMentionIds = new Set<string>();
   const routineMentionIds = new Set<string>();
-  const connectorMentionIds = new Set<string>();
   for (const mention of mentions ?? []) {
     if (typeof mention === "string") {
       botMentionIds.add(mention);
@@ -123,33 +121,12 @@ function splitMentionTargets(mentions: MentionTargetInput[] | undefined) {
     if (mention.kind === "bot") botMentionIds.add(mention.id);
     if (mention.kind === "group") groupMentionIds.add(mention.id);
     if (mention.kind === "routine") routineMentionIds.add(mention.id);
-    if (mention.kind === "connector") connectorMentionIds.add(mention.id);
   }
   return {
     botMentionIds: [...botMentionIds],
     groupMentionIds: [...groupMentionIds],
     routineMentionIds: [...routineMentionIds],
-    connectorMentionIds: [...connectorMentionIds],
   };
-}
-
-async function resolveOwnedConnectorDisplayNames(
-  tx: Prisma.TransactionClient,
-  actor: Actor,
-  connectionIds: string[],
-) {
-  if (!connectionIds.length) return [];
-  const rows = await tx.connection.findMany({
-    where: {
-      id: { in: connectionIds },
-      ...connectionIn(actor),
-      status: "connected",
-    },
-    select: { id: true, displayName: true },
-  });
-  if (rows.length !== connectionIds.length) throw new IsolationError();
-  const byId = new Map(rows.map((row) => [row.id, row.displayName]));
-  return connectionIds.map((id) => byId.get(id) ?? "connector");
 }
 
 export function sendRunClientNonce(
@@ -653,11 +630,6 @@ export async function sendThreadMessage(
           target.botId,
           input.artifactIds,
         );
-        const connectorNames = await resolveOwnedConnectorDisplayNames(
-          tx,
-          actor,
-          mentionTargets.connectorMentionIds,
-        );
         // Match message counter locking before inspecting runs, without changing counters on rejection.
         await tx.$queryRaw`SELECT id FROM threads WHERE id = ${target.threadId} FOR UPDATE`;
         routineRuns = (await startRoutines?.(tx)) ?? [];
@@ -822,7 +794,7 @@ export async function sendThreadMessage(
             botId: target.botId,
             threadId: target.threadId,
             userId: actor.userId,
-            prompt: buildSendPrompt(input.text, artifacts, connectorNames),
+            prompt: buildSendPrompt(input.text, artifacts),
             status: "queued",
           },
         });
@@ -877,11 +849,6 @@ export async function sendThreadMessage(
         target.groupId,
         memberBotIds,
         input.artifactIds,
-      );
-      const connectorNames = await resolveOwnedConnectorDisplayNames(
-        tx,
-        actor,
-        mentionTargets.connectorMentionIds,
       );
       // Group ownership is locked first, then the thread, as in the normal write path.
       await tx.$queryRaw`SELECT id FROM threads WHERE id = ${target.threadId} FOR UPDATE`;
@@ -1082,7 +1049,7 @@ export async function sendThreadMessage(
             botId,
             threadId: target.threadId,
             userId: actor.userId,
-            prompt: buildSendPrompt(input.text, artifacts, connectorNames),
+            prompt: buildSendPrompt(input.text, artifacts),
             status: "queued",
           },
         });

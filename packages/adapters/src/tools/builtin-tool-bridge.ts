@@ -43,7 +43,6 @@ export const CORE_BUILTIN_TOOL_NAMES: ReadonlySet<string> = new Set([
   "message_user",
   "request_takeover",
   "request_secret",
-  "connect_app",
   "run_subagent",
   "message_bot",
   "skill_read",
@@ -71,7 +70,6 @@ const AREAS: Array<[area: string, matches: (name: string) => boolean]> = [
       /^(scratchpad_|ticket_)/.test(name) || ["board_tickets", "task_catalog"].includes(name),
   ],
   ["skills", (name) => name.startsWith("skill_")],
-  ["calendar", (name) => /calendar|reminder/.test(name)],
   ["schedules", (name) => name.startsWith("schedule_")],
   ["memory", (name) => name.includes("memory")],
   [

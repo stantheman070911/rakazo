@@ -66,13 +66,6 @@ describe("request_secret parameters", () => {
     expect(origin?.description).toBeTruthy();
   });
 
-  it("exposes connectionId on the mutually exclusive alternative branch", () => {
-    const connectionBranch = oneOfBranches(requestSecretSchema()).find((branch) =>
-      (branch.required ?? []).includes("connectionId"),
-    );
-    expect(connectionBranch?.properties).toHaveProperty("connectionId");
-  });
-
   it("rejects both destinations and neither, matching the executor", () => {
     const schema = requestSecretSchema();
     expect(() =>
@@ -80,7 +73,7 @@ describe("request_secret parameters", () => {
         label: "GitHub PAT",
         purpose: "api_key",
         credential: sampleCredential,
-        connectionId: "conn_1",
+        oneTimeCode: { origin: "https://login.example.test" },
       }),
     ).toThrow();
     expect(() =>
@@ -95,11 +88,11 @@ describe("request_secret parameters", () => {
     ).toMatchObject({ credential: sampleCredential });
     expect(
       parseConnectorToolArgs(schema, {
-        label: "c",
+        label: "Code",
         purpose: "otp",
-        connectionId: "abc",
+        oneTimeCode: { origin: "https://login.example.test" },
       }),
-    ).toMatchObject({ connectionId: "abc" });
+    ).toMatchObject({ oneTimeCode: { origin: "https://login.example.test" } });
   });
 
   it("offers a code request by oneTimeCode alone, and rejects it beside a credential", () => {
@@ -111,27 +104,25 @@ describe("request_secret parameters", () => {
         oneTimeCode: { origin: "https://login.example.test" },
       }),
     ).toMatchObject({ oneTimeCode: { origin: "https://login.example.test" } });
-    for (const extra of [{ credential: sampleCredential }, { connectionId: "conn_1" }]) {
-      expect(() =>
-        parseConnectorToolArgs(schema, {
-          label: "Code",
-          purpose: "otp",
-          oneTimeCode: { origin: "https://login.example.test" },
-          ...extra,
-        }),
-      ).toThrow();
-    }
+    expect(() =>
+      parseConnectorToolArgs(schema, {
+        label: "Code",
+        purpose: "otp",
+        oneTimeCode: { origin: "https://login.example.test" },
+        credential: sampleCredential,
+      }),
+    ).toThrow();
     expect(() =>
       parseConnectorToolArgs(schema, { label: "Code", purpose: "otp", oneTimeCode: {} }),
     ).toThrow();
   });
 
-  it("rejects connectionId with replace, which belongs only on the credential branch", () => {
+  it("rejects oneTimeCode with replace, which belongs only on the credential branch", () => {
     expect(() =>
       parseConnectorToolArgs(requestSecretSchema(), {
-        label: "c",
+        label: "Code",
         purpose: "otp",
-        connectionId: "abc",
+        oneTimeCode: { origin: "https://login.example.test" },
         replace: true,
       }),
     ).toThrow();
@@ -142,9 +133,9 @@ describe("request_secret parameters", () => {
       anyOf?: unknown[];
       oneOf?: unknown[];
     };
-    // Type.Union serializes as anyOf; the model must still see three exclusive shapes.
+    // Type.Union serializes as anyOf; the model must still see two exclusive shapes.
     const variants = converted.anyOf ?? converted.oneOf ?? [];
-    expect(variants.length).toBe(3);
+    expect(variants.length).toBe(2);
   });
 
   it("keeps converted destination variants closed so both destinations cannot match", () => {
@@ -153,7 +144,7 @@ describe("request_secret parameters", () => {
       oneOf?: Array<{ additionalProperties?: unknown }>;
     };
     const variants = converted.anyOf ?? converted.oneOf ?? [];
-    expect(variants).toHaveLength(3);
+    expect(variants).toHaveLength(2);
     for (const variant of variants) {
       expect(variant.additionalProperties).toBe(false);
     }
@@ -162,7 +153,7 @@ describe("request_secret parameters", () => {
   it("exposes OpenAI-compatible parameters.type object for local servers", () => {
     // LM Studio and similar validators reject parameters without type === "object",
     // and Anthropic rejects a root union, so the wire shape is one object with both
-    // destinations; the executor still enforces credential XOR connectionId.
+    // destinations; the executor still enforces credential XOR oneTimeCode.
     const wire = JSON.parse(JSON.stringify(parametersFor(toolNamed("request_secret")))) as {
       type?: unknown;
       properties?: Record<string, unknown>;
@@ -171,7 +162,7 @@ describe("request_secret parameters", () => {
     };
     expect(wire.type).toBe("object");
     expect(wire.properties).toHaveProperty("credential");
-    expect(wire.properties).toHaveProperty("connectionId");
+    expect(wire.properties).toHaveProperty("oneTimeCode");
     expect(wire.anyOf ?? wire.oneOf).toBeUndefined();
   });
 });
@@ -254,11 +245,6 @@ describe("prepareRequestSecretArguments", () => {
     });
   });
 
-  it("still passes connectionId for the connector-code path", () => {
-    const out = prepareRequestSecretArguments({ label: "c", purpose: "otp", connectionId: "abc" });
-    expect(out).toEqual({ label: "c", purpose: "otp", connectionId: "abc" });
-  });
-
   it("folds a top-level credential object and a JSON string into credential", () => {
     expect(
       prepareRequestSecretArguments({
@@ -274,7 +260,6 @@ describe("prepareRequestSecretArguments", () => {
         label: "API key",
         purpose: "api_key",
         credential: JSON.stringify(sampleCredential),
-        connectionId: "  ",
       }),
     ).toEqual({ label: "API key", purpose: "api_key", credential: sampleCredential });
   });
@@ -353,7 +338,7 @@ describe("prepareRequestSecretArguments", () => {
     expect(JSON.stringify(fromString)).not.toContain(planted);
   });
 
-  it("omits credential and connectionId when absent rather than sending empties", () => {
+  it("omits credential and oneTimeCode when absent rather than sending empties", () => {
     // The executor rejects a call that carries both, so neither may be faked in.
     expect(prepareRequestSecretArguments({ label: "c", purpose: "otp" })).toEqual({
       label: "c",

@@ -105,7 +105,6 @@ export function promptVersionParts() {
           workspaceInstruction: "",
           agentEnvironmentInstruction: undefined,
           botDirectory: undefined,
-          pluginLine: undefined,
           agentSkillsLine: "Skills.",
           taughtSkillsLine: undefined,
           replyGuidance: runReplyGuidance("user"),

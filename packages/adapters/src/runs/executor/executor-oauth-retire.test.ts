@@ -164,7 +164,6 @@ function oauthPrisma() {
     },
     botSecret: { count: vi.fn(async () => 0) },
     vaultCredential: { count: vi.fn(async () => 0) },
-    integrationProviderConfig: { count: vi.fn(async () => 0) },
     // Routes each model call through the extension, as Prisma does, inside transactions too.
     $extends: (extension: { query: { $allModels: { $allOperations: Hook } } }) =>
       extend(prisma, extension.query.$allModels.$allOperations),

@@ -14,7 +14,6 @@ function previousWorkerValues(source: NodeJS.ProcessEnv) {
   return {
     dataDir: source.DATA_DIR ?? "./data",
     encryptionKey: resolveEncryptionKey(source),
-    composioApiKey: source.COMPOSIO_API_KEY,
     deploymentModelKey: key,
     deploymentModelConfigured: configured,
     // The API's ambient team-chat judge settings, which the worker's jobs now use too.
@@ -29,10 +28,6 @@ function previousWorkerValues(source: NodeJS.ProcessEnv) {
       .filter(Boolean),
     mcpStdio: mcpStdioOptionsFromEnv(source),
     mcpAllowPrivateEndpoint: source.MCP_ALLOW_PRIVATE_ENDPOINT === "true",
-    pipedreamClientId: source.PIPEDREAM_CLIENT_ID,
-    pipedreamClientSecret: source.PIPEDREAM_CLIENT_SECRET,
-    pipedreamProjectId: source.PIPEDREAM_PROJECT_ID,
-    pipedreamEnvironment: source.PIPEDREAM_ENVIRONMENT,
     deploymentLabs: deploymentLabsFromEnv(source),
     ...phoneCallSettings(source),
     maxUploadSizeBytes: uploadSizeFromEnv(source),
@@ -49,17 +44,12 @@ describe("runRuntimeEnvFromProcess", () => {
       NODE_ENV: "test",
       DATA_DIR: "/var/stewie",
       ENCRYPTION_KEY: "offline-encryption-key-at-least-32-chars",
-      COMPOSIO_API_KEY: " composio-key ",
       PI_DEFAULT_PROVIDER: "openrouter",
       OPENROUTER_API_KEY: "openrouter-key",
       MCP_STDIO_ENABLED: "true",
       MCP_STDIO_ALLOWED_COMMANDS: " npx, uvx ,,",
       MCP_STDIO_IDLE_MS: "1000",
       MCP_ALLOW_PRIVATE_ENDPOINT: "true",
-      PIPEDREAM_CLIENT_ID: " client ",
-      PIPEDREAM_CLIENT_SECRET: "secret",
-      PIPEDREAM_PROJECT_ID: "project",
-      PIPEDREAM_ENVIRONMENT: "production",
       TICKET_BOARD_ENABLED: "true",
       PHONE_CALLS_ENABLED: "true",
       PHONE_CALL_RING_SECONDS: "30",
@@ -69,7 +59,7 @@ describe("runRuntimeEnvFromProcess", () => {
       TEAM_CHAT_JUDGE_PROVIDER: " openrouter ",
       TEAM_CHAT_JUDGE_MODEL: "small-model",
     },
-    { NODE_ENV: "test", INBOUND_EMAIL_DOMAIN: "  ", PIPEDREAM_ENVIRONMENT: "staging" },
+    { NODE_ENV: "test", INBOUND_EMAIL_DOMAIN: "  " },
   ])("reads the values the worker read before (%#)", (source) => {
     const { maxAttachmentsPerMessage: _, ...env } = runRuntimeEnvFromProcess(source);
     expect(env).toEqual(previousWorkerValues(source));

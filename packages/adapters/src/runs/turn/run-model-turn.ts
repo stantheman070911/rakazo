@@ -1,6 +1,6 @@
 import type { AgentRunRequest } from "@stewie/adapter-kit";
 import { modelRoleConnectionId } from "@stewie/contracts";
-import { BACKGROUND_HELPER_TRIGGER, isAppConnectionFollowUp, redactSecrets } from "@stewie/core";
+import { BACKGROUND_HELPER_TRIGGER, redactSecrets } from "@stewie/core";
 import { isDatabaseUnavailable, recordUsage } from "@stewie/db";
 import { getLogger } from "@stewie/logging";
 import { isStrategicInitiativeRun } from "../../routines/strategic-initiative.js";
@@ -138,7 +138,6 @@ function modelTurnRequest(
     agentSkillsLine,
     botDirectory,
     hasHistoricalContext,
-    pluginLine,
     prompt,
     runtimeHistory,
     resumeHistoryMessageIds,
@@ -178,8 +177,7 @@ function modelTurnRequest(
     runId,
     usageOperationKind: run.trigger === BACKGROUND_HELPER_TRIGGER ? "subagent" : "answer",
     routineId: run.routineId,
-    // Runtimes replay the original request because the new prompt only announces the connection.
-    sourceMessageId: isAppConnectionFollowUp(run) ? null : run.sourceMessageId,
+    sourceMessageId: run.sourceMessageId,
     onUsage: async (event) => {
       await recordUsage(deps.prisma, event, {
         spaceId: run.spaceId,
@@ -231,7 +229,6 @@ function modelTurnRequest(
       workspaceInstruction,
       agentEnvironmentInstruction,
       botDirectory,
-      pluginLine,
       agentSkillsLine,
       taughtSkillsLine,
       replyGuidance: runReplyGuidance(run.trigger, replyMode),

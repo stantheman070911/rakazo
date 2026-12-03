@@ -1,8 +1,4 @@
-import {
-  APP_CONNECTION_FOLLOW_UP_NONCE_PREFIX,
-  isAppConnectionFollowUp,
-  QUEUE_HOLDING_RUN_STATUSES,
-} from "@stewie/core";
+import { QUEUE_HOLDING_RUN_STATUSES } from "@stewie/core";
 import type { Prisma } from "@stewie/db";
 import { HOLDS_CHAT, handQueuedRunToWorkingRun } from "@stewie/db";
 import { bestEffort, getLogger } from "@stewie/logging";
@@ -30,8 +26,8 @@ interface ChatWaitingRun {
   routine: { name: string; inChat: boolean } | null;
 }
 
-function waitsForChat(run: Pick<ChatWaitingRun, "trigger" | "clientNonce">) {
-  return CHAT_WAITING_TRIGGERS.includes(run.trigger) || isAppConnectionFollowUp(run);
+function waitsForChat(run: Pick<ChatWaitingRun, "trigger">) {
+  return CHAT_WAITING_TRIGGERS.includes(run.trigger);
 }
 
 /**
@@ -148,18 +144,9 @@ export async function startRunsWaitingOnChat(
       botId: run.botId,
       status: "queued",
       startedAt: null,
-      OR: [
-        {
-          trigger: { in: [...CHAT_WAITING_TRIGGERS] },
-          OR: [{ routineId: null }, { routine: { is: { inChat: true } } }],
-          wakeAt: { gt: new Date() },
-        },
-        {
-          // The active turn can finish before the follow-up has recorded its wait.
-          trigger: "follow_up",
-          clientNonce: { startsWith: APP_CONNECTION_FOLLOW_UP_NONCE_PREFIX },
-        },
-      ],
+      trigger: { in: [...CHAT_WAITING_TRIGGERS] },
+      OR: [{ routineId: null }, { routine: { is: { inChat: true } } }],
+      wakeAt: { gt: new Date() },
       // A retry, or a run backing off after a failed attempt, keeps its own delay.
       retryOfRunId: null,
       attempts: { none: {} },

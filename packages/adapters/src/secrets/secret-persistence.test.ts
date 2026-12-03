@@ -121,7 +121,6 @@ function database() {
     ["secret", []],
     ["botSecret", []],
     ["vaultCredential", []],
-    ["integrationProviderConfig", []],
     ["user", [{ id: "user" }]],
     ["space", [{ id: "space", organizationId: "organization" }]],
     ["organization", [{ id: "organization" }]],
@@ -233,7 +232,6 @@ function database() {
       secrets: "secret",
       bot_secrets: "botSecret",
       vault_credentials: "vaultCredential",
-      integration_provider_configs: "integrationProviderConfig",
       user: "user",
       spaces: "space",
       bots: "bot",
@@ -380,25 +378,15 @@ describe("secret persistence cleanup", () => {
       await store.close();
     }
   });
-  it("cleans cascade deletions and uses the integration configuration AAD", async () => {
+  it("cleans cascade deletions", async () => {
     const { fake, store } = remoteSecretStub();
     await store.start();
     const db = database();
     const prisma = withSecretPersistence(db.prisma, store);
     const bot = await store.put("bot", context, { recordId: "bot-row" });
-    const config = await store.put("config", context, {
-      recordId: "integration-provider:composio",
-    });
     db.tables.get("botSecret")!.push({ id: "bot-row", ciphertext: bot.ref, userId: "user" });
     try {
       await prisma.user.deleteMany({ where: { id: "user" } });
-      expect(fake.values.size).toBe(1);
-      await prisma.integrationProviderConfig.upsert({
-        where: { id: "composio" },
-        create: { id: "composio", ciphertext: config.ref },
-        update: { ciphertext: config.ref },
-      });
-      await prisma.integrationProviderConfig.deleteMany({ where: { id: "composio" } });
       expect(fake.values.size).toBe(0);
     } finally {
       await store.close();

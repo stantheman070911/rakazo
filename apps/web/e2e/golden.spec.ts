@@ -1,7 +1,5 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
-import { CONNECTION_LABEL_MAX_LENGTH } from "@stewie/contracts";
-import { deferred } from "@stewie/core/test-async";
 import {
   activeBotId,
   captureScreenshot,
@@ -118,162 +116,12 @@ test("takeover, routine, plugins, and export are reachable", async ({ page }, te
   await expect(page.getByText("Monday briefing", { exact: true })).toBeVisible();
   await captureScreenshot(page, testInfo, "10-routine-created");
 
-  let releaseCatalog!: () => void;
-  const catalogGate = new Promise<void>((resolve) => {
-    releaseCatalog = resolve;
-  });
-  await page.route("**/rpc/connections/catalog", async (route) => {
-    await catalogGate;
-    await route.continue();
-  });
   await page.getByRole("button", { name: "Connect apps", exact: true }).click();
-  const catalogSpinner = page.getByRole("status", { name: "Loading integrations…" });
-  const featured = page.getByTestId("featured-connectors");
-  try {
-    await expect(catalogSpinner).toBeVisible();
-    await expect(featured).toBeHidden();
-    await expect(page.getByPlaceholder("Search apps")).toBeDisabled();
-    await expect(page.getByText("Not in the plugin catalog", { exact: true })).toBeHidden();
-    await captureScreenshot(page, testInfo, "11-plugins-loading");
-  } finally {
-    releaseCatalog();
-  }
-  await expect(catalogSpinner).toBeHidden();
   await expect(page.getByPlaceholder("Search apps")).toBeEnabled();
-  await expect(featured).toContainText(
-    /Gmail[\s\S]*Google Calendar[\s\S]*Google Drive[\s\S]*Slack[\s\S]*Notion/,
-  );
-  await expect(page.getByText("GitHub", { exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Add custom", exact: true })).toBeVisible();
   await expect(page.getByRole("menuitem")).toHaveCount(0);
   await expect(page.getByText("Tool sources", { exact: true })).toBeHidden();
   await captureScreenshot(page, testInfo, "11-plugins-catalog");
-
-  // Nearest ancestor with an Add/Added control (featured tile or catalog row).
-  const gmailRow = featured
-    .getByText("Gmail", { exact: true })
-    .locator("xpath=ancestor::*[.//button][1]");
-  await gmailRow.getByRole("button", { name: "Add Gmail", exact: true }).click();
-  await expect(gmailRow.getByRole("button", { name: "Added", exact: true })).toBeVisible();
-  await expect(page.getByTestId("connection-tile-gmail")).toBeVisible();
-  await captureScreenshot(page, testInfo, "11a-connected-plugins");
-
-  await gmailRow.getByRole("button", { name: "Added", exact: true }).click();
-  const detail = page.getByTestId("connection-detail");
-  await expect(detail).toBeVisible();
-  await expect(page.getByTestId("connection-accounts")).toBeVisible();
-  await expect(page.getByTestId("connection-tools")).toBeVisible();
-
-  await detail.getByRole("button", { name: "Add another", exact: true }).click();
-  await expect(detail.getByLabel("Account label")).toHaveCount(2);
-  const accountName = "Work account ".padEnd(CONNECTION_LABEL_MAX_LENGTH, "x");
-  const accountLabel = detail.getByLabel("Account label").nth(1);
-  await accountLabel.clear();
-  await accountLabel.pressSequentially(`${accountName}overflow`);
-  await expect(accountLabel).toHaveValue(accountName);
-  const windowKeys = await page.evaluateHandle(() => {
-    const keys: string[] = [];
-    window.addEventListener("keydown", (event) => keys.push(event.key));
-    return keys;
-  });
-  // These synthetic keyboard events exercise the browser event flags; they do not start an OS IME.
-  for (const composition of [{ isComposing: true }, { keyCode: 229 }]) {
-    await accountLabel.dispatchEvent("keydown", { key: "Enter", ...composition });
-    await accountLabel.dispatchEvent("keydown", { key: "Escape", ...composition });
-    expect(await windowKeys.evaluate((keys) => keys.includes("Escape"))).toBe(false);
-    await expect(accountLabel).toBeFocused();
-  }
-  const renamed = page.waitForResponse(
-    (response) => response.url().includes("connections/rename") && response.ok(),
-  );
-  await accountLabel.press("Enter");
-  await renamed;
-  await expect(detail.getByLabel("Account label").nth(1)).toHaveValue(accountName);
-  await captureScreenshot(page, testInfo, "11a2-multi-account-plugins");
-
-  await expect(detail.getByText("Send email", { exact: true })).toBeHidden();
-  await detail.getByRole("button", { name: "Other actions", exact: true }).click();
-  const permission = detail.getByRole("combobox", { name: "Send email", exact: true });
-  await expect(permission).toHaveText("Default");
-  await permission.click();
-  await page.getByRole("option", { name: "Block", exact: true }).click();
-  await expect(permission).toHaveText("Block");
-  await captureScreenshot(page, testInfo, "11a3-plugin-tools");
-
-  await page.getByRole("button", { name: "Close integrations" }).click();
-  await page.getByRole("button", { name: "Connect apps", exact: true }).click();
-  await expect(page.getByPlaceholder("Search apps")).toBeVisible();
-  const gmailTileAgain = page.getByTestId("connection-tile-gmail");
-  await expect(gmailTileAgain.getByRole("button", { name: "Added", exact: true })).toBeVisible();
-  await gmailTileAgain.click();
-  const detailAgain = page.getByTestId("connection-detail");
-  await expect(detailAgain.getByLabel("Account label")).toHaveCount(2);
-  await expect(detailAgain.getByLabel("Account label").nth(1)).toHaveValue(accountName);
-
-  await detailAgain.getByRole("button", { name: "Remove", exact: true }).last().click();
-  await expect(detailAgain.getByLabel("Account label")).toHaveCount(1);
-  await detailAgain.getByRole("button", { name: "Other actions", exact: true }).click();
-  const reopenedPermission = detailAgain.getByRole("combobox", { name: "Send email", exact: true });
-  await expect(reopenedPermission).toHaveText("Block");
-  await reopenedPermission.click();
-  await page.getByRole("option", { name: "Default", exact: true }).click();
-  await expect(reopenedPermission).toHaveText("Default");
-
-  await detailAgain.getByRole("button", { name: "Uninstall", exact: true }).click();
-  await expect(page.getByTestId("connection-detail")).toHaveCount(0);
-  const gmailRowEmpty = page
-    .getByTestId("featured-connectors")
-    .getByText("Gmail", { exact: true })
-    .locator("xpath=ancestor::*[.//button][1]");
-  await expect(gmailRowEmpty.getByRole("button", { name: "Add Gmail", exact: true })).toBeVisible();
-  await captureScreenshot(page, testInfo, "11b-connected-plugins-empty");
-
-  const linearRow = page
-    .getByText("Linear", { exact: true })
-    .locator("xpath=ancestor::*[.//button][1]");
-  const connectPopup = page.waitForEvent("popup");
-  await linearRow.getByRole("button", { name: "Add Linear", exact: true }).click();
-  const popup = await connectPopup;
-  await popup.close();
-  await expect(linearRow.getByRole("button", { name: "Added", exact: true })).toBeVisible();
-  // This is Linear's first detail open, so a cached successful read cannot bypass the mock.
-  const toolsRoute = "**/rpc/connections/tools";
-  const toolsResponse = deferred<void>();
-  await page.route(toolsRoute, async (route) => {
-    if (route.request().postDataJSON()?.json?.provider !== "linear") {
-      await route.fallback();
-      return;
-    }
-    await toolsResponse.promise;
-    await route.fulfill({
-      status: 500,
-      json: {
-        json: {
-          defined: false,
-          code: "INTERNAL_SERVER_ERROR",
-          status: 500,
-          message: "Internal server error",
-        },
-      },
-    });
-  });
-  const linearDetail = page.getByTestId("connection-detail");
-  try {
-    await linearRow.getByRole("button", { name: "Added", exact: true }).click();
-    await expect(
-      linearDetail.getByRole("status", { name: "Loading tool permissions…" }),
-    ).toBeVisible();
-    await captureScreenshot(page, testInfo, "11b2-plugin-tools-loading");
-  } finally {
-    toolsResponse.resolve();
-  }
-  await expect(linearDetail.getByRole("alert")).toHaveText("Could not load permissions");
-  await expect(linearDetail.getByTestId("connection-tools")).toBeHidden();
-  await captureScreenshot(page, testInfo, "11b3-plugin-tools-unavailable");
-  await page.unroute(toolsRoute);
-  await linearDetail.getByRole("button", { name: "Uninstall", exact: true }).click();
-  await expect(page.getByTestId("connection-detail")).toHaveCount(0);
-  await expect(linearRow.getByRole("button", { name: "Add Linear", exact: true })).toBeVisible();
 
   // The Add menu lists custom source kinds before the direct MCP presets.
   await page.getByRole("button", { name: "Add custom", exact: true }).click();

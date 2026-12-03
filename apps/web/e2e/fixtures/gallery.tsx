@@ -653,26 +653,6 @@ const rich: Scenario = {
     ]),
     bot([
       {
-        kind: "app_connect",
-        provider: "notion",
-        name: "Notion",
-        description: "Read and update your pages",
-        logo: null,
-        status: "pending",
-      },
-    ]),
-    bot([
-      {
-        kind: "app_connect",
-        provider: "linear",
-        name: "Linear",
-        description: "Track issues",
-        logo: null,
-        status: "connected",
-      },
-    ]),
-    bot([
-      {
         kind: "mcp_approval",
         name: "Weather",
         serverId: "server-1",

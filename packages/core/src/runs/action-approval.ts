@@ -70,7 +70,6 @@ const OUTSIDE_RUN_SAFE_BUILTIN_TOOLS = new Set([
 ]);
 
 const APPROVAL_REQUIRED_BUILTIN_TOOLS = new Set([
-  "create_calendar_event",
   "generate_image",
   "generate_video",
   "service_call",
@@ -191,28 +190,14 @@ export function outsideRunToolRequiresApproval(trigger: string, toolName: string
 
 /**
  * Whether this call repeats one of `denied`, the requests a person denied for this tool earlier in
- * the run. A Composio multi-execute repeats only when it shares an inner tool slug. Telling the
- * model not to retry did not stop it.
+ * the run. Telling the model not to retry did not stop it.
  */
 export function repeatsDeniedAction(input: {
   toolName: string;
   args: unknown;
   denied: unknown[];
 }): boolean {
-  return input.denied.some((request) => {
-    if (input.toolName !== "COMPOSIO_MULTI_EXECUTE_TOOL") return true;
-    const before = innerToolSlugs(request);
-    return innerToolSlugs(input.args).some((slug) => before.includes(slug));
-  });
-}
-
-function innerToolSlugs(args: unknown): string[] {
-  const tools = (args as { tools?: unknown } | null)?.tools;
-  if (!Array.isArray(tools)) return [];
-  return tools.flatMap((item) => {
-    const slug = (item as { tool_slug?: unknown } | null)?.tool_slug;
-    return typeof slug === "string" && slug.trim() ? [slug.trim().toUpperCase()] : [];
-  });
+  return input.denied.length > 0;
 }
 
 /** Security-boundary changes cannot be auto-reviewed or permanently allowed. */
@@ -291,7 +276,6 @@ const OWN_STATE_RESULT_TOOLS = new Set([
   "ask_user",
   // Only confirms what the bot itself sent.
   "send_email",
-  "connect_app",
   "attach_file",
   // Only confirms the bot's own address.
   "claim_email_address",
@@ -527,12 +511,6 @@ function categoryMatches(
   return false;
 }
 
-/**
- * These run code inside Composio that can call any action, so a block scoped to one action could
- * be routed around through them. Any block that is not for a site matches them.
- */
-const COMPOSIO_CODE_TOOLS = new Set(["composio_remote_workbench", "composio_remote_bash_tool"]);
-
 function ruleMatches(
   rule: ActionApprovalRule,
   toolName: string,
@@ -540,13 +518,6 @@ function ruleMatches(
   readOnly: boolean | undefined,
   site: string | undefined,
 ): boolean {
-  if (
-    rule.effect === "deny" &&
-    rule.matchKind !== "site" &&
-    COMPOSIO_CODE_TOOLS.has(toolName.toLowerCase())
-  ) {
-    return true;
-  }
   const value = rule.matchValue.toLowerCase();
   switch (rule.matchKind) {
     case "site":
@@ -864,57 +835,6 @@ export function approvalRuleEffectChoices(
     return APPROVAL_RULE_EFFECTS.filter((effect) => effect !== "always_allow");
   }
   return APPROVAL_RULE_EFFECTS;
-}
-
-export type AppPermissionTool = RpcOutput<"connections/tools">[number];
-export type AppToolPermission = ActionApprovalRule["effect"] | "default";
-export type AppToolPermissionChange = { key: string; permission: AppToolPermission };
-
-export function appToolPermissionChoices(mode: ApprovalMode | null | undefined) {
-  return [
-    { permission: "default", disabled: false },
-    ...APPROVAL_RULE_EFFECTS.map((permission) => ({
-      permission,
-      disabled: !approvalRuleApplies(mode, permission),
-    })),
-  ] satisfies { permission: AppToolPermission; disabled: boolean }[];
-}
-
-export function groupAppPermissionTools(tools: readonly AppPermissionTool[]) {
-  const reads: AppPermissionTool[] = [];
-  const other: AppPermissionTool[] = [];
-  for (const tool of tools) {
-    const group = connectorToolRequiresApproval(tool.name, tool.readOnly) ? other : reads;
-    group.push(tool);
-  }
-  return { reads, other };
-}
-
-export function appToolRules(rules: readonly StoredActionApprovalRule[]) {
-  return new Map(
-    rules
-      .filter((rule) => rule.matchKind === "tool")
-      .map((rule) => [rule.matchValue.toLowerCase(), rule]),
-  );
-}
-
-type AppToolPermissionRequest =
-  | { kind: "set"; input: RpcInput<"approvalRules/set"> }
-  | { kind: "remove"; input: RpcInput<"approvalRules/remove"> };
-
-export function appToolPermissionRequest(
-  { key, permission }: AppToolPermissionChange,
-  rules: ReturnType<typeof appToolRules>,
-  expectedTarget: EffectiveApprovalTarget,
-): AppToolPermissionRequest | undefined {
-  if (permission === "default") {
-    const rule = rules.get(key.toLowerCase());
-    return rule ? { kind: "remove", input: { id: rule.id, expectedTarget } } : undefined;
-  }
-  return {
-    kind: "set",
-    input: { effect: permission, matchKind: "tool", matchValue: key, expectedTarget },
-  };
 }
 
 const APP_TOOL_RULE_PREFIX = "app-tool/";

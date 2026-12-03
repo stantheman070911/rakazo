@@ -416,19 +416,6 @@ describePostgres("row-level security (PostgreSQL)", () => {
           },
         }),
       );
-      keep(
-        "connection",
-        await o.connection.create({
-          data: {
-            spaceId: t.spaceId,
-            userId: t.userId,
-            connectorId: "composio",
-            provider: "p",
-            displayName: "d",
-            status: "connected",
-          },
-        }),
-      );
       const server = keep(
         "mcpServer",
         await o.mcpServer.create({

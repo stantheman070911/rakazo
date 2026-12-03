@@ -117,7 +117,6 @@ export function createRouterContext(deps: RouterDeps) {
   const onboardingDeps = {
     prisma: deps.prisma,
     events: deps.events,
-    connectors: deps.connectors,
     jobs: deps.jobs,
   };
   const mcpOAuth = deps.mcpOAuth ?? new McpOAuthBroker(deps.prisma, deps.secrets);

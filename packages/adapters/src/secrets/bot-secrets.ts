@@ -4,7 +4,6 @@ export {
   botSecretToolView,
   canonicalSecretValue,
   canReplaceLoginSite,
-  connectionIdArgument,
   credentialArgument,
   importedLoginValue,
   loginFieldLabelsArgument,

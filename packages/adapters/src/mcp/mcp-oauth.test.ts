@@ -335,7 +335,6 @@ describe("MCP OAuth", () => {
           rows.filter((row) => row.ciphertext === where.ciphertext).length,
       },
       botSecret: { count: async () => 0 },
-      integrationProviderConfig: { count: async () => 0 },
     };
     const prisma = {
       ...tables,

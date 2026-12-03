@@ -1,6 +1,5 @@
 import type { AgentRunRequest } from "@stewie/adapter-kit";
 import type { MessageBlock } from "@stewie/contracts";
-import { APP_CONNECTION_FOLLOW_UP_NONCE_PREFIX } from "@stewie/core";
 import { personalOrOrganizationItemIn } from "@stewie/db";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type * as ComputerLifecycleModule from "../../computers/computer-lifecycle.js";
@@ -275,23 +274,6 @@ describe("message authors in the prompt", () => {
       speaker: "User",
       content: "Find us a restaurant",
     });
-  });
-
-  it("replays the user's request when the new prompt is an app connection notice", async () => {
-    const { request } = await runInSpace("legacy", {
-      trigger: "follow_up",
-      clientNonce: `${APP_CONNECTION_FOLLOW_UP_NONCE_PREFIX}app-card`,
-      sourceMessageId: "current",
-      taskPrompt: "The requested app is connected.",
-    });
-
-    expect(toHistory(request.history, request.prompt, request.sourceMessageId)).toContainEqual(
-      expect.objectContaining({
-        role: "user",
-        stewieMessageId: "current",
-        content: "Book the table",
-      }),
-    );
   });
 });
 

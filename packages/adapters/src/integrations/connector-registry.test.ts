@@ -6,7 +6,7 @@ import type {
   ConnectorTool,
 } from "@stewie/adapter-kit";
 import { describe, expect, it } from "vitest";
-import { ConnectorRegistry, createConnectorStack } from "./connector-registry.js";
+import { ConnectorRegistry } from "./connector-registry.js";
 
 class StubConnector implements ConnectorProvider {
   calls: ConnectorCall[] = [];
@@ -46,54 +46,6 @@ const context: AdapterContext = {
 };
 
 describe("ConnectorRegistry", () => {
-  it("scopes any provider to the connection selected by its tool route", async () => {
-    const provider = new StubConnector("example", [tool("read")]);
-    const registry = new ConnectorRegistry([provider]);
-    const connections = ["first", "second"].map((id) => ({
-      id,
-      connectorId: "example",
-      externalId: "mail",
-      displayName: id,
-    }));
-    for await (const _event of registry.execute(
-      {
-        tool: "read",
-        args: {},
-        executionId: "test",
-        route: { connectorId: "example", toolName: "read", connectionId: "second" },
-      },
-      { ...context, connectedConnections: connections },
-    )) {
-      /* drain */
-    }
-    expect(provider.calls[0]?.connectionId).toBe("second");
-    expect(provider.contexts[0]?.connectedConnections).toEqual([connections[1]]);
-    expect(connections).toHaveLength(2);
-  });
-
-  it("rejects account routes outside the run or owned by a different connector", async () => {
-    const provider = new StubConnector("example", [tool("read")]);
-    const registry = new ConnectorRegistry([provider]);
-    for (const connections of [
-      [],
-      [{ id: "account", connectorId: "other", externalId: "mail", displayName: "Other" }],
-    ]) {
-      const events = [];
-      for await (const event of registry.execute(
-        {
-          tool: "read",
-          args: {},
-          executionId: "test",
-          route: { connectorId: "example", toolName: "read", connectionId: "account" },
-        },
-        { ...context, connectedConnections: connections },
-      ))
-        events.push(event);
-      expect(events).toEqual([expect.objectContaining({ type: "error" })]);
-    }
-    expect(provider.calls).toEqual([]);
-  });
-
   it("preserves every colliding tool and routes through hidden source metadata", async () => {
     const first = new StubConnector("first", [tool("shared.tool")]);
     const second = new StubConnector("second", [tool("shared.tool")]);
@@ -121,19 +73,19 @@ describe("ConnectorRegistry", () => {
   });
 
   it("registers only the providers it is given", async () => {
-    const stack = createConnectorStack(undefined, [new StubConnector("first", [tool("a")])]);
+    const registry = new ConnectorRegistry([new StubConnector("first", [tool("a")])]);
 
-    await expect(stack.connector.discoverTools(context)).resolves.toEqual([
+    await expect(registry.discoverTools(context)).resolves.toEqual([
       expect.objectContaining({ name: "a", route: { connectorId: "first", toolName: "a" } }),
     ]);
     const events: ConnectorEvent[] = [];
-    for await (const event of stack.connector.execute(
+    for await (const event of registry.execute(
       { tool: "destination.write", args: {}, executionId: "execution" },
       context,
     )) {
       events.push(event);
     }
-    expect(events).toEqual([{ type: "error", message: "unknown connector composio" }]);
+    expect(events).toEqual([{ type: "error", message: "unknown tool destination.write" }]);
   });
 });
 

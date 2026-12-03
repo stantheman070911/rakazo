@@ -812,15 +812,12 @@ describe("resolveRequestSecretDestination", () => {
     expect(resolveRequestSecretDestination(documented)).toEqual({ destination });
   });
 
-  it("accepts a valid credential object supplied beside connectionId", () => {
-    // The flattened tool schema allows both fields.
+  it("accepts a valid credential object and ignores extra fields", () => {
     const resolved = resolveRequestSecretDestination({
       ...documented,
-      connectionId: "conn_1",
       credential: { ...destination, value: plantedSecret },
     });
     expect(resolved).toEqual({ destination });
-    expect(resolved.connectionId).toBeUndefined();
     expect(JSON.stringify(resolved)).not.toContain(plantedSecret);
     expect(resolved.error).toBeUndefined();
   });
@@ -863,25 +860,10 @@ describe("resolveRequestSecretDestination", () => {
     ).toEqual({ destination: login });
   });
 
-  it("keeps the connector path when only connectionId is supplied", () => {
-    expect(
-      resolveRequestSecretDestination({
-        label: "Code",
-        purpose: "otp",
-        connectionId: " conn_1 ",
-      }),
-    ).toEqual({ connectionId: "conn_1" });
-  });
-
-  it("does not treat a blank connectionId as a second destination", () => {
-    expect(resolveRequestSecretDestination({ ...documented, connectionId: "  " })).toEqual({
-      destination,
-    });
-    expect(
-      resolveRequestSecretDestination({ label: "Code", purpose: "otp", connectionId: "null" }),
-    ).toEqual({
+  it("rejects calls with neither a credential destination nor oneTimeCode", () => {
+    expect(resolveRequestSecretDestination({ label: "Code", purpose: "otp" })).toEqual({
       error:
-        "Provide either a reusable credential destination, a connectionId, or oneTimeCode for a code the page asked for.",
+        "Provide either a reusable credential destination or oneTimeCode for a code the page asked for.",
     });
   });
 
@@ -890,45 +872,22 @@ describe("resolveRequestSecretDestination", () => {
       label: "API key",
       purpose: "api_key",
       credential: { ...destination, name: "Bad Name" },
-      connectionId: "conn_1",
     });
     expect(resolved.destination).toBeUndefined();
-    expect(resolved.connectionId).toBeUndefined();
     expect(resolved.error).toMatch(/Invalid credential destination — name:/);
     expect(resolved.error).not.toMatch(/reusable credential destination/);
     expect(resolved.error).not.toBe("Specify a credential name, HTTPS origin, and auth method.");
   });
 
-  it("rejects a partial top-level credential instead of using connectionId", () => {
-    const withConnection = resolveRequestSecretDestination({
-      label: "API key",
-      purpose: "api_key",
-      name: destination.name,
-      origin: destination.origin,
-      connectionId: "conn_1",
-    });
-    const withoutConnection = resolveRequestSecretDestination({
+  it("rejects a partial top-level credential", () => {
+    const partial = resolveRequestSecretDestination({
       label: "API key",
       purpose: "api_key",
       name: destination.name,
       origin: destination.origin,
     });
-    expect(withConnection.connectionId).toBeUndefined();
-    expect(withConnection.destination).toBeUndefined();
-    expect(withConnection.error).toMatch(/Invalid credential destination — auth:/);
-    expect(withoutConnection).toEqual({ error: withConnection.error });
-  });
-
-  it("keeps a complete top-level credential ahead of connectionId", () => {
-    expect(
-      resolveRequestSecretDestination({
-        name: destination.name,
-        origin: destination.origin,
-        auth: destination.auth,
-        connectionId: "conn_1",
-        secret: plantedSecret,
-      }),
-    ).toEqual({ destination });
+    expect(partial.destination).toBeUndefined();
+    expect(partial.error).toMatch(/Invalid credential destination — auth:/);
   });
 
   it("prefers a nested credential over connectionId and a partial top-level destination", () => {

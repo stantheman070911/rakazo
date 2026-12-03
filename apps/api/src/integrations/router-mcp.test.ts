@@ -121,7 +121,6 @@ describe("MCP prepared credential updates", () => {
       },
       botSecret: { count: async () => 0 },
       vaultCredential: { count: async () => 0 },
-      integrationProviderConfig: { count: async () => 0 },
       $executeRaw: async () => 1,
       $queryRaw: async () => [],
       async $transaction(callback: (tx: unknown) => Promise<unknown>) {

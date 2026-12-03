@@ -89,7 +89,6 @@ export function createRunTrustLoaders(
     sourceMessage: { id: string; role: string; blocks: unknown } | null;
     /** The owner's own chat-app message that started a messaging run; absent for anyone else. */
     ownerChatMessageBlocks?: MessageBlock[];
-    connectedPlugins: readonly { provider: string }[];
   },
 ) {
   const {
@@ -101,7 +100,6 @@ export function createRunTrustLoaders(
     messagingChannelRun,
     sourceMessage,
     ownerChatMessageBlocks,
-    connectedPlugins,
   } = input;
   let approvalRulesPromise: Promise<ActionApprovalRule[]> | undefined;
   const loadApprovalRules = () => {
@@ -274,7 +272,6 @@ export function createRunTrustLoaders(
   };
   let trustedConnectorsPromise: Promise<Set<string>> | undefined;
   const loadTrustedConnectors = () => {
-    const providers = connectedPlugins.map((plugin) => plugin.provider);
     trustedConnectorsPromise ??= deps.prisma.externalEffect
       .findMany({
         where: { runId, status: { in: PASSED_EFFECT_STATUSES } },
@@ -290,8 +287,8 @@ export function createRunTrustLoaders(
                   storedBatchActions(row.batchActions),
                   boundDirectApprovalDetails(row.request, CATALOG_APPROVAL_TOOL)?.route ??
                     catalogApprovalDetails(row.request, CATALOG_APPROVAL_TOOL)?.route,
-                  connectorKindFromToolName(row.kind, providers),
-                  providers,
+                  connectorKindFromToolName(row.kind, []),
+                  [],
                 ),
               ),
           ),

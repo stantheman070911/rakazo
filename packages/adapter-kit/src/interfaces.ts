@@ -1,5 +1,4 @@
 import type { ComputerSize } from "@stewie/contracts";
-import type { ConnectedCalendarProvider } from "./personal-calendar.js";
 import type {
   AdapterContext,
   AdapterDescriptor,
@@ -39,7 +38,6 @@ import type {
   ComputerRef,
   ConnectorCall,
   ConnectorCapabilities,
-  ConnectorCatalogItem,
   ConnectorEvent,
   ConnectorTool,
   ControlLeaseRef,
@@ -250,83 +248,6 @@ export interface ConnectorProvider {
   /** Release run-scoped state (open sessions) of a run that ended for good on
    * this worker. A run that ended elsewhere is bounded by the provider itself. */
   endRun?(runId: string): void;
-}
-
-export interface ConnectionAuthProvider {
-  describe(): AdapterDescriptor<{ oauth: boolean }>;
-  begin(
-    request: { provider: string; redirectUrl: string },
-    context: AdapterContext,
-  ): Promise<{
-    authorizationUrl: string | null;
-    state: string;
-    requiresCompletion?: boolean;
-    expiresAt?: string;
-  }>;
-  complete(
-    request: { state: string; code?: string },
-    context: AdapterContext,
-  ): Promise<{ connectionRef: string }>;
-  revoke(connectionRef: string, context: AdapterContext): Promise<void>;
-}
-
-/** A connector that also owns an end-user app catalog and connection lifecycle. */
-export interface ManagedConnectorProvider
-  extends ConnectorProvider,
-    Omit<ConnectionAuthProvider, "describe"> {
-  calendarProvider?: ConnectedCalendarProvider;
-  catalog(context: AdapterContext, query?: string): Promise<ConnectorCatalogItem[]>;
-  /** The actions one app offers, to show people what connecting it gives bots. */
-  listAppTools?(context: AdapterContext, externalId: string): Promise<ConnectorTool[]>;
-  listConnectedExternalIds(context: AdapterContext): Promise<string[]>;
-  /** Whether a connected app needs reconnecting because its saved connection gives this run no tools. */
-  needsReconnect?(context: AdapterContext, externalId: string): Promise<boolean>;
-  /**
-   * Connection refs the provider reports as signed in, which tell a finished sign-in from an
-   * abandoned one. Undefined when the provider cannot say.
-   */
-  listConnectedRefs?(context: AdapterContext): Promise<string[] | undefined>;
-  /** Connection refs the provider reports as dead until the user reconnects them. */
-  listReconnectRefs?(context: AdapterContext): Promise<string[]>;
-  connectionReady(context: AdapterContext, externalId: string): Promise<boolean>;
-  warmDirectory?(): Promise<void>;
-  /**
-   * Map a begin() state or stored ref to the concrete remote account id, skipping excluded ids.
-   * A connector without `cancelAuthorizationRequest` must reject here when the provider could
-   * not be asked: connection cleanup removes an authorization through this lookup then, and
-   * reads undefined as nothing left to remove.
-   */
-  resolveConnectedAccountId?(
-    userId: string,
-    slug: string,
-    currentRef: string | null | undefined,
-    excludeIds?: string[],
-    spaceId?: string,
-    organizationId?: string,
-  ): Promise<string | undefined>;
-  /** Maximum lifetime of hosted links issued before expiration was stored locally. */
-  readonly legacySignInLifetimeMs?: number;
-  /** Snapshot before giving out a sign-in link that cannot identify its own remote account. */
-  listAccountsBeforeSignIn?(slug: string, context: AdapterContext): Promise<string[]>;
-  /** Prepare one owner-scoped identity lookup for a batch of account references. */
-  prepareAccountIdentityLookup?(
-    slug: string,
-    context: AdapterContext,
-  ): Promise<(ref: string) => Promise<string | undefined>>;
-  /** An upstream account identity verified using this exact authorization, when available. */
-  connectedAccountIdentity?(
-    slug: string,
-    connectionRef: string,
-    context: AdapterContext,
-  ): Promise<string | undefined>;
-  /** Invalidate an unfinished browser authorization by its request id. */
-  cancelAuthorizationRequest?(requestId: string, context: AdapterContext): Promise<void>;
-  /** Delete remote accounts for `slug` that no local row still references. */
-  revokeUnreferencedAccounts?(
-    slug: string,
-    keepAccountIds: string[],
-    context: AdapterContext,
-  ): Promise<void>;
 }
 
 export interface MemoryStore {

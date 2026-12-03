@@ -95,12 +95,11 @@ describe("sanitizeMessagingLabel", () => {
 });
 
 describe("chatAppConnectNote", () => {
-  it("names the chat apps and keeps their setup apart from the connect card", () => {
-    const note = chatAppConnectNote(["Slack", "Telegram"], true);
+  it("names the chat apps and points people to Messaging settings", () => {
+    const note = chatAppConnectNote(["Slack", "Telegram"]);
     expect(note).toContain("Slack, Telegram");
     expect(note).toContain("Settings, under Messaging");
-    expect(note).not.toContain("connect_app");
-    expect(chatAppConnectNote(["Slack"], false)).toBe(
+    expect(chatAppConnectNote(["Slack"])).toBe(
       "People can also message you from Slack. They set that up themselves in Settings, under Messaging.",
     );
   });

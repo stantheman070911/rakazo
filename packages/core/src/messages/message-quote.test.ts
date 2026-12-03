@@ -235,17 +235,6 @@ const visibleBlocks: Array<[MessageBlock, string]> = [
   [{ kind: "choice", question: "Choose a version", options: [] }, "Choose a version"],
   [{ kind: "card", lines: [{ k: "Version", v: "One" }] }, "Version: One"],
   [{ kind: "connect", name: "Mail", initial: "M", color: "test", status: "pending" }, "Mail"],
-  [
-    {
-      kind: "app_connect",
-      name: "Mail",
-      provider: "test",
-      description: "Connect",
-      logo: null,
-      status: "pending",
-    },
-    "Mail",
-  ],
   [{ kind: "computer", state: "ready", text: "Ready" }, "Ready"],
   [{ kind: "voice_call", title: "Voice call", farewell: "Bye" }, "Voice call"],
   [{ kind: "meta", text: "Paused" }, "Paused"],

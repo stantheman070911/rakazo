@@ -115,27 +115,12 @@ export const accountRpc = {
     start: oc.input(z.object({ botId: Id })).output(z.object({ ok: z.literal(true) })),
     /** Post the focus choice card when the thread is still idle. */
     promptFocus: oc.input(z.object({ botId: Id })).output(z.object({ ok: z.literal(true) })),
-    /** Answer the focus choice; posts the app cards. Does not rename the bot. */
+    /** Answer the focus choice. Does not rename the bot. */
     choose: oc
       .input(z.object({ botId: Id, optionId: z.string() }))
       .output(z.object({ ok: z.literal(true) })),
     /** Dismiss the unanswered focus card without choosing an option. */
     dismissFocus: oc.input(z.object({ botId: Id })).output(z.object({ ok: z.literal(true) })),
-    /** Resolve an app connection card and carry on with work that was waiting for the app. */
-    appConnected: oc
-      .input(
-        z.object({
-          botId: Id,
-          threadId: Id.optional(),
-          /** The card's own message, so it is found however far back it is. */
-          messageId: Id.optional(),
-          organizationConnectionId: Id.optional(),
-          provider: z.string(),
-          /** Omitted for the server's default connector. */
-          connectorId: z.string().optional(),
-        }),
-      )
-      .output(z.object({ ok: z.literal(true) })),
   },
   export: {
     bot: oc.input(botId).output(ExportManifestSchema),

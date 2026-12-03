@@ -9,7 +9,7 @@ Each service reads its settings when it starts, so restart the services that rea
 changing it. `.env.example` (source checkout) and `.env.images.example` (published images) list the
 common ones with short notes.
 
-Do not commit `.env`. Never put `COMPOSIO_API_KEY`, OpenRouter keys, or provider tokens in git, logs, or chat.
+Do not commit `.env`. Never put OpenRouter keys or provider tokens in git, logs, or chat.
 
 ## Settings with names you choose
 

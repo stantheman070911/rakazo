@@ -741,7 +741,6 @@ describe("server operation authorization", () => {
       for (const call of [
         () => client.security.events({}),
         () => client.computer.releaseInterrupted({ id: "update-1", workersStopped: true }),
-        () => client.integrationSetup.save({ provider: "composio", apiKey: "fake-key" }),
       ])
         await expect(call()).rejects.toMatchObject({ code: "FORBIDDEN" });
       expect(prisma.deploymentSettings.update).not.toHaveBeenCalled();

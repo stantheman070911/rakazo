@@ -1,23 +1,16 @@
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import type {
   CapabilityInstall,
-  ConnectionCatalogItem,
   IntegrationCatalogResult,
   IntegrationCatalogSurface,
   McpSourcePreset,
 } from "@stewie/contracts";
 import { MCP_OAUTH_CLIENT_REQUIRED, mcpServerConnection } from "@stewie/contracts";
-import type { connectedAppMarks } from "@stewie/core";
 import {
   addedMcpEndpoints,
-  CONNECTION_CATALOG_PAGE_SIZE,
-  catalogItemKey,
-  connectionSharingOrganization,
   customMcpServerInput,
   installedPluginParts,
   installedPluginSelection,
-  managedAppFor,
-  organizationOfSpace,
 } from "@stewie/core";
 import {
   Button,
@@ -34,25 +27,18 @@ import {
   Spinner,
 } from "@stewie/ui-web";
 import { ChevronDown, ChevronRight, LayoutTemplate, X } from "lucide-react";
-import { useMemo, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { IntegrationSetup } from "../../components/integrations/IntegrationSetup";
-import type {
-  ManagedAppLink,
-  PluginSelection,
-} from "../../components/integrations/plugin-marketplace";
-import { PluginDetail, pluginSelection } from "../../components/integrations/plugin-marketplace";
+import type { PluginSelection } from "../../components/integrations/plugin-marketplace";
+import { PluginDetail } from "../../components/integrations/plugin-marketplace";
 import { reachesOtherSpaces, useOwnSpaces } from "../../components/integrations/space-availability";
 import { connectMcpOauth } from "../../lib/integrations/mcp-connect";
 import { rpc } from "../../lib/query/rpc";
-import { useBoundSpaceId } from "../../lib/query/space-rpc";
 import { errorCode, errorText } from "../../lib/query/user-error";
-import { useOrganizations } from "../../lib/spaces/organizations";
 import { AddMenu } from "./add-menu";
-import { ConnectorDetail } from "./connector-detail";
 import { DomainSearch, useDomainSearch } from "./domain-search";
 import { GithubImport } from "./github-import";
 import { ManageView } from "./manage-view";
-import type { TileContext } from "./parts";
 import { ViewTitle } from "./parts";
 import { PluginBrowse } from "./plugin-browse";
 import type { SourceKind } from "./source-form";
@@ -65,29 +51,18 @@ type OverlayView = "browse" | "manage" | "github" | "source" | "browseMcp" | "do
 const CHIP_COUNT = 6;
 
 export function PluginsOverlay({
-  onConnectedAppsChange,
   onClose,
   onOpenMcp,
   onOpenTemplates,
-  onOpenMessaging,
   activeBotId,
 }: {
-  onConnectedAppsChange?: (apps: ReturnType<typeof connectedAppMarks>) => void;
   onClose: () => void;
   onOpenMcp?: () => void;
   onOpenTemplates?: () => void;
-  onOpenMessaging?: () => void;
   activeBotId?: string;
 }) {
   const { t } = useLingui();
   const [confirmingSource, setConfirmingSource] = useState<string | null>(null);
-  const boundSpaceId = useBoundSpaceId();
-  const { organizations, activeOrganizationId } = useOrganizations();
-  const organizationName = connectionSharingOrganization(
-    boundSpaceId
-      ? organizationOfSpace(organizations, boundSpaceId)
-      : organizations.find(({ id }) => id === activeOrganizationId),
-  );
   const spaceCount = useOwnSpaces().length;
   const [sourceError, setSourceError] = useState<string | null>(null);
   const sourceAction = useRef(0);
@@ -98,23 +73,13 @@ export function PluginsOverlay({
   const [sourceBack, setSourceBack] = useState<OverlayView>("browse");
   const [plugin, setPlugin] = useState<PluginSelection | null>(null);
   const [gitSource, setGitSource] = useState("");
-  const [detailKey, setDetailKey] = useState<{
-    connectorId: string;
-    slug: string;
-  } | null>(null);
-  const state = usePluginConnections({
-    activeBotId,
-    detailKey,
-    closeDetail,
-    onConnectedAppsChange,
-  });
+  const state = usePluginConnections({ activeBotId });
   const {
     mcpServers,
     sourcePresets,
     integrations,
     catalogLoaded,
     loading,
-    catalog,
     sources,
     pluginInstalls,
     assigned,
@@ -126,11 +91,8 @@ export function PluginsOverlay({
     setPending,
     catalogError,
     setCatalogError,
-    itemConnected,
-    connect,
   } = state;
   const browse = useCatalogBrowse({
-    catalog,
     catalogLoaded,
     loadError,
     pluginCatalog: state.pluginCatalog,
@@ -138,37 +100,24 @@ export function PluginsOverlay({
   const {
     query,
     setQuery,
-    setVisibleCount,
     category,
     setCategory,
     setPluginCount,
     catalogEntries,
-    pluginForApp,
     categoryLabel,
     categories,
   } = browse;
   const sourceForm = useSourceForm();
   const domainSearch = useDomainSearch();
 
-  const detailItem = useMemo(() => {
-    if (!detailKey) return null;
-    return (
-      catalog.find(
-        (entry) => entry.connectorId === detailKey.connectorId && entry.slug === detailKey.slug,
-      ) ?? null
-    );
-  }, [catalog, detailKey]);
-
   const pluginServers = (install: CapabilityInstall | undefined) =>
     install ? mcpServers.filter((server) => server.installId === install.id) : [];
   const standaloneServers = mcpServers.filter((server) => !server.installId);
-  const connectedItems = catalog.filter((item) => itemConnected(item));
   // Skills live in their own dialog, so only installs with a connector count as apps here.
   const connectorInstalls = pluginInstalls.filter((install) =>
     installedPluginParts(install.config).includes("connector"),
   );
-  const appCount =
-    connectedItems.length + standaloneServers.length + sources.length + connectorInstalls.length;
+  const appCount = standaloneServers.length + sources.length + connectorInstalls.length;
   const readyInstalls = connectorInstalls.filter((install) => {
     const servers = pluginServers(install);
     return (
@@ -176,83 +125,26 @@ export function PluginsOverlay({
     );
   });
   const connectedCount =
-    connectedItems.length +
     standaloneServers.filter((server) => mcpServerConnection(server) === "connected").length +
     sources.length +
     readyInstalls.length;
-  const connectedMarks = [
-    ...connectedItems.map((item) => ({
-      key: catalogItemKey(item),
-      name: item.name,
-      logo: item.logo,
-    })),
-    ...readyInstalls.map((install) => {
+  const connectedMarks = readyInstalls
+    .map((install) => {
       const entry = catalogEntries.find((row) => row.installedSource === install.source);
       return { key: install.id, name: entry?.displayName ?? install.name, logo: entry?.logo };
-    }),
-  ].slice(0, 4);
+    })
+    .slice(0, 4);
 
-  const browsing = !plugin && !detailItem && view === "browse";
+  const browsing = !plugin && view === "browse";
 
   function openPlugin(selection: PluginSelection) {
     setCatalogError(null);
     setPlugin(selection);
   }
 
-  /** A managed app whose brand also has a plugin opens one page with its skills. */
-  function openApp(item: ConnectionCatalogItem) {
-    const entry = pluginForApp.get(catalogItemKey(item));
-    if (entry) openPlugin(pluginSelection(entry));
-    else openDetail(item);
-  }
-
-  const appForPlugin = (selection: PluginSelection) => {
-    const entry = catalogEntries.find((row) => row.installedSource === selection.installedSource);
-    return entry ? managedAppFor(entry, catalog) : undefined;
-  };
-
   function installedSelection(install: CapabilityInstall): PluginSelection {
     return installedPluginSelection(install, catalogEntries);
   }
-
-  function managedLink(selection: PluginSelection): ManagedAppLink | undefined {
-    const item = appForPlugin(selection);
-    if (!item) return undefined;
-    return {
-      name: item.name,
-      logo: item.logo,
-      connected: itemConnected(item),
-      connecting: pending === catalogItemKey(item),
-      onConnect: () => {
-        if (organizationName) {
-          setPlugin(null);
-          openDetail(item);
-        } else connect(item);
-      },
-      onManage: () => {
-        setPlugin(null);
-        openDetail(item);
-      },
-    };
-  }
-
-  function openDetail(item: ConnectionCatalogItem) {
-    setCatalogError(null);
-    setDetailKey({ connectorId: item.connectorId, slug: item.slug });
-  }
-
-  function closeDetail() {
-    setDetailKey(null);
-  }
-
-  const tileContext: TileContext = {
-    connections: state,
-    pluginForApp,
-    onOpenApp: openApp,
-    onOpenDetail: openDetail,
-    organizationName,
-    onOpenChatApp: onOpenMessaging,
-  };
 
   function beginSource(kind: SourceKind, preset: McpSourcePreset | null = null) {
     if (preset?.url && addedMcpEndpoints(sources, mcpServers).has(preset.url)) {
@@ -260,7 +152,6 @@ export function PluginsOverlay({
       return;
     }
     setPlugin(null);
-    setDetailKey(null);
     setSourceBack("browse");
     setView("source");
     sourceForm.start(kind, preset);
@@ -387,7 +278,6 @@ export function PluginsOverlay({
 
   function openAddView(next: OverlayView) {
     setPlugin(null);
-    setDetailKey(null);
     setSourceError(null);
     setOauthError(null);
     sourceAction.current += 1;
@@ -501,7 +391,6 @@ export function PluginsOverlay({
               value={query}
               onChange={(event) => {
                 setQuery(event.target.value);
-                setVisibleCount(CONNECTION_CATALOG_PAGE_SIZE);
               }}
               aria-label={t`Search apps`}
               placeholder={t`Search apps`}
@@ -599,24 +488,12 @@ export function PluginsOverlay({
               servers={mcpServers}
               assigned={assigned}
               activeBotId={activeBotId}
-              managed={managedLink(plugin)}
               onBack={() => setPlugin(null)}
               onChanged={refresh}
-            />
-          ) : detailItem ? (
-            <ConnectorDetail
-              key={catalogItemKey(detailItem)}
-              item={detailItem}
-              organizationName={organizationName}
-              state={state}
-              onBack={closeDetail}
-              onOpenChatApp={onOpenMessaging}
             />
           ) : view === "manage" ? (
             <ManageView
               state={state}
-              tileContext={tileContext}
-              connectedItems={connectedItems}
               connectorInstalls={connectorInstalls}
               standaloneServers={standaloneServers}
               appCount={appCount}
@@ -670,7 +547,6 @@ export function PluginsOverlay({
             <PluginBrowse
               browse={browse}
               state={state}
-              tileContext={tileContext}
               onOpenPlugin={openPlugin}
               publicTerm={publicTerm}
               onSearchPublic={setPublicTerm}

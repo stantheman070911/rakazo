@@ -3,12 +3,10 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { runJobKey } from "@stewie/adapter-kit";
 import {
-  ComposioConnector,
   createJobReconciler,
   createRunTrustLoaders,
   createScheduleFromTool,
   DestinationEmulator,
-  FakeComposioClient,
   FakeSandboxProvider,
   handoffToGroupBot,
   listPiCatalog,
@@ -156,7 +154,6 @@ describeJourneys("required product journeys", () => {
       dataDir,
       sandboxProvider: "fake",
       agentRuntime: "scripted",
-      composio: new ComposioConnector({ client: new FakeComposioClient() }),
       connectors: [connector],
     });
     app = handles.app;
@@ -2191,7 +2188,6 @@ describeJourneys("required product journeys", () => {
         ownerStartedRun: true,
         messagingChannelRun: false,
         sourceMessage: null,
-        connectedPlugins: [],
       }).loadOwnerWords();
     };
     expect(await authorizationWords(helper.id)).toBe("run a subagent to summarize the venue notes");
@@ -3056,9 +3052,8 @@ describeJourneys("required product journeys", () => {
     expect(notes(idle)).toHaveLength(2);
   });
 
-  it("16: routine test-run and plugin connect/revoke", async () => {
+  it("16: routine test-run", async () => {
     const ada = await signup(app, `plug-j-${stamp}@stewie.test`, "Plug Ada");
-    const bob = await signup(app, `plug-bob-j-${stamp}@stewie.test`, "Plug Bob");
     const bot = await rpc<Bot>(app, ada, "bots/create", {
       name: "Chief",
       title: "",
@@ -3090,30 +3085,6 @@ describeJourneys("required product journeys", () => {
       path: "notes/result.txt",
     });
     expect(file.content).toContain("testrun-ok");
-
-    const started = await rpc<{ connectionId: string; authorizationUrl: string | null }>(
-      app,
-      ada,
-      "connections/begin",
-      { provider: "gmail", displayName: "Gmail" },
-    );
-    expect(started.authorizationUrl).toBeNull();
-    const connected = await rpc<{ status: string }>(app, ada, "connections/complete", {
-      connectionId: started.connectionId,
-    });
-    expect(connected.status).toBe("connected");
-    await rpc(app, bob, "connections/revoke", { connectionId: started.connectionId });
-    expect(
-      (await rpc<Array<{ id: string; status: string }>>(app, ada, "connections/list")).find(
-        (row) => row.id === started.connectionId,
-      )?.status,
-    ).toBe("connected");
-    await rpc(app, ada, "connections/revoke", { connectionId: started.connectionId });
-    expect(
-      (await rpc<Array<{ id: string; status: string }>>(app, ada, "connections/list")).find(
-        (row) => row.id === started.connectionId,
-      )?.status,
-    ).toBe("revoked");
   });
 
   it("54: group chats share one transcript with mentions and handoffs", async () => {

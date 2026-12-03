@@ -14,11 +14,7 @@ type Procedure = {
 const READS: Record<ReadChangeKind, readonly Procedure[]> = {
   deploymentModel: [],
   capabilities: [],
-  integrations: [
-    ["connections", "catalog"],
-    ["connections", "list"],
-    ["connections", "tools"],
-  ],
+  integrations: [],
   preferences: [
     ["mcpClients", "list"],
     ["approvalRules", "list"],

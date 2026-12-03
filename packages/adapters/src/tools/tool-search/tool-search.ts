@@ -75,7 +75,7 @@ function hitScore(hit: ToolSearchHit, query: string) {
 export function shownToolSearchHit(
   hit: ToolSearchHit,
 ): { next: ToolSearchHit["next"] } & Record<string, unknown> {
-  const argument = { use_tool: "name", connect_app: "app", service_call: "service" }[hit.next];
+  const argument = { use_tool: "name", service_call: "service" }[hit.next];
   return {
     next: hit.next,
     [argument]: hit.id,

@@ -1,7 +1,6 @@
 import { ph, t } from "@lingui/core/macro";
 import {
   COMPUTER_RUNNING_ERROR,
-  CONNECTOR_AUTH_UNAVAILABLE,
   isVoiceAccountErrorCode,
   MCP_OAUTH_CLIENT_REQUIRED,
 } from "@stewie/contracts";
@@ -30,8 +29,6 @@ export function errorText(error: unknown, fallback = t`Something went wrong. Try
     return t`Image input is not configured for this model.`;
   if (typeof message === "string" && message.trim() === CALL_NOT_RINGING_ERROR)
     return t`This call is no longer ringing.`;
-  if (errorCode(error) === CONNECTOR_AUTH_UNAVAILABLE)
-    return t`This app needs its own sign-in setup to connect.`;
   if (errorCode(error) === MCP_OAUTH_CLIENT_REQUIRED) return t`Needs an OAuth client ID`;
   if (errorCode(error) === COMPUTER_RUNNING_ERROR) return t`Stop the computer first.`;
   return (

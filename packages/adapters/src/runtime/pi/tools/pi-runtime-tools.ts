@@ -25,7 +25,6 @@ import { NO_RESPONSE } from "../../../runs/assembly/silent-reply.js";
 import { providerToolCallId } from "../../../runs/turn/tool-call-ids.js";
 import { settleMsArg, textContentArg } from "../../../runs/turn/tool-text.js";
 import {
-  connectionIdArgument,
   credentialArgument,
   loginFieldLabelsArgument,
   oneTimeCodeArgument,
@@ -332,11 +331,9 @@ export function prepareRequestSecretArguments(raw: Record<string, unknown>) {
     );
   }
   const credential = credentialArgument(raw);
-  const connectionId = connectionIdArgument(raw.connectionId);
   return {
     label,
     purpose,
-    ...(connectionId ? { connectionId } : {}),
     ...(credential !== undefined ? { credential } : {}),
     ...(raw.oneTimeCode !== undefined ? { oneTimeCode: oneTimeCodeArgument(raw.oneTimeCode) } : {}),
     ...(raw.replace === true ? { replace: true } : {}),

@@ -205,16 +205,6 @@ describePostgres("shared space content (PostgreSQL)", () => {
         crons: [],
       },
     });
-    await system.connection.create({
-      data: {
-        spaceId,
-        userId: owner.userId,
-        connectorId: "composio",
-        provider: "gmail",
-        displayName: "Owner mail",
-        status: "connected",
-      },
-    });
     // The owner's account vault, which every Space they belong to uses.
     await system.vaultCredential.create({
       data: {
@@ -269,8 +259,6 @@ describePostgres("shared space content (PostgreSQL)", () => {
     expect(enqueue).toHaveBeenCalled();
 
     // Personal things stay with their person.
-    expect((await call(partner, "connections/list")).json).toEqual([]);
-    expect((await call(owner, "connections/list")).json).toHaveLength(1);
     expect((await call(partner, "botSecrets/list", { botId: chef.id })).json).toEqual([]);
     expect((await call(owner, "botSecrets/list", { botId: chef.id })).json).toHaveLength(1);
 

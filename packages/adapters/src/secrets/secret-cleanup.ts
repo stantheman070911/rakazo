@@ -25,7 +25,6 @@ export interface SecretCleanupDeps {
     | "secret"
     | "botSecret"
     | "vaultCredential"
-    | "integrationProviderConfig"
     | "messagingInstallation"
     | "deploymentSettings"
     | "purchase"
@@ -74,14 +73,13 @@ export function paymentWalletRecordId(userId: string): string {
 
 type Holders = SecretCleanupDeps["prisma"];
 
-/** Whether any row of the four secret tables, in any Space, holds the reference. */
+/** Whether any row of the three secret tables, in any Space, holds the reference. */
 async function secretTablesHold(prisma: Holders, ref: string): Promise<boolean> {
   const where = { ciphertext: ref };
   return Boolean(
     (await prisma.secret.count({ where })) ||
       (await prisma.botSecret.count({ where })) ||
-      (await prisma.vaultCredential.count({ where })) ||
-      (await prisma.integrationProviderConfig.count({ where })),
+      (await prisma.vaultCredential.count({ where })),
   );
 }
 

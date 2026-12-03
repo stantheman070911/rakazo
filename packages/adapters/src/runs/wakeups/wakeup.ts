@@ -16,7 +16,6 @@ import { getLogger, runCorrelatedJob, unwrapJobPayload, wrapJobPayload } from "@
 import type { JobHelpers, Runner, WorkerUtils } from "graphile-worker";
 import { Logger, makeWorkerUtils, run } from "graphile-worker";
 import type { Pool } from "pg";
-import { recordConnectionCleanupAttemptsExhausted } from "../../integrations/connection-cleanup.js";
 import { recordHistoryCompactAttemptsExhausted } from "../../runtime/context/history-compaction.js";
 import { RunExecutionHost } from "../lifecycle/run-execution.js";
 import { dispatchJob } from "./in-memory-job-queue.js";
@@ -523,7 +522,6 @@ export class GraphileJobWorkerHost implements JobWorkerHost {
     runner.events.on("job:failed", ({ job, error }) => {
       recordJobGaveUp(job, error);
       recordHistoryCompactAttemptsExhausted(job, error);
-      recordConnectionCleanupAttemptsExhausted(job, error);
     });
     if (this.stopping) {
       await runner.stop().catch(() => undefined);

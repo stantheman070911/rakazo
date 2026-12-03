@@ -1,7 +1,6 @@
 import { BotTemplateSchema } from "@stewie/contracts";
 import { describe, expect, it } from "vitest";
 import { looksLikeCredential } from "../agent-import/index.js";
-import { matchFeaturedConnectorId } from "../integrations/featured-connectors.js";
 import { presetFromCron } from "../routines/schedule.js";
 import { extractRoutineSkillMentions } from "../skills/agent-skill.js";
 import { BOT_TEMPLATES, findBotTemplate } from "./bot-templates.js";
@@ -44,13 +43,6 @@ describe("bot templates", () => {
       for (const cron of template.routines.flatMap((routine) => routine.crons)) {
         expect(presetFromCron(cron).freq).not.toBe("Advanced");
       }
-    }
-  });
-
-  it("name apps the connection catalog knows", () => {
-    // Featured apps match by alias; the code host is matched by its own slug.
-    for (const app of BOT_TEMPLATES.flatMap((template) => template.apps)) {
-      expect(app === "github" || matchFeaturedConnectorId(app) !== null).toBe(true);
     }
   });
 });

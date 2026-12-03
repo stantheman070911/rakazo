@@ -12,7 +12,6 @@ import { getLogger } from "@stewie/logging";
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import { ConnectorRegistry } from "../integrations/connector-registry.js";
 import { InstalledConnectorProvider } from "../integrations/installed-connectors.js";
-import { IntegrationProviderSettings } from "../integrations/integration-provider-settings.js";
 import { checkRoutineWatch, validateRoutineWatch } from "../routines/routine-watch.js";
 import { EncryptedSecretStore } from "../secrets/secrets.js";
 import { CATALOG_EXECUTE, DIRECT_TOOL_LIMIT } from "../tools/lazy-tool-catalog.js";
@@ -1366,27 +1365,19 @@ describe("MCP connector session cache", () => {
       vi.stubGlobal("fetch", mcpFetch(state));
       const prisma = {
         capabilityInstall: { findMany: vi.fn().mockResolvedValue([]) },
-        integrationProviderConfig: { findUnique: vi.fn().mockResolvedValue(null) },
         mcpServer: NO_SHARED_SERVERS,
         botMcpServer: {
           findMany: vi.fn().mockResolvedValue([ASSIGNMENT]),
           findFirst: vi.fn().mockResolvedValue(ASSIGNMENT),
         },
-        connection: { findMany: vi.fn().mockResolvedValue([]) },
         spaceSettingOverride: { findUnique: vi.fn().mockResolvedValue(null) },
         actionApprovalRule: { findMany: vi.fn().mockResolvedValue([]) },
         userActionApprovalRule: { findMany: vi.fn().mockResolvedValue([]) },
       };
       const mcp = new McpConnector(prisma as never, {} as never, { network: TEST_NETWORK });
       const secrets = new EncryptedSecretStore("test-encryption-key");
-      const integrationSettings = new IntegrationProviderSettings(
-        prisma as never,
-        secrets,
-        "test-identity",
-      );
       const connector = new ConnectorRegistry([
         new InstalledConnectorProvider(prisma as never, secrets),
-        ...integrationSettings.providers(),
         mcp,
       ]);
       const execute = vi.spyOn(mcp, "execute");
@@ -3938,55 +3929,6 @@ it("preserves explicit MCP read-only annotations for unattended consumers", asyn
       signal: new AbortController().signal,
     });
     expect(tools.map((tool) => tool.readOnly)).toEqual([true, false, undefined]);
-  } finally {
-    await connector.close();
-  }
-});
-
-it.each([
-  ["https://connect.composio.dev/mcp", true],
-  ["https://app.composio.dev/tool_router/v3/trs_example/mcp", true],
-  ["https://mcp.example.test/mcp", false],
-  ["https://connect.composio.dev.example.test/mcp", false],
-])("recognizes batch shape and checks draft eligibility for %s", async (endpoint, hasDrafts) => {
-  const state = {
-    failNext: false,
-    initializations: 0,
-    tools: [
-      { name: "COMPOSIO_MULTI_EXECUTE_TOOL", inputSchema: { type: "object" } },
-      { name: "COMPOSIO_SEARCH_TOOLS", inputSchema: { type: "object" } },
-    ],
-  };
-  vi.stubGlobal("fetch", mcpFetch(state, endpoint));
-  const connector = new McpConnector(
-    {
-      mcpServer: NO_SHARED_SERVERS,
-      botMcpServer: {
-        findMany: vi.fn(async () => [{ ...ASSIGNMENT, server: { ...SERVER, endpoint } }]),
-      },
-    } as never,
-    new EncryptedSecretStore("fake-key"),
-    { network: TEST_NETWORK },
-  );
-  try {
-    const tools = await connector.discoverTools({
-      operationId: "test",
-      traceId: "test",
-      spaceId: "w1",
-      userId: "u1",
-      botId: "bot-1",
-      signal: new AbortController().signal,
-    });
-    expect(
-      tools.map((tool) => [
-        tool.name.endsWith("__COMPOSIO_MULTI_EXECUTE_TOOL"),
-        tool.batch?.action,
-      ]),
-    ).toEqual([
-      [true, "tool_slug"],
-      [false, undefined],
-    ]);
-    expect(Boolean(tools[0]?.batch?.outgoingDrafts?.GMAIL_SEND_EMAIL)).toBe(hasDrafts);
   } finally {
     await connector.close();
   }

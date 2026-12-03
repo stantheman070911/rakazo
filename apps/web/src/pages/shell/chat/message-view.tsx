@@ -50,13 +50,7 @@ import { ReplyLine } from "./chat-context";
 import { FALLBACK_BOT_COLOR, previewMessageText } from "./chat-shared";
 import type { GalleryImage } from "./image-gallery";
 import { MessageImageRow } from "./image-gallery";
-import {
-  AppConnectCard,
-  ArtifactImage,
-  ChartBlockView,
-  ChoiceCard,
-  McpApprovalCard,
-} from "./message-cards";
+import { ArtifactImage, ChartBlockView, ChoiceCard, McpApprovalCard } from "./message-cards";
 import { MessageHoverActions } from "./message-hover-actions";
 import { RoutineEventRow } from "./routine-event-row";
 
@@ -486,20 +480,6 @@ export const MessageView = memo(function MessageView({
             const botId = "botId" in artifactTarget ? artifactTarget.botId : message.botId;
             if (!botId) return null;
             return <ChoiceCard key={i} botId={botId} block={block} onBotChanged={onBotChanged} />;
-          }
-          if (block.kind === "app_connect") {
-            const botId = "botId" in artifactTarget ? artifactTarget.botId : message.botId;
-            if (!botId) return null;
-            return (
-              <div key={i} className="flex justify-start">
-                <AppConnectCard
-                  botId={botId}
-                  threadId={message.threadId}
-                  messageId={message.id}
-                  block={block}
-                />
-              </div>
-            );
           }
           if (block.kind === "page") {
             return (

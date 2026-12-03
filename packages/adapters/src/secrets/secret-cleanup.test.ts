@@ -19,12 +19,7 @@ import holderColumns from "./secret-holder-columns.json" with { type: "json" };
 const REF = "remote:entry-1";
 const cleanup: SecretCleanup = { kind: "secret_row", recordId: "secret-a", ref: REF };
 
-const SECRET_TABLES = [
-  "secret",
-  "botSecret",
-  "vaultCredential",
-  "integrationProviderConfig",
-] as const;
+const SECRET_TABLES = ["secret", "botSecret", "vaultCredential"] as const;
 const anyRow: SecretCleanup = { kind: "secret_tables", recordId: "secret-a", ref: REF };
 
 /** Each kind of record holds `held`; `remote` is whether the store keeps values elsewhere. */
@@ -40,7 +35,6 @@ function fixture(held: string | null = null, remote = true) {
     secret: { findUnique: row("ciphertext"), count: count() },
     botSecret: { count: count() },
     vaultCredential: { count: count() },
-    integrationProviderConfig: { count: count() },
     messagingInstallation: { findUnique: row("ciphertext") },
     deploymentSettings: { findUnique: purchase },
     purchase: { findUnique: purchase },
@@ -281,9 +275,7 @@ describe("secret cleanup", () => {
       REF,
       expect.objectContaining({ recordId: "secret-a" }),
     );
-    f.prisma.integrationProviderConfig.count.mockRejectedValueOnce(
-      new Error("database unavailable"),
-    );
+    f.prisma.vaultCredential.count.mockRejectedValueOnce(new Error("database unavailable"));
     await expect(retrySecretCleanup(f.deps, anyRow)).rejects.toThrow("database unavailable");
     expect(f.secrets.delete).toHaveBeenCalledTimes(1);
   });

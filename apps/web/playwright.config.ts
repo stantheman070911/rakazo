@@ -11,7 +11,6 @@ const heavySpecs = ["page-browser", "pages"];
 const nightlySpecs = [
   "activity-list",
   "agent-connection-approval",
-  "app-marks",
   "artifacts-tab",
   "avatar-indicator-bounds",
   "avatar-motion",

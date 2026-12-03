@@ -276,15 +276,4 @@ export const computerTools: ConnectorTool[] = [
       required: ["reason"],
     },
   },
-  {
-    name: "connect_app",
-    description:
-      "Show an inline card to connect an app in this chat when you need an unconnected app or the user asks to connect one. Then wait for the user instead of directing them elsewhere.",
-    inputSchema: {
-      type: "object",
-      properties: { app: { type: "string", minLength: 1, maxLength: 100 } },
-      required: ["app"],
-      additionalProperties: false,
-    },
-  },
 ];

@@ -92,32 +92,15 @@ space or owner mismatch that keeps the server's tools from that bot.
 
 ## Apps and connectors
 
-To offer a larger managed app catalog in Integrations, set a [Composio](https://composio.dev)
-Platform project key as `COMPOSIO_API_KEY` on the API and worker. Pipedream is another managed
-connector provider. Set `PIPEDREAM_CLIENT_ID`, `PIPEDREAM_CLIENT_SECRET`, `PIPEDREAM_PROJECT_ID`
-and `PIPEDREAM_ENVIRONMENT` (`development` or `production`) on both services. Recreate the
-services with the updated environment. People authorize their individual apps from Integrations.
-
-People can also bring a personal tool gateway as an MCP connection. The built-in **Executor**
+People can bring a personal tool gateway as an MCP connection. The built-in **Executor**
 option uses browser sign-in and exposes the apps the person has configured in their Executor
-organization. [Composio Connect](https://docs.composio.dev/docs/composio-connect) offers a separate
-personal MCP connection at `https://connect.composio.dev/mcp`. It supports browser sign-in for
-compatible MCP clients and a consumer key for header-based clients.
+organization.
 
 Browsing and importing plugins reads public repositories through the GitHub API, which gives
 anonymous callers a small hourly quota per address. If plugin previews start to fail, set
 `PLUGIN_GITHUB_TOKEN` on the API. The token is sent only to `api.github.com`.
 Anyone who can browse or import plugins triggers requests using this token, so use only
 a classic token with no scopes to avoid granting private repo or other access.
-
-A call on a shared mailbox is refused when the Outlook sign-in does not request the matching
-`.Shared` permission, and a connection made through Composio's default Outlook setup has been seen
-to lack it. To let a bot read or send from one, create an Outlook auth config in the Composio
-dashboard that lists the defaults plus the `.Shared` variants you need (`Mail.Read.Shared`,
-`Mail.ReadWrite.Shared`, `Mail.Send.Shared`), and make it the config new Outlook connections use. The
-person's account also needs Full Access to the mailbox in Exchange, and a tenant admin may need to
-consent to the `.Shared` permissions. A new config affects new connections only, so people connected
-before the change must disconnect and reconnect Outlook.
 
 `INTEGRATIONS_CATALOG_URL` points API connector search at an
 [integrations.sh](https://integrations.sh/)-compatible catalog, such as a mirror you host. Give the

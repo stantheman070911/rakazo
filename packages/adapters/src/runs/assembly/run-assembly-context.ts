@@ -38,11 +38,7 @@ import type { ThreadHistory, TurnContext } from "./run-assembly-history.js";
 import type { ConnectedRun, RunRecords, SavedTurn } from "./run-assembly-records.js";
 import type { RunContext, RunState } from "./run-context.js";
 import { restoreTurnCheckpointEffects, seedIntroEffectOccurrences } from "./run-context.js";
-import {
-  connectedPluginsInstruction,
-  taughtSkillsInstruction,
-  voiceCallInstruction,
-} from "./run-instructions.prompt.js";
+import { taughtSkillsInstruction, voiceCallInstruction } from "./run-instructions.prompt.js";
 import { loadSharedSpaceNote } from "./shared-space-note.js";
 
 export async function createRunContext(
@@ -91,7 +87,7 @@ export async function createRunContext(
     thread,
     conversationThread,
   } = parts.records;
-  const { connectedPlugins, context, runAbortController } = parts.connected;
+  const { context, runAbortController } = parts.connected;
   const { allowSilentEmptyRun, emptyResponseText, groupReplyOptional } = parts.turnContext;
   const { scripted } = parts.model;
   const {
@@ -222,7 +218,6 @@ export async function createRunContext(
       builtins: strategicBuiltins,
       connector: connectorTools,
       disabled: disabledBuiltinTools,
-      connectedPlugins,
       approvedReplays: approvedEffectReplays,
     },
     trust: { ...trustLoaders, searchResultUrls },
@@ -261,7 +256,7 @@ export async function buildTurnPrompt(
   let { turnCheckpoint } = parts.saved;
   const { agentSkills, nonOwnerChatRun, savedSkills, task, thread, conversationThread } =
     parts.records;
-  const { connectedPlugins, context } = parts.connected;
+  const { context } = parts.connected;
   const { compactedHistory, people, speakers } = parts.thread;
   const { currentTurnImages, currentTurnMessage, history, historyMessages, turnBlocks } =
     parts.turnContext;
@@ -270,7 +265,6 @@ export async function buildTurnPrompt(
   const { callEndRun, disabledBuiltinTools, ownerStartedRun, voiceCall } = parts.capabilities;
   const { approvedEffects, tools } = parts.tools;
   const { ctx } = parts;
-  const pluginLine = connectedPluginsInstruction(connectedPlugins);
   const runSavedSkills = nonOwnerChatRun ? [] : savedSkills;
   const runAgentSkills = nonOwnerChatRun ? builtinAgentSkillRecords() : agentSkills;
   const taughtSkillIndex = runSavedSkills.slice(0, 20);
@@ -428,7 +422,6 @@ export async function buildTurnPrompt(
       .filter(Boolean)
       .join("\n\n") || undefined;
   return {
-    pluginLine,
     taughtSkillsLine,
     agentSkillsLine,
     taskPrompt,

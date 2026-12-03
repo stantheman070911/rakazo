@@ -5,11 +5,9 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { ManageView } from "./manage-view";
-import type { TileContext } from "./parts";
 import type { PluginConnections } from "./use-plugin-connections";
 
 vi.mock("./parts", () => ({
-  CatalogTile: () => null,
   ConnectionStatus: () => null,
   ConnectorIcon: () => null,
   ViewTitle: () => null,
@@ -91,8 +89,6 @@ it("names each Remove button after the source it removes", () => {
     root.render(
       <ManageView
         state={state}
-        tileContext={{} as TileContext}
-        connectedItems={[]}
         connectorInstalls={[]}
         standaloneServers={[]}
         appCount={sources.length}

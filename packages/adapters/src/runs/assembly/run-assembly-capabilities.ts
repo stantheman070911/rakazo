@@ -5,7 +5,6 @@ import {
   BACKGROUND_HELPER_TRIGGER,
   chatAppConnectNote,
   HELPER_RESULT_TRIGGER,
-  isAppConnectionFollowUp,
   isCallClientNonce,
   isOwnerStartedRun,
   messagingChannelPrivacyBlock,
@@ -450,9 +449,7 @@ export async function resolveRunCapabilities(
   const messagingContext =
     [
       hasMessagingIdentity ? messagingDmSurfaceNote() : null,
-      chatApps.length > 0
-        ? chatAppConnectNote(chatApps, !bot.disabledBuiltinTools?.includes("connect_app"))
-        : null,
+      chatApps.length > 0 ? chatAppConnectNote(chatApps) : null,
       messagingChannelRun
         ? messagingChannelPrivacyBlock()
         : nonOwnerChatRun
@@ -515,9 +512,7 @@ export async function resolveRunCapabilities(
         })
       : null;
   // Calls carry no schema flag: the sending client encodes them in the clientNonce.
-  const sourceClientNonce = isAppConnectionFollowUp(run)
-    ? null
-    : (sourceMessage?.clientNonce ?? null);
+  const sourceClientNonce = sourceMessage?.clientNonce ?? null;
   // A follow-up can be queued by a bot (group handoffs); only the user's own counts.
   const ownerStartedRun = isOwnerStartedRun(
     conversationRun.trigger,
@@ -603,7 +598,6 @@ export async function selectRunTools(
     ticketBoardEnabled,
     unknownChannelSourceId,
   } = parts.records;
-  const { connectedPlugins } = parts.connected;
   const { discovered, groupReplyOptional, history } = parts.turnContext;
   const {
     disabledBuiltinTools,
@@ -728,7 +722,6 @@ export async function selectRunTools(
     messagingChannelRun: nonOwnerChatRun,
     sourceMessage,
     ownerChatMessageBlocks: nonOwnerChatRun ? undefined : sourceBlocks,
-    connectedPlugins,
   });
   // Outbound destinations this run may reach without asking. See outboundSiteGate and
   // connectorReadRequiresApproval; approvals from earlier attempts are read back from effects.

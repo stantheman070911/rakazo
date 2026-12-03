@@ -1,7 +1,6 @@
 import { Plural, Trans } from "@lingui/react/macro";
-import type { CapabilityInstall, ConnectionCatalogItem, McpServer } from "@stewie/contracts";
+import type { CapabilityInstall, McpServer } from "@stewie/contracts";
 import { mcpServerNeedsSignIn } from "@stewie/contracts";
-import { catalogItemKey } from "@stewie/core";
 import { Button } from "@stewie/ui-web";
 import { useId } from "react";
 import type { PluginSelection } from "../../components/integrations/plugin-marketplace";
@@ -15,15 +14,12 @@ import {
   AvailabilityControl,
   AvailabilityLabel,
 } from "../../components/integrations/space-availability";
-import type { TileContext } from "./parts";
-import { CatalogTile, ConnectionStatus, ConnectorIcon, ViewTitle } from "./parts";
+import { ConnectionStatus, ConnectorIcon, ViewTitle } from "./parts";
 import type { PluginConnections } from "./use-plugin-connections";
 
-/** "Your apps": connected apps, installed plugins, MCP servers, and custom tool sources. */
+/** "Your apps": installed plugins, MCP servers, and custom tool sources. */
 export function ManageView({
   state,
-  tileContext,
-  connectedItems,
   connectorInstalls,
   standaloneServers,
   appCount,
@@ -37,8 +33,6 @@ export function ManageView({
   onBack,
 }: {
   state: PluginConnections;
-  tileContext: TileContext;
-  connectedItems: ConnectionCatalogItem[];
   connectorInstalls: CapabilityInstall[];
   standaloneServers: McpServer[];
   appCount: number;
@@ -85,16 +79,6 @@ export function ManageView({
             </p>
           ) : null}
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-            {connectedItems.map((item) => (
-              <CatalogTile
-                key={catalogItemKey(item)}
-                item={item}
-                label={item.name}
-                logo={item.logo}
-                tileTestId={false}
-                context={tileContext}
-              />
-            ))}
             {appPlugins.map((install) => (
               <InstalledPluginRow
                 key={`${install.id}:connector`}

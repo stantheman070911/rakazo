@@ -57,12 +57,6 @@ export const AUDITED_PROCEDURES: Record<string, AuditedProcedure> = {
   "mcp.oauth.disconnect": { type: "credential.deleted", kind: "mcp_oauth", fields: ["serverId"] },
   "capabilities.install": { type: "credential.created", kind: "connector", fields: ["kind"] },
   "capabilities.remove": { type: "credential.deleted", kind: "connector", fields: ["id"] },
-  "connections.revoke": {
-    type: "credential.deleted",
-    kind: "connection",
-    fields: ["connectionId"],
-  },
-  "integrationSetup.save": { type: "credential.changed", kind: "integration_provider" },
   "agentSecrets.put": { type: "credential.changed", kind: "agent_secret" },
   "agentSecrets.remove": { type: "credential.deleted", kind: "agent_secret", fields: ["id"] },
   "botSecrets.put": {
@@ -118,23 +112,6 @@ export const AUDITED_PROCEDURES: Record<string, AuditedProcedure> = {
     fields: ["setting", "enabled"],
   },
 };
-
-/**
- * A connection becoming connected. Clients poll `connections.complete`, so the handler records
- * this on the transition instead of the table recording every call.
- */
-export function connectionCreatedEvent(
-  procedure: "connections.begin" | "connections.catalog" | "connections.complete",
-  connectionId: string,
-  actor: { userId: string; spaceId: string },
-): SecurityEventInput {
-  return {
-    type: "credential.created",
-    userId: actor.userId,
-    spaceId: actor.spaceId,
-    metadata: { procedure, kind: "connection", connectionId },
-  };
-}
 
 /** A wallet sign-in finishing. Clients poll `paymentWallet.status`, so it records the transition. */
 export function paymentWalletConnectedEvent(actor: {

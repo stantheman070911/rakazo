@@ -60,16 +60,8 @@ it("adds the visible subtitle to the names of options that share a name", async 
   ]);
 });
 
-it("names the kind of routines and connectors that share a name", async () => {
+it("names the kind of routines that share a name", async () => {
   const routine = { kind: "routine", id: "routine-1", name: "Sync" } as const;
-  const connector = {
-    kind: "connector",
-    id: "connector-1",
-    name: "Sync",
-    subtitle: "Needs auth",
-  } as const;
-  expect(await renderLabels([routine, connector])).toEqual([
-    "@Sync, Routine",
-    "@Sync, Connector, Needs auth",
-  ]);
+  const bot = { kind: "bot", id: "bot-1", name: "Sync", subtitle: "Assistant" } as const;
+  expect(await renderLabels([routine, bot])).toEqual(["@Sync, Routine", "@Sync, Assistant"]);
 });

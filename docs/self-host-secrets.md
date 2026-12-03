@@ -77,14 +77,11 @@ From `.env.images.example` (images installer). Leave blank if unused:
 | Key(s)                                                         | When needed                                                                                         |
 | -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
 | `OPENROUTER_API_KEY`                                           | Deployment-wide OpenRouter models                                                                   |
-| `COMPOSIO_API_KEY`                                             | Composio managed catalog                                                                            |
 | `EMAIL_PROVIDER` / `EMAIL_API_KEY` / `SMTP_URL` / `EMAIL_FROM` | Optional account email via Resend API or SMTP                                                       |
 | `BOT_EMAIL_SMTP_URL`                                           | Separate TLS SMTP connection for bot sending; see [bot email](./self-host-inbound-email.md#sending) |
 | Messaging tokens (Slack, Telegram, …)                          | Only if you enable those surfaces                                                                   |
 
-Blank optional keys are normal for a minimal published-images boot. Pipedream
-Connect keys appear only in source/Compose `.env.example`, not the images
-example.
+Blank optional keys are normal for a minimal published-images boot.
 
 ## Operator workflow
 

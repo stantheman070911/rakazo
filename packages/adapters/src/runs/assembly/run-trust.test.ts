@@ -9,11 +9,11 @@ describe("connectorTrustKeys", () => {
     expect(
       connectorTrustKeys(
         ["GMAIL_LIST_THREADS", "SLACK_LIST_CHANNELS", "NOTION_SEARCH"],
-        { connectorId: "composio" },
-        "composio",
+        { connectorId: "installed" },
+        "installed",
         providers,
       ),
-    ).toEqual(["kind:composio:gmail", "kind:composio:slack", "kind:composio:notion_search"]);
+    ).toEqual(["kind:installed:gmail", "kind:installed:slack", "kind:installed:notion_search"]);
   });
 
   it("keeps the same action on two MCP servers apart", () => {
@@ -62,7 +62,6 @@ describe("delegated authorization provenance", () => {
         ownerStartedRun: true,
         messagingChannelRun: false,
         sourceMessage: null,
-        connectedPlugins: [],
       },
     );
     return { trust, findFirst };
@@ -144,7 +143,6 @@ describe("the owner's earlier messages", () => {
           input.source === undefined
             ? { id: "m9", role: "user", blocks: blocks("yes") }
             : input.source,
-        connectedPlugins: [],
       },
     );
     return { trust, findMany, findUnique };
@@ -253,7 +251,6 @@ describe("sites a run was given", () => {
         ownerStartedRun: true,
         messagingChannelRun: false,
         sourceMessage: null,
-        connectedPlugins: [],
       },
     );
     // Sites compare by registrable domain; the reviewer-passed one is left out.

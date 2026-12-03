@@ -67,7 +67,6 @@ async function main() {
         { id: "clients", label: "Clients", path: "/ext/clients/" },
       ]);
     }
-    process.env.COMPOSIO_API_KEY = "";
     process.env.BETTER_AUTH_SECRET = "test-secret-test-secret-32chars!";
     process.env.ENCRYPTION_KEY = "test-encryption-key-test-encryption-key";
     process.env.SANDBOX_SUPERVISOR_TOKEN = "test-supervisor-token-test-32chars";
@@ -134,15 +133,7 @@ async function main() {
     }
 
     const [
-      {
-        ComposioConnector,
-        FakeComposioClient,
-        listPiCatalog,
-        DestinationEmulator,
-        EmailEmulator,
-        PipedreamConnector,
-        ThirdPartyConnectorEmulator,
-      },
+      { listPiCatalog, DestinationEmulator, EmailEmulator, ThirdPartyConnectorEmulator },
       { createApp },
       { drainUnscopedDatabaseAccess },
     ] = await Promise.all([
@@ -153,24 +144,12 @@ async function main() {
     const { serve } = await import("@hono/node-server");
     const thirdParties = new ThirdPartyConnectorEmulator();
     const marketplace = new PluginMarketplaceFixture(thirdParties.fetch);
-    const pipedream = new PipedreamConnector(
-      {
-        clientId: "fake-client-id",
-        clientSecret: "fake-client-secret",
-        projectId: "fake-project-id",
-        environment: "development",
-        identitySecret: process.env.ENCRYPTION_KEY,
-      },
-      { fetch: thirdParties.fetch, resolveHostname: thirdParties.resolveHostname },
-    );
     const email = new EmailEmulator();
     const handles = await createApp({
       databaseUrl,
       modelConnectionFetch: createModelConnectionFixtureFetch(listPiCatalog()),
       prisma: undefined,
-      composio: new ComposioConnector({ client: new FakeComposioClient() }),
       connectors: [new DestinationEmulator()],
-      pipedream,
       email,
       remoteConnectors: {
         fetch: marketplace.fetch,

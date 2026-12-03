@@ -366,19 +366,8 @@ describePostgres("shared spaces: invites and membership (PostgreSQL)", () => {
         accountFailures: 3,
       },
     });
-    const secret = await system.secret.create({
+    await system.secret.create({
       data: { userId: invitee.id, spaceId: home, kind: "connection", ciphertext: "fake" },
-    });
-    await system.connection.create({
-      data: {
-        spaceId: home,
-        userId: invitee.id,
-        connectorId: "composio",
-        provider: "gmail",
-        displayName: "Gmail",
-        status: "connected",
-        secretId: secret.id,
-      },
     });
     await system.botSecret.create({
       data: {
@@ -424,14 +413,13 @@ describePostgres("shared spaces: invites and membership (PostgreSQL)", () => {
     await system.vaultCredentialLimit.create({ data: limited });
     await system.vaultCredentialBot.create({ data: { ...limited, botId: bot.id } });
     // Their own Space is not touched.
-    const ownConnection = await system.connection.create({
+    const ownServer = await system.mcpServer.create({
       data: {
         spaceId: invitee.spaceId,
         userId: invitee.id,
-        connectorId: "composio",
-        provider: "gmail",
-        displayName: "Gmail",
-        status: "connected",
+        slug: "own-notes",
+        name: "Own Notes",
+        transport: "http",
       },
     });
 
@@ -488,7 +476,6 @@ describePostgres("shared spaces: invites and membership (PostgreSQL)", () => {
     expect(returning.userId).toBe(invitee.id);
     // The handed-over computer keeps its home, so theirs is a new one.
     expect(returning.homeKey).not.toBe(computer.homeKey);
-    await expect(system.connection.count({ where: leftover })).resolves.toBe(0);
     await expect(system.secret.count({ where: leftover })).resolves.toBe(0);
     await expect(system.botSecret.count({ where: leftover })).resolves.toBe(0);
     await expect(system.mcpServer.count({ where: leftover })).resolves.toBe(0);
@@ -507,7 +494,7 @@ describePostgres("shared spaces: invites and membership (PostgreSQL)", () => {
       system.spaceMember.count({ where: { spaceId: home, userId: invitee.id } }),
     ).resolves.toBe(0);
     await expect(
-      system.connection.findUnique({ where: { id: ownConnection.id } }),
+      system.mcpServer.findUnique({ where: { id: ownServer.id } }),
     ).resolves.not.toBeNull();
     await expect(
       system.auditEvent.count({ where: { spaceId: home, action: "space.member.removed" } }),

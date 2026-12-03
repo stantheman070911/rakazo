@@ -6,7 +6,6 @@ import type {
   ConnectorProvider,
   JobPublisher,
   JobQueueOrder,
-  ManagedConnectorProvider,
   MessagingSurface,
   SecretStore,
   WorkspaceExportLimits,
@@ -29,10 +28,9 @@ import {
 } from "@stewie/db";
 import { createIdleComputerSweeper } from "../../computers/computer-idle.js";
 import { reconcileComputerUpdates } from "../../computers/computer-update.js";
-import { createConnectorStack } from "../../integrations/connector-registry.js";
+import { ConnectorRegistry } from "../../integrations/connector-registry.js";
 import type { RemoteConnectorDependencies } from "../../integrations/installed-connectors.js";
 import { InstalledConnectorProvider } from "../../integrations/installed-connectors.js";
-import { IntegrationProviderSettings } from "../../integrations/integration-provider-settings.js";
 import { McpEventClient } from "../../mcp/events/event-client.js";
 import { McpConnector, mcpStdioOptionsFromEnv } from "../../mcp/mcp-connector.js";
 import { McpOAuthBroker } from "../../mcp/mcp-oauth.js";
@@ -49,17 +47,6 @@ import {
 } from "../../models/deployment-model.js";
 import { createPageRevisions } from "../../pages/page-revision.js";
 import { reconcilePurchases } from "../../payments/purchase-poll.js";
-import type { ComposioProvider } from "../../providers/integration/composio/composio-connector.js";
-import {
-  ComposioConnector,
-  isComposioEnabled,
-} from "../../providers/integration/composio/composio-connector.js";
-import type { PipedreamEnvironmentValues } from "../../providers/integration/pipedream/pipedream-connector.js";
-import {
-  isPipedreamEnabled,
-  PipedreamConnector,
-  pipedreamConfigFromEnv,
-} from "../../providers/integration/pipedream/pipedream-connector.js";
 import { deleteStrandedEndedRoutines } from "../../routines/routine-end.js";
 import { createStrategicInitiativeReconciler } from "../../routines/strategic-initiative.js";
 import { localModelsApiKey } from "../../runtime/pi/models/pi-local-provider-id.js";
@@ -79,9 +66,8 @@ import { createJobReconciler } from "../wakeups/job-reconciler.js";
  * Settings the run runtime reads. The API passes its parsed env, so its test overrides apply;
  * the worker passes `runRuntimeEnvFromProcess`.
  */
-export interface RunRuntimeEnv extends PipedreamEnvironmentValues {
+export interface RunRuntimeEnv {
   dataDir: string;
-  composioApiKey: string | undefined;
   deploymentModelKey: string | undefined;
   deploymentModelConfigured: boolean;
   /** The deployment model, which judges ambient team-chat messages unless overridden. */
@@ -105,6 +91,7 @@ export interface RunRuntimeEnv extends PipedreamEnvironmentValues {
   inboundEmailDomain: string | undefined;
   /** The web app's origin; an ask sent to a chat app links to the bot's chat there. */
   webOrigin: string;
+  encryptionKey: string;
 }
 
 /** The worker's reading of the run runtime settings, values and defaults as the worker has them. */
@@ -113,8 +100,6 @@ export function runRuntimeEnvFromProcess(source: NodeJS.ProcessEnv): RunRuntimeE
   const deploymentModel = resolveDeploymentModel(source);
   return {
     dataDir: source.DATA_DIR ?? "./data",
-    encryptionKey: resolveEncryptionKey(source),
-    composioApiKey: source.COMPOSIO_API_KEY,
     deploymentModelKey: deploymentModel.key,
     deploymentModelConfigured: deploymentModel.configured,
     defaultProvider: deploymentModel.provider,
@@ -128,10 +113,6 @@ export function runRuntimeEnvFromProcess(source: NodeJS.ProcessEnv): RunRuntimeE
       .filter(Boolean),
     mcpStdio: mcpStdioOptionsFromEnv(source),
     mcpAllowPrivateEndpoint: source.MCP_ALLOW_PRIVATE_ENDPOINT === "true",
-    pipedreamClientId: source.PIPEDREAM_CLIENT_ID,
-    pipedreamClientSecret: source.PIPEDREAM_CLIENT_SECRET,
-    pipedreamProjectId: source.PIPEDREAM_PROJECT_ID,
-    pipedreamEnvironment: source.PIPEDREAM_ENVIRONMENT,
     deploymentLabs: deploymentLabsFromEnv(source),
     ...phoneCallSettings(source),
     maxUploadSizeBytes: uploadSizeFromEnv(source),
@@ -139,19 +120,18 @@ export function runRuntimeEnvFromProcess(source: NodeJS.ProcessEnv): RunRuntimeE
     workspaceSaveLimits: workspaceSaveLimits(source),
     inboundEmailDomain: source.INBOUND_EMAIL_DOMAIN?.trim().toLowerCase() || undefined,
     webOrigin: webOriginFromEnv(source),
+    encryptionKey: resolveEncryptionKey(source),
   };
 }
 
 /** Test stand-ins the API can put in place of the configured connectors. */
 export interface ConnectorRuntimeOverrides {
   network?: RemoteConnectorDependencies;
-  composio?: ComposioProvider;
-  pipedream?: ManagedConnectorProvider;
   /** Registered beside the configured providers. */
   connectors?: ConnectorProvider[];
 }
 
-/** MCP, installed and integration connectors, in the one registry runs use. */
+/** MCP and installed connectors, in the one registry runs use. */
 export function createConnectorRuntime(
   env: RunRuntimeEnv,
   deps: {
@@ -163,7 +143,7 @@ export function createConnectorRuntime(
   overrides: ConnectorRuntimeOverrides = {},
 ) {
   const { prisma, secrets } = deps;
-  const { network, composio } = overrides;
+  const { network } = overrides;
   const mcpOAuth = new McpOAuthBroker(
     prisma,
     secrets,
@@ -191,41 +171,19 @@ export function createConnectorRuntime(
     network,
     env.mcpAllowPrivateEndpoint,
   );
-  const pipedreamConfig = pipedreamConfigFromEnv(env);
-  const pipedream =
-    overrides.pipedream ??
-    (isPipedreamEnabled(pipedreamConfig) ? new PipedreamConnector(pipedreamConfig) : undefined);
   const installed = new InstalledConnectorProvider(
     prisma,
     secrets,
     network,
     env.mcpAllowPrivateEndpoint,
   );
-  const integrationSettings = new IntegrationProviderSettings(prisma, secrets, env.encryptionKey, {
-    composio:
-      composio ??
-      (isComposioEnabled(env.composioApiKey)
-        ? new ComposioConnector({ apiKey: env.composioApiKey })
-        : undefined),
-    pipedream,
-  });
-  const stack = createConnectorStack(composio, [
-    installed,
-    ...integrationSettings
-      .providers()
-      .filter((provider) => !composio || provider.describe().id !== "composio"),
-    mcp,
-    ...(overrides.connectors ?? []),
-  ]);
-  integrationSettings.warmDirectories();
+  const connector = new ConnectorRegistry([installed, mcp, ...(overrides.connectors ?? [])]);
   return {
     mcpOAuth,
     mcp,
     mcpEvents,
-    pipedream,
     installed,
-    integrationSettings,
-    stack,
+    connector,
   };
 }
 
@@ -233,9 +191,7 @@ export type ConnectorRuntime = ReturnType<typeof createConnectorRuntime>;
 
 type SetByRunRuntime =
   | "connector"
-  | "connectors"
   | "mcpEvents"
-  | "listConnectedPlugins"
   | "secrets"
   | "mcpAllowPrivateEndpoint"
   | "deploymentModelKey"
@@ -317,15 +273,9 @@ export function createRunRuntime(
     runtime,
     maxUploadSizeBytes: env.maxUploadSizeBytes,
     maxAttachmentsPerMessage: env.maxAttachmentsPerMessage,
-    connector: connectors.stack.connector,
-    connectors: connectors.stack.connector,
+    connector: connectors.connector,
     mcpEvents: connectors.mcpEvents,
-    listConnectedPlugins: (userId) => connectors.integrationSettings.listConnectedPlugins(userId),
-    secrets: [
-      env.deploymentModelKey ?? "",
-      localModelsApiKey() ?? "",
-      env.composioApiKey ?? "",
-    ].filter(Boolean),
+    secrets: [env.deploymentModelKey ?? "", localModelsApiKey() ?? ""].filter(Boolean),
     mcpAllowPrivateEndpoint: env.mcpAllowPrivateEndpoint,
     deploymentModelKey: env.deploymentModelKey,
     deploymentModelConfigured: env.deploymentModelConfigured,
@@ -372,7 +322,6 @@ export function createRunRuntime(
     deploymentModelConfigured: env.deploymentModelConfigured,
     messagingDelivery,
     teamChat,
-    connectors: connectors.stack.connector,
     paymentWallet: deps.paymentWallet,
     mediaGeneration: deps.mediaGeneration,
     maxUploadSizeBytes: env.maxUploadSizeBytes,

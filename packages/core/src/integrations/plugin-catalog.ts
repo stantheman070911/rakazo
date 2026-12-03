@@ -1,11 +1,5 @@
-import type {
-  CapabilityInstall,
-  ConnectionCatalogItem,
-  PluginMarketplaceEntry,
-  PluginPart,
-} from "@stewie/contracts";
+import type { CapabilityInstall, PluginMarketplaceEntry, PluginPart } from "@stewie/contracts";
 import { PluginPartSchema } from "@stewie/contracts";
-import { catalogItemKey } from "./connection-catalog.js";
 
 export const PLUGIN_CATEGORIES = [
   "productivity",
@@ -244,58 +238,6 @@ export function matchesPluginQuery(
   );
 }
 
-function brandKey(name: string): string {
-  const key = name
-    .normalize("NFC")
-    .toLowerCase()
-    .replace(/ς/g, "σ")
-    .replace(/[^\p{L}\p{M}\p{N}]/gu, "");
-  // Marks alone (such as emoji variation selectors) do not name a brand.
-  return /[\p{L}\p{N}]/u.test(key) ? key : "";
-}
-
-/** The managed app a plugin is for, matched by name, so one brand is listed once. */
-export function managedAppFor<T extends { name: string; slug: string }>(
-  entry: Pick<PluginMarketplaceEntry, "name" | "displayName">,
-  apps: readonly T[],
-): T | undefined {
-  const keys = new Set([brandKey(entry.displayName), brandKey(entry.name)].filter(Boolean));
-  return apps.find((app) => keys.has(brandKey(app.name)) || keys.has(brandKey(app.slug)));
-}
-
-/**
- * One row per brand: a plugin for a managed app lends that app its skills instead of being
- * listed again, and skill packs with nothing to connect belong to Skills, not Integrations.
- */
-export function browsablePlugins(
-  entries: readonly PluginMarketplaceEntry[],
-  managed: readonly ConnectionCatalogItem[],
-): { plugins: PluginMarketplaceEntry[]; pluginForApp: Map<string, PluginMarketplaceEntry> } {
-  const pluginForApp = new Map<string, PluginMarketplaceEntry>();
-  const plugins: PluginMarketplaceEntry[] = [];
-  for (const entry of entries) {
-    const app = managedAppFor(entry, managed);
-    if (app) {
-      if (entry.skillCount && !pluginForApp.has(catalogItemKey(app)))
-        pluginForApp.set(catalogItemKey(app), entry);
-    } else if (entry.hasConnector) plugins.push(entry);
-  }
-  return { plugins, pluginForApp };
-}
-
-export type PluginBrand = { item: ConnectionCatalogItem; entry: PluginMarketplaceEntry };
-
-/** Managed apps standing in for a plugin keep that plugin's category, so a category lists them too. */
-export function pluginBrands(
-  managed: readonly ConnectionCatalogItem[],
-  pluginForApp: ReadonlyMap<string, PluginMarketplaceEntry>,
-): PluginBrand[] {
-  return managed.flatMap((item) => {
-    const entry = pluginForApp.get(catalogItemKey(item));
-    return entry ? [{ item, entry }] : [];
-  });
-}
-
 /** The categories the entries fill, in product order. */
 export function pluginCategories(
   entries: readonly Pick<PluginMarketplaceEntry, "category">[],
@@ -326,21 +268,6 @@ export function filterPlugins(
     (entry) =>
       (!category || inCategory(entry, category)) &&
       matchesPluginSearch(entry, query, categoryLabel),
-  );
-}
-
-/** Managed apps listed under the chosen category; none until one is chosen. */
-export function filterPluginBrands(
-  brands: readonly PluginBrand[],
-  query: string,
-  category: string | null,
-  categoryLabel: (name: string) => string,
-): PluginBrand[] {
-  if (!category) return [];
-  return brands.filter(
-    ({ item, entry }) =>
-      inCategory(entry, category) &&
-      (matchesWordPrefixes(item.name, query) || matchesPluginSearch(entry, query, categoryLabel)),
   );
 }
 

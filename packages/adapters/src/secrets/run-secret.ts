@@ -1,4 +1,4 @@
-import type { AdapterContext, ManagedConnectorProvider, SecretStore } from "@stewie/adapter-kit";
+import type { SecretStore } from "@stewie/adapter-kit";
 import {
   BOT_SECRET_VALUE_MAX_LENGTH,
   encodeLoginSecret,
@@ -82,40 +82,6 @@ export function resolveMissingRunSecretAction(
   }
   if (effect.status === "executing") return { action: "settle_attempt" };
   return { action: "ask" };
-}
-
-export async function reconcileManagedConnection(
-  prisma: PrismaClient,
-  connectors: { managed(id: string): ManagedConnectorProvider | undefined } | undefined,
-  run: { spaceId: string; userId: string },
-  context: AdapterContext,
-  connectionId: string,
-): Promise<"connected" | "pending" | "missing"> {
-  const row = await prisma.connection.findFirst({
-    where: {
-      id: connectionId,
-      spaceId: run.spaceId,
-      userId: run.userId,
-    },
-  });
-  if (!row) return "missing";
-  if (row.status === "connected") return "connected";
-  if (row.status !== "pending") return "missing";
-  const connector = connectors?.managed(row.connectorId);
-  if (!connector) return "pending";
-  try {
-    const ready = await connector.connectionReady(context, row.provider);
-    if (ready) {
-      await prisma.connection.update({
-        where: { id: row.id },
-        data: { status: "connected" },
-      });
-      return "connected";
-    }
-  } catch {
-    return "pending";
-  }
-  return "pending";
 }
 
 export function createRunSecretWriter(secretStore: SecretStore): RunSecretWriter {
@@ -262,44 +228,4 @@ export function createRunSecretWriter(secretStore: SecretStore): RunSecretWriter
       throw new Error("Prepare secret material before opening a transaction");
     },
   };
-}
-
-export async function tryCompleteConnectionWithCode(
-  prisma: PrismaClient,
-  connectors: { managed(id: string): ManagedConnectorProvider | undefined } | undefined,
-  run: { spaceId: string; userId: string },
-  context: AdapterContext,
-  connectionId: string,
-  code: string,
-): Promise<{ connected: boolean; error?: string }> {
-  const row = await prisma.connection.findFirst({
-    where: {
-      id: connectionId,
-      spaceId: run.spaceId,
-      userId: run.userId,
-      status: { in: ["pending", "connected"] },
-    },
-  });
-  if (!row) return { connected: false };
-  // Already finished on a prior attempt; do not resubmit the OTP.
-  if (row.status === "connected") return { connected: true };
-  const connector = connectors?.managed(row.connectorId);
-  if (!connector) return { connected: false };
-  const state = row.providerRef ?? row.provider;
-  try {
-    await connector.complete({ state, code }, context);
-    const ready = await connector.connectionReady(context, row.provider);
-    if (ready) {
-      await prisma.connection.update({
-        where: { id: row.id },
-        data: { status: "connected" },
-      });
-    }
-    return { connected: ready };
-  } catch {
-    return {
-      connected: false,
-      error: "Connection could not be completed.",
-    };
-  }
 }

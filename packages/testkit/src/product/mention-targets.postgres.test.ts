@@ -1,7 +1,6 @@
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { ComposioConnector, FakeComposioClient } from "@stewie/adapters";
 import type { createApp } from "@stewie/api/app";
 import { deferred } from "@stewie/core/test-async";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
@@ -32,7 +31,6 @@ describeWithDatabase("structured @ mention targets", () => {
       dataDir,
       sandboxProvider: "fake",
       agentRuntime: "scripted",
-      composio: new ComposioConnector({ client: new FakeComposioClient() }),
       signupsEnabled: "true",
     });
     app = handles.app;
@@ -341,33 +339,6 @@ describeWithDatabase("structured @ mention targets", () => {
     });
   });
 
-  it("includes connector intent on a 1:1 send prompt", async () => {
-    const cookie = await signup(app, `mention-connector-${stamp}@stewie.test`, "Connector Owner");
-    const bot = await rpc<{ id: string }>(app, cookie, "bots/create", {
-      name: "Chief",
-      title: "",
-      description: "",
-      instructions: "",
-      notifyOnFinish: true,
-    });
-    const started = await rpc<{ connectionId: string }>(app, cookie, "connections/begin", {
-      provider: "gmail",
-      displayName: "Gmail",
-    });
-    await rpc(app, cookie, "connections/complete", { connectionId: started.connectionId });
-
-    const sent = await rpc<{ runId: string }>(app, cookie, "threads/send", {
-      botId: bot.id,
-      text: "check my email",
-      mentions: [{ kind: "connector", id: started.connectionId }],
-    });
-    const run = await prisma.run.findUniqueOrThrow({
-      where: { id: sent.runId },
-      include: { task: true },
-    });
-    expect(run.task.prompt).toContain("Use these connectors if relevant: Gmail");
-  });
-
   it("lands a group-targeted send in the group transcript, not the 1:1 bot thread", async () => {
     const cookie = await signup(app, `mention-group-${stamp}@stewie.test`, "Group Owner");
     const botA = await rpc<{ id: string }>(app, cookie, "bots/create", {
@@ -485,18 +456,11 @@ describeWithDatabase("structured @ mention targets", () => {
     expect(runs.map((run) => run.botId).sort()).toEqual([botB.id].sort());
   });
 
-  it("rejects another user's routine, connection, and group mentions", async () => {
+  it("rejects another user's routine and group mentions", async () => {
     const ada = await signup(app, `mention-auth-ada-${stamp}@stewie.test`, "Ada Auth");
     const bob = await signup(app, `mention-auth-bob-${stamp}@stewie.test`, "Bob Auth");
     const adaBot = await rpc<{ id: string }>(app, ada, "bots/create", {
       name: "AdaBot",
-      title: "",
-      description: "",
-      instructions: "",
-      notifyOnFinish: true,
-    });
-    const bobBot = await rpc<{ id: string }>(app, bob, "bots/create", {
-      name: "BobBot",
       title: "",
       description: "",
       instructions: "",
@@ -518,11 +482,6 @@ describeWithDatabase("structured @ mention targets", () => {
       notify: false,
       active: false,
     });
-    const started = await rpc<{ connectionId: string }>(app, ada, "connections/begin", {
-      provider: "gmail",
-      displayName: "Gmail",
-    });
-    await rpc(app, ada, "connections/complete", { connectionId: started.connectionId });
     const group = await rpc<{ id: string }>(app, ada, "groups/create", {
       name: "Ada group",
       botIds: [adaBot.id, adaBotB.id],
@@ -530,13 +489,6 @@ describeWithDatabase("structured @ mention targets", () => {
 
     const routineAttempt = await raw(app, bob, "routines/testRun", { routineId: routine.id });
     expect(routineAttempt.status).toBeGreaterThanOrEqual(400);
-
-    const connectionAttempt = await raw(app, bob, "threads/send", {
-      botId: bobBot.id,
-      text: "use connector",
-      mentions: [{ kind: "connector", id: started.connectionId }],
-    });
-    expect(connectionAttempt.status).toBeGreaterThanOrEqual(400);
 
     const groupAttempt = await raw(app, bob, "threads/send", {
       groupId: group.id,

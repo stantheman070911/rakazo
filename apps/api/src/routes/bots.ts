@@ -60,7 +60,6 @@ import {
   THREAD_LOCK_TRANSACTION_OPTIONS,
 } from "@stewie/db";
 import { getLogger } from "@stewie/logging";
-import { managedAppCatalog } from "../account/onboarding.js";
 import { requireIdentityConfirmation } from "../auth/identity-confirmation.js";
 import type { AgentImportServices } from "../bots/agent-import.js";
 import {
@@ -371,13 +370,7 @@ export function botsRoutes(ctx: RouterContext) {
       ),
       // Like an import, the bot starts inert: no intro run, and its routines are paused.
       createFromTemplate: authed.bots.createFromTemplate.handler(async ({ context, input }) =>
-        createBotFromTemplate(
-          agentImportServices,
-          () => managedAppCatalog(deps.connectors, context.actor, "bots.createFromTemplate"),
-          context.actor,
-          input,
-          context.signal,
-        ),
+        createBotFromTemplate(agentImportServices, context.actor, input, context.signal),
       ),
       duplicate: authed.bots.duplicate.handler(async ({ context, input }) => {
         const source = await repos.getBot(context.actor, input.botId);

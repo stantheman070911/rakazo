@@ -5,7 +5,6 @@ import type {
   BrowserProvider,
   ConnectorProvider,
   JobPublisher,
-  ManagedConnectorProvider,
   MessagingSurface,
   NotificationProvider,
   RealtimeFanout,
@@ -14,7 +13,6 @@ import type {
   WebProvider,
 } from "@stewie/adapter-kit";
 import type {
-  ComposioProvider,
   ConnectorRegistry,
   createRunExecutor,
   PluginRepoFetcher,
@@ -159,7 +157,6 @@ export interface AppHandles extends AppLifecycle {
   prisma: PrismaClient;
   jobs: JobPublisher;
   sandbox: SandboxProvider;
-  composio?: ComposioProvider;
   connectors: ConnectorRegistry;
   messaging?: MessagingSurface;
   email?: TransactionalEmailProvider;
@@ -179,10 +176,8 @@ type CreateAppOverrides = Partial<AppEnv> & {
   prisma?: PrismaClient;
   realtime?: RealtimeFanout;
   sandbox?: SandboxProvider;
-  composio?: ComposioProvider;
   /** Test-only connector providers registered beside the configured ones. */
   connectors?: ConnectorProvider[];
-  pipedream?: ManagedConnectorProvider;
   messaging?: MessagingSurface;
   email?: TransactionalEmailProvider;
   notifications?: NotificationProvider;
@@ -207,9 +202,7 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
     prisma: prismaOverride,
     realtime: realtimeOverride,
     sandbox: sandboxOverride,
-    composio: composioOverride,
     connectors: connectorOverrides = [],
-    pipedream: pipedreamOverride,
     messaging: messagingOverride,
     email: emailOverride,
     notifications: notificationsOverride,
@@ -380,12 +373,10 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
     { prisma, secrets, events, jobs },
     {
       network: remoteConnectors,
-      composio: composioOverride,
-      pipedream: pipedreamOverride,
       connectors: connectorOverrides,
     },
   );
-  const { mcpOAuth, mcp, pipedream, integrationSettings, stack } = connectors;
+  const { mcpOAuth, mcp } = connectors;
   const baseRuntime =
     runtimeOverride ??
     (env.agentRuntime === "scripted"
@@ -559,7 +550,6 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
     finishStalledOrganizationDeletions({
       ...spaceDeletionDeps,
       billing,
-      connectors: stack.connector,
     }),
     (error) => getLogger().error("stalled organization deletion failed", error),
   );
@@ -619,11 +609,9 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
     home,
     secrets,
     oauthLogins,
-    integrationSettings,
     mcpOAuth,
     mcp,
     mcpEvents: connectors.mcpEvents,
-    connectors: stack.connector,
     remoteConnectors,
     modelConnectionFetch,
     // The scripted runtime never calls a provider, so neither does its connect.
@@ -810,9 +798,7 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
       () => ({
         runtime: env.agentRuntime,
         sandbox: env.sandboxProvider,
-        integrations: [stack.composio, pipedream].flatMap((provider) =>
-          provider ? [provider.describe().id] : [],
-        ),
+        integrations: [],
         messaging: Boolean(messaging),
         email: email?.describe().id ?? null,
         billing: billingProvider?.describe().id ?? null,
@@ -832,8 +818,7 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
     prisma,
     jobs,
     sandbox,
-    composio: stack.composio,
-    connectors: stack.connector,
+    connectors: connectors.connector,
     messaging,
     email,
     notifications,

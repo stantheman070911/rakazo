@@ -196,19 +196,6 @@ export const MessageBlock = z.discriminatedUnion("kind", [
     answerId: z.string().optional(),
   }),
   z.object({
-    /** Inline app authorization card: logo, name, one-line
-        description, and an Authorize button that flips to connected. */
-    kind: z.literal("app_connect"),
-    organizationConnectionId: z.string().optional(),
-    /** Absent on cards stored before connector ids; the server reads those as its default. */
-    connectorId: z.string().optional(),
-    provider: z.string(),
-    name: z.string(),
-    description: z.string(),
-    logo: z.string().nullable(),
-    status: z.enum(["pending", "connected"]),
-  }),
-  z.object({
     kind: z.literal("connect"),
     name: z.string(),
     initial: z.string(),

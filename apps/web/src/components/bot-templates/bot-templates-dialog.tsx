@@ -1,8 +1,8 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { ChatMarkdown } from "@stewie/chat-ui/web";
-import type { Bot, BotTemplateListing, ConnectionCatalogItem } from "@stewie/contracts";
+import type { Bot, BotTemplateListing } from "@stewie/contracts";
 import { isBotTemplateChanged } from "@stewie/contracts";
-import { botTemplateApps, formatCron } from "@stewie/core";
+import { formatCron } from "@stewie/core";
 import { cronLabels } from "@stewie/i18n/cron";
 import {
   Button,
@@ -18,7 +18,6 @@ import { useQuery } from "@tanstack/react-query";
 import type { LucideIcon } from "lucide-react";
 import {
   Bot as BotIcon,
-  Check,
   ChevronDown,
   ChevronLeft,
   Clock,
@@ -34,7 +33,7 @@ import { useId, useState } from "react";
 import { useSave, useSpaceQueries } from "../../lib/query/query";
 import { errorDetails } from "../../lib/query/user-error";
 import { ErrorNotice } from "../ErrorNotice";
-import { PluginLogo, ROW_HOVER } from "../integrations/plugin-marketplace";
+import { ROW_HOVER } from "../integrations/plugin-marketplace";
 import { useBotTemplateCopy } from "./bot-template-copy";
 
 const ICONS: Record<string, LucideIcon> = {
@@ -223,11 +222,6 @@ function TemplateDetail({
         creating ? t`Could not create the bot` : t`Could not open the bot`,
       )
     : null;
-  const catalog = useQuery({
-    ...queries.connections.catalog.queryOptions({ input: {} }),
-    enabled: template.apps.length > 0,
-  });
-  const apps = botTemplateApps(template, catalog.data ?? []);
   const schedule = (crons: string[]) =>
     crons.map((cron) => formatCron(cron, cronLabels(i18n.locale))).join(", ");
 
@@ -340,30 +334,6 @@ function TemplateDetail({
           })}
         </ul>
       </section>
-
-      {apps.length ? <AppsSection apps={apps} /> : null}
     </div>
-  );
-}
-
-function AppsSection({ apps }: { apps: ConnectionCatalogItem[] }) {
-  const { t } = useLingui();
-  return (
-    <section className="space-y-2">
-      <SectionHeading className="px-1">
-        <Trans>Works with</Trans>
-      </SectionHeading>
-      <ul className="divide-y divide-border/60 rounded-xl border border-border/70">
-        {apps.map((app) => (
-          <li key={app.slug} className="flex items-center gap-3 px-4 py-3">
-            <PluginLogo name={app.name} logo={app.logo} />
-            <span className="min-w-0 flex-1 truncate text-body-lg font-medium">{app.name}</span>
-            {app.connected ? (
-              <Check role="img" aria-label={t`Connected`} className="size-4 text-success" />
-            ) : null}
-          </li>
-        ))}
-      </ul>
-    </section>
   );
 }

@@ -1,30 +1,13 @@
 # Connect apps
 
-Connect Gmail, Slack, Notion, GitHub and other apps so bots can read and act in them for you.
-
-## Connect from chat
-
-The easiest way is to ask: "connect my Google Calendar". The bot posts a card in the chat; choose
-**Connect** or **Sign in** and finish signing in with the app.
+Connect MCP servers, OpenAPI and GraphQL sources, and plugins so bots can read and act in your tools.
 
 ## Connect from Integrations
 
 Choose **Connect apps** at the bottom of the sidebar to open **Integrations**.
-Search or browse **Apps** by category. For a catalog app such as Gmail, choose **Add**.
+Search or browse **Plugins** by category, or add your own tools with **+**.
 
-Once an app is connected, every bot in the [space](./spaces.md) can use it. You don't set it up per
-bot. Choose **Added** to open the app's details, then **Add another** to connect another account.
-To rename an account, edit its label and press Enter. Choose **Remove** next to an account to
-disconnect only that account, or **Uninstall** to remove the whole app.
-
-> [!NOTE]
-> The app catalog depends on your server. A self-hosted server shows it only when the operator has
-> configured an app catalog. See [Self-hosting](./self-host.md). Custom sources, below, work on any
-> server.
-
-## Add your own tools
-
-GitHub, Linear and Notion can connect directly from Integrations without a managed app catalog.
+GitHub, Linear and Notion can connect directly from Integrations.
 GitHub uses a personal access token and starts with read-only tools. Linear and Notion use browser
 sign-in. To look beyond the built-in entries, search for an app and choose **Search public MCP directory**
 to see public directory results alongside the other matches.
@@ -82,7 +65,7 @@ When a bot wants a server it hasn't used before, it asks first in the chat. Choo
 
 If you have more than one [space](./spaces.md), each skill, MCP server and plugin you add has an
 **Available in** choice: **All spaces**, including spaces you create later, or only the spaces you
-pick. App connections stay in the space you connected them in.
+pick.
 
 ## APIs without an integration
 

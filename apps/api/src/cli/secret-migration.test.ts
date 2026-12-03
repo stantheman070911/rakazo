@@ -12,7 +12,6 @@ function fixture() {
     vaultCredential: [
       { id: "vault-row", ciphertext: "fake-vault-ref", updatedAt: new Date("2026-09-01") },
     ],
-    integrationProviderConfig: [{ id: "composio", ciphertext: "fake-config-ref" }],
   };
   const client = Object.fromEntries(
     Object.entries(tables).map(([name, rows]) => [
@@ -56,17 +55,12 @@ function fixture() {
 }
 
 describe("migration persistence", () => {
-  it("paginates every credential table and binds config ids", async () => {
+  it("paginates every credential table", async () => {
     const f = fixture();
     const rows = [];
     for await (const row of f.repository.rows()) rows.push(row);
-    expect(rows).toHaveLength(104);
+    expect(rows).toHaveLength(103);
     expect(rows[0]).toMatchObject({ id: "row-000", label: "secret" });
-    expect(rows.at(-1)).toMatchObject({
-      id: "composio",
-      recordId: "integration-provider:composio",
-      ref: "fake-config-ref",
-    });
     expect(rows.find((row) => row.id === "bot-row")?.recordId).toBe("bot-row");
     expect(rows.find((row) => row.id === "vault-row")?.recordId).toBe("vault-row");
   });

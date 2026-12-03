@@ -463,7 +463,7 @@ describe("LlmAutoReviewProvider", () => {
     const result = await provider.review(
       {
         toolName: "multi_execute",
-        connectorKind: "composio",
+        connectorKind: "mcp",
         args: {
           actions: [
             { tool: "notes_create", body: "a".repeat(10_000) },

@@ -1,7 +1,6 @@
 import { hasLab, resolveLabs } from "@stewie/contracts";
 import { BACKGROUND_HELPER_TRIGGER, isMessagingChannelRun, messagingChannelId } from "@stewie/core";
 import {
-  connectionIn,
   expireRunToolQuestions,
   loadRunHistoryMessages,
   loadRunTurnState,
@@ -16,12 +15,6 @@ import {
   PINNED_COMPUTER_MODEL_LOST_RUN_ERROR,
 } from "../../computers/computer-model-settings.js";
 import { formatAgentEnvironmentInstruction } from "../../computers/sandbox/agent-environment.prompt.js";
-import {
-  connectedContext,
-  loadLivePlugins,
-  persistLivePluginConnections,
-  selectRunConnections,
-} from "../../integrations/connection-context.js";
 import { loadBotMessageContext } from "../../messaging/bot-messages.js";
 import { resolveMemberMainModel } from "../../models/model-roles.js";
 import {
@@ -30,11 +23,6 @@ import {
   UNKNOWN_PROVIDER_MODEL,
 } from "../../models/model-selection.js";
 import { loadPurchaseRedactions } from "../../payments/purchase-service.js";
-import {
-  mergeConnectedPlugins,
-  needsLivePluginSync,
-  personalComposioConnections,
-} from "../../providers/integration/composio/composio-connector.js";
 import { LEGACY_HISTORY_WINDOW_SIZE } from "../../runtime/context/history-compaction.js";
 import { restoreComputerModels } from "../../runtime/pi/tools/pi-runtime-computer-mode.js";
 import {
@@ -190,7 +178,6 @@ export async function loadRunRecords(
     messages,
     peerMessage,
     task,
-    storedConnections,
     main,
     settings,
     savedSkills,
@@ -244,21 +231,6 @@ export async function loadRunRecords(
       ? loadBotMessageContext(deps.prisma, run.sourceMessageId)
       : Promise.resolve(undefined),
     deps.prisma.task.findUniqueOrThrow({ where: { id: run.taskId } }),
-    deps.prisma.connection.findMany({
-      where: connectionIn(run),
-      // This order feeds the system prompt and must survive updates to the same rows.
-      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-      select: {
-        id: true,
-        organizationId: true,
-        connectorId: true,
-        provider: true,
-        providerRef: true,
-        displayName: true,
-        status: true,
-        updatedAt: true,
-      },
-    }),
     pinnedComputerModels ? Promise.resolve(null) : resolveMemberMainModel(deps, run),
     deps.prisma.deploymentSettings.findUnique({
       where: { id: "default" },
@@ -347,7 +319,6 @@ export async function loadRunRecords(
     messages,
     peerMessage,
     task,
-    storedConnections,
     main,
     settings,
     savedSkills,
@@ -366,7 +337,7 @@ export type RunRecords = Awaited<ReturnType<typeof loadRunRecords>>;
 
 export async function connectRun(hold: RunHold, parts: { records: RunRecords }) {
   const { deps, run, runId, fence, computerLease, lease } = hold;
-  const { bot, storedConnections, thread } = parts.records;
+  const { bot, thread } = parts.records;
   const runAbortController = new AbortController();
   hold.abort.controller = runAbortController;
   if (!lease.valid) runAbortController.abort();
@@ -374,23 +345,6 @@ export async function connectRun(hold: RunHold, parts: { records: RunRecords }) 
   const onShutdown = () => runAbortController?.abort(deps.shutdownSignal?.reason);
   deps.shutdownSignal?.addEventListener("abort", onShutdown);
   hold.detachShutdown = () => deps.shutdownSignal?.removeEventListener("abort", onShutdown);
-  const composioRows = personalComposioConnections(storedConnections);
-  let liveSlugs: string[] = [];
-  if (needsLivePluginSync(composioRows)) {
-    const listing = await loadLivePlugins(deps.listConnectedPlugins, run.userId);
-    if (listing.ok) {
-      liveSlugs = listing.slugs;
-      await bestEffort(
-        "save live plugin connections",
-        persistLivePluginConnections(deps.prisma, run, composioRows, listing),
-      );
-    }
-  }
-  const connectedComposio = mergeConnectedPlugins(composioRows, liveSlugs);
-  const connectedPlugins = selectRunConnections(
-    storedConnections,
-    connectedComposio.map((connection) => connection.provider),
-  );
   const context = {
     operationId: runId,
     traceId: runId,
@@ -400,8 +354,6 @@ export async function connectRun(hold: RunHold, parts: { records: RunRecords }) 
     runId,
     screenLeaseId: screenLeaseIdForRun(computerLease, runId, fence),
     signal: runAbortController.signal,
-    ...connectedContext(connectedPlugins),
-    connectedProviders: connectedComposio.map((row) => row.provider),
   };
 
   await deps.events.append({
@@ -434,7 +386,6 @@ export async function connectRun(hold: RunHold, parts: { records: RunRecords }) 
   void bestEffort("tool discovery", discoveredPromise);
   return {
     runAbortController,
-    connectedPlugins,
     context,
     discoveredPromise,
   };

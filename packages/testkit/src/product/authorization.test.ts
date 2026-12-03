@@ -1,7 +1,6 @@
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { ComposioConnector, FakeComposioClient } from "@stewie/adapters";
 import type { createApp } from "@stewie/api/app";
 import type { appContract, RpcOutput, Space, SpaceNavigation } from "@stewie/contracts";
 import { APPROVAL_RULES_CHANGED } from "@stewie/contracts";
@@ -59,7 +58,6 @@ describeWithDatabase("API authorization and resource isolation", () => {
       agentRuntime: "scripted",
       wakeupDriver: "memory",
       signupsEnabled: "true",
-      composio: new ComposioConnector({ client: new FakeComposioClient() }),
     });
     app = handles.app;
     db = asSystem(handles.prisma);
@@ -497,15 +495,6 @@ describeWithDatabase("API authorization and resource isolation", () => {
       ["capabilities/catalogSearch"],
       ["capabilities/pluginParts"],
       ["capabilities/pluginPreview"],
-      ["connections/catalog", {}],
-      ["connections/list"],
-      ["connections/begin", connectionInput("Unauthenticated")],
-      ["connections/beginForOrganization", connectionInput("Unauthenticated")],
-      ["connections/reconnectOrganization", { connectionId: "missing-connection" }],
-      ["connections/complete", { connectionId: "missing-connection" }],
-      ["connections/revoke", { connectionId: "missing-connection" }],
-      ["connections/rename"],
-      ["connections/tools"],
       ["approvalRules/list"],
       ["approvalRules/effective"],
       ["approvalRules/set", { effect: "deny", matchKind: "tool", matchValue: "gmail_send_email" }],
@@ -627,9 +616,6 @@ describeWithDatabase("API authorization and resource isolation", () => {
       ["onboarding/promptFocus"],
       ["onboarding/choose"],
       ["onboarding/dismissFocus"],
-      ["onboarding/appConnected"],
-      ["integrationSetup/get"],
-      ["integrationSetup/save"],
       ["messaging/installations/list"],
       ["messaging/installations/start"],
       ["messaging/installations/complete", { state: "state", code: "code" }],
@@ -732,12 +718,6 @@ describeWithDatabase("API authorization and resource isolation", () => {
       owner,
       "capabilities/install",
       capabilityInput("Owner Capability"),
-    );
-    const ownerConnection = await rpc<{ connectionId: string }>(
-      app,
-      owner,
-      "connections/begin",
-      connectionInput("Owner Connection"),
     );
     const ownerMemory = await db.memoryDocument.create({
       data: {
@@ -922,7 +902,6 @@ describeWithDatabase("API authorization and resource isolation", () => {
       ["agentSkills/update", { skillId: ownerAgentSkill.id, description: "Stolen" }],
       ["agentSkills/remove", { skillId: ownerAgentSkill.id }],
       ["memory/update", { documentId: ownerMemory.id, content: "stolen" }],
-      ["connections/complete", { connectionId: ownerConnection.connectionId }],
     ] satisfies Array<[string, unknown]>;
     await Promise.all(
       resourceIdCalls.map(([procedure, input]) => expectDenied(app, intruder, procedure, input)),
@@ -938,9 +917,6 @@ describeWithDatabase("API authorization and resource isolation", () => {
     expect(await rpc<Array<{ id: string }>>(app, intruder, "agentSkills/list")).not.toContainEqual(
       expect.objectContaining({ id: ownerAgentSkill.id }),
     );
-    expect(await rpc<Array<{ id: string }>>(app, intruder, "connections/list")).not.toContainEqual(
-      expect.objectContaining({ id: ownerConnection.connectionId }),
-    );
     expect(
       await rpc<{ hits: unknown[] }>(app, intruder, "search/query", { q: ownerBot.name }),
     ).toEqual({ hits: [] });
@@ -948,17 +924,9 @@ describeWithDatabase("API authorization and resource isolation", () => {
     // These endpoints are deliberately idempotent for unknown IDs. Success must not mutate
     // a row in a different workspace or disclose whether it exists.
     await rpc(app, intruder, "capabilities/remove", { id: ownerCapability.id });
-    await rpc(app, intruder, "connections/revoke", {
-      connectionId: ownerConnection.connectionId,
-    });
     expect(
       await db.capabilityInstall.findUnique({ where: { id: ownerCapability.id } }),
     ).not.toBeNull();
-    expect(
-      await asSystem(handles.prisma).connection.findUniqueOrThrow({
-        where: { id: ownerConnection.connectionId },
-      }),
-    ).toMatchObject({ status: "connected", userId: ownerActor.userId });
 
     const ownerBotAfter = await asSystem(handles.prisma).bot.findUniqueOrThrow({
       where: { id: ownerBot.id },
@@ -2488,10 +2456,6 @@ describeWithDatabase("API authorization and resource isolation", () => {
     for (const cookie of [formerOwner, other]) {
       expect((await rpc<Actor>(app, cookie, "me")).isDeploymentOwner).toBe(false);
       await expectForbidden(app, cookie, "security/events", {});
-      await expectForbidden(app, cookie, "integrationSetup/save", {
-        provider: "composio",
-        apiKey: "fake-key",
-      });
       await expectForbidden(app, cookie, "models/deployment/get", {});
       await expectForbidden(app, cookie, "models/deployment/update", {
         provider: "openrouter",
@@ -2538,10 +2502,6 @@ function skillPlaybookInput() {
 
 function capabilityInput(name: string) {
   return { kind: "skill", name, source: "test://authorization", config: {} };
-}
-
-function connectionInput(displayName: string) {
-  return { provider: "SLACK", displayName };
 }
 
 async function signup(app: App, email: string, name: string) {

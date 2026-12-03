@@ -761,7 +761,6 @@ export const Transcript = memo(function Transcript({
                             : `relative ${
                                 message.blocks.some(
                                   (block) =>
-                                    block.kind === "app_connect" ||
                                     block.kind === "page" ||
                                     block.kind === "computer" ||
                                     block.kind === "routine_event",

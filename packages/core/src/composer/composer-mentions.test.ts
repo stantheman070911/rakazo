@@ -1,11 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
-  appendConnectorIntent,
   buildComposerMentionOptions,
-  connectorIntentLine,
   filterComposerMentionTargets,
   mentionChipKey,
-  mentionConnectorsFrom,
   partitionComposerMentions,
   resolveComposerSendPlan,
   routineScheduleSubtitle,
@@ -16,7 +13,7 @@ import {
 import { mentionedGroupBotIds } from "./group-mentions.js";
 
 describe("buildComposerMentionOptions", () => {
-  it("lists bots groups routines connectors and everyone", () => {
+  it("lists bots groups routines and everyone", () => {
     const options = buildComposerMentionOptions({
       query: "",
       includeEveryone: true,
@@ -25,22 +22,9 @@ describe("buildComposerMentionOptions", () => {
       routines: [
         { id: "r1", name: "Daily digest", crons: ["0 9 * * 1-5"], botId: "b1", botName: "Chief" },
       ],
-      connectors: [
-        { id: "c1", name: "Gmail", authStatus: "connected", connectionId: "c1" },
-        { id: "catalog:stripe", name: "Stripe", authStatus: "needs_auth" },
-      ],
     });
-    expect(options.map((option) => option.kind)).toEqual([
-      "everyone",
-      "bot",
-      "group",
-      "routine",
-      "connector",
-      "connector",
-    ]);
+    expect(options.map((option) => option.kind)).toEqual(["everyone", "bot", "group", "routine"]);
     expect(options.find((option) => option.kind === "bot")?.subtitle).toBe("Bot");
-    expect(options.find((option) => option.name === "Gmail")?.subtitle).toBe("Connected");
-    expect(options.find((option) => option.name === "Stripe")?.subtitle).toBe("Needs auth");
     expect(options.find((option) => option.kind === "routine")?.subtitle).toMatch(/Weekdays/i);
   });
 
@@ -53,7 +37,6 @@ describe("buildComposerMentionOptions", () => {
         { id: "r1", name: "Daily", crons: ["0 9 * * *"], botId: "b1", botName: "Chief" },
         { id: "r2", name: "Daily", crons: ["0 10 * * *"], botId: "b2", botName: "Writer" },
       ],
-      connectors: [],
     });
     expect(options).toHaveLength(2);
     expect(options[0]?.subtitle).toContain("Chief");
@@ -72,7 +55,6 @@ describe("buildComposerMentionOptions", () => {
         { id: "g2", name: "Elsewhere" },
       ],
       routines: [],
-      connectors: [],
     });
     expect(options.map((option) => option.id)).toEqual(["g2"]);
   });
@@ -83,17 +65,15 @@ describe("buildComposerMentionOptions", () => {
       name: `Bot${index}`,
     }));
     const options = buildComposerMentionOptions({
-      query: "gmail",
+      query: "daily",
       bots,
       groups: [],
-      routines: [],
-      connectors: [
-        { id: "c1", name: "Gmail", authStatus: "connected", connectionId: "c1" },
-        { id: "c2", name: "Granola", authStatus: "needs_auth" },
+      routines: [
+        { id: "r1", name: "Daily digest", crons: ["0 9 * * *"], botId: "b0", botName: "Bot0" },
       ],
       limit: 10,
     });
-    expect(options.map((option) => option.name)).toEqual(["Gmail"]);
+    expect(options.map((option) => option.name)).toEqual(["Daily digest"]);
   });
 
   it("returns the full catalog when limit is omitted", () => {
@@ -105,11 +85,12 @@ describe("buildComposerMentionOptions", () => {
       query: "",
       bots,
       groups: [],
-      routines: [],
-      connectors: [{ id: "c1", name: "Gmail", authStatus: "connected", connectionId: "c1" }],
+      routines: [
+        { id: "r1", name: "Daily digest", crons: ["0 9 * * *"], botId: "b0", botName: "Bot0" },
+      ],
     });
     expect(options).toHaveLength(81);
-    expect(options.at(-1)?.name).toBe("Gmail");
+    expect(options.at(-1)?.name).toBe("Daily digest");
   });
 });
 
@@ -173,42 +154,29 @@ describe("partition and payload", () => {
       { kind: "bot", id: "b1", name: "Chief" },
       { kind: "group", id: "g1", name: "Planning" },
       { kind: "routine", id: "r1", name: "Digest" },
-      { kind: "connector", id: "c1", name: "Gmail", authStatus: "connected", connectionId: "c1" },
       { kind: "everyone", id: "everyone", name: "everyone" },
     ]);
     expect(parts.bots).toHaveLength(1);
     expect(parts.groups).toHaveLength(1);
     expect(parts.routines).toHaveLength(1);
-    expect(parts.connectors).toHaveLength(1);
     expect(parts.everyone).toBe(true);
   });
 
-  it("omits needs-auth catalog connectors from API payload", () => {
+  it("maps mentions to thread payload", () => {
     expect(
       toThreadMentionPayload([
         { kind: "bot", id: "b1", name: "Chief" },
-        {
-          kind: "connector",
-          id: "catalog:stripe",
-          name: "Stripe",
-          authStatus: "needs_auth",
-        },
-        {
-          kind: "connector",
-          id: "c1",
-          name: "Gmail",
-          authStatus: "connected",
-          connectionId: "c1",
-        },
+        { kind: "group", id: "g1", name: "Planning" },
+        { kind: "everyone", id: "everyone", name: "everyone" },
       ]),
     ).toEqual([
       { kind: "bot", id: "b1" },
-      { kind: "connector", id: "c1" },
+      { kind: "group", id: "g1" },
     ]);
   });
 });
 
-describe("strip and connector intent", () => {
+describe("strip mentions", () => {
   it("preserves code indentation and double spaces when stripping a typed mention", () => {
     const code = 'if ready:\n    print("a  b")';
     expect(stripMentionToken(`Run @Planning this:\n${code}`, "Planning")).toBe(
@@ -216,14 +184,12 @@ describe("strip and connector intent", () => {
     );
   });
 
-  it("preserves formatting in the send plan when removing an exact connector range", () => {
+  it("preserves formatting in the send plan when removing an exact group range", () => {
     const code = 'if ready:\n    print("a  b")';
-    const text = `Run @Calendar this:\n${code}`;
+    const text = `Run @Planning this:\n${code}`;
     const plan = resolveComposerSendPlan({
       text,
-      mentions: [
-        { kind: "connector", id: "calendar", name: "Calendar", ranges: [{ start: 4, end: 13 }] },
-      ],
+      mentions: [{ kind: "group", id: "g1", name: "Planning", ranges: [{ start: 4, end: 13 }] }],
       hasAttachments: false,
     });
     expect(plan.trimmed).toBe(`Run this:\n${code}`);
@@ -255,16 +221,6 @@ describe("strip and connector intent", () => {
     expect(stripMentionToken("one\n@Planning\ntwo", "Planning")).toBe("one\n\ntwo");
   });
 
-  it("builds connector intent lines", () => {
-    expect(connectorIntentLine(["Gmail", "Stripe"])).toBe(
-      "Use these connectors if relevant: Gmail, Stripe.",
-    );
-    expect(appendConnectorIntent("check inbox", ["Gmail"])).toBe(
-      "check inbox\n\nUse these connectors if relevant: Gmail.",
-    );
-    expect(appendConnectorIntent("", ["Gmail"])).toBe("Use these connectors if relevant: Gmail.");
-  });
-
   it("formats routine subtitles", () => {
     expect(routineScheduleSubtitle(["0 9 * * 1-5"])).toMatch(/Weekdays/i);
     expect(routineScheduleSubtitle(["0 9 * * 1-5"], "Chief")).toContain("Chief");
@@ -278,33 +234,8 @@ it("searches the readable fallback when a mention name is opaque", () => {
       bots: [{ id: "bot-1", name: "__TestTok1__" }],
       groups: [],
       routines: [],
-      connectors: [],
     }),
   ).toEqual([{ kind: "bot", id: "bot-1", name: "Bot", subtitle: "Bot", color: undefined }]);
-});
-
-describe("mentionConnectorsFrom", () => {
-  it("lists connected apps, then catalog apps not yet covered by a connection", () => {
-    const catalogItem = { connected: false, noAuth: false };
-    expect(
-      mentionConnectorsFrom(
-        [
-          { id: "c1", displayName: "Gmail", provider: "gmail", status: "connected" },
-          { id: "c2", displayName: "Notion", provider: "notion", status: "revoked" },
-        ],
-        [
-          { ...catalogItem, connectorId: "k", slug: "GMAIL", name: "Google Mail" },
-          { ...catalogItem, connectorId: "k", slug: "gmail-work", name: "gmail" },
-          { ...catalogItem, connectorId: "k", slug: "notion", name: "Notion" },
-          { ...catalogItem, connectorId: "k", slug: "slack", name: "Slack", connected: true },
-          { ...catalogItem, connectorId: "k", slug: "weather", name: "Weather", noAuth: true },
-        ],
-      ),
-    ).toEqual([
-      { id: "c1", name: "Gmail", authStatus: "connected", connectionId: "c1" },
-      { id: "catalog:k:notion", name: "Notion", authStatus: "needs_auth" },
-    ]);
-  });
 });
 
 describe("filterComposerMentionTargets", () => {
@@ -352,7 +283,6 @@ describe("filterComposerMentionTargets", () => {
         bots: [{ id: "bot-all", name: "All" }],
         groups: [],
         routines: [],
-        connectors: [],
       });
     const pick = (memberNames: string[], query: string) =>
       filterComposerMentionTargets(everyoneIn(memberNames), query).map((t) => t.kind);

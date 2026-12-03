@@ -66,10 +66,7 @@ vi.mock("@stewie/ui-web", () => {
   };
 });
 
-import { ConnectorDetail } from "../../pages/plugins/connector-detail";
-import type { TileContext } from "../../pages/plugins/parts";
-import { CatalogTile, ConnectorIcon } from "../../pages/plugins/parts";
-import type { PluginConnections } from "../../pages/plugins/use-plugin-connections";
+import { ConnectorIcon } from "../../pages/plugins/parts";
 import { PluginDetail, PluginLogo, PluginRow } from "./plugin-marketplace";
 
 const source = "https://github.com/example/notes";
@@ -280,34 +277,6 @@ describe("plugin detail", () => {
     );
   });
 
-  it("connects the managed app of the same brand instead of the plugin's connector", async () => {
-    const onConnect = vi.fn();
-    await act(async () =>
-      root.render(
-        <PluginDetail
-          selection={{ source, installedSource: source, name: "Notes" }}
-          installs={[]}
-          servers={[]}
-          assigned={new Set()}
-          managed={{
-            name: "Notes",
-            logo: null,
-            connected: false,
-            connecting: false,
-            onConnect,
-            onManage: vi.fn(),
-          }}
-          onBack={onBack}
-          onChanged={onChanged}
-        />,
-      ),
-    );
-    await click("Connect");
-    expect(onConnect).toHaveBeenCalled();
-    expect(api.install).not.toHaveBeenCalled();
-    expect(container.textContent).not.toContain("https://notes.example.test/mcp");
-  });
-
   it("opens an installed plugin skill's saved instructions", async () => {
     api.skills.mockResolvedValue([
       {
@@ -376,20 +345,6 @@ describe("integration fallback icons", () => {
     ["notes", "N", "n"],
     ["", "", ""],
   ])("preserves the first code point of %s", async (name, pluginInitial, connectorInitial) => {
-    const item = {
-      connectorId: "test",
-      slug: "test",
-      name,
-      logo: null,
-      connected: false,
-      noAuth: false,
-    };
-    const state = {
-      connections: [],
-      pending: null,
-      tools: [],
-      labelDrafts: {},
-    } as unknown as PluginConnections;
     await act(async () =>
       root.render(
         <>
@@ -399,45 +354,26 @@ describe("integration fallback icons", () => {
           <section data-icon="connector">
             <ConnectorIcon name={name} />
           </section>
-          <ConnectorDetail item={item} state={state} onBack={() => undefined} />
         </>,
       ),
     );
     expect(container.querySelector('[data-icon="plugin"]')?.textContent).toBe(pluginInitial);
     expect(container.querySelector('[data-icon="connector"]')?.textContent).toBe(connectorInitial);
-    expect(
-      container.querySelector('[data-testid="connection-detail"] .place-items-center')?.textContent,
-    ).toBe(connectorInitial);
   });
 
   it("keeps explicit image logos instead of initials", async () => {
     const logo = "https://example.test/logo.png";
-    const item = {
-      connectorId: "test",
-      slug: "test",
-      name: "🦞 OpenClaw",
-      logo,
-      connected: false,
-      noAuth: false,
-    };
-    const state = {
-      connections: [],
-      pending: null,
-      tools: [],
-      labelDrafts: {},
-    } as unknown as PluginConnections;
     await act(async () =>
       root.render(
         <>
-          <PluginLogo name={item.name} logo={logo} />
-          <ConnectorIcon name={item.name} logo={logo} />
-          <ConnectorDetail item={item} state={state} onBack={() => undefined} />
+          <PluginLogo name="🦞 OpenClaw" logo={logo} />
+          <ConnectorIcon name="🦞 OpenClaw" logo={logo} />
         </>,
       ),
     );
     expect(
       [...container.querySelectorAll("img")].map((image) => image.getAttribute("src")),
-    ).toEqual([logo, logo, logo]);
+    ).toEqual([logo, logo]);
   });
 
   it("waits for catalog icons to enter view before requesting artwork or a favicon", async () => {
@@ -532,30 +468,16 @@ describe("integration fallback icons", () => {
   });
 
   it("names each Add button after its app and hides the decorative initial", async () => {
-    const item = { connectorId: "gm", slug: "gmail", name: "Gmail" } as never;
-    const context = {
-      connections: { connections: [], itemConnected: () => false, pending: null, connect: vi.fn() },
-      pluginForApp: new Map(),
-      onOpenApp: vi.fn(),
-      onOpenDetail: vi.fn(),
-    } as unknown as TileContext;
     await act(async () =>
       root.render(
-        <>
-          <PluginRow name="Slack" description="" installed={false} onOpen={() => undefined} />
-          <CatalogTile item={item} label="Gmail" context={context} />
-        </>,
+        <PluginRow name="Slack" description="" installed={false} onOpen={() => undefined} />,
       ),
     );
     const buttons = [...container.querySelectorAll("button")];
-    expect(buttons.map((node) => node.getAttribute("aria-label"))).toEqual([
-      null,
-      "Add Slack",
-      "Add Gmail",
-    ]);
-    expect(buttons.slice(1).map((node) => node.textContent)).toEqual(["Add", "Add"]);
+    expect(buttons.map((node) => node.getAttribute("aria-label"))).toEqual([null, "Add Slack"]);
+    expect(buttons.slice(1).map((node) => node.textContent)).toEqual(["Add"]);
     const initials = [...container.querySelectorAll(".place-items-center")];
-    expect(initials).toHaveLength(2);
+    expect(initials).toHaveLength(1);
     for (const initial of initials) expect(initial.getAttribute("aria-hidden")).toBe("true");
   });
 });

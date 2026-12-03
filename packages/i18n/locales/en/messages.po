@@ -94,11 +94,6 @@ msgstr "{0} (max {ATTACHMENT_MAX_COUNT} attachments)"
 msgid "{0} (over {1})"
 msgstr "{0} (over {1})"
 
-#. placeholder {0}: block.name
-#: apps/web/src/pages/shell/chat/message-cards.tsx
-msgid "{0} connection"
-msgstr "{0} connection"
-
 #. placeholder {0}: draft.source
 #: apps/web/src/components/messages/OutgoingDraftCard.tsx
 msgid "{0} draft"
@@ -740,10 +735,6 @@ msgstr "Account email"
 msgid "Account ID"
 msgstr "Account ID"
 
-#: apps/web/src/pages/plugins/connector-detail.tsx
-msgid "Account label"
-msgstr "Account label"
-
 #: apps/web/src/pages/shell/sidebar/sidebar-footer.tsx
 msgid "Account menu for {name}"
 msgstr "Account menu for {name}"
@@ -787,7 +778,6 @@ msgstr "Activity log"
 #: apps/web/src/components/pages/PagePeople.tsx
 #: apps/web/src/pages/integrations/McpServerForm.tsx
 #: apps/web/src/pages/plugins/domain-search.tsx
-#: apps/web/src/pages/plugins/parts.tsx
 #: apps/web/src/pages/space/ScratchpadSection.tsx
 msgid "Add"
 msgstr "Add"
@@ -796,10 +786,6 @@ msgstr "Add"
 #: apps/web/src/pages/space/GroupPanel.tsx
 msgid "Add {0} to the group"
 msgstr "Add {0} to the group"
-
-#: apps/web/src/pages/plugins/parts.tsx
-msgid "Add {label}"
-msgstr "Add {label}"
 
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
 msgid "Add {name}"
@@ -852,10 +838,6 @@ msgstr "Add an authenticator key"
 #: apps/web/src/pages/integrations/McpServersOverlay.tsx
 msgid "Add an HTTPS server URL."
 msgstr "Add an HTTPS server URL."
-
-#: apps/web/src/pages/plugins/connector-detail.tsx
-msgid "Add another"
-msgstr "Add another"
 
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "Add credits"
@@ -945,7 +927,6 @@ msgid "Added"
 msgstr "Added"
 
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
-#: apps/web/src/pages/plugins/parts.tsx
 msgid "Added"
 msgstr "Added"
 
@@ -955,8 +936,6 @@ msgstr "Added: {name}"
 
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
 #: apps/web/src/pages/integrations/McpServerForm.tsx
-#: apps/web/src/pages/plugins/connector-detail.tsx
-#: apps/web/src/pages/plugins/parts.tsx
 msgid "Adding…"
 msgstr "Adding…"
 
@@ -1039,7 +1018,6 @@ msgstr "Allow"
 
 #: apps/web/src/components/call/AiDataConsentDialog.tsx
 #: apps/web/src/components/settings/ApprovalRulesSettings.tsx
-#: apps/web/src/pages/plugins/tool-permissions.tsx
 #: apps/web/src/pages/settings/MessagingSettingsPanel.tsx
 msgid "Allow"
 msgstr "Allow"
@@ -1328,7 +1306,6 @@ msgid "Artifacts"
 msgstr "Artifacts"
 
 #: apps/web/src/components/settings/ApprovalRulesSettings.tsx
-#: apps/web/src/pages/plugins/tool-permissions.tsx
 msgid "Ask"
 msgstr "Ask"
 
@@ -1427,7 +1404,6 @@ msgstr "Available credits"
 msgid "Available in"
 msgstr "Available in"
 
-#: apps/web/src/components/integrations/connection-owner-picker.tsx
 #: apps/web/src/pages/integrations/McpServerForm.tsx
 msgid "Available to"
 msgstr "Available to"
@@ -1449,7 +1425,6 @@ msgstr "Avatar Studio"
 #: apps/web/src/pages/integrations/McpServerForm.tsx
 #: apps/web/src/pages/NavLinkPage.tsx
 #: apps/web/src/pages/plugins/AdminPluginsPage.tsx
-#: apps/web/src/pages/plugins/connector-detail.tsx
 #: apps/web/src/pages/plugins/parts.tsx
 #: apps/web/src/pages/routines/RoutineEditor.tsx
 #: apps/web/src/pages/settings/OrganizationVaultSettings.tsx
@@ -1520,7 +1495,6 @@ msgid "Block"
 msgstr "Block"
 
 #: apps/web/src/components/settings/ApprovalRulesSettings.tsx
-#: apps/web/src/pages/plugins/tool-permissions.tsx
 msgid "Block"
 msgstr "Block"
 
@@ -1826,10 +1800,6 @@ msgstr "Chat Completions"
 #: apps/web/src/pages/shell/keyboard-shortcuts-dialog.tsx
 msgid "Chat details"
 msgstr "Chat details"
-
-#: apps/web/src/pages/plugins/parts.tsx
-msgid "Chat from {name}"
-msgstr "Chat from {name}"
 
 #: apps/web/src/pages/shell/sidebar/archived-chats.tsx
 msgid "Chat restored, but the list could not refresh."
@@ -2267,11 +2237,9 @@ msgstr "Confirm removal"
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
 #: apps/web/src/pages/model-settings/role-model-picker.tsx
-#: apps/web/src/pages/plugins/connector-detail.tsx
 #: apps/web/src/pages/settings/MessagingSettingsPanel.tsx
 #: apps/web/src/pages/settings/PaymentWalletSettingsPanel.tsx
 #: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
-#: apps/web/src/pages/shell/chat/message-cards.tsx
 msgid "Connect"
 msgstr "Connect"
 
@@ -2351,7 +2319,6 @@ msgstr "Connect your own API key in Models or choose Stewie credits in Billing."
 msgid "Connected"
 msgstr "Connected"
 
-#: apps/web/src/components/bot-templates/bot-templates-dialog.tsx
 #: apps/web/src/components/integrations/IntegrationSetup.tsx
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
 #: apps/web/src/pages/integrations/McpOAuthCallback.tsx
@@ -2393,16 +2360,6 @@ msgstr "Connection"
 #: apps/web/src/pages/model-settings/organization-model-settings.tsx
 msgid "Connection name"
 msgstr "Connection name"
-
-#. placeholder {0}: item.name
-#: apps/web/src/pages/plugins/use-plugin-connections.ts
-msgid "Connection to {0} is still pending. You can close this and check again."
-msgstr "Connection to {0} is still pending. You can close this and check again."
-
-#: apps/web/src/components/integrations/plugin-marketplace.tsx
-#: apps/web/src/pages/shell/composer/composer-parts.tsx
-msgid "Connector"
-msgstr "Connector"
 
 #: apps/web/src/components/vault/kinds.tsx
 msgid "Contact"
@@ -2573,10 +2530,6 @@ msgstr "Could not approve plugin"
 msgid "Could not approve this server"
 msgstr "Could not approve this server"
 
-#: apps/web/src/pages/shell/chat/message-cards.tsx
-msgid "Could not authorize this app"
-msgstr "Could not authorize this app"
-
 #: apps/web/src/components/spaces/SpaceMembersSettings.tsx
 msgid "Could not cancel invites"
 msgstr "Could not cancel invites"
@@ -2620,7 +2573,6 @@ msgstr "Could not complete OAuth"
 
 #: apps/web/src/components/integrations/IntegrationSetup.tsx
 #: apps/web/src/pages/integrations/ConnectionCallback.tsx
-#: apps/web/src/pages/plugins/use-plugin-connections.ts
 msgid "Could not connect"
 msgstr "Could not connect"
 
@@ -2877,11 +2829,6 @@ msgstr "Could not load members"
 msgid "Could not load model settings"
 msgstr "Could not load model settings"
 
-#: apps/web/src/pages/plugins/connector-detail.tsx
-#: apps/web/src/pages/plugins/tool-permissions.tsx
-msgid "Could not load permissions"
-msgstr "Could not load permissions"
-
 #: apps/web/src/pages/routines/RoutineRunHistory.tsx
 msgid "Could not load run history"
 msgstr "Could not load run history"
@@ -3017,7 +2964,6 @@ msgid "Could not remove the credential"
 msgstr "Could not remove the credential"
 
 #: apps/web/src/pages/model-settings/providers-section.tsx
-#: apps/web/src/pages/plugins/use-plugin-connections.ts
 msgid "Could not rename connection"
 msgstr "Could not rename connection"
 
@@ -3045,10 +2991,6 @@ msgstr "Could not reset password"
 #: apps/web/src/pages/shell/sidebar/archived-chats.tsx
 msgid "Could not restore chat. Try again."
 msgstr "Could not restore chat. Try again."
-
-#: apps/web/src/pages/plugins/use-plugin-connections.ts
-msgid "Could not revoke connection"
-msgstr "Could not revoke connection"
 
 #: apps/web/src/pages/auth/AdminAccessPage.tsx
 msgid "Could not revoke grant"
@@ -3089,10 +3031,6 @@ msgstr "Could not save model settings"
 #: apps/web/src/pages/model-settings/organization-model-settings.tsx
 msgid "Could not save organization model"
 msgstr "Could not save organization model"
-
-#: apps/web/src/pages/plugins/tool-permissions.tsx
-msgid "Could not save permission"
-msgstr "Could not save permission"
 
 #: apps/web/src/pages/shell/use-routine-editor.ts
 msgid "Could not save routine"
@@ -3475,7 +3413,6 @@ msgstr "Declined"
 #: apps/web/src/pages/model-settings/deployment-model-settings.tsx
 #: apps/web/src/pages/model-settings/ModelRoleSettings.tsx
 #: apps/web/src/pages/model-settings/role-model-picker.tsx
-#: apps/web/src/pages/plugins/tool-permissions.tsx
 #: apps/web/src/pages/shell/bots/avatar-studio-popover.tsx
 msgid "Default"
 msgstr "Default"
@@ -4201,11 +4138,6 @@ msgstr "Finding…"
 msgid "Finish setting up"
 msgstr "Finish setting up"
 
-#. placeholder {0}: item.name
-#: apps/web/src/pages/plugins/use-plugin-connections.ts
-msgid "Finish signing in to {0} in the browser. If the connection stays pending, select Reconnect."
-msgstr "Finish signing in to {0} in the browser. If the connection stays pending, select Reconnect."
-
 #. js-lingui-explicit-id
 #: apps/web/src/lib/platform/browser-notifications.ts
 msgid "Finished."
@@ -4777,7 +4709,6 @@ msgstr "Jump to latest"
 msgid "Jump to replied message: {excerpt}"
 msgstr "Jump to replied message: {excerpt}"
 
-#: apps/web/src/components/integrations/connection-owner-picker.tsx
 #: apps/web/src/pages/integrations/McpServerForm.tsx
 msgid "Just me"
 msgstr "Just me"
@@ -4987,10 +4918,6 @@ msgstr "Loading plugins…"
 msgid "Loading preview…"
 msgstr "Loading preview…"
 
-#: apps/web/src/pages/plugins/connector-detail.tsx
-msgid "Loading tool permissions…"
-msgstr "Loading tool permissions…"
-
 #: apps/web/src/pages/shell/meetings/meeting-transcript.tsx
 msgid "Loading transcript…"
 msgstr "Loading transcript…"
@@ -5109,10 +5036,6 @@ msgstr "Manage other bots"
 #: apps/web/src/pages/model-settings/ModelRoleSettings.tsx
 msgid "Manage provider"
 msgstr "Manage provider"
-
-#: apps/web/src/pages/plugins/plugin-browse.tsx
-msgid "Managed apps haven’t been enabled on this server."
-msgstr "Managed apps haven’t been enabled on this server."
 
 #: apps/web/src/pages/plugins/domain-search.tsx
 msgid "Manual"
@@ -5462,10 +5385,6 @@ msgstr "More actions"
 msgid "More approval options"
 msgstr "More approval options"
 
-#: apps/web/src/pages/plugins/plugin-browse.tsx
-msgid "More apps"
-msgstr "More apps"
-
 #: apps/web/src/components/bot-templates/bot-template-copy.ts
 msgid "Morning briefing"
 msgstr "Morning briefing"
@@ -5572,11 +5491,6 @@ msgstr "Needs input"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/plugin-catalog.ts
-msgid "Needs sign-in"
-msgstr "Needs sign-in"
-
-#: apps/web/src/pages/plugins/connector-detail.tsx
-#: apps/web/src/pages/shell/chat/message-cards.tsx
 msgid "Needs sign-in"
 msgstr "Needs sign-in"
 
@@ -5929,10 +5843,6 @@ msgstr "Not in {organizationName}. They'll only see this Space."
 msgid "Not in Stewie's catalog"
 msgstr "Not in Stewie's catalog"
 
-#: apps/web/src/pages/plugins/plugin-browse.tsx
-msgid "Not in the plugin catalog"
-msgstr "Not in the plugin catalog"
-
 #: apps/web/src/pages/shell/chat/message-cards.tsx
 #: apps/web/src/pages/shell/composer/github-star-prompt.tsx
 msgid "Not now"
@@ -6038,10 +5948,6 @@ msgstr "One-time purchase. Credits do not expire."
 #: apps/web/src/pages/routines/routine-editor/access-note.tsx
 msgid "Only {name} can change this routine."
 msgstr "Only {name} can change this routine."
-
-#: apps/web/src/pages/plugins/tool-permissions.tsx
-msgid "Only Block rules apply in Never ask."
-msgstr "Only Block rules apply in Never ask."
 
 #: apps/web/src/components/messages/SecretAskCard.tsx
 msgid "Only enter a code {codeHost} sent you."
@@ -6176,11 +6082,8 @@ msgstr "Or paste an API key"
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
 #: apps/web/src/components/integrations/skills-dialog.tsx
 #: apps/web/src/pages/integrations/McpServersOverlay.tsx
-#: apps/web/src/pages/plugins/connector-detail.tsx
 #: apps/web/src/pages/plugins/manage-view.tsx
-#: apps/web/src/pages/plugins/parts.tsx
 #: apps/web/src/pages/settings/settings-nav.ts
-#: apps/web/src/pages/shell/chat/message-cards.tsx
 #: apps/web/src/pages/space/KnowledgeSection.tsx
 msgid "Organization"
 msgstr "Organization"
@@ -6205,14 +6108,6 @@ msgstr "Original"
 #: apps/web/src/pages/shell/chat/chat-context.tsx
 msgid "Original message unavailable"
 msgstr "Original message unavailable"
-
-#: apps/web/src/pages/plugins/tool-permissions.tsx
-msgid "Other actions"
-msgstr "Other actions"
-
-#: apps/web/src/pages/plugins/tool-permissions.tsx
-msgid "Other approval rules still apply."
-msgstr "Other approval rules still apply."
 
 #: packages/i18n/src/computer-usage.ts
 msgid "Other computers"
@@ -6634,10 +6529,6 @@ msgstr "Read from the page, not checked"
 msgid "Read replies aloud"
 msgstr "Read replies aloud"
 
-#: apps/web/src/pages/plugins/tool-permissions.tsx
-msgid "Reads"
-msgstr "Reads"
-
 #: apps/web/src/pages/shell/bots/import-status.ts
 msgid "Ready"
 msgstr "Ready"
@@ -6696,9 +6587,7 @@ msgid "Recommended"
 msgstr "Recommended"
 
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
-#: apps/web/src/pages/plugins/connector-detail.tsx
 #: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
-#: apps/web/src/pages/shell/chat/message-cards.tsx
 msgid "Reconnect"
 msgstr "Reconnect"
 
@@ -6853,7 +6742,6 @@ msgstr "Reload"
 #: apps/web/src/pages/integrations/McpServerForm.tsx
 #: apps/web/src/pages/model-settings/ModelRoleSettings.tsx
 #: apps/web/src/pages/model-settings/organization-model-settings.tsx
-#: apps/web/src/pages/plugins/connector-detail.tsx
 #: apps/web/src/pages/plugins/manage-view.tsx
 #: apps/web/src/pages/space/ScratchpadSection.tsx
 msgid "Remove"
@@ -6958,7 +6846,6 @@ msgid "Removes everyone you added"
 msgstr "Removes everyone you added"
 
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
-#: apps/web/src/pages/plugins/connector-detail.tsx
 #: apps/web/src/pages/plugins/manage-view.tsx
 msgid "Removing…"
 msgstr "Removing…"
@@ -8470,10 +8357,6 @@ msgstr "Thinking…"
 msgid "This account is deactivated"
 msgstr "This account is deactivated"
 
-#: packages/i18n/src/user-error.ts
-msgid "This app needs its own sign-in setup to connect."
-msgstr "This app needs its own sign-in setup to connect."
-
 #: apps/web/src/components/vault/VaultItemEditor.tsx
 msgid "This authenticator key can't be read."
 msgstr "This authenticator key can't be read."
@@ -8778,18 +8661,10 @@ msgstr "Tool arguments must be JSON"
 msgid "Tool name"
 msgstr "Tool name"
 
-#: apps/web/src/pages/plugins/tool-permissions.tsx
-msgid "Tool permissions"
-msgstr "Tool permissions"
-
 #: apps/web/src/components/settings/ApprovalRulesSettings.tsx
 #: apps/web/src/pages/shell/bots/bot-settings-sections.tsx
 msgid "Tools"
 msgstr "Tools"
-
-#: apps/web/src/pages/plugins/parts.tsx
-msgid "Tools for your bot."
-msgstr "Tools for your bot."
 
 #: apps/web/src/components/bot-templates/bot-template-copy.ts
 msgid "Topic watch"
@@ -8915,10 +8790,6 @@ msgstr "Unavailable organization model"
 #: apps/web/src/components/messages/AskCard.tsx
 msgid "Undo"
 msgstr "Undo"
-
-#: apps/web/src/pages/plugins/connector-detail.tsx
-msgid "Uninstall"
-msgstr "Uninstall"
 
 #: apps/web/src/pages/settings/MessagingSettingsPanel.tsx
 msgid "Unlink"
@@ -9259,10 +9130,6 @@ msgstr "Waiting for you to sign in"
 msgid "Waiting in line…"
 msgstr "Waiting in line…"
 
-#: apps/web/src/pages/shell/chat/message-cards.tsx
-msgid "Waiting…"
-msgstr "Waiting…"
-
 #: apps/web/src/pages/shell/computers/computer-panel.tsx
 msgid "Wake"
 msgstr "Wake"
@@ -9439,10 +9306,6 @@ msgstr "Working instructions"
 #: apps/web/src/pages/auth/Auth.tsx
 msgid "Working…"
 msgstr "Working…"
-
-#: apps/web/src/components/bot-templates/bot-templates-dialog.tsx
-msgid "Works with"
-msgstr "Works with"
 
 #: apps/web/src/components/billing/CreditChoice.tsx
 msgid "Works with your ChatGPT or Claude plan."

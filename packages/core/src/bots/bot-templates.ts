@@ -1,5 +1,4 @@
-import type { BotTemplate, ConnectionCatalogItem } from "@stewie/contracts";
-import { matchConnectedAppCatalog } from "../integrations/app-connect.js";
+import type { BotTemplate } from "@stewie/contracts";
 
 /**
  * Reviewed, ready-made bots. Bump a template's `version` whenever any of its content changes:
@@ -224,15 +223,4 @@ export const BOT_TEMPLATES: readonly BotTemplate[] = [
 
 export function findBotTemplate(id: string): BotTemplate | undefined {
   return BOT_TEMPLATES.find((template) => template.id === id);
-}
-
-/** The template's apps this server offers, preferring an entry some provider has connected. */
-export function botTemplateApps(
-  template: Pick<BotTemplate, "apps">,
-  catalog: ConnectionCatalogItem[],
-): ConnectionCatalogItem[] {
-  return template.apps.flatMap((app) => {
-    const entry = matchConnectedAppCatalog(catalog, app);
-    return entry ? [entry] : [];
-  });
 }

@@ -4,7 +4,6 @@ import type {
   ChatAlert,
   ComputerSize,
   CacheCapabilities as ConnectionCacheCapabilities,
-  ConnectionCatalogItem,
   HistoryToolStep,
   LifecycleEmailKind,
   ModelApiProtocol,
@@ -32,24 +31,9 @@ export interface AdapterContext {
   /** Asks the person who owns the run a tool server's question and waits for the answer. Absent
    * when the run has nobody to ask; the question is then declined. */
   askPerson?: ToolAsk;
-  /** Organization identity for a managed connector authorization. */
-  organizationId?: string;
-  /** Connected external accounts available to this run, including their owning connector. */
-  connectedConnections?: ConnectedConnector[];
-  /** @deprecated Prefer connectedConnections so providers with the same app slug cannot collide. */
-  connectedProviders?: string[];
 }
 
 export type ToolAsk = (question: ToolQuestion, signal: AbortSignal) => Promise<ToolQuestionAnswer>;
-
-export interface ConnectedConnector {
-  id: string;
-  connectorId: string;
-  externalId: string;
-  displayName: string;
-  providerRef?: string;
-  organizationId?: string;
-}
 
 export interface AdapterDescriptor<TCapabilities> {
   id: string;
@@ -396,8 +380,6 @@ export interface ConnectorCapabilities {
   secretsBrokered: boolean;
 }
 
-export type ConnectorCatalogItem = ConnectionCatalogItem;
-
 export interface MemoryReadRequest {
   scope: "bot" | "user";
   botId?: string;
@@ -703,14 +685,13 @@ export type ToolSearchRequest =
 
 /**
  * One thing find_tool found. `next` is the tool the model calls for it: use_tool runs it with
- * `id` as the name, connect_app shows the card that connects app `id`, and service_call runs
- * paid service `id`.
+ * `id` as the name, and service_call runs paid service `id`.
  */
 export interface ToolSearchHit {
   id: string;
   name: string;
   description: string;
-  next: "use_tool" | "connect_app" | "service_call";
+  next: "use_tool" | "service_call";
   /** The requested name, when a catalog resolved it to a different canonical ID. */
   matchedName?: string;
   /** Its arguments, for a hit use_tool runs. */
@@ -996,37 +977,6 @@ export interface BackgroundJobPayloads {
    * Jobs under this name can stay queued across releases, so it goes only once none are left.
    */
   "messaging.credential-cleanup": { installationId: string; ref: string };
-  /**
-   * Backup for removing an authorization a connection flow left at the provider with no local
-   * row. `ref` names one authorization request or account; without it, the app's accounts that
-   * no local row references.
-   */
-  "connection.cleanup": {
-    spaceId: string;
-    userId: string;
-    connectorId: string;
-    provider: string;
-    ref?: string;
-  };
-  "connection.hosted-sign-in-cleanup": {
-    organizationId: string;
-    spaceId: string;
-    userId: string;
-    connectorId: string;
-    provider: string;
-    connectionId: string;
-    removeUnreferenced?: true;
-    legacyIssuedAt?: string;
-  };
-  /** Separate task so previous workers cannot treat an organization's account as personal. */
-  "connection.organization-cleanup": {
-    organizationId: string;
-    spaceId: string;
-    userId: string;
-    connectorId: string;
-    provider: string;
-    ref?: string;
-  };
   /** Backup for answering one inbound team-chat message, and the end of its routine routing. */
   "team_chat.engage": { externalMessageId: string };
   /** Decide whether a conversation's unanswered team-chat messages need the bot. */
