@@ -236,7 +236,7 @@ describe("tool step outcomes", () => {
       spawn: false,
       skill: false,
       bot_message: false,
-      webhook: false,
+      webhook: true,
       purchase: false,
       media: false,
       created: false,
