@@ -1,5 +1,10 @@
 import type { MessageBlock } from "@stewie/contracts";
-import { BACKGROUND_HELPER_TRIGGER, HELPER_RESULT_TRIGGER, isQuestionAskBlock } from "@stewie/core";
+import {
+  BACKGROUND_HELPER_TRIGGER,
+  HELPER_RESULT_TRIGGER,
+  isQuestionAskBlock,
+  RUN_ORIGIN_UNAUTHORIZED_ERROR,
+} from "@stewie/core";
 import type { PrismaClient, Run } from "@stewie/db";
 import { storedMessageBlocks } from "@stewie/db";
 
@@ -10,7 +15,7 @@ type RunOrigin = Pick<
 
 export class RunOriginUnauthorizedError extends Error {
   constructor() {
-    super("The originating conversation no longer authorizes this task.");
+    super(RUN_ORIGIN_UNAUTHORIZED_ERROR);
     this.name = "RunOriginUnauthorizedError";
   }
 }
