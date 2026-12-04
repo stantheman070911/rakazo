@@ -296,7 +296,7 @@ export const PAGE_BROWSER_TOOL_NAMES = new Set([
   "browser_act",
 ]);
 
-/** Built-in tools that run on or read from the bot's own computer. */
+/** Built-in tools that run on, read from, or write to the bot's own computer. */
 export const COMPUTER_TOOL_NAMES: ReadonlySet<string> = new Set([
   "computer_observe",
   "computer_act",
@@ -308,6 +308,7 @@ export const COMPUTER_TOOL_NAMES: ReadonlySet<string> = new Set([
   "write_file",
   "shell",
   "attach_file",
+  "render_plot",
   "request_takeover",
 ]);
 
