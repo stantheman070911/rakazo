@@ -91,6 +91,7 @@ export async function createRunContext(
   const { allowSilentEmptyRun, emptyResponseText, groupReplyOptional } = parts.turnContext;
   const { scripted } = parts.model;
   const {
+    computerAvailable,
     computerKind,
     computerMode,
     earlierFiles,
@@ -206,6 +207,7 @@ export async function createRunContext(
       get: getRunComputer,
       copyEarlierFiles: earlierFiles.add,
       checkpoint: workspaceCheckpoint,
+      available: computerAvailable,
       graphical,
       graphicalToolsAllowed,
       pageBrowserAllowed,

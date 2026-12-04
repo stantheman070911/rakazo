@@ -279,6 +279,8 @@ export interface SandboxKindCapabilities {
   serverHomeMount: "always" | "never";
   /** The provider confirms machine size for size-based allowance accounting. */
   sizedUsage?: boolean;
+  /** No sandbox host backs this kind, so every computer operation fails closed. */
+  unavailable?: boolean;
 }
 
 export interface SandboxCapabilities {

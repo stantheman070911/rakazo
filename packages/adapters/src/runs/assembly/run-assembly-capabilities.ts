@@ -25,6 +25,7 @@ import {
 } from "../../computers/computer-lifecycle.js";
 import { resolveComputerRunModel } from "../../computers/computer-model-settings.js";
 import { checkpointRunComputerWorkspace } from "../../computers/computer-workspace.js";
+import { sandboxKindCapabilities } from "../../computers/sandbox/sandbox-kind-capabilities.js";
 import { teamWorkspaceInstruction } from "../../computers/screens/computer-support.prompt.js";
 import type { RunMediaSources } from "../../media/media-sources.js";
 import { approvedModelCreditOffering } from "../../model-credits/offerings.js";
@@ -282,6 +283,10 @@ export async function prepareRunComputer(
     () => runAbortController?.abort(),
   );
   const computerKind = storedComputer.kind;
+  // A computer's stored kind outlives a switch to no sandbox, so ask the deployment too.
+  const computerAvailable =
+    !sandboxKindCapabilities(computerKind).unavailable &&
+    !sandboxKindCapabilities(deps.sandbox.describe().id).unavailable;
   const workspaceCheckpoint = createRunWorkspaceCheckpoint(
     async () => {
       if (!runComputer.ready) return;
@@ -347,7 +352,7 @@ export async function prepareRunComputer(
   let currentTurnFiles: Awaited<ReturnType<typeof listCurrentTurnFiles>> = [];
   let recentThreadFiles: Awaited<ReturnType<typeof listRecentThreadFiles>> = [];
   try {
-    if (artifacts) {
+    if (artifacts && computerAvailable) {
       currentTurnFiles = await listCurrentTurnFiles(deps, turnBlocks, context);
       recentThreadFiles = await listRecentThreadFiles(
         deps,
@@ -366,7 +371,7 @@ export async function prepareRunComputer(
   ]
     .filter(Boolean)
     .join("\n\n");
-  const graphical = deps.sandbox.describe().capabilities.graphical;
+  const graphical = computerAvailable && deps.sandbox.describe().capabilities.graphical;
   // Gate on the pair written to the run row above; re-deriving it would drop the
   // deployment fallback and gate a vision-capable default as text-only.
   const modelSeesImages = modelAcceptsImageInput(
@@ -380,6 +385,7 @@ export async function prepareRunComputer(
     earlierFiles,
     runComputer,
     computerKind,
+    computerAvailable,
     workspaceCheckpoint,
     pendingTurnFiles,
     getRunComputer,
@@ -417,7 +423,7 @@ export async function resolveRunCapabilities(
   const { people } = parts.thread;
   const { credential, resolved, runModelId, runModelProvider, scripted, thinkingLevel } =
     parts.model;
-  const { graphical, modelSeesImages } = parts.computer;
+  const { computerAvailable, graphical, modelSeesImages } = parts.computer;
   const groupContext = conversationThread.groupId
     ? await loadGroupContext(
         deps.prisma,
@@ -559,6 +565,7 @@ export async function resolveRunCapabilities(
     callClientNonceForRun,
     voiceCall,
     acceptsImages,
+    computerAvailable,
     graphicalToolsAllowed,
     pageBrowserAllowed,
     disabledBuiltinTools,
@@ -600,6 +607,7 @@ export async function selectRunTools(
   } = parts.records;
   const { discovered, groupReplyOptional, history } = parts.turnContext;
   const {
+    computerAvailable,
     disabledBuiltinTools,
     emailInbox,
     emailName,
@@ -665,6 +673,7 @@ export async function selectRunTools(
       historyRetrievalEnabled: contextStrategy !== "current" && !unknownChannelSourceId,
       historyMyChats: myChatsAllowed,
       meetingTranscriptsAvailable: parts.meetingTranscriptsAvailable,
+      computerAvailable,
       graphicalToolsAllowed,
       pageBrowserAllowed,
       groupId: conversationThread.groupId,
@@ -755,6 +764,7 @@ export async function selectRunTools(
       groupId: conversationThread.groupId,
       trigger: run.trigger,
       disabledBuiltinTools: bot.disabledBuiltinTools,
+      computerAvailable,
     },
     tools,
   );
@@ -798,7 +808,9 @@ export async function loadComputerInstructions(
 ) {
   const { heldForTakeover } = hold.takeover;
   const { bot } = parts.records;
-  const { computerKind, computerMode, graphical, storedComputer } = parts.computer;
+  const { computerAvailable, computerKind, computerMode, graphical, storedComputer } =
+    parts.computer;
+  if (!computerAvailable) return { computerInstruction: "", workspaceInstruction: "" };
   const { disabledBuiltinTools, graphicalToolsAllowed } = parts.capabilities;
   const { tools } = parts.tools;
   const baseComputerInstruction = persistentComputerInstruction({

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { agentConnectionTools } from "../../tools/builtin.tool-definition.js";
 import {
   BUILTIN_AGENT_TOOL_NAMES,
+  COMPUTER_TOOL_NAMES,
   selectBuiltinToolsForRun,
   unavailableBuiltinToolReasons,
 } from "./run-tool-selection.js";
@@ -111,6 +112,27 @@ describe("unavailableBuiltinToolReasons", () => {
     );
   });
 
+  it("explains computer tools when no computer is configured while respecting higher-priority reasons", () => {
+    const reasons = unavailableBuiltinToolReasons(
+      {
+        groupId: null,
+        trigger: "user",
+        disabledBuiltinTools: ["read_file"],
+        computerAvailable: false,
+      },
+      none,
+    );
+
+    expect(reasons.shell).toBe(
+      "shell is not available because no computer is configured for this bot.",
+    );
+    expect(reasons.attach_file).toBe(
+      "attach_file is not available because no computer is configured for this bot.",
+    );
+    expect(reasons.read_file).toBe("read_file is turned off for this bot.");
+    expect(reasons).not.toHaveProperty("web_search");
+  });
+
   it("gives no reason to a tool that was offered", () => {
     const reasons = unavailableBuiltinToolReasons(
       { groupId: "g", trigger: "tickets", disabledBuiltinTools: ["message_user"] },
@@ -146,5 +168,21 @@ describe("selectBuiltinToolsForRun", () => {
     expect(shellFor(true, true)).toContain("call computer_observe to open it");
     expect(shellFor(false, true)).toContain("call browser_snapshot,");
     expect(shellFor(false, false)).not.toContain("open a display");
+  });
+
+  it("hides bot computer tools when no computer is configured while keeping non-computer tools", () => {
+    const offered = selectBuiltinToolsForRun({
+      computerAvailable: false,
+      graphicalToolsAllowed: false,
+      pageBrowserAllowed: false,
+      groupId: null,
+      trigger: "user",
+      messagingChannelRun: false,
+    }).map((tool) => tool.name);
+
+    for (const name of COMPUTER_TOOL_NAMES) expect(offered).not.toContain(name);
+    expect(offered).toContain("web_search");
+    expect(offered).toContain("save_page");
+    expect(offered).toContain("render_plot");
   });
 });
