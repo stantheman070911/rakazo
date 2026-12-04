@@ -3,6 +3,7 @@ import {
   BACKGROUND_HELPER_TRIGGER,
   BACKGROUND_RUN_TRIGGERS,
   blocksToAgentHistoryText,
+  CHAT_WAITING_RUN_TRIGGERS,
   HELPER_RESULT_TRIGGER,
   isConversationalRun,
   messagingChannelId,
@@ -312,7 +313,8 @@ export async function settleFailedRunSteering(
 /**
  * Queue one follow-up when this bot still has unclaimed steering and no live run. A Space being
  * deleted gets it too: its messages were accepted, and the executor holds the run until the
- * deletion ends or is called off.
+ * deletion ends or is called off. A message from another bot or a scheduled task still waiting
+ * for the chat goes after it: otherwise bots messaging each other keep a person waiting.
  */
 export async function createPendingSteeringRun(
   tx: Prisma.TransactionClient,
@@ -324,6 +326,15 @@ export async function createPendingSteeringRun(
       botId: input.botId,
       status: { in: [...QUEUE_HOLDING_RUN_STATUSES] },
       ...HOLDS_CHAT,
+      AND: [
+        {
+          NOT: {
+            status: "queued",
+            startedAt: null,
+            trigger: { in: [...CHAT_WAITING_RUN_TRIGGERS] },
+          },
+        },
+      ],
     },
     select: { id: true },
   });
