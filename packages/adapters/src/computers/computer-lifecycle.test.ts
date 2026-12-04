@@ -3190,7 +3190,7 @@ function leasePrisma(options: {
   const client = {
     $queryRaw: queryRaw,
     run: { update: vi.fn().mockResolvedValue({}) },
-    computer: { findUniqueOrThrow },
+    computer: { findUniqueOrThrow, findFirst: vi.fn().mockResolvedValue({ id: "computer-1" }) },
     computerExecutionLease: { updateManyAndReturn, create, updateMany, deleteMany },
   };
   return {
