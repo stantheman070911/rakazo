@@ -1,5 +1,6 @@
 import { createRouterClient } from "@orpc/server";
 import type { Actor } from "@stewie/contracts";
+import { accountPreferencesChangesScope } from "@stewie/db";
 import { describe, expect, it, vi } from "vitest";
 import type { RouterDeps } from "../router.js";
 import { createRouter } from "../router.js";
@@ -130,8 +131,10 @@ function meDeps(labs: string[], deploymentLabs: string[] = []) {
     userModelRoleChoice: { findMany: vi.fn(async () => []) },
     deploymentSettings: { findUnique: vi.fn(async () => null) },
   };
+  const publishSpaceChange = vi.fn(async () => undefined);
   const deps = {
     prisma,
+    events: { publishSpaceChange },
     env: {
       defaultProvider: "fake",
       defaultModel: "fake-model",
@@ -139,7 +142,11 @@ function meDeps(labs: string[], deploymentLabs: string[] = []) {
       deploymentLabs,
     },
   } as unknown as RouterDeps;
-  return { client: createRouterClient(createRouter(deps), { context: { actor } }), update };
+  return {
+    client: createRouterClient(createRouter(deps), { context: { actor } }),
+    update,
+    publishSpaceChange,
+  };
 }
 
 it.each([
@@ -164,8 +171,8 @@ it("reports a feature the deployment turns on as on and not switchable", async (
   });
 });
 
-it("saves the account's labs once each and reports them back", async () => {
-  const { client, update } = meDeps([]);
+it("saves the account's labs once each, reports them back and tells the member's apps", async () => {
+  const { client, update, publishSpaceChange } = meDeps([]);
   await expect(client.preferences.update({ labs: ["board", "board"] })).resolves.toMatchObject({
     labs: ["board"],
     ticketBoardEnabled: true,
@@ -174,6 +181,10 @@ it("saves the account's labs once each and reports them back", async () => {
     where: { id: actor.userId },
     data: { labs: ["board"] },
   });
+  expect(publishSpaceChange).toHaveBeenCalledWith(
+    accountPreferencesChangesScope(actor.userId),
+    "preferences",
+  );
   await expect(client.preferences.update({ labs: [] })).resolves.toMatchObject({
     labs: [],
     ticketBoardEnabled: false,
