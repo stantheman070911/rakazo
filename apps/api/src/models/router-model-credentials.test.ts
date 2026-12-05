@@ -1,3 +1,4 @@
+import { createRouterClient } from "@orpc/server";
 import { RPCHandler } from "@orpc/server/fetch";
 import type { PiOAuthConnected, PiOAuthPersist } from "@stewie/adapters";
 import * as adapters from "@stewie/adapters";
@@ -1020,5 +1021,31 @@ describe("model disconnect", () => {
     expect(tx.userModelCredential.deleteMany).toHaveBeenCalledWith({
       where: { userId: actor.userId, id: { in: ["personal", "work"] } },
     });
+  });
+});
+
+describe("model connection change signals", () => {
+  it("tells the member's apps when a connection is renamed", async () => {
+    const actor = {
+      spaceId: "workspace-1",
+      userId: "user-1",
+      email: "user@stewie.test",
+      isDeploymentOwner: true,
+    } satisfies Actor;
+    const publishSpaceChange = vi.fn(async () => {});
+    const client = createRouterClient(
+      createRouter({
+        prisma: { userModelCredential: { updateMany: vi.fn(async () => ({ count: 1 })) } },
+        events: { publishSpaceChange },
+      } as unknown as RouterDeps),
+      { context: { actor } },
+    );
+
+    await client.models.rename({ credentialId: "cred-1", label: "Work OpenAI" });
+
+    expect(publishSpaceChange).toHaveBeenCalledExactlyOnceWith(
+      accountPreferencesChangesScope(actor.userId),
+      "preferences",
+    );
   });
 });
