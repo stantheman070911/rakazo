@@ -2,7 +2,7 @@ import { eventIterator, oc } from "@orpc/contract";
 import * as z from "zod";
 import { IncomingBotCallSchema } from "../bots/bot.js";
 import { LOGIN_FIELD_LIMIT, LoginFieldInput } from "../bots/bot-secrets.js";
-import { Id } from "../ids.js";
+import { hasNoNulByte, Id, NO_NUL_MESSAGE } from "../ids.js";
 import {
   TOOL_QUESTION_FIELDS_MAX,
   ToolQuestionValueSchema,
@@ -229,7 +229,11 @@ export const threadsRpc = {
   },
   search: {
     query: oc
-      .input(z.object({ q: z.string().max(SEARCH_QUERY_MAX_LENGTH) }))
+      .input(
+        z.object({
+          q: z.string().max(SEARCH_QUERY_MAX_LENGTH).refine(hasNoNulByte, NO_NUL_MESSAGE),
+        }),
+      )
       .output(SearchQueryOutputSchema),
   },
   links: {
