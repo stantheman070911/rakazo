@@ -853,39 +853,40 @@ export class ContextCacheTracker {
     if (!Number.isInteger(maxEntries) || maxEntries < 1)
       throw new Error("Invalid cache metadata limit");
   }
-  private key(request: CacheRequest, prefix = request.prefix): string {
-    return createHash("sha256")
+  /**
+   * One key per message count, from none to all: each chains the previous key with the next
+   * message, so every prefix of a long chat is hashed in one pass instead of re-serialized.
+   */
+  private keys(request: CacheRequest): string[] {
+    const { prefix } = request;
+    const { head, messages } =
+      prefix && typeof prefix === "object" && "messages" in prefix && Array.isArray(prefix.messages)
+        ? { head: { ...prefix, messages: undefined }, messages: prefix.messages as unknown[] }
+        : { head: prefix, messages: [] };
+    let key = createHash("sha256")
       .update(
         JSON.stringify([
           request.accountScope,
           request.connectionId,
           request.modelId,
           request.capabilities?.retentionMode,
-          prefix,
+          head,
         ]),
       )
       .digest("hex");
+    const keys = [key];
+    for (const message of messages) {
+      key = createHash("sha256").update(key).update(JSON.stringify(message)).digest("hex");
+      keys.push(key);
+    }
+    return keys;
   }
   private matchingEntry(request: CacheRequest): CacheEntry | undefined {
-    const direct = this.entries.get(this.key(request));
-    if (direct) return direct;
-    const prefix = request.prefix;
-    if (
-      !prefix ||
-      typeof prefix !== "object" ||
-      !("messages" in prefix) ||
-      !Array.isArray(prefix.messages)
-    )
-      return;
-    // Exact previously requested prefix may be followed by new exchanges. Hash only;
-    // ignore transient Pi timestamps through providerContextPrefix at the caller.
-    for (
-      let count = prefix.messages.length - 1;
-      count >= Math.max(0, prefix.messages.length - 256);
-      count--
-    ) {
-      const candidate = { ...prefix, messages: prefix.messages.slice(0, count) };
-      const entry = this.entries.get(this.key(request, candidate));
+    // The exact prefix requested before may since be followed by up to 256 new messages.
+    // Transient Pi timestamps are dropped through providerContextPrefix at the caller.
+    const keys = this.keys(request);
+    for (let count = keys.length - 1; count >= Math.max(0, keys.length - 257); count--) {
+      const entry = this.entries.get(keys[count]!);
       if (entry) return entry;
     }
     return;
@@ -904,7 +905,7 @@ export class ContextCacheTracker {
   }
   /** Record actual matching requests, including background calls. Cache reads confirm, zero disproves reuse. */
   record(request: CacheRequest, observedCacheReadTokens?: number | null) {
-    const key = this.key(request);
+    const key = this.keys(request).at(-1)!;
     const startedAt = request.startedAt;
     const at = typeof startedAt === "number" && Number.isFinite(startedAt) ? startedAt : this.now();
     const previousAt = this.entries.get(key)?.at;

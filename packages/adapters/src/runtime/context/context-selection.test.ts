@@ -924,6 +924,20 @@ describe("cache request metadata", () => {
     time = 300000;
     expect(tracker.predict(request)).toBe("likely-cold");
   });
+  it("matches a recorded prefix followed by up to 256 new messages", () => {
+    const tracker = new ContextCacheTracker(() => 0);
+    tracker.record(request);
+    const followedBy = (count: number) => ({
+      ...request,
+      prefix: providerContextPrefix(
+        "stable",
+        [],
+        [user("first"), ...Array.from({ length: count }, (_, index) => user(`later ${index}`))],
+      ),
+    });
+    expect(tracker.predict(followedBy(256))).toBe("likely-warm");
+    expect(tracker.predict(followedBy(257))).toBe("likely-cold");
+  });
   it("uses request-start time even when completion arrives after retention expires", () => {
     let time = 0;
     const tracker = new ContextCacheTracker(() => time);
