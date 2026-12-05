@@ -29,13 +29,8 @@ const StoredPageState = z
   .array(z.tuple([z.string().regex(PAGE_STATE_KEY), z.unknown()]))
   .refine((entries) => PageStateSchema.safeParse(Object.fromEntries(entries)).success);
 
-function storedEntries(row: { id: string; values: unknown }, onMismatch: "reject" | "fallback") {
-  return readJsonColumn(
-    StoredPageState,
-    row.values,
-    column(row.id),
-    onMismatch === "reject" ? "reject" : { fallback: [] },
-  );
+function storedEntries(row: { id: string; values: unknown }) {
+  return readJsonColumn(StoredPageState, row.values, column(row.id), { fallback: [] });
 }
 
 export async function readPageState(db: Db, pageId: string, userId: string): Promise<PageState> {
@@ -43,7 +38,7 @@ export async function readPageState(db: Db, pageId: string, userId: string): Pro
     where: { pageId_userId: { pageId, userId } },
     select: { id: true, values: true },
   });
-  return row ? Object.fromEntries(storedEntries(row, "fallback")) : {};
+  return row ? Object.fromEntries(storedEntries(row)) : {};
 }
 
 export function fitPageState(saved: PageStateEntries, values: PageState): PageStateEntries {
@@ -72,7 +67,8 @@ export async function savePageState(
     where: { pageId_userId: { pageId: page.id, userId } },
     select: { id: true, values: true },
   });
-  const saved = row ? storedEntries(row, "reject") : [];
+  // A row the schema no longer reads is replaced by the new values instead of failing every save.
+  const saved = row ? storedEntries(row) : [];
   const merged = fitPageState(saved, values);
   if (row && isDeepStrictEqual(Object.fromEntries(merged), Object.fromEntries(saved))) return;
   const checked = PageStateSchema.safeParse(Object.fromEntries(merged));
