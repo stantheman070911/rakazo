@@ -89,9 +89,7 @@ const SIGNAL_FAILURE_HOLD_MS = 30_000;
 const defaultAutoReviewPreference = { enabled: true, skipApprovals: false };
 
 export function accountRoutes(ctx: RouterContext) {
-  const { deps, os, authed } = ctx;
-  const preferencesChanged = (userId: string) =>
-    deps.events.publishSpaceChange?.(accountPreferencesChangesScope(userId), "preferences");
+  const { deps, os, authed, preferencesChanged } = ctx;
 
   return {
     aiConsent: {

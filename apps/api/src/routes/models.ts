@@ -36,7 +36,6 @@ import {
 import { ClientError, clampCatalogThinkingLevel } from "@stewie/core";
 import type { PrismaClient } from "@stewie/db";
 import {
-  accountPreferencesChangesScope,
   appliedModelRole,
   defaultModelCredentialCandidates,
   deleteUnreferencedCredentialSecret,
@@ -116,10 +115,8 @@ export function modelsRoutes(ctx: RouterContext) {
     modelRoleCatalog,
     validateRoleChoices,
     authed,
+    preferencesChanged,
   } = ctx;
-  // Open settings screens read the account's connections and model choices again on this signal.
-  const preferencesChanged = (userId: string) =>
-    deps.events?.publishSpaceChange?.(accountPreferencesChangesScope(userId), "preferences");
   const saveSignIn =
     (actor: Actor): PiOAuthPersist<ModelCredential> =>
     async (login) => {
