@@ -1,5 +1,7 @@
+import type { Actor } from "@stewie/contracts";
+import { pageChangesScope } from "@stewie/db";
 import { describe, expect, it, vi } from "vitest";
-import { getPage, listPages, removePage, setPageVisibility } from "./pages.js";
+import { getPage, listPages, pinPage, removePage, setPageVisibility } from "./pages.js";
 
 type Row = { id: string; title: string; visibility: string; shareSecretId: string | null };
 
@@ -226,5 +228,45 @@ describe("page title search", () => {
       spaceId: "space-1",
       userId: "user-1",
     });
+  });
+});
+
+describe("pinning a page", () => {
+  it("tells the owner's open page lists when it changes", async () => {
+    const actor: Actor = {
+      userId: "user-1",
+      spaceId: "space-1",
+      email: "user@stewie.test",
+      isDeploymentOwner: true,
+    };
+    const publishSpaceChange = vi.fn(async () => {});
+    const row = {
+      id: "page-1",
+      title: "Plan",
+      botId: "bot-1",
+      groupId: null,
+      visibility: "private",
+      currentVersion: 1,
+      pinnedAt: null,
+      createdAt: new Date(0),
+      updatedAt: new Date(0),
+    };
+    const prisma = {
+      page: {
+        findFirst: vi.fn(async () => row),
+        update: vi.fn(async () => ({ ...row, pinnedAt: new Date(1000) })),
+        findUnique: vi.fn(async () => ({ userId: actor.userId, grants: [], reviewGrants: [] })),
+      },
+    };
+
+    const result = await pinPage(prisma as never, actor, "page-1", true, {
+      publishSpaceChange,
+    } as never);
+
+    expect(result.pinned).toBe(true);
+    expect(publishSpaceChange).toHaveBeenCalledExactlyOnceWith(
+      pageChangesScope(actor.userId),
+      "pages",
+    );
   });
 });
