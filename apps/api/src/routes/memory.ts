@@ -75,7 +75,7 @@ export function memoryRoutes(ctx: RouterContext) {
               traceId: "mem",
               spaceId: context.actor.spaceId,
               userId: context.actor.userId,
-              signal: new AbortController().signal,
+              signal: context.signal ?? new AbortController().signal,
             },
           )
           .catch((error: unknown) => {
@@ -119,7 +119,7 @@ export function memoryRoutes(ctx: RouterContext) {
             traceId: "mem",
             spaceId: context.actor.spaceId,
             userId: context.actor.userId,
-            signal: new AbortController().signal,
+            signal: context.signal ?? new AbortController().signal,
           },
         );
         return { ok: true as const };
