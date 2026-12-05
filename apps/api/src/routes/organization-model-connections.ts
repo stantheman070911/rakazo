@@ -1,7 +1,6 @@
 import { validateModelAuthAvailability } from "@stewie/adapters";
 import { ClientError } from "@stewie/core";
 import {
-  accountPreferencesChangesScope,
   lockOrganizationMembers,
   managedOrganizationId,
   OrganizationAdminRequiredError,
@@ -21,7 +20,12 @@ class OrganizationModelConnectionNotFoundError extends ClientError {
   }
 }
 
-export function organizationModelConnectionRoutes({ deps, authed, codexCatalog }: RouterContext) {
+export function organizationModelConnectionRoutes({
+  deps,
+  authed,
+  codexCatalog,
+  preferencesChanged,
+}: RouterContext) {
   const { verifyModelConnection } = createModelConnector(deps, codexCatalog);
   const procedures = authed.models.organizationConnections;
 
@@ -79,10 +83,7 @@ export function organizationModelConnectionRoutes({ deps, authed, codexCatalog }
           ),
         ),
       );
-      await deps.events?.publishSpaceChange?.(
-        accountPreferencesChangesScope(actor.userId),
-        "preferences",
-      );
+      await preferencesChanged(actor.userId);
       return { ok: true as const };
     }),
     list: procedures.list.handler(({ context: { actor } }) =>

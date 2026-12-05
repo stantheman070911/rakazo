@@ -54,6 +54,7 @@ import { VideoPreview } from "../../components/messages/ArtifactFileCard";
 import { PdfViewer } from "../../components/messages/PdfViewer";
 import { SandboxedHtmlViewer } from "../../components/messages/SandboxedHtmlViewer";
 import { Notice } from "../../components/Notice";
+import { normalizeSearchText } from "../../lib/activity-list-filters";
 import { takeInitialBootstrap } from "../../lib/bootstrap";
 import { useCopyText } from "../../lib/copy-text";
 import { formatRelativeTime } from "../../lib/locale/relative-time";
@@ -178,13 +179,13 @@ export function ArtifactsPage() {
     if (!items) return null;
     const now = new Date();
     const weekStartsOn = dateFilter === "week" ? firstDayOfWeek(locale) : 0;
-    const query = searchQuery.trim().toLowerCase();
+    const query = normalizeSearchText(searchQuery.trim());
     return items.filter((item) => {
       if (!matchesCalendarDateFilter(item.createdAt, dateFilter, now, weekStartsOn)) return false;
       if (!query) return true;
       return (
-        item.name.toLowerCase().includes(query) ||
-        (item.description?.toLowerCase().includes(query) ?? false)
+        normalizeSearchText(item.name).includes(query) ||
+        normalizeSearchText(item.description ?? "").includes(query)
       );
     });
     // `today` is listed so the midnight tick invalidates cached date filters.

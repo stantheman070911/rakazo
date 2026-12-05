@@ -1,4 +1,8 @@
-import { QUEUE_HOLDING_RUN_STATUSES } from "@stewie/core";
+import {
+  CHAT_WAITING_RUN_TRIGGERS,
+  PERSON_RUN_TRIGGERS,
+  QUEUE_HOLDING_RUN_STATUSES,
+} from "@stewie/core";
 import type { Prisma } from "@stewie/db";
 import { HOLDS_CHAT, handQueuedRunToWorkingRun } from "@stewie/db";
 import { bestEffort, getLogger } from "@stewie/logging";
@@ -10,7 +14,7 @@ import { wakeRun } from "../wakeups/wake-run.js";
 /** How long a run waits for its busy chat before it looks again, or a scheduled task hands over. */
 export const CHAT_WAIT_MS = 5 * 60_000;
 
-const CHAT_WAITING_TRIGGERS: readonly string[] = ["routine", "bot_message"];
+const CHAT_WAITING_TRIGGERS: readonly string[] = CHAT_WAITING_RUN_TRIGGERS;
 
 interface ChatWaitingRun {
   id: string;
@@ -30,6 +34,12 @@ function waitsForChat(run: Pick<ChatWaitingRun, "trigger">) {
   return CHAT_WAITING_TRIGGERS.includes(run.trigger);
 }
 
+export function isWaitingForFirstChatTurn(
+  run: Pick<ChatWaitingRun, "trigger" | "clientNonce" | "startedAt">,
+) {
+  return !run.startedAt && waitsForChat(run);
+}
+
 /**
  * A scheduled task, a message from another bot or an app connection follow-up waits for its chat, so
  * their messages never mix and it reads what that run did instead of doing the same work at the
@@ -39,16 +49,21 @@ function waitsForChat(run: Pick<ChatWaitingRun, "trigger">) {
  * in the chat.
  */
 export function claimWaitsForChat(
-  run: Pick<ChatWaitingRun, "id" | "botId" | "trigger" | "clientNonce" | "startedAt" | "createdAt">,
+  run: Pick<ChatWaitingRun, "id" | "botId" | "trigger" | "createdAt">,
   now: Date,
 ): Prisma.RunWhereInput {
-  if (!waitsForChat(run) || run.startedAt) return {};
   const chatFree: Prisma.RunWhereInput = { thread: { runs: { none: busyRunWhere(run, now) } } };
   if (run.trigger !== "routine") return chatFree;
   return { OR: [{ routine: { is: { inChat: false } } }, chatFree] };
 }
 
-/** Another run in the chat is under way, or queued ahead of this one and due. */
+/** A person's turn that never waits for its chat, so a chat-waiting run must not start first. */
+const PERSON_TURN: Prisma.RunWhereInput = { trigger: { in: [...PERSON_RUN_TRIGGERS] } };
+
+/**
+ * Another run in the chat is under way, or due and ahead of this one: queued earlier, or a
+ * person's turn, since someone waiting for an answer goes before work queued for the bot.
+ */
 function busyRunWhere(
   run: Pick<ChatWaitingRun, "id" | "botId" | "createdAt">,
   now: Date,
@@ -65,6 +80,7 @@ function busyRunWhere(
         OR: [
           { createdAt: { lt: run.createdAt } },
           { createdAt: run.createdAt, id: { lt: run.id } },
+          PERSON_TURN,
         ],
         AND: [{ OR: [{ wakeAt: null }, { wakeAt: { lte: now } }] }],
       },

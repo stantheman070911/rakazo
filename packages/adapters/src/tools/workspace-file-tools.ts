@@ -2,7 +2,7 @@ import path from "node:path";
 import type { AdapterContext, ComputerRef, SandboxProvider } from "@stewie/adapter-kit";
 import { isSandboxProviderOutage, SandboxFileTooLargeError } from "@stewie/adapter-kit";
 import type { ComputerMode } from "@stewie/contracts";
-import { ATTACHMENT_MAX_BYTES } from "@stewie/contracts";
+import { ATTACHMENT_MAX_BYTES, attachmentSizeLabel } from "@stewie/contracts";
 import { inferAttachmentMimeType, redactSecrets } from "@stewie/core";
 import { PLOT_TOOL_GUIDE, searchChartCatalog } from "@stewie/core/plot-catalog";
 import { getLogger } from "@stewie/logging";
@@ -16,7 +16,6 @@ import { publishMessage } from "../runs/assembly/run-messages.js";
 import type { ExecutorDeps } from "../runs/executor/executor-deps.js";
 import { TOOL_RESULT_TEXT_LIMIT } from "../runtime/pi/pi-runtime-limits.js";
 import { attachWorkspaceFileToThread } from "../storage/thread-artifacts.js";
-import { READ_FILE_MAX_BYTES, READ_FILE_MAX_KB } from "./builtin-computer.tool-definition.js";
 import type { PlotSpec } from "./plot-tool.js";
 import {
   assertPlotDataWithinLimits,
@@ -35,12 +34,19 @@ export type RunWorkspace = {
 };
 
 /** Names the file as the shell sees it: on a Team Computer the shell starts in the bot's home, not the Team root. */
-function fileTooLarge(computerMode: ComputerMode, botId: string, storedPath: string) {
-  const shellPath =
-    computerMode === "team"
-      ? path.posix.relative(teamBotWorkspaceDirectory(botId), storedPath)
-      : storedPath;
-  return `file is over ${READ_FILE_MAX_KB} KB; read parts of ${shellPath} with shell (grep, sed -n, tail)`;
+function shellPathOf(computerMode: ComputerMode, botId: string, storedPath: string) {
+  return computerMode === "team"
+    ? path.posix.relative(teamBotWorkspaceDirectory(botId), storedPath)
+    : storedPath;
+}
+
+function fileTooLarge(
+  computerMode: ComputerMode,
+  botId: string,
+  storedPath: string,
+  maxBytes: number,
+) {
+  return `file is over ${attachmentSizeLabel(maxBytes)}; read parts of ${shellPathOf(computerMode, botId, storedPath)} with shell (grep, sed -n, tail)`;
 }
 
 /** An optional argument the model must send as a positive integer; anything else is ignored. */
@@ -70,10 +76,16 @@ function readFileRangeResult(
 ): ReadFileRangeResult | { error: string; path: string; totalLines: number } {
   // A trailing newline ends the last line; it does not start another one.
   const endsWithNewline = text.endsWith("\n");
-  const lines = (endsWithNewline ? text.slice(0, -1) : text).split("\n");
-  const totalLines = lines.length;
+  const body = endsWithNewline ? text.slice(0, -1) : text;
   const offset = positiveIntegerArg(args.offset) ?? 1;
   const limit = positiveIntegerArg(args.limit);
+  // Count lines without splitting, so a long file costs no more memory than one page.
+  let totalLines = 1;
+  let start = 0;
+  for (let at = body.indexOf("\n"); at !== -1; at = body.indexOf("\n", at + 1)) {
+    totalLines += 1;
+    if (totalLines === offset) start = at + 1;
+  }
   if (offset > totalLines) {
     return {
       error: `offset ${offset} is past the end of the file, which has ${totalLines} lines`,
@@ -81,15 +93,24 @@ function readFileRangeResult(
       totalLines,
     };
   }
-  const first = offset - 1;
-  const wanted = Math.min(limit ?? totalLines - first, totalLines - first);
+  // A line serializes to at least its own length, so lines past the limit can never fit.
+  const lines: string[] = [];
+  const cap = Math.min(limit ?? totalLines, totalLines - offset + 1);
+  for (let at = start, used = 0; lines.length < cap && used <= TOOL_RESULT_TEXT_LIMIT; ) {
+    const end = body.indexOf("\n", at);
+    const line = body.slice(at, end === -1 ? body.length : end);
+    lines.push(line);
+    used += line.length + 1;
+    at = end + 1;
+  }
+  const wanted = lines.length;
   const rangeResult = (count: number): ReadFileRangeResult => {
     const endLine = offset + count - 1;
-    const body = lines.slice(first, first + count).join("\n");
+    const range = lines.slice(0, count).join("\n");
     return {
       path: filePath,
       // A range that reaches the last line keeps the file's trailing newline, so chunks rejoin exactly.
-      content: endLine === totalLines && endsWithNewline ? `${body}\n` : body,
+      content: endLine === totalLines && endsWithNewline ? `${range}\n` : range,
       totalLines,
       startLine: offset,
       endLine,
@@ -127,7 +148,7 @@ function readFileRangeResult(
       (offset < totalLines ? `; continue with offset: ${offset + 1}` : ""),
   };
   const budget = TOOL_RESULT_TEXT_LIMIT - JSON.stringify({ ...cutBase, content: "" }).length;
-  return { ...cutBase, content: jsonEscapedPrefix(lines[first] ?? "", budget) };
+  return { ...cutBase, content: jsonEscapedPrefix(lines[0] ?? "", budget) };
 }
 
 /** The longest prefix of `text` whose JSON string form fits in `budget` characters. */
@@ -206,33 +227,27 @@ export async function readFileFromTool(
   const { botId, computerMode, computer, context, runSecrets } = workspace;
   const filePath = String(args.path ?? "");
   const storedPath = resolveBotWorkspacePath(computerMode, botId, filePath);
-  // Read up to the picture limit whatever the name: the bytes decide, and text keeps its limit below.
+  // Read up to the picture limit whatever the name: the bytes decide.
   const namedImage = inferAttachmentMimeType(filePath)?.startsWith("image/") === true;
   const maxBytes = TOOL_IMAGE_MAX_BYTES;
-  const tooLarge = () =>
+  const tooLarge = (limit: number) =>
     namedImage
       ? `image is over ${TOOL_IMAGE_MAX_BYTES / 1024 / 1024} MB`
-      : fileTooLarge(computerMode, botId, storedPath);
+      : fileTooLarge(computerMode, botId, storedPath, limit);
   let bytes: Uint8Array;
   try {
     bytes = await sandbox.readFile(await computer(), storedPath, context, { maxBytes });
   } catch (error) {
     if (error instanceof SandboxFileTooLargeError) {
-      return { error: tooLarge(), path: filePath };
+      // A computer can hand over less than asked; name the limit that stopped the read.
+      return { error: tooLarge(Math.min(error.maxBytes, maxBytes)), path: filePath };
     }
     throw error;
   }
   if (bytes.byteLength > maxBytes) {
-    return { error: tooLarge(), path: filePath, size: bytes.byteLength };
+    return { error: tooLarge(maxBytes), path: filePath, size: bytes.byteLength };
   }
   if (isToolImage(bytes)) return imageToolResult(bytes, { path: filePath }, modelSeesImages);
-  if (bytes.byteLength > READ_FILE_MAX_BYTES) {
-    return {
-      error: fileTooLarge(computerMode, botId, storedPath),
-      path: filePath,
-      size: bytes.byteLength,
-    };
-  }
   let decoded: string;
   try {
     decoded = new TextDecoder("utf-8", { fatal: true }).decode(bytes);

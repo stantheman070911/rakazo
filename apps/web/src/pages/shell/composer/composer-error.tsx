@@ -1,7 +1,7 @@
 import { i18n } from "@lingui/core";
 import { useLingui } from "@lingui/react/macro";
 import { computerHoursOut } from "@stewie/contracts";
-import { isModelRequiredSendError, normalizeRunError } from "@stewie/core";
+import { isModelRequiredSendError, normalizeRunError, runErrorOffersRetry } from "@stewie/core";
 import { translateRunError } from "@stewie/i18n/run-error";
 import { Button } from "@stewie/ui-web";
 import { FileIcon, RotateCw, X } from "lucide-react";
@@ -215,7 +215,7 @@ export function ComposerError({
           </details>
         ) : null}
       </div>
-      {!sendError && runError && !recovery && onRetryRun ? (
+      {!sendError && normalizedRunError && runErrorOffersRetry(normalizedRunError) && onRetryRun ? (
         <Button
           type="button"
           variant="outline"

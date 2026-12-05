@@ -1,3 +1,5 @@
+import type { McpServer } from "@stewie/contracts";
+
 /**
  * The save rules web and mobile share for a remote MCP server's form. A form edits one header,
  * starting from the first stored one, and never reads a stored value back.
@@ -48,22 +50,51 @@ export function mcpHeaderEditValid(
   return !stored || !edited || edited === stored || Boolean(value.trim());
 }
 
-/**
- * The OAuth client a form saves, sent only when a client ID is entered: the stored scope and
- * parameters are never read back, so resending the client without them would replace them.
- */
-export function mcpOAuthClientInput(input: {
+type McpOAuthClientEdit = {
   clientId: string;
   clientSecret: string;
   scope: string;
   params: string;
-}) {
+  stored?: Pick<McpServer, "oauthClientId" | "oauthAuthorizationServer"> | null;
+};
+type McpOAuthClientSave = {
+  clientId: string;
+  clientSecret?: string;
+  scope?: string;
+  authorizationParams?: string;
+};
+
+/**
+ * The OAuth client a form saves, or undefined to keep the stored one. A cleared ID removes the
+ * stored client. The stored secret, scope and parameters are never read back, so an unchanged
+ * client is not resent: on a new URL a resent client starts afresh without them.
+ */
+export function mcpOAuthClientInput(
+  input: McpOAuthClientEdit & { authorizationServer: string },
+): (McpOAuthClientSave & { authorizationServer: string }) | null | undefined;
+export function mcpOAuthClientInput(
+  input: McpOAuthClientEdit,
+): McpOAuthClientSave | null | undefined;
+export function mcpOAuthClientInput(
+  input: McpOAuthClientEdit & { authorizationServer?: string },
+): (McpOAuthClientSave & { authorizationServer?: string }) | null | undefined {
   const clientId = input.clientId.trim();
-  if (!clientId) return undefined;
-  return {
+  const storedId = input.stored?.oauthClientId;
+  if (!clientId) return storedId ? null : undefined;
+  const client = {
     clientId,
     clientSecret: input.clientSecret || undefined,
     scope: input.scope.trim() || undefined,
     authorizationParams: input.params.trim() || undefined,
   };
+  const authorizationServer = input.authorizationServer?.trim();
+  const unchanged =
+    clientId === storedId &&
+    !client.clientSecret &&
+    !client.scope &&
+    !client.authorizationParams &&
+    (authorizationServer === undefined ||
+      authorizationServer === (input.stored?.oauthAuthorizationServer ?? ""));
+  if (unchanged) return undefined;
+  return authorizationServer === undefined ? client : { ...client, authorizationServer };
 }

@@ -4,7 +4,6 @@ import type { Actor, SpaceNavigation } from "@stewie/contracts";
 import type { createGroupRepos, createRepos, PrismaClient } from "@stewie/db";
 import {
   acceptSpaceInvite,
-  accountPreferencesChangesScope,
   addSpaceMember,
   cancelSpaceInvites,
   createExternalConversationRepos,
@@ -59,7 +58,7 @@ async function asMemberOf<T>(
 }
 
 export function spacesRoutes(ctx: RouterContext) {
-  const { deps, repos, groupRepos, authed } = ctx;
+  const { deps, repos, groupRepos, authed, preferencesChanged } = ctx;
   return {
     spaceSettings: {
       overrides: authed.spaceSettings.overrides.handler(({ context }) =>
@@ -72,12 +71,7 @@ export function spacesRoutes(ctx: RouterContext) {
           input.setting,
           input.enabled,
         );
-        if (input.setting === "confirmations") {
-          await deps.events.publishSpaceChange?.(
-            accountPreferencesChangesScope(context.actor.userId),
-            "preferences",
-          );
-        }
+        await preferencesChanged(context.actor.userId);
         return updated;
       }),
     },

@@ -46,9 +46,10 @@ describeWithDatabase("API authorization and resource isolation", () => {
   const encryptionKey = "offline-authorization-encryption-key";
   let app: App;
   const stamp = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-  const dataDir = mkdtempSync(path.join(tmpdir(), "stewie-authz-"));
+  let dataDir = "";
 
   beforeAll(async () => {
+    dataDir = mkdtempSync(path.join(tmpdir(), "stewie-authz-"));
     const { createApp } = await import("@stewie/api/app");
     handles = await createApp({
       databaseUrl: process.env.DATABASE_URL!,
@@ -65,8 +66,11 @@ describeWithDatabase("API authorization and resource isolation", () => {
   });
 
   afterAll(async () => {
-    await handles?.stop();
-    rmSync(dataDir, { recursive: true, force: true });
+    try {
+      await handles?.stop();
+    } finally {
+      if (dataDir) rmSync(dataDir, { recursive: true, force: true });
+    }
   });
 
   it("keeps another member's routine test run keys apart from a send's", async () => {
@@ -2409,7 +2413,19 @@ describeWithDatabase("API authorization and resource isolation", () => {
     expect(actions(await rpc<Page>(app, outsider, "audit/events", { spaceId: space.id }))).toEqual(
       [],
     );
-    const exported = await app.request("/api/audit-events/export", { headers: { cookie: owner } });
+    // A navigation or an embed from another site sends the cookie but cannot add the Space header.
+    const exportsRecorded = () =>
+      db.auditEvent.count({ where: { actorId: account.userId, action: "audit_log.exported" } });
+    for (const spaceHeader of [undefined, "  "]) {
+      const headers = {
+        cookie: owner,
+        ...(spaceHeader ? { "x-stewie-space-id": spaceHeader } : {}),
+      };
+      expect((await app.request("/api/audit-events/export", { headers })).status).toBe(403);
+    }
+    expect(await exportsRecorded()).toBe(0);
+    const exportHeaders = { cookie: owner, "x-stewie-space-id": account.spaceId };
+    const exported = await app.request("/api/audit-events/export", { headers: exportHeaders });
     expect(exported.status).toBe(200);
     expect(await exported.text()).toContain('"action":"space.created"');
 
@@ -2431,18 +2447,16 @@ describeWithDatabase("API authorization and resource isolation", () => {
     await db.member.updateMany({ where: { userId: account.userId }, data: { role: "member" } });
     const memberLog = await rpc<Page>(app, owner, "audit/events", { spaceId: space.id });
     expect(actions(memberLog)).toEqual(["space.deleted", "space.created"]);
-    const memberExport = await app.request("/api/audit-events/export", {
-      headers: { cookie: owner },
-    });
+    const memberExport = await app.request("/api/audit-events/export", { headers: exportHeaders });
     expect(memberExport.status).toBe(200);
     expect(await memberExport.text()).not.toContain("credential.created");
 
     // A guest is not a member, so they read nothing.
     await db.member.updateMany({ where: { userId: account.userId }, data: { role: "guest" } });
     await expectForbidden(app, owner, "audit/events", {});
-    expect(
-      (await app.request("/api/audit-events/export", { headers: { cookie: owner } })).status,
-    ).toBe(403);
+    expect((await app.request("/api/audit-events/export", { headers: exportHeaders })).status).toBe(
+      403,
+    );
   });
 
   it("denies server administration to every app account, including a stored former owner", async () => {

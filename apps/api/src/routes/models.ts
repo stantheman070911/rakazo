@@ -51,7 +51,7 @@ import {
   withTransactionRetry,
   writeModelRole,
 } from "@stewie/db";
-import { getLogger } from "@stewie/logging";
+import { bestEffort, getLogger } from "@stewie/logging";
 import { markExpectedFailure } from "@stewie/logging/hono";
 import {
   assertCompatibleDefaultChange,
@@ -115,6 +115,7 @@ export function modelsRoutes(ctx: RouterContext) {
     modelRoleCatalog,
     validateRoleChoices,
     authed,
+    preferencesChanged,
   } = ctx;
   const saveSignIn =
     (actor: Actor): PiOAuthPersist<ModelCredential> =>
@@ -156,6 +157,8 @@ export function modelsRoutes(ctx: RouterContext) {
           ...(login.mode ? { flow: signInFlow(login.mode) } : {}),
           ...(login.startedAt ? { durationMs: signInDurationMs(login.startedAt) } : {}),
         });
+        // The app that began the sign-in may have left; its screens read the connection again.
+        await bestEffort("signal a saved model sign-in", preferencesChanged(actor.userId));
         return saved;
       } catch (error) {
         // The member is told why a save was refused; anything else is reported generically.
@@ -214,6 +217,7 @@ export function modelsRoutes(ctx: RouterContext) {
           role,
           { primary, backups },
         );
+        await preferencesChanged(context.actor.userId);
         return withImageInput(context.actor, role, { ...settings, ...deployment }, reads);
       }),
       media: authed.models.media.handler(async ({ context, input }) => {
@@ -642,6 +646,7 @@ export function modelsRoutes(ctx: RouterContext) {
         await saveConnectionModelSettings(deps, context.actor, input).catch((error: unknown) => {
           throw secretStoreOutage(error);
         });
+        await preferencesChanged(context.actor.userId);
         return { ok: true as const };
       }),
       rename: authed.models.rename.handler(async ({ context, input }) => {
@@ -651,6 +656,7 @@ export function modelsRoutes(ctx: RouterContext) {
         });
         if (renamed.count === 0)
           throw new ORPCError("NOT_FOUND", { message: "Connection not found" });
+        await preferencesChanged(context.actor.userId);
         return { ok: true as const };
       }),
       disconnectPreview: authed.models.disconnectPreview.handler(async ({ context, input }) =>
@@ -715,6 +721,7 @@ export function modelsRoutes(ctx: RouterContext) {
         (deps.providerCatalog ?? providerCatalogCache).invalidate(
           canonicalPiProviderId(input.provider),
         );
+        await preferencesChanged(context.actor.userId);
         return { ok: true as const };
       }),
       deployment: {

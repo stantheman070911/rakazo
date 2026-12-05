@@ -3,7 +3,7 @@ import { mcpStdioRefusal, providerCatalogCache, validateBotModelChange } from "@
 import type { Actor } from "@stewie/contracts";
 import { canonicalPiProviderId, ModelConnectInputSchema } from "@stewie/contracts";
 import type { createRepos } from "@stewie/db";
-import { findModelCredential, Prisma, withTransactionRetry } from "@stewie/db";
+import { findModelCredential, Prisma, serverSecretIn, withTransactionRetry } from "@stewie/db";
 import { getLogger } from "@stewie/logging";
 import { isAdmin } from "../auth/admins.js";
 import type { createMcpServers } from "../integrations/mcp-servers.js";
@@ -55,7 +55,7 @@ export function createAgentImportServices({
       Boolean(await findModelCredential(deps.prisma, actor, provider)),
     mcpCredentialValues: async (actor, server) => {
       const secret = await deps.prisma.secret.findFirst({
-        where: { id: server.secretId, spaceId: actor.spaceId, userId: actor.userId },
+        where: { id: server.secretId, ...serverSecretIn(actor) },
       });
       if (!secret) return null;
       // A decrypt or parse error can quote the secret, so it is neither rethrown nor logged.

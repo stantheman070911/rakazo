@@ -2,13 +2,16 @@ import type { AgentRunRequest } from "@stewie/adapter-kit";
 import { modelRoleConnectionId } from "@stewie/contracts";
 import { BACKGROUND_HELPER_TRIGGER, redactSecrets } from "@stewie/core";
 import { isDatabaseUnavailable, recordUsage } from "@stewie/db";
-import { getLogger } from "@stewie/logging";
+import { bestEffort, getLogger } from "@stewie/logging";
 import { isStrategicInitiativeRun } from "../../routines/strategic-initiative.js";
 import { personSpeaker } from "../../runtime/context/history-speakers.js";
 import { backgroundHelpersAllowed } from "../../tasks/background-helpers.js";
 import { builtinAgentTools } from "../../tools/builtin.tool-definition.js";
 import { promptVersion } from "../assembly/prompt-version.js";
+import { snapshotReply } from "../assembly/reply-snapshot.js";
 import type { AssembledTurn } from "../assembly/run-assembly.js";
+import type { RunContext } from "../assembly/run-context.js";
+import { saveTurnCheckpoint } from "../assembly/run-context.js";
 import {
   botEmailInstruction,
   currentTurnDataPrompt,
@@ -23,7 +26,11 @@ import type { RunExecutorServices, RunHold } from "../lifecycle/run-attempt.js";
 import { completeRun } from "../lifecycle/run-complete.js";
 import { failRun, handoffEndedTurn, requeueRunAfterDatabaseOutage } from "../lifecycle/run-fail.js";
 import { searchRunTools } from "../tools/run-tool-search.js";
-import { followUpsOffered, offeredFleetTools } from "../tools/run-tool-selection.js";
+import {
+  COMPUTER_TOOL_NAMES,
+  followUpsOffered,
+  offeredFleetTools,
+} from "../tools/run-tool-selection.js";
 import { applyTool } from "../tools/run-tools.js";
 import { consumeRunEvents } from "./run-turn.js";
 import { claimRunSteering } from "./run-turn-images.js";
@@ -196,6 +203,7 @@ function modelTurnRequest(
     // Keep an explicit executor override, but let the runtime select
     // cache-aware context for connections declaring a cache window.
     contextStrategy: deps.contextStrategy,
+    recentRoutineHistory: turn.records.historyReach === "recent",
     instructions: userTurnInstructions({
       botInstructions: [
         runIdentityInstruction(bot, run.trigger),
@@ -240,7 +248,9 @@ function modelTurnRequest(
                 .map((tool) => tool.name)
                 .filter((name) => !strategicBuiltins.some((tool) => tool.name === name)),
             )
-          : disabledBuiltinTools,
+          : turn.computer.computerAvailable
+            ? disabledBuiltinTools
+            : new Set([...disabledBuiltinTools, ...COMPUTER_TOOL_NAMES]),
       offeredFleetTools: offeredFleetTools(strategicBuiltins),
       followUpsOffered: followUpsOffered(strategicBuiltins, ownerStartedRun, run.trigger),
       backgroundHelpersAllowed: backgroundHelpersAllowed({
@@ -334,8 +344,13 @@ function modelTurnRequest(
     emptyResponseText,
     executeTool: scripted
       ? undefined
-      : (name, args, executionId, route, observer) =>
-          applyTool(ctx, name, args, executionId, route, observer),
+      : async (name, args, executionId, route, observer) => {
+          try {
+            return await applyTool(ctx, name, args, executionId, route, observer);
+          } finally {
+            await keepTurnForComputerRetry(ctx, executionId);
+          }
+        },
     searchTools: scripted ? undefined : (request) => searchRunTools(ctx, request),
     resolveModel: scripted
       ? undefined
@@ -384,8 +399,26 @@ function modelTurnRequest(
         {
           messageId: currentTurnMessage?.id,
           hasImages: Boolean(currentTurnImages?.length),
+          computerAvailable: turn.computer.computerAvailable,
           resumeAnswerReplyContexts,
         },
       ),
   };
+}
+
+/**
+ * The computer failed to start, so setup runs the run again. Save the turn as it stood at this
+ * call, so the next attempt resumes here instead of asking the model for the whole turn again,
+ * whose new wording would repeat what earlier calls already did under new effect keys.
+ */
+async function keepTurnForComputerRetry(ctx: RunContext, executionId: string) {
+  const pending = ctx.state.effects.pendingTurnCheckpoints;
+  const capture = pending.get(executionId);
+  if (!capture || !ctx.computer.lazy.failed) return;
+  // Only the first call to see the failure saves the turn.
+  pending.clear();
+  await bestEffort(
+    "run.computer_failure_checkpoint",
+    saveTurnCheckpoint(ctx, capture(), snapshotReply(ctx.state.reply)),
+  );
 }

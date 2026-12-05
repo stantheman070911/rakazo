@@ -60,6 +60,15 @@ async function assertRoutineWatch(
   );
 }
 
+/** Webhook, GitHub and email deliveries run as the bot's creator and select only their routines. */
+function assertInboundTriggerOwner(routineOwnerId: string, botOwnerId: string): void {
+  if (routineOwnerId !== botOwnerId)
+    throw new ClientError(
+      "FORBIDDEN",
+      "Only the bot's creator can add a webhook, GitHub, or email trigger to its routines.",
+    );
+}
+
 async function readMcpEvents<T>(read: () => Promise<T>): Promise<T> {
   try {
     return await read();
@@ -130,6 +139,8 @@ export function routinesRoutes(ctx: RouterContext) {
       create: authed.routines.create.handler(async ({ context, input }) => {
         assertRoutineSchedule(input);
         const bot = await repos.getBot(context.actor, input.botId);
+        if (input.webhookEnabled || input.githubEnabled || input.emailSenders)
+          assertInboundTriggerOwner(context.actor.userId, bot.userId);
         if (input.watch) await validateWatch(input.watch, context.actor, bot);
         if (input.emailSenders) {
           await assertEmailTrigger(deps.prisma, deps.env.inboundEmailDomain, bot.id);
@@ -185,6 +196,12 @@ export function routinesRoutes(ctx: RouterContext) {
           input.messageProvider === undefined ? existing.messageProvider : input.messageProvider;
         const emailSenders =
           input.emailSenders === undefined ? existing.emailSenders : input.emailSenders;
+        if (
+          (input.webhookEnabled && !existing.webhookEnabled) ||
+          (input.githubEnabled && !existing.githubEnabled) ||
+          (input.emailSenders && input.emailSenders !== existing.emailSenders)
+        )
+          assertInboundTriggerOwner(existing.userId, bot.userId);
         if (input.emailSenders && input.emailSenders !== existing.emailSenders) {
           await assertEmailTrigger(deps.prisma, deps.env.inboundEmailDomain, bot.id);
         }

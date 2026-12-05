@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest";
+import { AuditEventListInputSchema } from "./account/audit-events.js";
+import { artifactsRpc } from "./artifacts/artifacts-rpc.js";
 import {
   CreateBotInput,
   CreateGroupInput,
   CreateRoutineInput,
   canReactToThreadMessage,
+  Id,
   McpServerConfigInput,
   MessageBlock,
   MODEL_ROUTING_ID_MESSAGE,
@@ -21,6 +24,8 @@ import {
   UpdateGroupInput,
   usableModelId,
 } from "./index.js";
+import { integrationsRpc } from "./integrations/integrations-rpc.js";
+import { threadsRpc } from "./threads/threads-rpc.js";
 
 describe("contracts", () => {
   it("leaves bot management to the database default and preserves explicit choices", () => {
@@ -560,4 +565,31 @@ it("retains legacy unknown-field stripping for model connections", () => {
     provider: "test",
     apiKey: "fake-key",
   });
+});
+
+it("rejects NUL bytes in identifiers and text filters at the edge", () => {
+  const artifact = {
+    botId: "bot-1",
+    name: "notes.txt",
+    mimeType: "text/plain",
+    contentBase64: "YQ==",
+  };
+  const cases: Array<
+    [{ safeParse: (value: unknown) => { success: boolean } }, (text: string) => unknown]
+  > = [
+    [Id, (text) => text],
+    [AuditEventListInputSchema, (text) => ({ action: text })],
+    [AuditEventListInputSchema, (text) => ({ cursor: text })],
+    [integrationsRpc.trustedLinkSites.remove["~orpc"].inputSchema!, (site) => ({ site })],
+    [
+      artifactsRpc.artifacts.create["~orpc"].inputSchema!,
+      (clientNonce) => ({ ...artifact, clientNonce }),
+    ],
+    [artifactsRpc.pages.list["~orpc"].inputSchema!, (query) => ({ query })],
+    [threadsRpc.search.query["~orpc"].inputSchema!, (q) => ({ q })],
+  ];
+  for (const [schema, input] of cases) {
+    expect(schema.safeParse(input("a\u0000b")).success).toBe(false);
+    expect(schema.safeParse(input("a-b")).success).toBe(true);
+  }
 });

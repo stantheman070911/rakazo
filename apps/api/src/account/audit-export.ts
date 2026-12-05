@@ -3,6 +3,7 @@ import { AuditEventFilterSchema } from "@stewie/contracts";
 import type { PrismaClient } from "@stewie/db";
 import { auditLogAccess, auditLogScope, exportAuditEvents, recordAuditEvent } from "@stewie/db";
 import type { Hono } from "hono";
+import { cookieAuthenticated } from "../http/rpc-route.js";
 
 /**
  * `GET /api/audit-events/export`: the organization's audit log as JSON Lines, newest first. A
@@ -14,6 +15,11 @@ export function mountAuditExportRoute(
 ): void {
   app.get("/api/audit-events/export", async (c) => {
     const headers = { "cache-control": "no-store" };
+    // Each export is recorded, and another site can start this GET with the browser's cookies.
+    // A navigation or an embed cannot add a header; the app's own fetch sends this one.
+    if (cookieAuthenticated(c.req.raw) && !c.req.header("x-stewie-space-id")?.trim()) {
+      return c.text("Forbidden", 403, headers);
+    }
     const actor = await deps.sessionActor(c.req.raw);
     if (!actor) return c.text("Unauthorized", 401, headers);
     const access = await auditLogAccess(deps.prisma, actor);

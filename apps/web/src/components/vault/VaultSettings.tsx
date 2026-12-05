@@ -30,6 +30,7 @@ import {
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ChevronRight, FileUp, Plus } from "lucide-react";
 import { Fragment, useEffect, useRef, useState } from "react";
+import { normalizeSearchText } from "../../lib/activity-list-filters";
 import { useSpaceQueries } from "../../lib/query/query";
 import { useSpaceRpc } from "../../lib/query/space-rpc";
 import { errorCode, errorText } from "../../lib/query/user-error";
@@ -46,6 +47,7 @@ export { REVEAL_MS } from "./VaultItemDetail";
 
 /** Filters and search appear only once a vault holds enough to need them. */
 const SEARCH_FROM = 8;
+
 const REVEAL_CANCELLED = new Error("Reveal cancelled");
 
 type Editing = { kind: VaultKind; mode: "new" | "edit"; initial?: VaultEditorInitial };
@@ -268,13 +270,13 @@ export function VaultSettings({
   const kindsShown = VAULT_KINDS.filter((kind) => counts.has(kind));
   const activeFilter = filter !== "all" && counts.has(filter) ? filter : "all";
   const searching = (items?.length ?? 0) >= SEARCH_FROM;
-  const needle = searching ? search.trim().toLowerCase() : "";
+  const needle = searching ? normalizeSearchText(search.trim()) : "";
   const shown = (items ?? []).filter(
     (item) =>
       (activeFilter === "all" || (item.auth && vaultKind(item.auth.type) === activeFilter)) &&
       (!needle ||
         [item.title, subtitle(item), item.origin, item.name].some((text) =>
-          text.toLowerCase().includes(needle),
+          normalizeSearchText(text).includes(needle),
         )),
   );
   const openedItem = items?.find((item) => item.name === opened);

@@ -596,6 +596,73 @@ describe("computer provisioning", () => {
     }
   });
 
+  it("waits out a teammate's save that writes to the computer while it holds it", async () => {
+    const dataDir = await mkdtemp(path.join(tmpdir(), "stewie-suspend-save-writes-"));
+    const sandbox = new FakeSandboxProvider();
+    const ref = await sandbox.provision({ botId: "bot-1", homePath: dataDir }, context);
+    const claimedAt = new Date();
+    const row = {
+      id: "computer-1",
+      spaceId: "workspace-1",
+      userId: "user-1",
+      homeKey: "bot-1",
+      providerRef: ref.providerRef as string | null,
+      kind: "fake",
+      scope: "team",
+      state: "suspending",
+      screenGeneration: 3,
+      maintenanceId: null,
+      controlLeaseId: null,
+      runningSince: new Date(),
+      updatedAt: claimedAt,
+    };
+    let reads = 0;
+    const updateMany = vi.fn(async ({ data }: { data: Record<string, unknown> }) => {
+      Object.assign(row, data);
+      return { count: 1 };
+    });
+    const prisma = transactional({
+      computer: {
+        findUniqueOrThrow: vi.fn(async () => {
+          reads += 1;
+          // The save records its revision, then gives the computer back well after a boot wait.
+          if (reads === 2) row.updatedAt = new Date(claimedAt.getTime() + 1_000);
+          if (reads === 60) Object.assign(row, { state: "running", updatedAt: new Date() });
+          return { ...row };
+        }),
+        updateMany,
+      },
+      computerRun: {
+        updateMany: vi.fn().mockResolvedValue({ count: 0 }),
+        createMany: vi.fn().mockResolvedValue({ count: 0 }),
+      },
+    });
+    const provision = vi.spyOn(sandbox, "provision");
+    const setTimeoutReal = globalThis.setTimeout;
+    vi.stubGlobal("setTimeout", ((fn: (...args: never[]) => void, _ms?: number, ...args: never[]) =>
+      setTimeoutReal(fn, 0, ...args)) as unknown as typeof setTimeout);
+
+    try {
+      await provisionComputer(
+        {
+          prisma,
+          sandbox,
+          home: new LocalAgentHomeStore(dataDir),
+          jobs: jobQueue(),
+          events: {} as ThreadEvents,
+          dataDir,
+        },
+        "computer-1",
+        context,
+      );
+      expect(provision).not.toHaveBeenCalled();
+      expect(updateMany.mock.calls[0]?.[0]).toMatchObject({ where: { state: "running" } });
+    } finally {
+      vi.unstubAllGlobals();
+      await rm(dataDir, { recursive: true, force: true });
+    }
+  });
+
   it("rejects booting discovered only after waiting on suspending", async () => {
     const updateMany = vi.fn();
     const rowSuspending = {
@@ -1658,6 +1725,68 @@ describe("computer provisioning", () => {
       expect(releaseScreen).toHaveBeenCalledWith(ref, context);
       expect(cleanup === "destroy" ? destroy : stop).toHaveBeenCalledWith(ref, context);
       expect(cleanup === "destroy" ? stop : destroy).not.toHaveBeenCalled();
+    } finally {
+      await rm(dataDir, { recursive: true, force: true });
+    }
+  });
+
+  it("uses a fresh non-aborted signal to destroy a freshly provisioned computer when preparation is cancelled", async () => {
+    const dataDir = await mkdtemp(path.join(tmpdir(), "stewie-abort-rollback-"));
+    const abort = new AbortController();
+    const abortedContext = { ...context, signal: abort.signal };
+    const ref = {
+      id: "provider-1",
+      botId: "bot-1",
+      kind: "fake" as const,
+      providerRef: "provider-1",
+      fresh: true,
+    };
+    const destroy = vi.fn(async (_computer, ctx: AdapterContext) => {
+      if (ctx.signal.aborted) throw new Error("aborted signal passed to destroy");
+    });
+    const prepare = vi.fn(async () => {
+      abort.abort();
+      throw new Error("cancelled during prepare");
+    });
+    const prisma = transactional({
+      computer: {
+        findUniqueOrThrow: vi.fn().mockResolvedValue({
+          id: "computer-1",
+          homeKey: "bot-1",
+          providerRef: null,
+          kind: "fake",
+          scope: "dedicated",
+          state: "stopped",
+          controlLeaseId: null,
+          updatedAt: new Date("2024-01-01T00:00:00.000Z"),
+        }),
+        updateMany: vi.fn().mockResolvedValue({ count: 1 }),
+      },
+    });
+    const sandbox = {
+      provision: vi.fn().mockResolvedValue(ref),
+      prepare,
+      stop: vi.fn(),
+      destroy,
+    } as unknown as SandboxProvider;
+
+    try {
+      await expect(
+        provisionComputer(
+          {
+            prisma,
+            sandbox,
+            home: {} as AgentHomeStore,
+            jobs: jobQueue(),
+            events: {} as ThreadEvents,
+            dataDir,
+          },
+          "computer-1",
+          abortedContext,
+        ),
+      ).rejects.toThrow("cancelled during prepare");
+      expect(destroy).toHaveBeenCalledOnce();
+      expect(destroy.mock.calls[0]?.[1].signal.aborted).toBe(false);
     } finally {
       await rm(dataDir, { recursive: true, force: true });
     }
@@ -3061,7 +3190,7 @@ function leasePrisma(options: {
   const client = {
     $queryRaw: queryRaw,
     run: { update: vi.fn().mockResolvedValue({}) },
-    computer: { findUniqueOrThrow },
+    computer: { findUniqueOrThrow, findFirst: vi.fn().mockResolvedValue({ id: "computer-1" }) },
     computerExecutionLease: { updateManyAndReturn, create, updateMany, deleteMany },
   };
   return {

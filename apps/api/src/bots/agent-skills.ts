@@ -158,6 +158,12 @@ const StoredSkillFiles = z.custom<Record<string, string>>((value) => {
   );
 });
 
+const LIST_ORDER = [
+  { organizationId: { sort: "asc", nulls: "first" } },
+  { name: "asc" },
+  { id: "asc" },
+] satisfies Prisma.AgentSkillOrderByWithRelationInput[];
+
 export function createAgentSkillsService(
   prisma: PrismaClient,
   events?: Pick<ThreadEvents, "publishSpaceChange">,
@@ -177,12 +183,18 @@ export function createAgentSkillsService(
       where: personalOrOrganizationItemIn(actor),
       omit: { files: true },
       include: { availableIn: AVAILABILITY_SELECT },
-      orderBy: [
-        { organizationId: { sort: "asc", nulls: "first" } },
-        { name: "asc" },
-        { id: "asc" },
-      ],
+      orderBy: LIST_ORDER,
     });
+  }
+
+  async function listAvailableRowsWithoutContent(actor: Actor) {
+    const rows = await prisma.agentSkill.findMany({
+      where: personalOrOrganizationItemIn(actor),
+      omit: { files: true, content: true },
+      include: { availableIn: AVAILABILITY_SELECT },
+      orderBy: LIST_ORDER,
+    });
+    return rows.map((row) => ({ ...row, content: "" }));
   }
 
   async function view(actor: Actor, row: AgentSkillRow) {
@@ -269,7 +281,7 @@ export function createAgentSkillsService(
 
   return {
     async list(actor: Actor): Promise<Omit<AgentSkill, "content">[]> {
-      const rows = await listAvailableRows(actor);
+      const rows = await listAvailableRowsWithoutContent(actor);
       const managedId = rows.some((row) => row.organizationId)
         ? await managedOrganizationId(prisma, actor)
         : null;

@@ -42,6 +42,7 @@ export const COMPUTER_CACHE_ENV = {
   PIP_CACHE_DIR: "/tmp/stewie-cache/pip",
   PLAYWRIGHT_BROWSERS_PATH: "/tmp/stewie-cache/ms-playwright",
   UV_CACHE_DIR: "/tmp/stewie-cache/uv",
+  GOMODCACHE: "/tmp/stewie-cache/go-mod",
 };
 
 function gatewayHost(host = "127.0.0.1") {

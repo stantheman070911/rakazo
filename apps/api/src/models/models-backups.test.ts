@@ -2,6 +2,7 @@ import { SecretStoreUnavailableError } from "@stewie/adapter-kit";
 import * as adapters from "@stewie/adapters";
 import { listPiCatalog, serializeModelSecret } from "@stewie/adapters";
 import type { Actor } from "@stewie/contracts";
+import { accountPreferencesChangesScope } from "@stewie/db";
 import { getLogger } from "@stewie/logging";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -46,6 +47,10 @@ describe("model backup settings API", () => {
     expect(save.response.status).toBe(200);
     expect((await save.response.json()).json).toMatchObject({ primary, deploymentPrimary: null });
     expect(roles()).toEqual([expect.objectContaining({ ...primary, position: 0 })]);
+    expect(deps.events.publishSpaceChange).toHaveBeenCalledWith(
+      accountPreferencesChangesScope(owner.userId),
+      "preferences",
+    );
     const read = await call("models/role", { role: "main" });
     expect(read.response.status).toBe(200);
     expect((await read.response.json()).json).toMatchObject({ primary, deploymentPrimary: null });
@@ -263,7 +268,7 @@ describe("model backup settings API", () => {
 
 describe("Space model overrides", () => {
   it("starts a Space's own models from the account's and drops them when it follows again", async () => {
-    const { call, rows } = setup({
+    const { call, rows, deps } = setup({
       existing: [{ userId: owner.userId, provider: "openrouter", modelId: "account", position: 0 }],
     });
     const overrides = async () =>
@@ -272,6 +277,11 @@ describe("Space model overrides", () => {
 
     const customize = await call("spaceSettings/setOverride", { setting: "models", enabled: true });
     expect((await customize.response.json()).json).toEqual(["models"]);
+    // Open screens read the account's settings again for every override, not just confirmations.
+    expect(deps.events.publishSpaceChange).toHaveBeenCalledWith(
+      accountPreferencesChangesScope(owner.userId),
+      "preferences",
+    );
     expect(rows()).toEqual([
       expect.objectContaining({ modelId: "account" }),
       expect.objectContaining({ spaceId: owner.spaceId, modelId: "account" }),

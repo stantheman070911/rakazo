@@ -1,4 +1,4 @@
-import { existsSync, mkdtempSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { runJobKey } from "@stewie/adapter-kit";
@@ -61,7 +61,7 @@ describeJourneys("required product journeys", () => {
   let jobs: Awaited<ReturnType<typeof createApp>>["jobs"];
   let sandbox: Awaited<ReturnType<typeof createApp>>["sandbox"];
   const stamp = Date.now();
-  const dataDir = mkdtempSync(path.join(tmpdir(), "stewie-journey-"));
+  let dataDir = "";
 
   /** Runs every action without a card, for journeys about something other than approvals. */
   async function runWithoutAsking(cookie: string) {
@@ -147,6 +147,7 @@ describeJourneys("required product journeys", () => {
   }
 
   beforeAll(async () => {
+    dataDir = mkdtempSync(path.join(tmpdir(), "stewie-journey-"));
     const { createApp } = await import("@stewie/api/app");
     const handles = await createApp({
       modelConnectionFetch: createModelConnectionFixtureFetch(listPiCatalog()),
@@ -167,7 +168,11 @@ describeJourneys("required product journeys", () => {
   });
 
   afterAll(async () => {
-    await stop?.();
+    try {
+      await stop?.();
+    } finally {
+      if (dataDir) rmSync(dataDir, { recursive: true, force: true });
+    }
   });
 
   it("computer updates preserve the workspace and reserve the shared computer until completion", async () => {

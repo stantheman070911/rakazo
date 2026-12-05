@@ -75,5 +75,7 @@ are not sent.
 
 `GET /api/audit-events/export` returns the organization's events as JSON Lines, newest first, for
 a signed-in owner or admin; any other full member gets only the events they took themselves. It
-accepts `from` and `to` (ISO 8601), `spaceId`, `actorId` and `action` filters. The `audit.events`
-RPC returns the same events in pages with a `nextCursor`.
+accepts `from` and `to` (ISO 8601), `spaceId`, `actorId` and `action` filters. A request signed in
+with a session cookie must also send an `x-stewie-space-id` header naming a Space in the
+organization; a request with a bearer token does not. The `audit.events` RPC returns the same
+events in pages with a `nextCursor`.

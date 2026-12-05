@@ -22,6 +22,7 @@ const EXPECTED: Record<KnownSandboxKind, Row> = {
   docker: [true, true, DEFAULT_SCREEN, "always"],
   fake: [true, true, DEFAULT_SCREEN, "never"],
 };
+const UNAVAILABLE: string[] = ["none"];
 const UNDECLARED: Row = [false, true, DEFAULT_SCREEN, "never"];
 
 function capabilities([
@@ -39,7 +40,10 @@ describe("sandbox kind capabilities", () => {
   });
 
   it.each(knownSandboxKinds)("%s declares the pinned values", (kind) => {
-    expect(sandboxKindCapabilities(kind)).toEqual(capabilities(EXPECTED[kind]));
+    expect(sandboxKindCapabilities(kind)).toEqual({
+      ...capabilities(EXPECTED[kind]),
+      ...(UNAVAILABLE.includes(kind) ? { unavailable: true } : {}),
+    });
   });
 
   it.each(["unknown", "", null, undefined])("reads undeclared kind %j as before", (kind) => {
@@ -54,5 +58,6 @@ describe("sandbox kind capabilities", () => {
 
   it("lists the kinds with a capability", () => {
     expect(sandboxKindsWhere((entry) => entry.serverHomeMount === "always")).toEqual(["docker"]);
+    expect(sandboxKindsWhere((entry) => entry.unavailable === true)).toEqual(UNAVAILABLE);
   });
 });

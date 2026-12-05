@@ -55,7 +55,13 @@ import {
   modelSupportsRole,
   OPENAI_COMPATIBLE_PROVIDER_ID,
 } from "@stewie/contracts";
-import { createGroupRepos, createRepos, recordSecurityEvent, runAsTenant } from "@stewie/db";
+import {
+  accountPreferencesChangesScope,
+  createGroupRepos,
+  createRepos,
+  recordSecurityEvent,
+  runAsTenant,
+} from "@stewie/db";
 import { bestEffort } from "@stewie/logging";
 import { procedureSecurityEvent } from "../auth/security-audit.js";
 import { createAgentImportServices } from "../bots/agent-import-services.js";
@@ -655,6 +661,9 @@ export function createRouterContext(deps: RouterDeps) {
     prisma: deps.prisma,
     onTicketChange: deps.ticketChanges,
   };
+  // Open settings screens read the account's preferences and connections again on this signal.
+  const preferencesChanged = (userId: string) =>
+    deps.events?.publishSpaceChange?.(accountPreferencesChangesScope(userId), "preferences");
 
   return {
     deps,
@@ -690,6 +699,7 @@ export function createRouterContext(deps: RouterDeps) {
     callsEnabled,
     boardEnabled,
     ticketDeps,
+    preferencesChanged,
   };
 }
 

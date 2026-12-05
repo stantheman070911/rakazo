@@ -2,7 +2,6 @@ import { MCP_SCOPE } from "@stewie/auth/mcp-oauth-config";
 import type { ApiKey } from "@stewie/contracts";
 import { mcpClientLabel } from "@stewie/contracts/mcp-paths";
 import { ClientError } from "@stewie/core";
-import { accountPreferencesChangesScope } from "@stewie/db";
 import { requireIdentityConfirmation } from "../auth/identity-confirmation.js";
 import type { RouterContext } from "../routes/context.js";
 
@@ -29,9 +28,7 @@ function apiKeyDto(row: {
 
 /** The account's API keys. They belong to the person, not the Space they are signed in to. */
 export function apiKeysRoutes(ctx: RouterContext) {
-  const { deps, authed } = ctx;
-  const notify = (userId: string) =>
-    deps.events.publishSpaceChange?.(accountPreferencesChangesScope(userId), "preferences");
+  const { deps, authed, preferencesChanged } = ctx;
   return {
     mcpConsent: authed.mcpConsent.handler(async ({ context, input }) => {
       if (!context.browserSessionCookie)
@@ -40,7 +37,7 @@ export function apiKeysRoutes(ctx: RouterContext) {
         throw new ClientError("NOT_FOUND", "MCP sign-in is unavailable");
       const { answerMcpConsent } = await import("@stewie/auth/mcp-oauth");
       const result = await answerMcpConsent(deps.auth, context.browserSessionCookie, input);
-      if (input.accept) await notify(context.actor.userId);
+      if (input.accept) await preferencesChanged(context.actor.userId);
       return result;
     }),
     mcpClients: {
@@ -66,7 +63,7 @@ export function apiKeysRoutes(ctx: RouterContext) {
           await tx.oauthRefreshToken.deleteMany({ where });
           await tx.oauthAccessToken.deleteMany({ where });
         });
-        await notify(userId);
+        await preferencesChanged(userId);
         return { ok: true as const };
       }),
     },

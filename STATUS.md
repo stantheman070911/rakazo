@@ -71,7 +71,6 @@ After Batch 5 group 5: `pnpm checks` 145/145; `biome check .` 0 errors; `turbo c
 
 These fail without any change of ours:
 
-- `typed-reply` "sends a plain group answer to the question waiting on the sender" (from upstream `244cce1`) fails on `upstream/main`.
 - Homebrew `node@24` linked against OpenSSL 4.1.0 throws `ERR_OSSL_BAD_DECRYPT` instead of OpenSSL 3.5's `"unable to authenticate"` message, failing 3 unit tests (`vault-items`, `vault-values`, `auto-review-backups`) and 1 Postgres test (`vault-values.postgres.test.ts`).
 - `messaging-inbound` and `named-queue-order` compare database time with the host clock and fail when the Colima VM clock runs ahead.
 - Under load only, passing alone: the compose installer smoke (its 30 s timeout), `page-browser-purchase`, `routine-coalescing`, `bot-secrets`, `bot-access`, onboarding and the redaction timing property.
@@ -191,7 +190,7 @@ Items, with scope and evidence, then paired edits and risk:
 - **Batch 2** (`1f5f803`): `apps/exact` and `apps/www`.
 - **Batch 3** (`a4e7a20`): `apps/mobile` and `apps/desktop`, their workflows, release scripts and docs.
 - **Batch 3b** (`ebe0ab7`): the server halves of mobile push, the phone calendar, app-scheme sign-in and native plumbing.
-- **Upstream fixes** (`d12854a`..`34d640d`): the 12 worthwhile upstream changes after the fork point, cherry-picked with `-x`. Upstream is reviewed through `f2cebf3`; the next review starts after it.
+- **Upstream fixes** (`d12854a`..`34d640d`): the 12 worthwhile upstream changes after the fork point, cherry-picked with `-x`. A second landing took 82 fixes from `f2cebf3..c04e311` cherry-picked with `-x`, upstream's prompt tuning in one commit, and 14 more as smaller rewrites that name the upstream commit; from `c04e311..e746be0` it took 6 more with `-x` and 1 rewrite. Upstream is reviewed through `e746be04b`; the next review starts after it.
 - **Batch 3d** (`ae71a9c`): the host computer, user devices, the desktop bridge and mobile WebView hooks.
 - **Batch 4** (`6b3f282`, `2ebce2e`, `bfaf810`): upstream CI replaced by `ci.yml`; the updater, hosting templates and release tooling; the testkit eval, flow, benchmark and canary harnesses; the non-English catalogs and localized docs.
 - **Rename** (`8695630`): Rakazo to Stewie throughout, with old migrations edited in place (a local database made before it needs a reset).

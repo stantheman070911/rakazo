@@ -279,6 +279,8 @@ export interface SandboxKindCapabilities {
   serverHomeMount: "always" | "never";
   /** The provider confirms machine size for size-based allowance accounting. */
   sizedUsage?: boolean;
+  /** No sandbox host backs this kind, so every computer operation fails closed. */
+  unavailable?: boolean;
 }
 
 export interface SandboxCapabilities {
@@ -556,6 +558,8 @@ export interface AgentRunRequest {
   /** Awaited producer-side accounting, independent of event-consumer cancellation. */
   onUsage?: (event: Extract<AgentRuntimeEvent, { type: "usage" }>) => void | Promise<void>;
   contextStrategy?: AgentContextStrategy;
+  /** Assembly already selected recent owner turns and routine results for this history. */
+  recentRoutineHistory?: boolean;
   /**
    * MCP servers that must return tool results whole. Direct tools match `slugs`
    * (`mcp__<slug>__<tool>`); catalog calls match `ids` (`<server id>:<tool>`).

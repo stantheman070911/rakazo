@@ -9,7 +9,7 @@ import {
 } from "@stewie/adapter-kit";
 import type { ComputerUpdate } from "@stewie/contracts";
 import { ComputerUpdateSchema } from "@stewie/contracts";
-import { ACTIVE_RUN_STATUSES, computerUsingRuns } from "@stewie/core";
+import { computerUsingRuns, QUEUE_HOLDING_RUN_STATUSES } from "@stewie/core";
 import type { Prisma, PrismaClient, ThreadEvents } from "@stewie/db";
 import { draftRecordingsOfLeaseInTransaction, spaceTakesWork } from "@stewie/db";
 import { bestEffort, getLogger } from "@stewie/logging";
@@ -155,9 +155,11 @@ export async function queueComputerUpdate(
           none: {
             OR: [
               { computerSwitching: true },
+              // A run waiting for someone's answer holds no compute, so it does not hold the
+              // update off; once answered, it waits for the computer like any other run.
               {
                 runs: {
-                  some: { status: { in: [...ACTIVE_RUN_STATUSES] }, ...computerUsingRuns() },
+                  some: { status: { in: [...QUEUE_HOLDING_RUN_STATUSES] }, ...computerUsingRuns() },
                 },
               },
             ],

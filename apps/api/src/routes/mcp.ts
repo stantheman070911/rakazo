@@ -599,7 +599,12 @@ export function mcpRoutes(ctx: RouterContext) {
           updateMcpServer(context.actor, input, input.access),
         ),
         test: authed.mcp.servers.test.handler(async ({ context, input }) => {
-          const scope = { id: input.id, ...personalOrOrganizationItemIn(context.actor) };
+          // A check probes the server and writes the health every member sees: managers only.
+          const viewer = await mcpViewer(deps.prisma, context.actor);
+          const scope = {
+            id: input.id,
+            ...personalOrManagedOrganizationItemIn(context.actor, viewer.managedOrganizationId),
+          };
           const server = await deps.prisma.mcpServer.findFirst({ where: scope });
           if (!server) throw new IsolationError();
           const oauth = await mcpOAuth.summaryFor(server, context.actor);
@@ -622,7 +627,7 @@ export function mcpRoutes(ctx: RouterContext) {
           }
           const fresh = await deps.prisma.mcpServer.findFirst({ where: scope });
           if (!fresh) throw new IsolationError();
-          return mcpServerDto(fresh, oauth, await mcpViewer(deps.prisma, context.actor));
+          return mcpServerDto(fresh, oauth, viewer);
         }),
         agents: authed.mcp.servers.agents.handler(async ({ context, input }) => {
           const owner = { spaceId: context.actor.spaceId, userId: context.actor.userId };
