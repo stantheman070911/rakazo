@@ -554,6 +554,18 @@ describe("provisioning network rollback", () => {
     expect(mocks.docker.createContainer).not.toHaveBeenCalled();
   });
 
+  it("names the fix when Docker's address pools are used up", async () => {
+    fixture();
+    mocks.docker.createNetwork.mockRejectedValue(
+      new Error("all predefined address pools have been fully subnetted"),
+    );
+    const response = await provision();
+    expect(response.status).toBe(500);
+    expect(await response.json()).toEqual({
+      error: expect.stringContaining("default-address-pools"),
+    });
+  });
+
   it("starts the computer on an IPv4-only network when the daemon cannot do IPv6", async () => {
     fixture();
     mocks.docker.createNetwork

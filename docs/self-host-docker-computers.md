@@ -164,6 +164,21 @@ services:
 Then change `SANDBOX_COMPUTER_EGRESS` from `open` to `restricted` in `.env` and recreate the
 supervisor. Docker Desktop has not been tested this way.
 
+## Network address space
+
+Each computer gets its own Docker network so computers cannot reach each other. Docker's default
+address pools hold about 31 networks for the whole host, shared with every other project on it.
+Once they run out, a computer fails to start with "No address space left for another computer
+network". Add a wider pool to `/etc/docker/daemon.json` and restart Docker:
+
+```json
+"default-address-pools": [{ "base": "10.213.0.0/16", "size": 24 }]
+```
+
+This replaces Docker's default pools with room for 256 networks; existing networks keep their
+subnets. Pick a range your LAN and VPN routes do not use. With `live-restore` on, as in
+`infra/compose/docker-daemon.json`, running containers keep running through the restart.
+
 ## IPv6 for computers
 
 Computer networks are created with IPv6 in open egress mode (Docker Engine 27+): Docker

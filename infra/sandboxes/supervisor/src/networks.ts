@@ -213,6 +213,13 @@ export async function ensureBotNetwork(botId: string, owner: string) {
     docker
       .createNetwork(computerNetworkCreateOptions(botId, owner, computerEgressMode, ipv6))
       .catch(async (error) => {
+        // Docker's default pools hold about 31 networks per host. Older daemons say "fully
+        // subnetted", newer ones name the IPv4 pool.
+        if (/fully subnetted|available, non-overlapping IPv4 address pool/i.test(String(error))) {
+          throw new Error(
+            "No address space left for another computer network: Docker's address pools are used up. Widen default-address-pools in Docker's daemon.json (see docs/self-host-docker-computers.md).",
+          );
+        }
         // Existing networks and concurrent provision requests are both safe.
         if (!/already exists/i.test(String(error))) throw error;
         if (computerEgressMode === "restricted") {
