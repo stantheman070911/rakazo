@@ -811,3 +811,48 @@ describe("routine watch creation boundaries", () => {
     expect(update).not.toHaveBeenCalled();
   });
 });
+
+describe("creator-only inbound event triggers", () => {
+  it.each([
+    ["webhook", { webhookEnabled: true }],
+    ["GitHub", { githubEnabled: true }],
+    ["email", { emailSenders: "owner" as const }],
+  ])("refuses a member who did not create the bot a %s trigger", async (_label, trigger) => {
+    const actor = {
+      spaceId: "space-1",
+      userId: "user-2",
+      email: "user-2@stewie.test",
+      isDeploymentOwner: false,
+    } satisfies Actor;
+    const create = vi.fn();
+    const update = vi.fn();
+    const deps = {
+      prisma: {
+        bot: { findFirst: vi.fn(async () => ({ id: "bot-1", userId: "user-1", thread: null })) },
+        routine: {
+          findFirst: vi.fn(async () => ({
+            id: "routine-1",
+            botId: "bot-1",
+            userId: "user-2",
+            webhookEnabled: false,
+            githubEnabled: false,
+            emailSenders: null,
+          })),
+          create,
+          update,
+        },
+      },
+      env: { sandboxProvider: "fake" },
+    } as unknown as RouterDeps;
+    const client = createRouterClient(createRouter(deps), { context: { actor } as never });
+
+    await expect(
+      client.routines.create({ botId: "bot-1", name: "Inbound", prompt: "Handle it.", ...trigger }),
+    ).rejects.toMatchObject({ code: "FORBIDDEN" });
+    await expect(
+      client.routines.update({ routineId: "routine-1", ...trigger }),
+    ).rejects.toMatchObject({ code: "FORBIDDEN" });
+    expect(create).not.toHaveBeenCalled();
+    expect(update).not.toHaveBeenCalled();
+  });
+});
