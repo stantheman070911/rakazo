@@ -228,9 +228,22 @@ export async function htmlTextWithOmissions(
 ): Promise<{ text: string; filteredText: string }> {
   const { JSDOM } = await import("jsdom");
   // JSDOM runs no scripts and loads nothing unless asked to.
-  const { document } = new JSDOM(html).window;
+  const { document, HTMLElement, SVGElement } = new JSDOM(html).window;
   for (const element of document.querySelectorAll("head, script, style, template")) {
     element.remove();
+  }
+  // Text a reader never sees can still carry instructions to the bot that reads it.
+  for (const element of document.querySelectorAll("[hidden], [style]")) {
+    if (!(element instanceof HTMLElement || element instanceof SVGElement)) continue;
+    const { display, visibility, fontSize } = element.style;
+    if (
+      element.hasAttribute("hidden") ||
+      display === "none" ||
+      visibility === "hidden" ||
+      Number.parseFloat(fontSize) === 0
+    ) {
+      element.remove();
+    }
   }
   for (const element of document.querySelectorAll("br")) element.replaceWith("\n");
   for (const element of document.querySelectorAll("p, div, li, tr, h1, h2, h3, h4, h5, h6")) {
